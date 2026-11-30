@@ -12,7 +12,8 @@
   "example": {
     "title": "Finding the busiest VMs",
     "body": [
-      "Perf | where CounterName == \"% Processor Time\" | summarize AvgCPU = avg(CounterValue) by Computer | order by AvgCPU desc | take 5 shows vm-db1 at the top. A timechart by bin(TimeGenerated, 1h) shows its CPU rising all morning."
+      "Perf | where CounterName == \"% Processor Time\" | summarize AvgCPU = avg(CounterValue) by Computer | order by AvgCPU desc | take 5 shows vm-db1 at the top. A timechart by bin(TimeGenerated, 1h) shows its CPU rising all morning.",
+      "A VM keeps shutting down at night, and nobody knows why. AzureActivity | where TimeGenerated > ago(7d) | where OperationNameValue =~ 'Microsoft.Compute/virtualMachines/deallocate/action' | project TimeGenerated, Caller, ResourceGroup shows the same Caller every night at 23:00: an automation account's managed identity. A runbook schedule was wrong, so the team fixes it."
     ]
   },
   "architectureDecisions": [
@@ -79,6 +80,9 @@
     ],
     "misconceptions": [
       "32af90dbaed8"
+    ],
+    "example": [
+      "08c1ac763602"
     ]
   }
 }

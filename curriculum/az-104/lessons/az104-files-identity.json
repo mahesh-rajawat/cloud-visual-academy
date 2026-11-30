@@ -6,7 +6,7 @@
     "AZ104-2.1.5"
   ],
   "estimatedMinutes": 35,
-  "learningObjective": "Turn on identity-based sign-in for Azure Files, give share permissions with RBAC, set NTFS (folder and file) permissions, and fix SMB access problems.",
+  "learningObjective": "Turn on identity-based sign-in for Azure Files, give share permissions with role-based access control (RBAC), set NTFS (folder and file) permissions, and fix Server Message Block (SMB) access problems.",
   "prerequisites": [
     {
       "text": "File shares",
@@ -30,7 +30,7 @@
     "Share-level roles: Storage File Data SMB Share Reader, read only; Storage File Data SMB Share Contributor, read, write and delete; Storage File Data SMB Share Elevated Contributor, which can also change NTFS permissions. Or set a default share-level permission for every signed-in identity.",
     "NTFS permissions: normal Windows permissions (ACLs), set with icacls or File Explorer. Usually an admin mounts the share with the account key, or as a user with Elevated Contributor, to set them.",
     "Who you can give roles to: identities synced to Entra ID (for AD DS and Entra Kerberos). Cloud-only accounts can't use AD DS sign-in.",
-    "Network: the client needs outbound TCP port 445, and the storage firewall must allow it. Over the internet, SMB 3.x with encryption is required. If port 445 is blocked, use VPN, ExpressRoute or a private endpoint."
+    "Network: the client needs outbound TCP port 445, and the storage firewall must allow it. Over the internet, SMB 3.x with encryption is required. If port 445 is blocked, use a virtual private network (VPN), ExpressRoute or a private endpoint."
   ],
   "animation": {
     "id": "storage-access-sim",

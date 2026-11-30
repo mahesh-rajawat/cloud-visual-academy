@@ -48,7 +48,7 @@ Main measured gaps:
 
 | Gap | Lessons |
 |---|---|
-| Fewer than 3 exam traps (misconceptions) | 23 |
+| Fewer than 3 exam traps (misconceptions) | 23 (0 after stage 4) |
 | Only one worked example | 11 |
 | Abbreviations used without being expanded anywhere in the lesson | 36 |
 | Fewer than 2 comparisons | 2 |
@@ -230,7 +230,26 @@ the memory rule is missing or a doc link isn't on learn.microsoft.com.
   seconds to apply); the "backend IP address" dimension of the Health Probe Status metric; group-based licensing
   details (that article moved out of the entra-docs repository).
 
-## 11. What this audit does not show
+## 11. Stage 4 (1 December 2026): teaching structure
+
+Every lesson now meets the measured A–K structure:
+
+| Gap | Before | After |
+|---|---|---|
+| Fewer than 3 exam traps | 23 lessons | 0 |
+| Only one worked example | 11 | 0 |
+| Fewer than 2 comparisons | 2 | 0 |
+| Abbreviations never expanded | 36 | 0 |
+| Concept section too short (Bastion) | 1 | 0 |
+
+- About 60 new exam traps (myth → reality), 11 second worked examples and 3 comparisons, written in plain English and
+  kept to facts already reviewed in batches 1–6. Abbreviations are written in full at first use, for example
+  "network security group (NSG)".
+- Not checked against a fetched page during this stage: "you pay for an App Service plan even with no apps", the
+  Windows default of blocking ping, and the KQL example's operation name for deallocation. The DNS lesson's statement
+  that autoregistration creates no PTR records should be confirmed in the reviewer pass.
+
+## 12. What this audit does not show
 
 - The expert review and all new questions are AI-written against fetched documentation. No human expert has checked
   them, and mock-exam scores are a rough guide, not a prediction of the official result.

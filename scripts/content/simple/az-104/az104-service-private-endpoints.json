@@ -1,20 +1,20 @@
 {
-  "learningObjective": "Set up service endpoints and private endpoints for Azure PaaS services, including firewall rules and private DNS, and choose between them.",
+  "learningObjective": "Set up service endpoints and private endpoints for Azure PaaS services, including firewall rules and private Domain Name System (DNS) zones, and choose between them.",
   "engineer": [
     "Service endpoints, how to set up: turn one on for a subnet and a service (Microsoft.Storage, Microsoft.Sql, Microsoft.KeyVault…). Then add a virtual network rule on the service's firewall.",
     "Service endpoints, what changes: the service now sees the VM's private IP as the source. So old IP rules for your public IPs stop matching for those VMs. Open connections to the service are closed once when you turn the endpoint on.",
     "Service endpoints, limits: they don't work from on-premises. Each subnet needs its own service endpoint, also subnets in peered VNets. DNS doesn't change: the name still resolves to the public IP. Service endpoint policies can limit traffic to specific storage accounts. Service endpoints are free.",
-    "Private endpoints: a network card (NIC) with a private IP in your subnet, connected to one part of a service (for example blob, file, or sqlServer). The private endpoint must be in the same region and subscription as its VNet. The service itself can be in another region. Private endpoints work from peered VNets and from on-premises over VPN or ExpressRoute. After adding one, you can turn public network access off. Billed per hour and per GB.",
+    "Private endpoints: a network card (NIC) with a private IP in your subnet, connected to one part of a service (for example blob, file, or sqlServer). The private endpoint must be in the same region and subscription as its VNet. The service itself can be in another region. Private endpoints work from peered VNets and from on-premises over a virtual private network (VPN) or ExpressRoute. After adding one, you can turn public network access off. Billed per hour and per GB.",
     "Private endpoint DNS, the usual problem: the public name (stcontoso.blob.core.windows.net) points (CNAME) to stcontoso.privatelink.blob.core.windows.net. A private DNS zone, privatelink.blob.core.windows.net, linked to the VNet, answers with the private IP.",
     "On-premises DNS: on-premises DNS must forward these names to Azure, for example through Azure DNS Private Resolver.",
     "Approval: a private endpoint connection is approved automatically if you have rights on the resource. Otherwise the resource owner approves it by hand.",
-    "NSGs and route tables (UDRs) on private endpoints: network policies are off by default on the subnet. Turn them on for NSGs, for route tables, or for both.",
+    "Network security groups (NSGs) and route tables (UDRs) on private endpoints: network policies are off by default on the subnet. Turn them on for NSGs, for route tables, or for both.",
     "Sending private endpoint traffic through a firewall: the endpoint adds its own /32 route. A UDR for 0.0.0.0/0 doesn't override it. Use a UDR prefix as specific as the VNet's address space (or more), and turn on network policies for route tables."
   ],
   "example": {
     "title": "Locking down a storage account in two steps",
     "body": [
-      "Step 1: the team turns on the Microsoft.Storage service endpoint on snet-app and adds a VNet rule. As expected, the old IP rule for the NAT IP stops working for those VMs.",
+      "Step 1: the team turns on the Microsoft.Storage service endpoint on snet-app and adds a VNet rule. As expected, the old IP rule for the network address translation (NAT) gateway's IP stops working for those VMs.",
       "Step 2: the office needs access too. They add a private endpoint for blob, a linked privatelink DNS zone and a DNS Private Resolver. Then they set public network access to Disabled."
     ]
   },
@@ -31,6 +31,18 @@
     {
       "myth": "Private endpoints need no DNS changes.",
       "reality": "No. Clients must resolve the name to the private IP."
+    },
+    {
+      "myth": "One private endpoint covers the whole storage account.",
+      "reality": "No. Each one connects to one sub-resource, such as blob or file. Add one for each sub-resource you use."
+    },
+    {
+      "myth": "Service endpoints work from on-premises over VPN or ExpressRoute.",
+      "reality": "No. They only work for traffic from the subnets where you turn them on. Use a private endpoint for on-premises."
+    },
+    {
+      "myth": "Adding a private endpoint closes public access by itself.",
+      "reality": "No. Public network access stays as it was. Set it to Disabled yourself."
     }
   ],
   "comparisons": [
@@ -80,7 +92,17 @@
   },
   "previous": {
     "engineer": [
-      "e5b77992b837"
+      "e5b77992b837",
+      "faf7c368db3e"
+    ],
+    "learningObjective": [
+      "ec4e92c6968d"
+    ],
+    "example": [
+      "08d2e9add9a6"
+    ],
+    "misconceptions": [
+      "34869a91a0a8"
     ]
   }
 }

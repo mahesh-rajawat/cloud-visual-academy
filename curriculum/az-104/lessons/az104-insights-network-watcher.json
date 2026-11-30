@@ -28,8 +28,8 @@
     "VM insights (in the portal: enhanced monitoring): turn it on for VMs or scale sets. It installs the Azure Monitor Agent and links a data collection rule (DCR). Guest performance data goes to a Log Analytics workspace (classic, logs-based) or, with the newer OpenTelemetry option, to an Azure Monitor workspace. You see CPU, memory, disk and network trends, and the busiest machines.",
     "VM insights Map: shows processes and which machines talk to which. It needs the Dependency agent. Map is deprecated: it stops working after 30 June 2028. Since 30 September 2025 you can't add new VMs to it from the portal.",
     "Storage insights: no setup, it uses storage platform metrics. Shows capacity, availability, transactions, end-to-end and server latency, and failures by type, across your accounts.",
-    "Network insights: a map and health view of network resources (gateways, load balancers, VNets), with links to each resource's insights and to Connection Monitor results.",
-    "Network Watcher tools: topology; IP flow verify; NSG diagnostics; next hop; effective security rules; connection troubleshoot; packet capture; VPN troubleshoot; VNet flow logs; Traffic analytics.",
+    "Network insights: a map and health view of network resources (gateways, load balancers, virtual networks or VNets), with links to each resource's insights and to Connection Monitor results.",
+    "Network Watcher tools: topology; IP flow verify; network security group (NSG) diagnostics; next hop; effective security rules; connection troubleshoot; packet capture; virtual private network (VPN) troubleshoot; VNet flow logs; Traffic analytics.",
     "NSG flow logs are retiring on 30 September 2027. You can no longer create new ones. Use VNet flow logs instead.",
     "Connection Monitor, sources: Azure VMs and scale sets need the Network Watcher agent extension. On-premises machines must be Azure Arc-enabled first, then use the Azure Monitor Agent. Destinations need no agent.",
     "Connection Monitor, destinations and tests: an IP, a domain name (FQDN) or an Azure resource, tested with TCP, HTTP or ICMP. Set thresholds for the % of failed checks and the round-trip time (RTT).",
@@ -112,7 +112,8 @@
   "example": {
     "title": "Watching the link to the office",
     "body": [
-      "Connection Monitor tests TCP 443 from three Azure VMs to an on-premises ERP server every 30 seconds. Thresholds: 5% failed checks and 100 ms round trip. When the VPN gets worse, the test turns to Fail and the ops action group is alerted. The topology view shows which hop is failing."
+      "Connection Monitor tests TCP 443 from three Azure VMs to an on-premises ERP server every 30 seconds. Thresholds: 5% failed checks and 100 ms round trip. When the VPN gets worse, the test turns to Fail and the ops action group is alerted. The topology view shows which hop is failing.",
+      "Tailwind Traders' upload app feels slow. Storage insights shows end-to-end latency of about 900 ms, but server latency of only 20 ms. So the time is lost on the network or in the client, not inside storage. The app VMs run in a different region from the storage account. The team moves them to the same region, and uploads get fast again."
     ]
   },
   "configuration": {

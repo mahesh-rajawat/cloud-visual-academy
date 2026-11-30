@@ -2,7 +2,7 @@
   "learningObjective": "Create users and groups, one at a time or in bulk. Pick the right group type and membership type. Write dynamic membership rules. Manage user and group properties.",
   "engineer": [
     "Where users come from: cloud-only users are created directly in Entra ID; synced users come from your on-premises Active Directory through Microsoft Entra Connect or Cloud Sync, so you change their details on-premises, not in the portal; guests are people from other organisations (userType is Guest).",
-    "Ways to create users: the portal (New user > Create new user); bulk create, by uploading the portal's CSV template; Microsoft Graph PowerShell (New-MgUser); Azure CLI (az ad user create).",
+    "Ways to create users: the portal (New user > Create new user); bulk create, by uploading the portal's CSV template; Microsoft Graph PowerShell (New-MgUser); the Azure command-line interface, or CLI (az ad user create).",
     "Deleting users: a deleted user goes to the recycle bin (soft delete). You can restore them for 30 days.",
     "Group types: Security groups give access (Azure roles, licences, Conditional Access, apps); Microsoft 365 groups are for teamwork (shared mailbox, calendar, files) but can also give access.",
     "Microsoft 365 groups and Teams: a Microsoft 365 group can be turned into a team in Microsoft Teams, and creating a team creates a Microsoft 365 group. A security group can't become a team. Both group types can use dynamic membership (device rules are for security groups only).",
@@ -10,7 +10,7 @@
     "Groups that hold admin roles: to give a group a Microsoft Entra role, create it with 'Microsoft Entra roles can be assigned to the group' set to Yes (isAssignableToRole). You can't switch this on later. These groups use Assigned membership only.",
     "Dynamic rules: a rule reads a user property and compares it, for example user.department -eq \"Sales\". Compare with -eq, -ne, -startsWith, -contains or -match. Join rules with -and, -or, -not. You can't add members by hand to a dynamic group. Updates are not instant; in big tenants they can take a while.",
     "Licences for dynamic groups: the tenant needs one Microsoft Entra ID P1 licence for each unique user who is a member of one or more dynamic groups. You don't have to assign the licences to those users; you need enough of them in the organization. Groups with device rules need no licence.",
-    "Who can do what: User Administrator manages users and groups; Groups Administrator manages groups only; a group owner can change members of an Assigned group; Azure RBAC roles such as Owner or Contributor give no rights in the directory.",
+    "Who can do what: User Administrator manages users and groups; Groups Administrator manages groups only; a group owner can change members of an Assigned group; Azure role-based access control (RBAC) roles such as Owner or Contributor give no rights in the directory.",
     "Properties to remember: usageLocation, which must be set before you give a licence directly; accountEnabled, set it to No to block sign-in; department, jobTitle and companyName, which dynamic rules often use; manager.",
     "PowerShell: the old AzureAD and MSOnline modules are retired. Use Microsoft Graph PowerShell."
   ],
@@ -87,7 +87,8 @@
   },
   "previous": {
     "engineer": [
-      "42097906d31e"
+      "42097906d31e",
+      "65cae901130a"
     ],
     "architectureDecisions": [
       "1764d7f58ed9"

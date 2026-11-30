@@ -1,12 +1,12 @@
 {
-  "learningObjective": "Turn on identity-based sign-in for Azure Files, give share permissions with RBAC, set NTFS (folder and file) permissions, and fix SMB access problems.",
+  "learningObjective": "Turn on identity-based sign-in for Azure Files, give share permissions with role-based access control (RBAC), set NTFS (folder and file) permissions, and fix Server Message Block (SMB) access problems.",
   "engineer": [
     "Identity sources (pick one per storage account): on-premises AD DS, where you join the storage account to AD with the AzFilesHybrid module and users must be synced to Entra ID; Microsoft Entra Domain Services; Microsoft Entra Kerberos, for synced (hybrid) users, where clients get Kerberos tickets from Entra ID, so they don't need to reach a domain controller.",
     "Two layers of permissions: first share-level (Azure RBAC), then folder and file level (NTFS). A user gets the stricter of the two.",
     "Share-level roles: Storage File Data SMB Share Reader, read only; Storage File Data SMB Share Contributor, read, write and delete; Storage File Data SMB Share Elevated Contributor, which can also change NTFS permissions. Or set a default share-level permission for every signed-in identity.",
     "NTFS permissions: normal Windows permissions (ACLs), set with icacls or File Explorer. Usually an admin mounts the share with the account key, or as a user with Elevated Contributor, to set them.",
     "Who you can give roles to: identities synced to Entra ID (for AD DS and Entra Kerberos). Cloud-only accounts can't use AD DS sign-in.",
-    "Network: the client needs outbound TCP port 445, and the storage firewall must allow it. Over the internet, SMB 3.x with encryption is required. If port 445 is blocked, use VPN, ExpressRoute or a private endpoint."
+    "Network: the client needs outbound TCP port 445, and the storage firewall must allow it. Over the internet, SMB 3.x with encryption is required. If port 445 is blocked, use a virtual private network (VPN), ExpressRoute or a private endpoint."
   ],
   "example": {
     "title": "Replacing an on-premises file server",
@@ -92,5 +92,13 @@
     "configuration.limits": "185bcb02139b",
     "configuration.permissions": "a30e7cabab3d",
     "configuration.prerequisites": "ba21b3254192"
+  },
+  "previous": {
+    "learningObjective": [
+      "2d86cd69de0b"
+    ],
+    "engineer": [
+      "b1086d47e69c"
+    ]
   }
 }

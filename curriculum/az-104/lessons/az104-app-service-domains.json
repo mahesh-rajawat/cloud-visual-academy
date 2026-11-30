@@ -7,7 +7,7 @@
     "AZ104-3.4.5"
   ],
   "estimatedMinutes": 40,
-  "learningObjective": "Point a custom domain at App Service with the right DNS records and verification, and protect it with the right certificate and TLS settings.",
+  "learningObjective": "Point a custom domain at App Service with the right Domain Name System (DNS) records and verification, and protect it with the right certificate and Transport Layer Security (TLS) settings.",
   "prerequisites": [
     {
       "text": "Azure DNS",
@@ -195,6 +195,18 @@
     {
       "myth": "Free managed certificates can be exported.",
       "reality": "No. They can't."
+    },
+    {
+      "myth": "The Shared tier can serve HTTPS on a custom domain with your own certificate.",
+      "reality": "No. Shared allows custom domains, but TLS certificate bindings need Basic or higher."
+    },
+    {
+      "myth": "To import a Key Vault certificate, give the app's own managed identity access to the vault.",
+      "reality": "No. App Service reads the certificate as the App Service resource provider (Microsoft.Azure.WebSites). Give that the Key Vault Certificate User role on the vault."
+    },
+    {
+      "myth": "You need IP-based SSL for HTTPS on a custom domain.",
+      "reality": "No. SNI SSL is the normal choice. Use IP-based SSL only when you need a dedicated IP address."
     }
   ],
   "architectureDecisions": [

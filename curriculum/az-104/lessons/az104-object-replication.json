@@ -27,8 +27,8 @@
   "engineer": [
     "What it needs first: blob versioning on both accounts; change feed on the source account; no hierarchical namespace (Data Lake accounts don't work).",
     "What it copies: block blobs only, in the Hot, Cool or Cold tier. If a blob is moved to Archive, in the source or the destination, replication of that blob fails.",
-    "The replication policy: it holds rules. Each rule says: from this source container, to this destination container, optionally only blobs starting with a prefix, and whether to copy existing blobs too or only new ones. With the API or CLI, create the policy on the destination first, then on the source. By default only new blobs are copied; you can choose to copy existing ones too.",
-    "Timing: copying happens in the background, with no guaranteed time (no SLA). Each blob on the source shows its replication status: Complete or Failed.",
+    "The replication policy: it holds rules. Each rule says: from this source container, to this destination container, optionally only blobs starting with a prefix, and whether to copy existing blobs too or only new ones. With the API or the Azure command-line interface (CLI), create the policy on the destination first, then on the source. By default only new blobs are copied; you can choose to copy existing ones too.",
+    "Timing: copying happens in the background. There is no guaranteed time: no service-level agreement (SLA). Each blob on the source shows its replication status: Complete or Failed.",
     "Destination is read-only: once the policy exists, writes to the destination container fail with 409 (Conflict). You can still change a destination blob's tier, for example to Archive, but that blob then stops replicating.",
     "Other tenants: copying to an account in another Entra tenant is blocked by default for accounts created from 15 December 2023 (AllowCrossTenantReplication = false). Use full resource IDs in policies.",
     "When to use it: faster reads for users in another region; processing data in another region, close to the compute; sending data to several accounts; saving money by copying to an account on a cheaper tier."
@@ -160,7 +160,7 @@
   ],
   "comparisons": [
     {
-      "service": "GRS / GZRS",
+      "service": "GRS / GZRS (geo-zone-redundant storage)",
       "difference": "GRS copies the whole account to the fixed paired region, and you can only read the copy with RA-. Object replication copies chosen containers to any account in any region, and the destination is a normal account you can read."
     },
     {
@@ -180,10 +180,22 @@
     {
       "myth": "Every blob type is copied, in every tier.",
       "reality": "No. Only block blobs in Hot, Cool or Cold. A blob moved to Archive stops replicating."
+    },
+    {
+      "myth": "A new replication rule copies all the blobs already in the container.",
+      "reality": "No. By default only new blobs are copied. You must choose to copy existing blobs too."
+    },
+    {
+      "myth": "Turning on versioning on the source is enough.",
+      "reality": "No. Versioning must be on in both accounts, and change feed must be on in the source account."
+    },
+    {
+      "myth": "Object replication works with Data Lake Storage Gen2 accounts.",
+      "reality": "No. Accounts with hierarchical namespace turned on are not supported."
     }
   ],
   "architectureDecisions": [
-    "Pick the right tool: object replication to put data near users or compute; GRS or GZRS to survive the loss of a region.",
+    "Pick the right tool: object replication to put data near users or compute; geo-redundant storage (GRS) or geo-zone-redundant storage (GZRS) to survive the loss of a region.",
     "Filter by prefix: copy only finished data, so you pay for less."
   ],
   "docs": [

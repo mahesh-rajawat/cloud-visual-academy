@@ -1,5 +1,5 @@
 {
-  "learningObjective": "Point a custom domain at App Service with the right DNS records and verification, and protect it with the right certificate and TLS settings.",
+  "learningObjective": "Point a custom domain at App Service with the right Domain Name System (DNS) records and verification, and protect it with the right certificate and Transport Layer Security (TLS) settings.",
   "engineer": [
     "DNS records you need: for a subdomain such as www, a CNAME to <app>.azurewebsites.net; for the root domain (apex) such as contoso.com, an A record to the app's inbound IP (a CNAME isn't allowed at the root; Azure DNS alias records also work); plus a TXT record named asuid.<subdomain> (just asuid for the root) holding the app's custom domain verification ID. Microsoft strongly recommends the TXT record because it proves you own the domain and blocks subdomain takeover.",
     "Tier needed: custom domains need Shared or higher. TLS certificates (bindings) need Basic or higher.",
@@ -27,6 +27,18 @@
     {
       "myth": "Free managed certificates can be exported.",
       "reality": "No. They can't."
+    },
+    {
+      "myth": "The Shared tier can serve HTTPS on a custom domain with your own certificate.",
+      "reality": "No. Shared allows custom domains, but TLS certificate bindings need Basic or higher."
+    },
+    {
+      "myth": "To import a Key Vault certificate, give the app's own managed identity access to the vault.",
+      "reality": "No. App Service reads the certificate as the App Service resource provider (Microsoft.Azure.WebSites). Give that the Key Vault Certificate User role on the vault."
+    },
+    {
+      "myth": "You need IP-based SSL for HTTPS on a custom domain.",
+      "reality": "No. SNI SSL is the normal choice. Use IP-based SSL only when you need a dedicated IP address."
     }
   ],
   "comparisons": [
@@ -93,6 +105,12 @@
     ],
     "configuration.permissions": [
       "f5e4c406a676"
+    ],
+    "learningObjective": [
+      "8266bc379023"
+    ],
+    "misconceptions": [
+      "814fac956a6d"
     ]
   }
 }

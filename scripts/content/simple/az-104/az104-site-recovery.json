@@ -2,7 +2,7 @@
   "learningObjective": "Set up Azure-to-Azure replication with Site Recovery, run test failovers, fail over to a second region, commit, re-protect and fail back.",
   "engineer": [
     "Where the vault goes: in any region except the source region. Most teams use the target region.",
-    "Turning on replication: from the VM (Disaster recovery) or from the vault. Choose the target region; the resource group; the VNet and subnet; availability options; a cache storage account in the source region; a replication policy. The Mobility service extension is installed on the VMs.",
+    "Turning on replication: from the VM (Disaster recovery) or from the vault. Choose the target region; the resource group; the virtual network (VNet) and subnet; availability options; a cache storage account in the source region; a replication policy. The Mobility service extension is installed on the VMs.",
     "Replication policy: how long recovery points are kept (default 1 day, up to 15 days with managed disks) and how often app-consistent snapshots are taken (off by default). Crash-consistent points are made every 5 minutes.",
     "Network mapping: says which target VNet each source VNet fails over to.",
     "Recovery plans: put VMs into ordered groups, with scripts or manual steps in between, for apps with several tiers.",
@@ -32,6 +32,18 @@
     {
       "myth": "Site Recovery replaces backups.",
       "reality": "No. It doesn't keep long-term history. Use both."
+    },
+    {
+      "myth": "Latest always gives the fastest failover.",
+      "reality": "No. Latest processes pending data first, so it's slower. Latest processed is the fastest."
+    },
+    {
+      "myth": "You can pick a different recovery point after you commit.",
+      "reality": "No. Commit deletes the other recovery points."
+    },
+    {
+      "myth": "Re-protect moves the VMs back to the first region.",
+      "reality": "No. Re-protect only starts copying back to the first region. Failing back is a separate step later."
     }
   ],
   "comparisons": [
@@ -81,11 +93,15 @@
   },
   "previous": {
     "engineer": [
-      "9d06dd095168"
+      "9d06dd095168",
+      "d3e4fd8dd2a0"
     ],
     "troubleshooting": [
       "6309c3ffe6fc",
       "1e5fcdb3d64e"
+    ],
+    "misconceptions": [
+      "637294afaa44"
     ]
   }
 }

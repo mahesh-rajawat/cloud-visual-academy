@@ -1,20 +1,21 @@
 {
   "learningObjective": "Find why two Azure resources can't connect, using effective routes, effective security rules and Network Watcher tools.",
   "engineer": [
-    "IP flow verify: tests one flow (direction, protocol, local and remote IP and port) against the NSGs on a VM's network card, from the subnet and the NIC. It answers Access allowed or Access denied, and names the rule. It tests TCP and UDP only.",
+    "IP flow verify: tests one flow (direction, protocol, local and remote IP and port) against the network security groups (NSGs) on a VM's network interface (NIC): the subnet's NSG and the NIC's NSG. It answers Access allowed or Access denied, and names the rule. It tests TCP and UDP only.",
     "NSG diagnostics: like IP flow verify, but it can also test ICMP. It also works for scale set network cards and Application Gateway v2.",
     "Next hop: for a destination, shows where a VM sends the traffic: the next hop type, its IP, and the route table that decided. If no route table decided, it says System Route.",
     "Effective security rules and effective routes (on the network card): what Azure really applies, with everything merged.",
     "Connection troubleshoot: a real TCP or ICMP test from a VM, a scale set, Bastion or Application Gateway v2 to a VM, a name (FQDN), a URI or an IP. It shows each hop, the delay, and what failed, including when the destination simply doesn't answer (for example a stopped service).",
     "Packet capture: records the traffic on a VM.",
-    "VNet flow logs: record IP flows for a whole VNet, for later analysis. They go to a Standard storage account in the same region. NSG flow logs retire on 30 September 2027, and you can't create new ones any more.",
+    "VNet flow logs: record IP flows for a whole virtual network (VNet), for later analysis. They go to a Standard storage account in the same region. NSG flow logs retire on 30 September 2027, and you can't create new ones any more.",
     "Agent needed: packet capture needs the Network Watcher agent extension on the VM. Connection troubleshoot no longer needs it (agentless).",
     "Check in this order: NSG outbound; route; NSG inbound; the OS firewall; the app."
   ],
   "example": {
     "title": "An app can't reach its database",
     "body": [
-      "IP flow verify says Allow. Next hop says VnetLocal, so routing is fine. Connection troubleshoot says the destination port isn't reachable. The cause: the SQL Server service had stopped after patching."
+      "IP flow verify says Allow. Next hop says VnetLocal, so routing is fine. Connection troubleshoot says the destination port isn't reachable. The cause: the SQL Server service had stopped after patching.",
+      "A VM can reach sql01 by IP address, but not by its name, sql01.corp.contoso.com. IP flow verify and next hop look fine. Connection troubleshoot to the name reports a Domain Name System (DNS) resolution failure. The cause: the VNet uses a custom DNS server that doesn't forward to Azure DNS (168.63.129.16), so the private zone is never asked. After adding a forwarder, the name resolves and the app connects."
     ]
   },
   "architectureDecisions": [
@@ -29,6 +30,18 @@
     {
       "myth": "You have to buy Network Watcher separately.",
       "reality": "No. It's turned on automatically. Some features (flow logs, Connection Monitor) cost money."
+    },
+    {
+      "myth": "IP flow verify can test ping (ICMP).",
+      "reality": "No. It tests TCP and UDP only. Use NSG diagnostics or connection troubleshoot for ICMP."
+    },
+    {
+      "myth": "If ping fails, an NSG must be blocking the VM.",
+      "reality": "No. Many OS firewalls block ping by default (Windows does). Test the real port with connection troubleshoot."
+    },
+    {
+      "myth": "Only the NSG on the network card counts.",
+      "reality": "No. An NSG on the subnet is checked too, and both must allow the traffic. Effective security rules shows them together."
     }
   ],
   "comparisons": [
@@ -68,13 +81,20 @@
   },
   "previous": {
     "engineer": [
-      "218cb37a3201"
+      "218cb37a3201",
+      "dc47b1968b0b"
     ],
     "architectureDecisions": [
       "a39fd2464cb2"
     ],
     "troubleshooting": [
       "462cf8c9f675"
+    ],
+    "example": [
+      "cf215ae81e8e"
+    ],
+    "misconceptions": [
+      "681b4df7a625"
     ]
   }
 }

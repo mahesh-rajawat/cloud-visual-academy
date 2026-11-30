@@ -20,7 +20,7 @@
   ],
   "engineer": [
     "Route table: a list of routes. Each route says: traffic to this address range, send it to this next hop. You attach the table to one or more subnets (same region and subscription). A subnet can have only one route table.",
-    "Next hop types: Virtual appliance, the IP of a firewall or NVA (for example Azure Firewall); Virtual network gateway, the VPN or ExpressRoute gateway; Virtual network, stay inside the VNet; Internet; None, which drops the traffic.",
+    "Next hop types: Virtual appliance, the IP of a firewall or network virtual appliance (NVA) (for example Azure Firewall); Virtual network gateway, the virtual private network (VPN) or ExpressRoute gateway; Virtual network, stay inside the VNet; Internet; None, which drops the traffic.",
     "How Azure picks a route, rule 1: the longest (most specific) prefix wins. A /24 beats a /16, which beats 0.0.0.0/0.",
     "How Azure picks a route, rule 2: if prefixes are the same length, your own routes (UDRs) win, then BGP routes, then Azure's system routes.",
     "The exception: system routes for traffic inside the virtual network, to peered networks and to service endpoints are preferred, even over more specific BGP routes. Service-endpoint routes can't be overridden by a route table, so a 0.0.0.0/0 route to a firewall doesn't catch traffic to a service that has a service endpoint on the subnet.",
@@ -93,7 +93,8 @@
   "example": {
     "title": "Sending all internet traffic through Azure Firewall",
     "body": [
-      "Route table rt-spokes has one route: 0.0.0.0/0 → Virtual appliance 10.0.1.4 (Azure Firewall's private IP). It's attached to every spoke subnet. Now all internet traffic is checked and logged by the firewall before it leaves."
+      "Route table rt-spokes has one route: 0.0.0.0/0 → Virtual appliance 10.0.1.4 (Azure Firewall's private IP). It's attached to every spoke subnet. Now all internet traffic is checked and logged by the firewall before it leaves. The firewall uses network address translation (NAT) to send it out from its own public IP.",
+      "Tailwind's test subnet must never reach the finance network 192.168.50.0/24, which it learns from the office over the VPN (BGP). The team adds route 192.168.50.0/24 → None to rt-test. Same prefix length, so the UDR beats the BGP route, and the packets are dropped. All other traffic still flows as before."
     ]
   },
   "configuration": {

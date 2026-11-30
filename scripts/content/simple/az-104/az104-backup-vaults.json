@@ -2,7 +2,7 @@
   "learningObjective": "Create and set up Recovery Services vaults and Backup vaults, and pick the right vault for each kind of data.",
   "engineer": [
     "Where to create the vault: in the same region as what it protects. (Site Recovery is different: any region except the source region, usually the target region.)",
-    "Vault storage redundancy: GRS (default), LRS or ZRS. You can only change it before you configure the first backup.",
+    "Vault storage redundancy: geo-redundant storage (GRS), the default; locally redundant storage (LRS); or zone-redundant storage (ZRS). You can only change it before you configure the first backup.",
     "Cross Region Restore (CRR): lets you restore in the paired region whenever you choose. It needs GRS, and you must turn it on. Once it's on, you can't turn it off. Items can take up to 48 hours to appear in the second region. It costs extra.",
     "Soft delete: deleted backup data is kept 14 days by default. You can set 14 to 180 days (days after 14 cost money). In Azure public regions soft delete is always on and can't be turned off. A deleted vault is soft-deleted too.",
     "Immutable vault: nobody can delete recovery points early or shorten retention. 'Enabled' can be undone. 'Enabled and locked' can never be undone. It doesn't cover operational backups (snapshots) of blobs, files and disks.",
@@ -15,7 +15,8 @@
   "example": {
     "title": "One region, two vaults",
     "body": [
-      "Contoso protects its VMs and file shares with rsv-prod-eus (GRS with Cross Region Restore, immutability enabled and locked). It protects its managed disks and blob containers with bv-prod-eus. Soft delete is on in both vaults. Deleting backup data needs approval through Resource Guard."
+      "Contoso protects its VMs and file shares with rsv-prod-eus (GRS with Cross Region Restore, immutability enabled and locked). It protects its managed disks and blob containers with bv-prod-eus. Soft delete is on in both vaults. Deleting backup data needs approval through Resource Guard.",
+      "Fabrikam's test VMs don't need a copy in another region. Before protecting anything, the admin sets the new vault rsv-test-weu to LRS, which costs less than GRS. A month later they want ZRS, but the vault already protects items, so the setting is locked. They create a new ZRS vault and protect new test VMs there."
     ]
   },
   "architectureDecisions": [
@@ -31,6 +32,18 @@
     {
       "myth": "You can turn off soft delete to delete backups at once.",
       "reality": "No. In Azure public regions soft delete is always on. Deleted backup data stays for 14 to 180 days."
+    },
+    {
+      "myth": "You can turn on Cross Region Restore in an LRS vault.",
+      "reality": "No. Cross Region Restore needs a GRS vault."
+    },
+    {
+      "myth": "An immutable vault set to 'Enabled' can never be changed.",
+      "reality": "No. Only 'Enabled and locked' is permanent. 'Enabled' can still be turned off."
+    },
+    {
+      "myth": "A Recovery Services vault backs up managed disks with snapshots.",
+      "reality": "No. Azure Disk Backup (snapshots) uses a Backup vault. A Recovery Services vault backs up whole VMs."
     }
   ],
   "comparisons": [
@@ -80,13 +93,16 @@
   },
   "previous": {
     "engineer": [
-      "a1baf156de44"
+      "a1baf156de44",
+      "7c3294dffbf0"
     ],
     "example": [
-      "c2164a055c2f"
+      "c2164a055c2f",
+      "e468ff1c9504"
     ],
     "misconceptions": [
-      "ef0e6f2ac13d"
+      "ef0e6f2ac13d",
+      "9fa2ab29d5bf"
     ]
   }
 }

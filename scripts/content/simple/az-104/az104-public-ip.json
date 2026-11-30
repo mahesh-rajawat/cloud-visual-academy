@@ -6,14 +6,15 @@
     "Zone options: zone-redundant, which survives a zone failure; zonal, pinned to one zone. Standard IPs created with no zone are now zone-redundant in regions that have zones. You can't change the zone setting after creation.",
     "Tier: Regional, the normal one; Global, used with the cross-region load balancer (Standard v1 only for now).",
     "Routing preference: Microsoft network, the default, where traffic stays on Microsoft's network as long as possible; Internet, cheaper, where traffic uses internet providers' networks. Standard v2 doesn't support Internet routing preference.",
-    "Public IP prefix: reserves a block of static addresses next to each other, so partners can allow-list one range. IPv4 sizes go from /28 (16 addresses) to /31 (2 addresses). A NAT gateway can use at most 16 IPs, so a /28 is the biggest prefix it can take.",
+    "Public IP prefix: reserves a block of static addresses next to each other, so partners can allow-list one range. IPv4 sizes go from /28 (16 addresses) to /31 (2 addresses). A network address translation (NAT) gateway can use at most 16 IPs, so a /28 is the biggest prefix it can take.",
     "Cost: you pay for every public IP per hour, attached or not.",
     "Attaching: attach or detach a public IP on a network card's (NIC's) IP configuration. A VM can have one public IP per IP configuration. If the VM only needs to reach the internet (outbound), use a NAT gateway instead."
   ],
   "example": {
     "title": "Giving a partner fixed addresses",
     "body": [
-      "A partner must allow-list Contoso's outgoing addresses. Contoso creates a /30 public IP prefix and gives its addresses to a NAT gateway. Now all outgoing traffic uses four known IPs."
+      "A partner must allow-list Contoso's outgoing addresses. Contoso creates a /30 public IP prefix and gives its addresses to a NAT gateway. Now all outgoing traffic uses four known IPs.",
+      "Northwind creates a Standard public IP for its web VM in a region with zones, and leaves it zone-redundant. When zone 2 has an outage, the address keeps working. The IP is static, so it stays the same even when the VM is stopped (deallocated). Later the team wants a zonal IP in zone 1. The zone setting can't change, so they create a new IP and switch to it."
     ]
   },
   "architectureDecisions": [
@@ -29,6 +30,18 @@
     {
       "myth": "A Standard public IP is open to the internet.",
       "reality": "No. Incoming traffic is blocked until an NSG allows it."
+    },
+    {
+      "myth": "Every VM that talks to the office over the virtual private network (VPN) needs a public IP.",
+      "reality": "No. Traffic over the VPN uses private IPs. Only the VPN gateway has a public IP."
+    },
+    {
+      "myth": "You can change a public IP from zonal to zone-redundant later.",
+      "reality": "No. The zone setting is fixed when you create the IP. Create a new IP and move to it."
+    },
+    {
+      "myth": "A VM can have only one public IP.",
+      "reality": "No. It can have one per IP configuration, and a network card can have several IP configurations."
     }
   ],
   "comparisons": [
@@ -78,7 +91,14 @@
   },
   "previous": {
     "engineer": [
-      "f922dba4864e"
+      "f922dba4864e",
+      "725900349816"
+    ],
+    "example": [
+      "d63ff8865522"
+    ],
+    "misconceptions": [
+      "feea24299873"
     ]
   }
 }

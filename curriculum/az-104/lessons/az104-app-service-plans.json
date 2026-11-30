@@ -26,7 +26,7 @@
     "Several apps can share one plan, and they then share its instances."
   ],
   "engineer": [
-    "Tiers, smallest to biggest: Free, shared servers, no custom domains; Shared, shared servers, custom domains but no TLS certificates; Basic, your own servers, custom domains and TLS, up to 3 instances (scale by hand only); Standard, autoscale up to 10 instances, 5 deployment slots, backups; Premium v3 and Premium v4, up to 30 instances, 20 slots, faster hardware, zone redundancy; Isolated v2 (App Service Environment), up to 100 instances, in your own network.",
+    "Tiers, smallest to biggest: Free, shared servers, no custom domains; Shared, shared servers, custom domains but no Transport Layer Security (TLS) certificates; Basic, your own servers, custom domains and TLS, up to 3 instances (scale by hand only); Standard, autoscale up to 10 instances, 5 deployment slots, backups; Premium v3 and Premium v4, up to 30 instances, 20 slots, faster hardware, zone redundancy; Isolated v2 (App Service Environment), up to 100 instances, in your own network.",
     "A plan is a set of servers: it's in one region and one OS (Windows or Linux). Every app on the plan runs on every instance. One busy app slows down the others, so give heavy apps their own plan.",
     "Scale up vs scale out: scale up means a bigger tier. Scale out means more instances.",
     "Ways to scale out: by hand (set the instance count); rule-based autoscale, Standard and above, using the same Azure Monitor autoscale as scale sets (VMSS), with metrics such as CPU, memory or HTTP queue length, and schedules; automatic scaling, Premium only, where Azure decides for you.",
@@ -99,7 +99,8 @@
   "example": {
     "title": "Putting small sites together",
     "body": [
-      "Five quiet marketing sites share one Standard S1 plan, which is cheaper than five plans. The busy checkout API gets its own Premium v3 plan, with autoscale from 3 to 20 instances and zone redundancy."
+      "Five quiet marketing sites share one Standard S1 plan, which is cheaper than five plans. The busy checkout API gets its own Premium v3 plan, with autoscale from 3 to 20 instances and zone redundancy.",
+      "Fabrikam runs an HR app on a Basic B2 plan with 2 instances. For a busy sign-up week, they want a staging slot and autoscale. Basic has neither. So they scale up to Standard S1, add a staging slot, and add a rule: go up to 6 instances when CPU is above 70%. Result: they test in staging, swap with no downtime, and the app grows with the traffic."
     ]
   },
   "configuration": {
@@ -202,6 +203,18 @@
     {
       "myth": "Scaling up adds instances.",
       "reality": "No. Scaling up changes the tier. Scaling out adds instances."
+    },
+    {
+      "myth": "If you stop or delete all the apps, the plan stops costing money.",
+      "reality": "No. You pay for the plan's instances, with or without apps. Delete or scale down the plan to stop paying."
+    },
+    {
+      "myth": "Windows and Linux apps can share one plan.",
+      "reality": "No. A plan has one OS. Linux apps need a Linux plan."
+    },
+    {
+      "myth": "You can move an app to a plan in any region.",
+      "reality": "No. The new plan must be in the same resource group and region."
     }
   ],
   "architectureDecisions": [

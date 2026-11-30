@@ -110,7 +110,8 @@
   "example": {
     "title": "A weekly compliance check",
     "body": [
-      "An Azure Policy adds diagnostic settings to every vault, sending data to law-backup. The weekly Backup report shows 98.7% of jobs succeeded. The two failures were sent straight away to the backup team's action group by an alert processing rule."
+      "An Azure Policy adds diagnostic settings to every vault, sending data to law-backup. The weekly Backup report shows 98.7% of jobs succeeded. The two failures were sent straight away to the backup team's action group by an alert processing rule.",
+      "At 02:10 the nightly backup of vm-erp01 fails. Azure Monitor raises a built-in job failure alert (Sev1). An alert processing rule sends it to the on-call action group, which sends a text message to the engineer. The Backup jobs page shows the error and a suggested fix: the VM agent isn't responding. She restarts the agent and runs Backup now. The next day's report shows the job as a success."
     ]
   },
   "configuration": {
@@ -194,6 +195,18 @@
     {
       "myth": "Built-in alerts send emails automatically.",
       "reality": "No. Send them to an action group with an alert processing rule."
+    },
+    {
+      "myth": "Backup reports show today's jobs.",
+      "reality": "No. Reports show only full days (UTC). Use the Backup jobs page in the vault for live status."
+    },
+    {
+      "myth": "You can turn off security alerts, such as backup data deleted.",
+      "reality": "No. Security alerts (Sev0) can't be turned off. Only job failure alerts (Sev1) can."
+    },
+    {
+      "myth": "The Log Analytics workspace must be in the same region as the vault.",
+      "reality": "No. It can be in any region or subscription."
     }
   ],
   "architectureDecisions": [

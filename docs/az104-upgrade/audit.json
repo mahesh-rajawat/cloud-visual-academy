@@ -1,6 +1,6 @@
 {
   "summary": {
-    "date": "2026-11-30",
+    "date": "2026-12-01",
     "outline": "April 17, 2026",
     "objectives": 82,
     "lessons": 47,
@@ -224,14 +224,11 @@
         "AZ104-3.4.5"
       ],
       "language": {
-        "sentences": 58,
-        "avgWords": 12.0,
-        "longSentencePct": 5,
+        "sentences": 69,
+        "avgWords": 11.5,
+        "longSentencePct": 6,
         "absolutes": 4,
-        "unexplainedAbbreviations": [
-          "DNS",
-          "TLS"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -240,15 +237,13 @@
         "D working flow": true,
         "E two examples": true,
         "F comparison": true,
-        "G traps": false,
+        "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "G traps"
-      ],
+      "missingSections": [],
       "questions": 16,
       "objectivesUnder6Questions": [],
       "docs": 4,
@@ -256,8 +251,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 7,
-          "evidence": "avg 12.0 words/sentence, 5% over 25 words, unexplained: DNS, TLS"
+          "score": 8,
+          "evidence": "avg 11.5 words/sentence, 6% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -324,17 +319,10 @@
       ],
       "language": {
         "sentences": 85,
-        "avgWords": 11.8,
-        "longSentencePct": 5,
+        "avgWords": 12.0,
+        "longSentencePct": 6,
         "absolutes": 13,
-        "unexplainedAbbreviations": [
-          "DNS",
-          "NAT",
-          "NSG",
-          "SAS",
-          "TLS",
-          "VNet"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -357,8 +345,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 5,
-          "evidence": "avg 11.8 words/sentence, 5% over 25 words, unexplained: DNS, NAT, NSG, SAS, TLS, VNet"
+          "score": 8,
+          "evidence": "avg 12.0 words/sentence, 6% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -424,31 +412,26 @@
         "AZ104-3.4.3"
       ],
       "language": {
-        "sentences": 63,
-        "avgWords": 11.3,
-        "longSentencePct": 5,
-        "absolutes": 7,
-        "unexplainedAbbreviations": [
-          "TLS"
-        ]
+        "sentences": 79,
+        "avgWords": 10.9,
+        "longSentencePct": 4,
+        "absolutes": 8,
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
         "B prerequisites": true,
         "C concept": true,
         "D working flow": true,
-        "E two examples": false,
+        "E two examples": true,
         "F comparison": true,
-        "G traps": false,
+        "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "E two examples",
-        "G traps"
-      ],
+      "missingSections": [],
       "questions": 24,
       "objectivesUnder6Questions": [],
       "docs": 6,
@@ -456,16 +439,16 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 8,
-          "evidence": "avg 11.3 words/sentence, 5% over 25 words, unexplained: TLS"
+          "score": 9,
+          "evidence": "avg 10.9 words/sentence, 4% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
           "evidence": "2 prerequisites listed"
         },
         "realWorldExamples": {
-          "score": 6,
-          "evidence": "1 example paragraphs, real-Azure lab"
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
         },
         "technicalDepth": {
           "score": 6,
@@ -526,13 +509,10 @@
       ],
       "language": {
         "sentences": 97,
-        "avgWords": 12.2,
+        "avgWords": 12.3,
         "longSentencePct": 9,
         "absolutes": 5,
-        "unexplainedAbbreviations": [
-          "RBAC",
-          "VNet"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -555,8 +535,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 4,
-          "evidence": "avg 12.2 words/sentence, 9% over 25 words, unexplained: RBAC, VNet"
+          "score": 6,
+          "evidence": "avg 12.3 words/sentence, 9% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -620,13 +600,11 @@
         "AZ104-2.2.5"
       ],
       "language": {
-        "sentences": 60,
-        "avgWords": 11.6,
-        "longSentencePct": 5,
+        "sentences": 72,
+        "avgWords": 10.8,
+        "longSentencePct": 4,
         "absolutes": 2,
-        "unexplainedAbbreviations": [
-          "SAS"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -635,15 +613,13 @@
         "D working flow": true,
         "E two examples": true,
         "F comparison": true,
-        "G traps": false,
+        "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "G traps"
-      ],
+      "missingSections": [],
       "questions": 9,
       "objectivesUnder6Questions": [],
       "docs": 4,
@@ -651,8 +627,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 8,
-          "evidence": "avg 11.6 words/sentence, 5% over 25 words, unexplained: SAS"
+          "score": 9,
+          "evidence": "avg 10.8 words/sentence, 4% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -716,31 +692,26 @@
         "AZ104-4.3.1"
       ],
       "language": {
-        "sentences": 64,
-        "avgWords": 12.2,
-        "longSentencePct": 6,
-        "absolutes": 4,
-        "unexplainedAbbreviations": [
-          "DNS"
-        ]
+        "sentences": 80,
+        "avgWords": 11.6,
+        "longSentencePct": 5,
+        "absolutes": 5,
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
         "B prerequisites": true,
         "C concept": true,
         "D working flow": true,
-        "E two examples": false,
+        "E two examples": true,
         "F comparison": true,
-        "G traps": false,
+        "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "E two examples",
-        "G traps"
-      ],
+      "missingSections": [],
       "questions": 14,
       "objectivesUnder6Questions": [],
       "docs": 5,
@@ -750,16 +721,16 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 6,
-          "evidence": "avg 12.2 words/sentence, 6% over 25 words, unexplained: DNS"
+          "score": 9,
+          "evidence": "avg 11.6 words/sentence, 5% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 6,
           "evidence": "1 prerequisites listed"
         },
         "realWorldExamples": {
-          "score": 6,
-          "evidence": "1 example paragraphs, real-Azure lab"
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
         },
         "technicalDepth": {
           "score": 8,
@@ -816,22 +787,18 @@
         "AZ104-5.2.4"
       ],
       "language": {
-        "sentences": 70,
-        "avgWords": 12.5,
-        "longSentencePct": 6,
-        "absolutes": 7,
-        "unexplainedAbbreviations": [
-          "CLI",
-          "GRS",
-          "RPO"
-        ]
+        "sentences": 75,
+        "avgWords": 12.7,
+        "longSentencePct": 5,
+        "absolutes": 8,
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
         "B prerequisites": true,
         "C concept": true,
         "D working flow": true,
-        "E two examples": false,
+        "E two examples": true,
         "F comparison": true,
         "G traps": true,
         "H configuration": true,
@@ -839,9 +806,7 @@
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "E two examples"
-      ],
+      "missingSections": [],
       "questions": 19,
       "objectivesUnder6Questions": [],
       "docs": 4,
@@ -851,16 +816,16 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 4,
-          "evidence": "avg 12.5 words/sentence, 6% over 25 words, unexplained: CLI, GRS, RPO"
+          "score": 8,
+          "evidence": "avg 12.7 words/sentence, 5% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 6,
           "evidence": "1 prerequisites listed"
         },
         "realWorldExamples": {
-          "score": 6,
-          "evidence": "1 example paragraphs, real-Azure lab"
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
         },
         "technicalDepth": {
           "score": 8,
@@ -916,9 +881,9 @@
         "AZ104-5.2.7"
       ],
       "language": {
-        "sentences": 59,
-        "avgWords": 10.6,
-        "longSentencePct": 2,
+        "sentences": 76,
+        "avgWords": 10.0,
+        "longSentencePct": 1,
         "absolutes": 7,
         "unexplainedAbbreviations": []
       },
@@ -927,18 +892,15 @@
         "B prerequisites": true,
         "C concept": true,
         "D working flow": true,
-        "E two examples": false,
+        "E two examples": true,
         "F comparison": true,
-        "G traps": false,
+        "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "E two examples",
-        "G traps"
-      ],
+      "missingSections": [],
       "questions": 9,
       "objectivesUnder6Questions": [],
       "docs": 3,
@@ -947,15 +909,15 @@
       "ratings": {
         "languageSimplicity": {
           "score": 10,
-          "evidence": "avg 10.6 words/sentence, 2% over 25 words, unexplained: none"
+          "evidence": "avg 10.0 words/sentence, 1% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
           "evidence": "2 prerequisites listed"
         },
         "realWorldExamples": {
-          "score": 6,
-          "evidence": "1 example paragraphs, real-Azure lab"
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
         },
         "technicalDepth": {
           "score": 7,
@@ -1012,33 +974,26 @@
         "AZ104-5.2.2"
       ],
       "language": {
-        "sentences": 67,
-        "avgWords": 11.6,
-        "longSentencePct": 6,
-        "absolutes": 4,
-        "unexplainedAbbreviations": [
-          "GRS",
-          "LRS",
-          "ZRS"
-        ]
+        "sentences": 82,
+        "avgWords": 11.1,
+        "longSentencePct": 5,
+        "absolutes": 5,
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
         "B prerequisites": true,
         "C concept": true,
         "D working flow": true,
-        "E two examples": false,
+        "E two examples": true,
         "F comparison": true,
-        "G traps": false,
+        "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "E two examples",
-        "G traps"
-      ],
+      "missingSections": [],
       "questions": 18,
       "objectivesUnder6Questions": [],
       "docs": 4,
@@ -1048,16 +1003,16 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 5,
-          "evidence": "avg 11.6 words/sentence, 6% over 25 words, unexplained: GRS, LRS, ZRS"
+          "score": 9,
+          "evidence": "avg 11.1 words/sentence, 5% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 6,
           "evidence": "1 prerequisites listed"
         },
         "realWorldExamples": {
-          "score": 6,
-          "evidence": "1 example paragraphs, real-Azure lab"
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
         },
         "technicalDepth": {
           "score": 8,
@@ -1113,34 +1068,26 @@
         "AZ104-4.2.3"
       ],
       "language": {
-        "sentences": 56,
-        "avgWords": 11.1,
-        "longSentencePct": 5,
-        "absolutes": 1,
-        "unexplainedAbbreviations": [
-          "NSG",
-          "TLS",
-          "VNet"
-        ]
+        "sentences": 75,
+        "avgWords": 10.9,
+        "longSentencePct": 4,
+        "absolutes": 4,
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
         "B prerequisites": true,
-        "C concept": false,
+        "C concept": true,
         "D working flow": true,
-        "E two examples": false,
+        "E two examples": true,
         "F comparison": true,
-        "G traps": false,
+        "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "C concept",
-        "E two examples",
-        "G traps"
-      ],
+      "missingSections": [],
       "questions": 12,
       "objectivesUnder6Questions": [],
       "docs": 3,
@@ -1148,16 +1095,16 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 6,
-          "evidence": "avg 11.1 words/sentence, 5% over 25 words, unexplained: NSG, TLS, VNet"
+          "score": 9,
+          "evidence": "avg 10.9 words/sentence, 4% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 6,
           "evidence": "1 prerequisites listed"
         },
         "realWorldExamples": {
-          "score": 6,
-          "evidence": "1 example paragraphs, real-Azure lab"
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
         },
         "technicalDepth": {
           "score": 7,
@@ -1213,10 +1160,10 @@
         "AZ104-3.3.4"
       ],
       "language": {
-        "sentences": 66,
-        "avgWords": 9.8,
-        "longSentencePct": 5,
-        "absolutes": 3,
+        "sentences": 77,
+        "avgWords": 9.4,
+        "longSentencePct": 4,
+        "absolutes": 5,
         "unexplainedAbbreviations": []
       },
       "sections": {
@@ -1226,15 +1173,13 @@
         "D working flow": true,
         "E two examples": true,
         "F comparison": true,
-        "G traps": false,
+        "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "G traps"
-      ],
+      "missingSections": [],
       "questions": 8,
       "objectivesUnder6Questions": [],
       "docs": 4,
@@ -1243,7 +1188,7 @@
       "ratings": {
         "languageSimplicity": {
           "score": 9,
-          "evidence": "avg 9.8 words/sentence, 5% over 25 words, unexplained: none"
+          "evidence": "avg 9.4 words/sentence, 4% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -1308,17 +1253,11 @@
         "AZ104-2.3.2"
       ],
       "language": {
-        "sentences": 63,
-        "avgWords": 14.0,
-        "longSentencePct": 6,
+        "sentences": 77,
+        "avgWords": 13.3,
+        "longSentencePct": 5,
         "absolutes": 0,
-        "unexplainedAbbreviations": [
-          "LRS",
-          "SAS",
-          "SMB",
-          "VPN",
-          "ZRS"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -1326,17 +1265,14 @@
         "C concept": true,
         "D working flow": true,
         "E two examples": true,
-        "F comparison": false,
-        "G traps": false,
+        "F comparison": true,
+        "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "F comparison",
-        "G traps"
-      ],
+      "missingSections": [],
       "questions": 17,
       "objectivesUnder6Questions": [],
       "docs": 5,
@@ -1344,8 +1280,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 3,
-          "evidence": "avg 14.0 words/sentence, 6% over 25 words, unexplained: LRS, SAS, SMB, VPN, ZRS"
+          "score": 8,
+          "evidence": "avg 13.3 words/sentence, 5% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -1368,8 +1304,8 @@
           "evidence": "3 limits listed"
         },
         "comparisons": {
-          "score": 4,
-          "evidence": "1 comparisons"
+          "score": 6,
+          "evidence": "2 comparisons"
         },
         "troubleshooting": {
           "score": 8,
@@ -1412,14 +1348,10 @@
       ],
       "language": {
         "sentences": 92,
-        "avgWords": 11.8,
+        "avgWords": 11.9,
         "longSentencePct": 7,
         "absolutes": 14,
-        "unexplainedAbbreviations": [
-          "DNS",
-          "RBAC",
-          "VNet"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -1442,8 +1374,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 5,
-          "evidence": "avg 11.8 words/sentence, 7% over 25 words, unexplained: DNS, RBAC, VNet"
+          "score": 8,
+          "evidence": "avg 11.9 words/sentence, 7% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -1605,9 +1537,7 @@
         "avgWords": 10.2,
         "longSentencePct": 0,
         "absolutes": 6,
-        "unexplainedAbbreviations": [
-          "GRS"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -1632,8 +1562,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 9,
-          "evidence": "avg 10.2 words/sentence, 0% over 25 words, unexplained: GRS"
+          "score": 10,
+          "evidence": "avg 10.2 words/sentence, 0% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -1795,10 +1725,7 @@
         "avgWords": 13.1,
         "longSentencePct": 10,
         "absolutes": 5,
-        "unexplainedAbbreviations": [
-          "CLI",
-          "RBAC"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -1821,8 +1748,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 4,
-          "evidence": "avg 13.1 words/sentence, 10% over 25 words, unexplained: CLI, RBAC"
+          "score": 6,
+          "evidence": "avg 13.1 words/sentence, 10% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -1887,14 +1814,10 @@
       ],
       "language": {
         "sentences": 68,
-        "avgWords": 11.7,
-        "longSentencePct": 3,
+        "avgWords": 11.8,
+        "longSentencePct": 4,
         "absolutes": 3,
-        "unexplainedAbbreviations": [
-          "RBAC",
-          "SMB",
-          "VPN"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -1917,8 +1840,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 6,
-          "evidence": "avg 11.7 words/sentence, 3% over 25 words, unexplained: RBAC, SMB, VPN"
+          "score": 9,
+          "evidence": "avg 11.8 words/sentence, 4% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -1983,22 +1906,18 @@
         "AZ104-5.1.6"
       ],
       "language": {
-        "sentences": 70,
-        "avgWords": 11.2,
-        "longSentencePct": 1,
+        "sentences": 75,
+        "avgWords": 11.4,
+        "longSentencePct": 4,
         "absolutes": 4,
-        "unexplainedAbbreviations": [
-          "NSG",
-          "VNet",
-          "VPN"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
         "B prerequisites": true,
         "C concept": true,
         "D working flow": true,
-        "E two examples": false,
+        "E two examples": true,
         "F comparison": true,
         "G traps": true,
         "H configuration": true,
@@ -2006,9 +1925,7 @@
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "E two examples"
-      ],
+      "missingSections": [],
       "questions": 22,
       "objectivesUnder6Questions": [],
       "docs": 5,
@@ -2016,16 +1933,16 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 7,
-          "evidence": "avg 11.2 words/sentence, 1% over 25 words, unexplained: NSG, VNet, VPN"
+          "score": 9,
+          "evidence": "avg 11.4 words/sentence, 4% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
           "evidence": "2 prerequisites listed"
         },
         "realWorldExamples": {
-          "score": 6,
-          "evidence": "1 example paragraphs, real-Azure lab"
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
         },
         "technicalDepth": {
           "score": 7,
@@ -2081,10 +1998,10 @@
         "AZ104-5.1.3"
       ],
       "language": {
-        "sentences": 53,
-        "avgWords": 12.0,
-        "longSentencePct": 4,
-        "absolutes": 2,
+        "sentences": 56,
+        "avgWords": 12.2,
+        "longSentencePct": 5,
+        "absolutes": 3,
         "unexplainedAbbreviations": []
       },
       "sections": {
@@ -2092,7 +2009,7 @@
         "B prerequisites": true,
         "C concept": true,
         "D working flow": true,
-        "E two examples": false,
+        "E two examples": true,
         "F comparison": true,
         "G traps": true,
         "H configuration": true,
@@ -2100,9 +2017,7 @@
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "E two examples"
-      ],
+      "missingSections": [],
       "questions": 10,
       "objectivesUnder6Questions": [],
       "docs": 3,
@@ -2110,16 +2025,16 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 9,
-          "evidence": "avg 12.0 words/sentence, 4% over 25 words, unexplained: none"
+          "score": 8,
+          "evidence": "avg 12.2 words/sentence, 5% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 6,
           "evidence": "1 prerequisites listed"
         },
         "realWorldExamples": {
-          "score": 6,
-          "evidence": "1 example paragraphs, real-Azure lab"
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
         },
         "technicalDepth": {
           "score": 5,
@@ -2176,17 +2091,11 @@
         "AZ104-4.3.3"
       ],
       "language": {
-        "sentences": 74,
-        "avgWords": 12.6,
+        "sentences": 87,
+        "avgWords": 12.0,
         "longSentencePct": 5,
-        "absolutes": 8,
-        "unexplainedAbbreviations": [
-          "DNS",
-          "NAT",
-          "NSG",
-          "TLS",
-          "VNet"
-        ]
+        "absolutes": 9,
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -2195,15 +2104,13 @@
         "D working flow": true,
         "E two examples": true,
         "F comparison": true,
-        "G traps": false,
+        "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "G traps"
-      ],
+      "missingSections": [],
       "questions": 22,
       "objectivesUnder6Questions": [],
       "docs": 4,
@@ -2211,8 +2118,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 4,
-          "evidence": "avg 12.6 words/sentence, 5% over 25 words, unexplained: DNS, NAT, NSG, TLS, VNet"
+          "score": 9,
+          "evidence": "avg 12.0 words/sentence, 5% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -2277,12 +2184,10 @@
       ],
       "language": {
         "sentences": 71,
-        "avgWords": 10.9,
+        "avgWords": 11.0,
         "longSentencePct": 3,
         "absolutes": 5,
-        "unexplainedAbbreviations": [
-          "RBAC"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -2305,8 +2210,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 8,
-          "evidence": "avg 10.9 words/sentence, 3% over 25 words, unexplained: RBAC"
+          "score": 9,
+          "evidence": "avg 11.0 words/sentence, 3% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 10,
@@ -2371,14 +2276,11 @@
         "AZ104-5.1.2"
       ],
       "language": {
-        "sentences": 66,
-        "avgWords": 11.6,
-        "longSentencePct": 8,
+        "sentences": 78,
+        "avgWords": 11.0,
+        "longSentencePct": 6,
         "absolutes": 9,
-        "unexplainedAbbreviations": [
-          "KQL",
-          "NSG"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -2387,15 +2289,13 @@
         "D working flow": true,
         "E two examples": true,
         "F comparison": true,
-        "G traps": false,
+        "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "G traps"
-      ],
+      "missingSections": [],
       "questions": 20,
       "objectivesUnder6Questions": [],
       "docs": 4,
@@ -2405,8 +2305,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 6,
-          "evidence": "avg 11.6 words/sentence, 8% over 25 words, unexplained: KQL, NSG"
+          "score": 8,
+          "evidence": "avg 11.0 words/sentence, 6% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 6,
@@ -2470,34 +2370,26 @@
         "AZ104-4.1.5"
       ],
       "language": {
-        "sentences": 70,
-        "avgWords": 9.9,
-        "longSentencePct": 3,
-        "absolutes": 3,
-        "unexplainedAbbreviations": [
-          "DNS",
-          "NIC",
-          "NSG",
-          "VNet"
-        ]
+        "sentences": 87,
+        "avgWords": 9.7,
+        "longSentencePct": 2,
+        "absolutes": 4,
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
         "B prerequisites": true,
         "C concept": true,
         "D working flow": true,
-        "E two examples": false,
+        "E two examples": true,
         "F comparison": true,
-        "G traps": false,
+        "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "E two examples",
-        "G traps"
-      ],
+      "missingSections": [],
       "questions": 11,
       "objectivesUnder6Questions": [],
       "docs": 4,
@@ -2507,16 +2399,16 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 5,
-          "evidence": "avg 9.9 words/sentence, 3% over 25 words, unexplained: DNS, NIC, NSG, VNet"
+          "score": 10,
+          "evidence": "avg 9.7 words/sentence, 2% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
           "evidence": "2 prerequisites listed"
         },
         "realWorldExamples": {
-          "score": 6,
-          "evidence": "1 example paragraphs, real-Azure lab"
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
         },
         "technicalDepth": {
           "score": 6,
@@ -2667,15 +2559,11 @@
         "AZ104-2.2.3"
       ],
       "language": {
-        "sentences": 63,
-        "avgWords": 12.3,
-        "longSentencePct": 3,
-        "absolutes": 5,
-        "unexplainedAbbreviations": [
-          "CLI",
-          "GZRS",
-          "SLA"
-        ]
+        "sentences": 74,
+        "avgWords": 11.6,
+        "longSentencePct": 4,
+        "absolutes": 6,
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -2684,15 +2572,13 @@
         "D working flow": true,
         "E two examples": true,
         "F comparison": true,
-        "G traps": false,
+        "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "G traps"
-      ],
+      "missingSections": [],
       "questions": 8,
       "objectivesUnder6Questions": [],
       "docs": 3,
@@ -2700,8 +2586,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 5,
-          "evidence": "avg 12.3 words/sentence, 3% over 25 words, unexplained: CLI, GZRS, SLA"
+          "score": 9,
+          "evidence": "avg 11.6 words/sentence, 4% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -2770,9 +2656,7 @@
         "avgWords": 11.7,
         "longSentencePct": 5,
         "absolutes": 12,
-        "unexplainedAbbreviations": [
-          "CLI"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -2797,8 +2681,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 8,
-          "evidence": "avg 11.7 words/sentence, 5% over 25 words, unexplained: CLI"
+          "score": 9,
+          "evidence": "avg 11.7 words/sentence, 5% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 10,
@@ -2862,32 +2746,26 @@
         "AZ104-4.1.3"
       ],
       "language": {
-        "sentences": 57,
-        "avgWords": 10.9,
+        "sentences": 73,
+        "avgWords": 10.8,
         "longSentencePct": 0,
-        "absolutes": 5,
-        "unexplainedAbbreviations": [
-          "NAT",
-          "VPN"
-        ]
+        "absolutes": 6,
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
         "B prerequisites": true,
         "C concept": true,
         "D working flow": true,
-        "E two examples": false,
+        "E two examples": true,
         "F comparison": true,
-        "G traps": false,
+        "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "E two examples",
-        "G traps"
-      ],
+      "missingSections": [],
       "questions": 12,
       "objectivesUnder6Questions": [],
       "docs": 3,
@@ -2897,16 +2775,16 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 8,
-          "evidence": "avg 10.9 words/sentence, 0% over 25 words, unexplained: NAT, VPN"
+          "score": 10,
+          "evidence": "avg 10.8 words/sentence, 0% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 6,
           "evidence": "1 prerequisites listed"
         },
         "realWorldExamples": {
-          "score": 6,
-          "evidence": "1 example paragraphs, real-Azure lab"
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
         },
         "technicalDepth": {
           "score": 7,
@@ -2968,9 +2846,7 @@
         "avgWords": 12.2,
         "longSentencePct": 6,
         "absolutes": 13,
-        "unexplainedAbbreviations": [
-          "CLI"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -2996,8 +2872,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 6,
-          "evidence": "avg 12.2 words/sentence, 6% over 25 words, unexplained: CLI"
+          "score": 7,
+          "evidence": "avg 12.2 words/sentence, 6% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 10,
@@ -3155,14 +3031,10 @@
       ],
       "language": {
         "sentences": 92,
-        "avgWords": 11.0,
+        "avgWords": 11.1,
         "longSentencePct": 2,
         "absolutes": 3,
-        "unexplainedAbbreviations": [
-          "RBAC",
-          "VNet",
-          "VPN"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -3188,8 +3060,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 7,
-          "evidence": "avg 11.0 words/sentence, 2% over 25 words, unexplained: RBAC, VNet, VPN"
+          "score": 10,
+          "evidence": "avg 11.1 words/sentence, 2% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -3254,16 +3126,11 @@
         "AZ104-4.2.5"
       ],
       "language": {
-        "sentences": 77,
-        "avgWords": 11.3,
-        "longSentencePct": 3,
+        "sentences": 89,
+        "avgWords": 10.9,
+        "longSentencePct": 2,
         "absolutes": 4,
-        "unexplainedAbbreviations": [
-          "DNS",
-          "NAT",
-          "NSG",
-          "VPN"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -3272,15 +3139,13 @@
         "D working flow": true,
         "E two examples": true,
         "F comparison": true,
-        "G traps": false,
+        "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "G traps"
-      ],
+      "missingSections": [],
       "questions": 22,
       "objectivesUnder6Questions": [],
       "docs": 4,
@@ -3290,8 +3155,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 5,
-          "evidence": "avg 11.3 words/sentence, 3% over 25 words, unexplained: DNS, NAT, NSG, VPN"
+          "score": 10,
+          "evidence": "avg 10.9 words/sentence, 2% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 6,
@@ -3356,13 +3221,11 @@
         "AZ104-5.2.6"
       ],
       "language": {
-        "sentences": 66,
-        "avgWords": 11.0,
+        "sentences": 77,
+        "avgWords": 10.2,
         "longSentencePct": 5,
-        "absolutes": 4,
-        "unexplainedAbbreviations": [
-          "VNet"
-        ]
+        "absolutes": 5,
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -3371,15 +3234,13 @@
         "D working flow": true,
         "E two examples": true,
         "F comparison": true,
-        "G traps": false,
+        "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "G traps"
-      ],
+      "missingSections": [],
       "questions": 21,
       "objectivesUnder6Questions": [],
       "docs": 4,
@@ -3387,8 +3248,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 8,
-          "evidence": "avg 11.0 words/sentence, 5% over 25 words, unexplained: VNet"
+          "score": 9,
+          "evidence": "avg 10.2 words/sentence, 5% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 6,
@@ -3456,9 +3317,7 @@
         "avgWords": 11.7,
         "longSentencePct": 4,
         "absolutes": 18,
-        "unexplainedAbbreviations": [
-          "MFA"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -3481,8 +3340,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 8,
-          "evidence": "avg 11.7 words/sentence, 4% over 25 words, unexplained: MFA"
+          "score": 9,
+          "evidence": "avg 11.7 words/sentence, 4% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -3548,18 +3407,10 @@
       ],
       "language": {
         "sentences": 86,
-        "avgWords": 11.5,
+        "avgWords": 11.8,
         "longSentencePct": 3,
         "absolutes": 12,
-        "unexplainedAbbreviations": [
-          "HSM",
-          "LRS",
-          "NFS",
-          "SMB",
-          "SSE",
-          "TLS",
-          "ZRS"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -3584,8 +3435,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 5,
-          "evidence": "avg 11.5 words/sentence, 3% over 25 words, unexplained: HSM, LRS, NFS, SMB, SSE, TLS, ZRS"
+          "score": 9,
+          "evidence": "avg 11.8 words/sentence, 3% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -3655,9 +3506,7 @@
         "avgWords": 13.7,
         "longSentencePct": 9,
         "absolutes": 10,
-        "unexplainedAbbreviations": [
-          "RBAC"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -3680,8 +3529,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 5,
-          "evidence": "avg 13.7 words/sentence, 9% over 25 words, unexplained: RBAC"
+          "score": 6,
+          "evidence": "avg 13.7 words/sentence, 9% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -3746,14 +3595,10 @@
       ],
       "language": {
         "sentences": 82,
-        "avgWords": 12.9,
+        "avgWords": 13.0,
         "longSentencePct": 6,
         "absolutes": 7,
-        "unexplainedAbbreviations": [
-          "DNS",
-          "SAS",
-          "SMB"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -3778,8 +3623,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 4,
-          "evidence": "avg 12.9 words/sentence, 6% over 25 words, unexplained: DNS, SAS, SMB"
+          "score": 7,
+          "evidence": "avg 13.0 words/sentence, 6% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -3844,14 +3689,10 @@
       ],
       "language": {
         "sentences": 89,
-        "avgWords": 12.3,
+        "avgWords": 12.4,
         "longSentencePct": 4,
         "absolutes": 6,
-        "unexplainedAbbreviations": [
-          "GZRS",
-          "RPO",
-          "SLA"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -3876,8 +3717,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 5,
-          "evidence": "avg 12.3 words/sentence, 4% over 25 words, unexplained: GZRS, RPO, SLA"
+          "score": 8,
+          "evidence": "avg 12.4 words/sentence, 4% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -3942,16 +3783,11 @@
         "AZ104-2.3.5"
       ],
       "language": {
-        "sentences": 85,
-        "avgWords": 10.4,
+        "sentences": 89,
+        "avgWords": 10.7,
         "longSentencePct": 0,
         "absolutes": 2,
-        "unexplainedAbbreviations": [
-          "GRS",
-          "GZRS",
-          "LRS",
-          "ZRS"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -3959,16 +3795,14 @@
         "C concept": true,
         "D working flow": true,
         "E two examples": true,
-        "F comparison": false,
+        "F comparison": true,
         "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "F comparison"
-      ],
+      "missingSections": [],
       "questions": 18,
       "objectivesUnder6Questions": [],
       "docs": 4,
@@ -3976,8 +3810,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 6,
-          "evidence": "avg 10.4 words/sentence, 0% over 25 words, unexplained: GRS, GZRS, LRS, ZRS"
+          "score": 10,
+          "evidence": "avg 10.7 words/sentence, 0% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -4000,8 +3834,8 @@
           "evidence": "3 limits listed"
         },
         "comparisons": {
-          "score": 4,
-          "evidence": "1 comparisons"
+          "score": 8,
+          "evidence": "3 comparisons"
         },
         "troubleshooting": {
           "score": 8,
@@ -4041,22 +3875,18 @@
         "AZ104-4.1.4"
       ],
       "language": {
-        "sentences": 61,
-        "avgWords": 11.8,
+        "sentences": 66,
+        "avgWords": 12.0,
         "longSentencePct": 3,
-        "absolutes": 13,
-        "unexplainedAbbreviations": [
-          "NAT",
-          "NVA",
-          "VPN"
-        ]
+        "absolutes": 15,
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
         "B prerequisites": true,
         "C concept": true,
         "D working flow": true,
-        "E two examples": false,
+        "E two examples": true,
         "F comparison": true,
         "G traps": true,
         "H configuration": true,
@@ -4064,9 +3894,7 @@
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "E two examples"
-      ],
+      "missingSections": [],
       "questions": 12,
       "objectivesUnder6Questions": [],
       "docs": 3,
@@ -4076,16 +3904,16 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 6,
-          "evidence": "avg 11.8 words/sentence, 3% over 25 words, unexplained: NAT, NVA, VPN"
+          "score": 9,
+          "evidence": "avg 12.0 words/sentence, 3% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 6,
           "evidence": "1 prerequisites listed"
         },
         "realWorldExamples": {
-          "score": 6,
-          "evidence": "1 example paragraphs, real-Azure lab"
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
         },
         "technicalDepth": {
           "score": 7,
@@ -4141,14 +3969,11 @@
         "AZ104-3.2.6"
       ],
       "language": {
-        "sentences": 73,
-        "avgWords": 10.6,
+        "sentences": 84,
+        "avgWords": 10.3,
         "longSentencePct": 0,
         "absolutes": 3,
-        "unexplainedAbbreviations": [
-          "SLA",
-          "ZRS"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -4157,15 +3982,13 @@
         "D working flow": true,
         "E two examples": true,
         "F comparison": true,
-        "G traps": false,
+        "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "G traps"
-      ],
+      "missingSections": [],
       "questions": 9,
       "objectivesUnder6Questions": [],
       "docs": 4,
@@ -4175,8 +3998,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 8,
-          "evidence": "avg 10.6 words/sentence, 0% over 25 words, unexplained: SLA, ZRS"
+          "score": 10,
+          "evidence": "avg 10.3 words/sentence, 0% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -4338,14 +4161,10 @@
       ],
       "language": {
         "sentences": 95,
-        "avgWords": 12.4,
+        "avgWords": 12.5,
         "longSentencePct": 4,
         "absolutes": 11,
-        "unexplainedAbbreviations": [
-          "CMK",
-          "NFS",
-          "SMB"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -4368,8 +4187,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 5,
-          "evidence": "avg 12.4 words/sentence, 4% over 25 words, unexplained: CMK, NFS, SMB"
+          "score": 8,
+          "evidence": "avg 12.5 words/sentence, 4% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -4433,10 +4252,10 @@
         "AZ104-3.2.7"
       ],
       "language": {
-        "sentences": 65,
-        "avgWords": 12.7,
-        "longSentencePct": 8,
-        "absolutes": 7,
+        "sentences": 77,
+        "avgWords": 12.0,
+        "longSentencePct": 6,
+        "absolutes": 9,
         "unexplainedAbbreviations": []
       },
       "sections": {
@@ -4446,15 +4265,13 @@
         "D working flow": true,
         "E two examples": true,
         "F comparison": true,
-        "G traps": false,
+        "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "G traps"
-      ],
+      "missingSections": [],
       "questions": 9,
       "objectivesUnder6Questions": [],
       "docs": 5,
@@ -4464,8 +4281,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 7,
-          "evidence": "avg 12.7 words/sentence, 8% over 25 words, unexplained: none"
+          "score": 8,
+          "evidence": "avg 12.0 words/sentence, 6% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,
@@ -4529,15 +4346,11 @@
         "AZ104-4.1.2"
       ],
       "language": {
-        "sentences": 66,
-        "avgWords": 11.9,
+        "sentences": 76,
+        "avgWords": 11.4,
         "longSentencePct": 3,
         "absolutes": 1,
-        "unexplainedAbbreviations": [
-          "CLI",
-          "NVA",
-          "VPN"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -4546,15 +4359,13 @@
         "D working flow": true,
         "E two examples": true,
         "F comparison": true,
-        "G traps": false,
+        "G traps": true,
         "H configuration": true,
         "I break-and-fix": true,
         "J revision": true,
         "K mastery questions": true
       },
-      "missingSections": [
-        "G traps"
-      ],
+      "missingSections": [],
       "questions": 13,
       "objectivesUnder6Questions": [],
       "docs": 3,
@@ -4564,8 +4375,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 6,
-          "evidence": "avg 11.9 words/sentence, 3% over 25 words, unexplained: CLI, NVA, VPN"
+          "score": 9,
+          "evidence": "avg 11.4 words/sentence, 3% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 6,
@@ -4629,17 +4440,11 @@
         "AZ104-4.1.1"
       ],
       "language": {
-        "sentences": 86,
-        "avgWords": 11.9,
-        "longSentencePct": 7,
+        "sentences": 87,
+        "avgWords": 12.0,
+        "longSentencePct": 8,
         "absolutes": 12,
-        "unexplainedAbbreviations": [
-          "CIDR",
-          "DNS",
-          "NAT",
-          "NSG",
-          "VPN"
-        ]
+        "unexplainedAbbreviations": []
       },
       "sections": {
         "A problem": true,
@@ -4662,8 +4467,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 4,
-          "evidence": "avg 11.9 words/sentence, 7% over 25 words, unexplained: CIDR, DNS, NAT, NSG, VPN"
+          "score": 8,
+          "evidence": "avg 12.0 words/sentence, 8% over 25 words, unexplained: none"
         },
         "prerequisites": {
           "score": 8,

@@ -45,7 +45,7 @@
       "difference": "Like a SAS, but signed with IAM credentials (closer to a user delegation SAS). There is nothing like a stored access policy."
     },
     {
-      "service": "Entra ID + RBAC data roles",
+      "service": "Entra ID + role-based access control (RBAC) data roles",
       "difference": "No secrets that can leak. Access is per identity and logged. Better than keys and SAS."
     }
   ],
@@ -100,6 +100,9 @@
     "engineer": [
       "b492b2211cb5",
       "ce86ce2c2fd4"
+    ],
+    "comparisons": [
+      "f2d419be100c"
     ]
   }
 }

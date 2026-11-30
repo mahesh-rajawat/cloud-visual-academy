@@ -12,7 +12,7 @@
   "example": {
     "title": "Protecting shared networking",
     "body": [
-      "The hub VNet, VPN gateway and Azure Firewall are in rg-connectivity. The platform team puts CanNotDelete on rg-connectivity. Network engineers can still change routes and rules, but nobody can delete the gateway by mistake.",
+      "The hub virtual network (VNet), virtual private network (VPN) gateway and Azure Firewall are in rg-connectivity. The platform team puts CanNotDelete on rg-connectivity. Network engineers can still change routes and rules, but nobody can delete the gateway by mistake.",
       "They don't put ReadOnly on the resource group. It would block normal changes and POST actions such as resetting the gateway. They only use ReadOnly on one production storage account during an audit freeze. Its apps sign in with Entra ID, because listing keys stops working under ReadOnly."
     ]
   },
@@ -20,7 +20,7 @@
     "Use CanNotDelete by default: put it on production and shared resource groups as a safety net.",
     "Use ReadOnly rarely: only for short freezes or resources that almost never change, and check what POST actions it will block first.",
     "Keep locks in code: define them in Bicep next to the resources they protect, so they aren't forgotten.",
-    "Locks are not enough on their own: add soft delete, backups and RBAC. Locks don't protect data or changes made by allowed users."
+    "Locks are not enough on their own: add soft delete, backups and role-based access control (RBAC). Locks don't protect data or changes made by allowed users."
   ],
   "misconceptions": [
     {
@@ -102,6 +102,12 @@
   "previous": {
     "engineer": [
       "131dec6dfb85"
+    ],
+    "example": [
+      "43ae779f1bea"
+    ],
+    "architectureDecisions": [
+      "c31d4533ad82"
     ]
   }
 }

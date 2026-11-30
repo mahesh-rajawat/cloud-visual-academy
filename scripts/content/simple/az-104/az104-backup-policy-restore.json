@@ -3,12 +3,12 @@
   "engineer": [
     "Standard policy: one backup a day or once a week. Instant restore snapshots kept 1 to 5 days (default 2). With weekly backups, snapshots are always kept 5 days.",
     "Enhanced policy: a backup every 4, 6, 8, 12 or 24 hours (daily and weekly also work). Instant restore snapshots kept 1 to 30 days (default 7). More backups a day means a lower maximum. Snapshots can be zone-redundant.",
-    "When Enhanced is needed: Premium SSD v2 and Ultra disks, and more than one backup a day. For Trusted Launch VMs the portal offers only Enhanced. Standard works for them only with newer CLI (2.73.0+), PowerShell (Az 14.0.0+) or REST API (2025-01-01+).",
+    "When Enhanced is needed: Premium SSD v2 and Ultra disks, and more than one backup a day. For Trusted Launch VMs the portal offers only Enhanced. Standard works for them only with newer Azure command-line interface (CLI) versions (2.73.0+), PowerShell (Az 14.0.0+) or REST API (2025-01-01+).",
     "No way back: once a VM is backed up with an Enhanced policy, you can't move it to a Standard policy.",
     "Retention: daily, weekly, monthly and yearly points. Daily points can be kept 7 to 9999 days.",
     "How a VM backup works: the VM agent takes a snapshot. Where possible it's application-consistent (VSS on Windows, pre and post scripts on Linux). The snapshot is kept first as an instant restore snapshot, then copied to the vault.",
     "Backup now: makes an extra recovery point straight away, with its own retention.",
-    "Restore options: Create new VM, in the same region as the source VM; Restore disks, to a staging storage account and resource group, then attach them or use the template Azure creates; Replace existing, which swaps the disks in place (the VM must still exist, and Azure first saves a snapshot of the current disks); Cross Region Restore, from a GRS vault with CRR turned on; File Recovery, which mounts a recovery point with a script so you can copy single files.",
+    "Restore options: Create new VM, in the same region as the source VM; Restore disks, to a staging storage account and resource group, then attach them or use the template Azure creates; Replace existing, which swaps the disks in place (the VM must still exist, and Azure first saves a snapshot of the current disks); Cross Region Restore, from a geo-redundant storage (GRS) vault with Cross Region Restore (CRR) turned on; File Recovery, which mounts a recovery point with a script so you can copy single files.",
     "More restore targets: Cross Subscription Restore (same tenant, if turned on) and Cross Zonal Restore (for VMs pinned to a zone).",
     "Azure Files backup: snapshot-based or vaulted, and restore a whole share or single files.",
     "SQL Server in a VM: log backups as often as every 15 minutes (kept up to 35 days), so you can restore to a point in time. This is a separate workload backup, not the VM backup."
@@ -16,7 +16,8 @@
   "example": {
     "title": "Different policies for different VMs",
     "body": [
-      "Production SQL VMs (Trusted Launch) use an Enhanced policy: a backup every 12 hours, snapshots kept 7 days, and 30 daily, 12 monthly and 7 yearly points. A developer deletes a config file. In minutes, the admin gets it back with File Recovery from this morning's point."
+      "Production SQL VMs (Trusted Launch) use an Enhanced policy: a backup every 12 hours, snapshots kept 7 days, and 30 daily, 12 monthly and 7 yearly points. A developer deletes a config file. In minutes, the admin gets it back with File Recovery from this morning's point.",
+      "Woodgrove's finance database runs on SQL Server in a VM. The VM backup runs once a day, so on its own it could lose almost a day of data. The team adds a SQL Server workload backup with log backups every 15 minutes. Their recovery point objective (RPO), the most data they can lose, drops to about 15 minutes. When a bad update breaks the data at 10:40, they restore the database to 10:35."
     ]
   },
   "architectureDecisions": [
@@ -85,10 +86,12 @@
   },
   "previous": {
     "engineer": [
-      "eef9dd8984de"
+      "eef9dd8984de",
+      "53b1b4862f02"
     ],
     "example": [
-      "c07de259a281"
+      "c07de259a281",
+      "06b5e037da11"
     ],
     "misconceptions": [
       "9a5cbf5e060e"

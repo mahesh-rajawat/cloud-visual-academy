@@ -1,5 +1,5 @@
 {
-  "learningObjective": "Plan and build a management group tree. Move subscriptions safely. Predict which Policy and RBAC rules apply after a move.",
+  "learningObjective": "Plan and build a management group tree. Move subscriptions safely. Predict which Policy and role-based access control (RBAC) rules apply after a move.",
   "engineer": [
     "Tree rules: one root management group per tenant (its ID is the tenant ID); up to six levels below the root (the root and subscriptions don't count); up to 10,000 management groups per directory; every management group and subscription has exactly one parent.",
     "What passes down: Policy and RBAC assignments on a management group apply to everything below it: child management groups, subscriptions, resource groups and resources. You can also create budgets on a management group.",
@@ -92,5 +92,10 @@
     "configuration.limits": "c466094abb3f",
     "configuration.permissions": "d3556f0794c8",
     "configuration.prerequisites": "d45ecabfb01e"
+  },
+  "previous": {
+    "learningObjective": [
+      "3d213be64211"
+    ]
   }
 }

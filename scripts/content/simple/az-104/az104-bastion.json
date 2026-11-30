@@ -1,20 +1,21 @@
 {
-  "learningObjective": "Deploy Azure Bastion with the right SKU and subnet, so admins can RDP and SSH to VMs that have no public IP.",
+  "learningObjective": "Deploy Azure Bastion with the right SKU and subnet, so admins can RDP and SSH to VMs that have no public IP. The session runs in the browser over Transport Layer Security (TLS) on port 443.",
   "engineer": [
-    "SKUs, Developer: free, runs on shared infrastructure, connects to one VM at a time, needs no subnet and no public IP. It can't reach peered VNets, and it's only in some regions. Use it for dev and test.",
+    "SKUs, Developer: free, runs on shared infrastructure, connects to one VM at a time, needs no subnet and no public IP. It can't reach peered virtual networks (VNets), and it's only in some regions. Use it for dev and test.",
     "SKUs, Basic: a dedicated host with 2 fixed instances. Portal connections (RDP and SSH) to VMs in its VNet and peered VNets.",
     "SKUs, Standard: adds host scaling (2 to 50 instances), native client support (your own RDP or SSH app), file upload and download, shareable links, connecting by IP address, custom ports, RDP to Linux and SSH to Windows.",
     "SKUs, Premium: adds session recording and a private-only option (no public IP).",
     "What Basic, Standard and Premium need: a subnet named exactly AzureBastionSubnet, /26 or bigger, and a Standard, static public IP (Premium private-only doesn't need the IP).",
     "Which VMs it reaches: VMs in its own VNet and in peered VNets. Developer reaches only its own VNet.",
-    "NSG rules: the VMs' NSGs must allow RDP (3389) or SSH (22) from the AzureBastionSubnet range. An NSG on AzureBastionSubnet itself needs a specific set of required rules.",
+    "NSG rules: the VMs' network security groups (NSGs) must allow RDP (3389) or SSH (22) from the AzureBastionSubnet range. An NSG on AzureBastionSubnet itself needs a specific set of required rules.",
     "Native client: az network bastion rdp or az network bastion ssh. Needs Standard or Premium, with Native client support turned on.",
     "Cost: Developer is free. Other SKUs are paid per hour for each Bastion, plus outbound data (the first 5 GB a month are free). Extra instances on Standard or Premium cost more per hour."
   ],
   "example": {
     "title": "Removing public IPs used for admin",
     "body": [
-      "Contoso deploys Standard Bastion in the hub VNet and removes every VM's public IP. Admins connect from the portal, or from their laptops with az network bastion ssh."
+      "Contoso deploys Standard Bastion in the hub VNet and removes every VM's public IP. Admins connect from the portal, or from their laptops with az network bastion ssh.",
+      "Fabrikam's two developers test an app on VMs in vnet-dev. They use the free Developer SKU: no AzureBastionSubnet, no public IP and no hourly cost. Each developer connects to one VM at a time in the portal. When the app moves to production in a spoke, the team deploys Standard Bastion in the hub, because Developer can't reach peered VNets."
     ]
   },
   "architectureDecisions": [
@@ -29,6 +30,18 @@
     {
       "myth": "Any subnet name works.",
       "reality": "No. It must be exactly AzureBastionSubnet."
+    },
+    {
+      "myth": "Bastion needs an NSG on AzureBastionSubnet.",
+      "reality": "No. An NSG there is optional. But if you add one, it must have all the required rules, or Bastion stops working."
+    },
+    {
+      "myth": "Basic Bastion can add instances when many admins connect.",
+      "reality": "No. Basic has 2 fixed instances. Host scaling (2 to 50 instances) needs Standard or Premium."
+    },
+    {
+      "myth": "You need a separate Bastion in every VNet.",
+      "reality": "No. Basic, Standard and Premium also reach VMs in peered VNets. One Bastion in the hub can serve all the spokes."
     }
   ],
   "comparisons": [
@@ -78,10 +91,20 @@
   },
   "previous": {
     "engineer": [
-      "0fd43e8e6d83"
+      "0fd43e8e6d83",
+      "8e286f391fda"
     ],
     "troubleshooting": [
       "93df2aa3d34a"
+    ],
+    "learningObjective": [
+      "d88d4e7a2480"
+    ],
+    "example": [
+      "7faab852d1c6"
+    ],
+    "misconceptions": [
+      "b22f0535bdd4"
     ]
   }
 }

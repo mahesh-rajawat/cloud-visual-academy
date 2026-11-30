@@ -192,7 +192,7 @@ lesson(
     id="az104-bastion", exam=E, title="Azure Bastion", objectives=["AZ104-4.2.3"], minutes=30,
     objective="Deploy Azure Bastion with the right SKU and subnet to give secure RDP and SSH access to VMs without public IPs.",
     prereqs=[("NSGs and ASGs", "AZ104-4.2.1", "az104-nsg-asg")],
-    foundation=["Azure Bastion is a managed jump host: admins connect to VMs from the Azure portal (or a native client) over TLS, and the VMs don't need public IPs or open RDP/SSH ports to the internet."],
+    foundation=["Azure Bastion is a managed jump host: admins connect to VMs from the Azure portal (or a native client) over TLS, and the VMs don't need public IPs or open RDP/SSH ports to the internet.", "Bastion lives in its own subnet called AzureBastionSubnet (at least /26). From there it reaches VMs by their private IPs in its virtual network (VNet) and in peered VNets (the Developer SKU can't use peered VNets)."],
     engineer=["SKUs: Developer (free, shared infrastructure, one connection at a time, no dedicated subnet, limited regions), Basic, Standard (native client support, shareable links, host scaling, IP-based connection, custom ports), Premium (adds session recording and private-only deployment).",
               "Basic/Standard/Premium need a subnet named AzureBastionSubnet of /26 or larger and a Standard SKU public IP (except Premium private-only).",
               "Bastion connects to VMs in its VNet and in peered VNets. VM NSGs must allow RDP/SSH from the AzureBastionSubnet address range; an NSG on AzureBastionSubnet itself needs specific required rules.",

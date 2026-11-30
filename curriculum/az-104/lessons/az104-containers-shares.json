@@ -30,10 +30,10 @@
     "Anonymous access levels: Private, the default, with no anonymous access; Blob, where anyone with the URL can read a blob; Container, where anyone can read and also list the blobs. Blob and Container only appear if the account allows blob anonymous access.",
     "Blob types: block blobs, for most data; append blobs, for logs (you only add to the end); page blobs, for random reads and writes, such as VHD disks.",
     "Container features: immutability policies (time-based retention, legal hold); metadata; stored access policies.",
-    "File share billing models (media tier and how you pay): SSD provisioned v2, on a FileStorage account, up to 256 TiB per share, SMB or NFS; HDD provisioned v2, on a FileStorage account, up to 256 TiB per share, SMB; SSD provisioned v1, the older \"premium\" model, up to 100 TiB per share, SMB or NFS; HDD pay-as-you-go, on a general-purpose v2 account, up to 100 TiB per share, with the Transaction optimized, Hot and Cool tiers, SMB.",
+    "File share billing models (media tier and how you pay): SSD provisioned v2, on a FileStorage account, up to 256 TiB per share, Server Message Block (SMB) or Network File System (NFS); HDD provisioned v2, on a FileStorage account, up to 256 TiB per share, SMB; SSD provisioned v1, the older \"premium\" model, up to 100 TiB per share, SMB or NFS; HDD pay-as-you-go, on a general-purpose v2 account, up to 100 TiB per share, with the Transaction optimized, Hot and Cool tiers, SMB.",
     "Provisioned vs pay-as-you-go: with provisioned models you choose (and pay for) the size, and with v2 also the IOPS and throughput. With pay-as-you-go you pay for what you store and for transactions.",
-    "Mounting a share: SMB uses TCP port 445. The share's Connect page gives you a ready script (net use on Windows, mount on Linux). If port 445 is blocked, use a private endpoint or VPN.",
-    "NFS shares: Linux only, SSD shares (HDD NFS is in preview), LRS or ZRS, and reachable only through a restricted network (a private endpoint or service endpoint), because NFS uses network-level security, not user sign-in.",
+    "Mounting a share: SMB uses TCP port 445. The share's Connect page gives you a ready script (net use on Windows, mount on Linux). If port 445 is blocked, use a private endpoint or a virtual private network (VPN).",
+    "NFS shares: Linux only, SSD shares (HDD NFS is in preview), locally redundant storage (LRS) or zone-redundant storage (ZRS), and reachable only through a restricted network (a private endpoint or service endpoint), because NFS uses network-level security, not user sign-in.",
     "Azure File Sync: keeps a copy (cache) of the share on your own Windows Servers.",
     "Hierarchical namespace (Data Lake Storage Gen2): containers become file systems, with real folders, POSIX permissions (ACLs) and a dfs endpoint."
   ],
@@ -173,7 +173,7 @@
     {
       "symptom": "The anonymous access options are greyed out.",
       "cause": "The account has 'Allow blob anonymous access' turned off.",
-      "fix": "Turn it on for the account (if your rules allow it), or use a SAS or Entra ID."
+      "fix": "Turn it on for the account (if your rules allow it), or use a shared access signature (SAS) or Entra ID."
     },
     {
       "symptom": "A public URL returns 404 ResourceNotFound.",
@@ -195,6 +195,10 @@
     {
       "service": "Amazon S3 buckets / EFS / FSx",
       "difference": "An S3 bucket is like a container (but each bucket name is global). EFS (NFS) and FSx are like Azure file shares."
+    },
+    {
+      "service": "Blob container vs file share",
+      "difference": "A blob container holds objects that apps reach over HTTPS (REST). A file share is mounted like a network drive, over SMB or NFS, with folders and file locks."
     }
   ],
   "misconceptions": [
@@ -205,6 +209,18 @@
     {
       "myth": "Any storage account can have NFS shares.",
       "reality": "No. NFS shares need SSD file shares (HDD NFS is in preview) and a restricted network."
+    },
+    {
+      "myth": "Setting a container to Blob or Container is enough to make it public.",
+      "reality": "No. The account must also allow blob anonymous access. If it's off, the levels can't be used."
+    },
+    {
+      "myth": "The Blob access level lets anyone list the files in the container.",
+      "reality": "No. Blob only lets people read a blob if they know its URL. Only the Container level also allows listing."
+    },
+    {
+      "myth": "You can mount an Azure file share over SMB from any home or office network.",
+      "reality": "No. SMB needs TCP port 445, and many internet providers block it. Use a VPN, ExpressRoute or a private endpoint."
     }
   ],
   "architectureDecisions": [

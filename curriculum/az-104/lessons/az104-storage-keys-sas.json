@@ -25,7 +25,7 @@
     "Every storage account has two access keys. Whoever holds a key has full control of all data in the account, so keys should be kept secret and rotated.",
     "A shared access signature (SAS) is a URL token that grants limited access: chosen permissions (read, write…), on chosen resources, until an expiry time.",
     "A stored access policy is a named rule saved on a container (or share, queue, table). A SAS that points to it inherits its permissions and expiry, and you can cancel all those SAS tokens at once by deleting or changing the policy.",
-    "The most secure option is to use Microsoft Entra ID with RBAC data roles, or a user delegation SAS that is signed with Entra credentials instead of a key."
+    "The most secure option is to use Microsoft Entra ID with role-based access control (RBAC) data roles, or a user delegation SAS that is signed with Entra credentials instead of a key."
   ],
   "engineer": [
     "Account keys: every account has two, key1 and key2. They give full access to everything in the account.",
@@ -223,7 +223,7 @@
       "difference": "Like a SAS, but signed with IAM credentials (closer to a user delegation SAS). There is nothing like a stored access policy."
     },
     {
-      "service": "Entra ID + RBAC data roles",
+      "service": "Entra ID + role-based access control (RBAC) data roles",
       "difference": "No secrets that can leak. Access is per identity and logged. Better than keys and SAS."
     }
   ],

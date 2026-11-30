@@ -44,7 +44,7 @@
     "Complete mode is being phased out: Microsoft doesn't recommend it and will deprecate it gradually. To delete resources that are no longer in your file, use deployment stacks instead.",
     "Check before you deploy: az deployment group validate checks the file. az deployment group what-if shows what will be created, changed or deleted. Always run what-if before Complete mode or a risky change.",
     "Getting a template from what exists: 'Export template' on a resource group captures what's there now, but with fixed values, and some types can't be exported. The Deployments page keeps the exact file and parameters of every past deployment.",
-    "Sharing templates: publish them as template specs. Others can deploy them, and you control who with RBAC."
+    "Sharing templates: publish them as template specs. Others can deploy them, and you control who with role-based access control (RBAC)."
   ],
   "animation": {
     "id": "arm-sim",
@@ -206,7 +206,7 @@
     {
       "symptom": "ResourceNotFound for a subnet during deployment, but it works when you retry.",
       "cause": "A missing dependency, so ARM sometimes creates things in the wrong order.",
-      "fix": "In Bicep, use the VNet's symbolic name. In JSON, add dependsOn with resourceId()."
+      "fix": "In Bicep, use the symbolic name of the virtual network (VNet). In JSON, add dependsOn with resourceId()."
     },
     {
       "symptom": "A deployment deleted resources you didn't expect.",

@@ -188,6 +188,18 @@
     {
       "myth": "ACI can scale with rules, like a scale set (VMSS).",
       "reality": "No. It can't."
+    },
+    {
+      "myth": "Scale rules apply to all revisions together, as one pool.",
+      "reality": "No. Each revision scales on its own, between its own minimum and maximum."
+    },
+    {
+      "myth": "Scale to zero has no downside.",
+      "reality": "No. The first request after idle waits for a replica to start (cold start). For fast APIs, keep minimum replicas at 1 or more."
+    },
+    {
+      "myth": "A container app can never have more than 10 replicas.",
+      "reality": "No. 10 is only the default maximum. You can raise it to 1,000."
     }
   ],
   "architectureDecisions": [

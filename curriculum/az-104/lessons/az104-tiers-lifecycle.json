@@ -29,7 +29,7 @@
     "Smart tier: a newer option where Azure moves blobs between Hot, Cool and Cold for you, based on how they are used. Lifecycle rules remain the way to set your own timings and to archive or delete.",
     "Archive is offline: reading an archived blob returns 409 BlobArchived. First you must bring it back (rehydrate): change its tier to Hot, Cool or Cold, or copy it to one of those tiers.",
     "How long rehydration takes: Standard priority, up to 15 hours. High priority, usually under an hour for blobs under 10 GB. With High priority, at most 10 GiB per storage account can be rehydrated per hour.",
-    "Where archive works: not on ZRS, GZRS or RA-GZRS accounts.",
+    "Where archive works: not on zone-redundant storage (ZRS), geo-zone-redundant storage (GZRS) or RA-GZRS accounts.",
     "Minimum days (early deletion): Cool 30 days; Cold 90 days; Archive 180 days. Move or delete a blob sooner and you still pay for the remaining days.",
     "Lifecycle rules: a JSON policy. Each rule has filters, to choose blobs (blobTypes, prefixMatch, blobIndexMatch), and actions, for the current blob, its snapshots and its versions.",
     "Lifecycle actions: tierToCool; tierToCold; tierToArchive; delete; enableAutoTierToHotFromCool, which moves a blob back to Hot when it's read.",
@@ -195,6 +195,14 @@
     {
       "service": "Amazon S3 storage classes and lifecycle rules",
       "difference": "The same idea (Standard-IA, Glacier, lifecycle transitions). S3 also has Intelligent-Tiering. Azure has last-access rules and auto-move back to Hot."
+    },
+    {
+      "service": "Cold tier vs Archive tier",
+      "difference": "Cold is online: you can read a blob straight away, and the minimum is 90 days. Archive is offline: you must rehydrate first (up to 15 hours), and the minimum is 180 days."
+    },
+    {
+      "service": "Smart tier vs lifecycle rules",
+      "difference": "Smart tier moves blobs between Hot, Cool and Cold for you, based on use. Lifecycle rules use your own timings, and they can also archive or delete blobs."
     }
   ],
   "misconceptions": [
@@ -214,7 +222,7 @@
   "architectureDecisions": [
     "Label data by how it's used: put it under prefixes or blob index tags, so rules can find it.",
     "Unpredictable reads: use last-access-time rules, so blobs move by real use, not by age.",
-    "Archive data needs the right redundancy: keep it in LRS, GRS or RA-GRS accounts."
+    "Archive data needs the right redundancy: keep it in locally redundant storage (LRS), geo-redundant storage (GRS) or RA-GRS accounts."
   ],
   "docs": [
     {

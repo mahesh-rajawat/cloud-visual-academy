@@ -6,7 +6,7 @@
     "AZ104-4.3.1"
   ],
   "estimatedMinutes": 40,
-  "learningObjective": "Host public DNS zones in Azure DNS, hand a domain over to Azure (delegation), manage record sets including alias records, and set up private DNS zones with VNet links and autoregistration.",
+  "learningObjective": "Host public Domain Name System (DNS) zones in Azure DNS, hand a domain over to Azure (delegation), manage record sets including alias records, and set up private DNS zones with VNet links and autoregistration.",
   "prerequisites": [
     {
       "text": "Virtual networks and subnets",
@@ -93,7 +93,8 @@
   "example": {
     "title": "Moving contoso.com to Azure DNS",
     "body": [
-      "The team creates the zone, copies all the records, lowers the TTLs, then changes the NS records at the registrar. The root name points to the web load balancer's public IP with an alias A record, so it follows IP changes by itself."
+      "The team creates the zone, copies all the records, lowers the TTLs, then changes the NS records at the registrar. The root name points to the web load balancer's public IP with an alias A record, so it follows IP changes by itself.",
+      "Fabrikam has VMs in two VNets: vnet-app and vnet-data. It creates the private zone corp.fabrikam.com. It links vnet-app with autoregistration turned on, and links vnet-data for name lookup only. VM app01 gets an A record by itself. VMs in vnet-data can now find app01.corp.fabrikam.com, and nobody edits records by hand."
     ]
   },
   "configuration": {
@@ -193,6 +194,18 @@
     {
       "myth": "One VNet can autoregister in many private zones.",
       "reality": "No. Only one autoregistration zone per VNet."
+    },
+    {
+      "myth": "Lowering the TTL makes a change show up everywhere at once.",
+      "reality": "No. Servers that already cached the old answer keep it until the old TTL ends. Lower the TTL well before the change."
+    },
+    {
+      "myth": "A private DNS zone can be looked up from the internet.",
+      "reality": "No. Only VNets linked to the zone (and DNS servers that forward to Azure DNS) can look up its names."
+    },
+    {
+      "myth": "A VNet link without autoregistration can't use the zone.",
+      "reality": "No. It can still look up every name in the zone. Its VMs just aren't added to the zone."
     }
   ],
   "architectureDecisions": [

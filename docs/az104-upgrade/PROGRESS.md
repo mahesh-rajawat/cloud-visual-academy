@@ -3,7 +3,7 @@
 Persistent checklist so the work can resume in any session. Update it at the end of every batch. Stages follow the
 upgrade brief; "done" means done and tested, not drafted.
 
-Last updated: 30 November 2026 (stage 7)
+Last updated: 1 December 2026 (stage 4)
 
 ## How to resume
 
@@ -22,7 +22,7 @@ Last updated: 30 November 2026 (stage 7)
 | 1. Inspect repository and official syllabus | Done | Outline of 17 Apr 2026 still current; 82 objectives, weights match |
 | 2. Audit all lessons and questions | Done | All 47 lessons and 394 questions measured and expert-reviewed (AI) against Microsoft docs |
 | 3. Correct verified technical inaccuracies | Done (AI) | Batches 1–6, all domains; 86 evidence claims, 7 need human review (AUDIT.md §4–9) |
-| 4. Language, examples, teaching structure | Not started | Gaps: traps (23 lessons), second example (11), abbreviations (36) |
+| 4. Language, examples, teaching structure | Done (AI) | All 47 lessons pass A–K: 3+ traps, 2 examples, 2 comparisons, abbreviations expanded (AUDIT.md §11) |
 | 5. Animations and break-and-fix exercises | Not started | Sandbox labs (10) already give break-and-fix for 6 lessons |
 | 6. Improve existing questions | Done | 300 questions rewritten across all domains; audit finds 0 structural issues. Conceptual duplicates left for the reviewer pass |
 | 7. New questions, 20+ case studies, 5 mock exams | Done (AI) | 787 questions (537 practice + 250 reserved in 5 mock exams), 22 case studies, every objective ≥6; see AUDIT.md §10 |
@@ -37,61 +37,60 @@ Q = questions complete (≥6 per objective, all wrong answers explained).
 
 | Lesson | M | R | C | S | Q |
 |---|---|---|---|---|---|
-| az104-entra-users-groups | ✓ | ✓ | ✓ |  | ✓ |
-| az104-entra-licensing-guests | ✓ | ✓ | ✓ |  | ✓ |
-| az104-sspr | ✓ | ✓ | ✓ |  | ✓ |
-| az104-rbac | ✓ | ✓ | ✓ |  | ✓ |
-| az104-policy-tags | ✓ | ✓ | ✓ |  | ✓ |
-| az104-resource-locks | ✓ | ✓ | ✓ |  | ✓ |
-| az104-resource-groups-subscriptions | ✓ | ✓ | ✓ |  | ✓ |
-| az104-management-groups | ✓ | ✓ | – |  | ✓ |
-| az104-cost-management | ✓ | ✓ | ✓ |  | ✓ |
-| az104-storage-accounts | ✓ | ✓ | ✓ |  | ✓ |
-| az104-storage-keys-sas | ✓ | ✓ | ✓ |  | ✓ |
-| az104-storage-network | ✓ | ✓ | ✓ |  | ✓ |
-| az104-storage-redundancy | ✓ | ✓ | ✓ |  | ✓ |
-| az104-object-replication | ✓ | ✓ | ✓ |  | ✓ |
-| az104-tiers-lifecycle | ✓ | ✓ | ✓ |  | ✓ |
-| az104-data-protection | ✓ | ✓ | ✓ |  | ✓ |
-| az104-containers-shares | ✓ | ✓ | ✓ |  | ✓ |
-| az104-files-identity | ✓ | ✓ | – |  | ✓ |
-| az104-azcopy-explorer | ✓ | ✓ | – |  | ✓ |
-| az104-arm-bicep | ✓ | ✓ | ✓ |  | ✓ |
-| az104-vm-create | ✓ | ✓ | – |  | ✓ |
-| az104-vm-disks-encryption | ✓ | ✓ | ✓ |  | ✓ |
-| az104-vm-availability | ✓ | ✓ | ✓ |  | ✓ |
-| az104-vmss | ✓ | ✓ | – |  | ✓ |
-| az104-containers | ✓ | ✓ | ✓ |  | ✓ |
-| az104-container-scaling | ✓ | ✓ | ✓ |  | ✓ |
-| az104-app-service-plans | ✓ | ✓ | ✓ |  | ✓ |
-| az104-app-service-ops | ✓ | ✓ | ✓ |  | ✓ |
-| az104-app-service-domains | ✓ | ✓ | ✓ |  | ✓ |
-| az104-vnet-subnets | ✓ | ✓ | ✓ |  | ✓ |
-| az104-vnet-peering | ✓ | ✓ | ✓ |  | ✓ |
-| az104-public-ip | ✓ | ✓ | ✓ |  | ✓ |
-| az104-udr | ✓ | ✓ | ✓ |  | ✓ |
-| az104-network-troubleshooting | ✓ | ✓ | ✓ |  | ✓ |
-| az104-nsg-asg | ✓ | ✓ | ✓ |  | ✓ |
-| az104-bastion | ✓ | ✓ | ✓ |  | ✓ |
-| az104-service-private-endpoints | ✓ | ✓ | ✓ |  | ✓ |
-| az104-azure-dns | ✓ | ✓ | ✓ |  | ✓ |
-| az104-load-balancer | ✓ | ✓ | ✓ |  | ✓ |
-| az104-monitor-metrics-logs | ✓ | ✓ | ✓ |  | ✓ |
-| az104-alerts | ✓ | ✓ | ✓ |  | ✓ |
-| az104-kql | ✓ | ✓ | ✓ |  | ✓ |
-| az104-insights-network-watcher | ✓ | ✓ | ✓ |  | ✓ |
-| az104-backup-vaults | ✓ | ✓ | ✓ |  | ✓ |
-| az104-backup-policy-restore | ✓ | ✓ | ✓ |  | ✓ |
-| az104-site-recovery | ✓ | ✓ | ✓ |  | ✓ |
-| az104-backup-reports | ✓ | ✓ | ✓ |  | ✓ |
+| az104-entra-users-groups | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-entra-licensing-guests | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-sspr | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-rbac | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-policy-tags | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-resource-locks | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-resource-groups-subscriptions | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-management-groups | ✓ | ✓ | – | ✓ | ✓ |
+| az104-cost-management | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-storage-accounts | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-storage-keys-sas | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-storage-network | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-storage-redundancy | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-object-replication | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-tiers-lifecycle | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-data-protection | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-containers-shares | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-files-identity | ✓ | ✓ | – | ✓ | ✓ |
+| az104-azcopy-explorer | ✓ | ✓ | – | ✓ | ✓ |
+| az104-arm-bicep | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-vm-create | ✓ | ✓ | – | ✓ | ✓ |
+| az104-vm-disks-encryption | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-vm-availability | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-vmss | ✓ | ✓ | – | ✓ | ✓ |
+| az104-containers | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-container-scaling | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-app-service-plans | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-app-service-ops | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-app-service-domains | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-vnet-subnets | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-vnet-peering | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-public-ip | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-udr | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-network-troubleshooting | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-nsg-asg | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-bastion | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-service-private-endpoints | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-azure-dns | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-load-balancer | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-monitor-metrics-logs | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-alerts | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-kql | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-insights-network-watcher | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-backup-vaults | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-backup-policy-restore | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-site-recovery | ✓ | ✓ | ✓ | ✓ | ✓ |
+| az104-backup-reports | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 ## Next batch
 
-1. Stage 4: teaching structure gaps (traps in 23 lessons, second example in 11, abbreviations in 36; see audit.md).
-2. Stage 5: animations and break-and-fix exercises beyond the 10 sandbox labs.
-3. Stage 8: lab improvements and readiness criteria (mock exams now exist to measure them).
-4. Stage 9: independent reviewer-agent pass over lessons, the 787 questions and the "needs human review" items.
-5. Stage 10: tests, rendered-site check, final report.
-6. Adding questions: edit `scripts/content/data/az104_s7_d<N>.json` (validated by `az104_stage7.py`), then build twice.
+1. Stage 5: animations and break-and-fix exercises beyond the 10 sandbox labs.
+2. Stage 8: lab improvements and readiness criteria (mock exams now exist to measure them).
+3. Stage 9: independent reviewer-agent pass over lessons, the 787 questions and the "needs human review" items.
+4. Stage 10: tests, rendered-site check, final report.
+5. Adding questions: edit `scripts/content/data/az104_s7_d<N>.json` (validated by `az104_stage7.py`), then build twice.
    Rewriting older questions: `scripts/content/simple/az-104/questions.json`, then build,
    `python scripts/simplify_tool.py stamp-questions az-104`, build twice.

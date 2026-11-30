@@ -1,8 +1,8 @@
 {
   "learningObjective": "Create and set up VNet peering in one region and across regions, including hub-and-spoke designs that share a gateway and pass traffic through a firewall.",
   "engineer": [
-    "A peering is two links: one in each VNet. Its status is Initiated until both links exist, then Connected. The portal creates both links at once if you have rights on both VNets. With the CLI you create each side yourself.",
-    "The four settings on each link: Allow access to the remote VNet, the basic on switch; Allow forwarded traffic, which accepts traffic that a firewall or NVA in the other VNet passes on (traffic that didn't start there); Allow gateway transit, set on the hub, which lets peers use the hub's VPN or ExpressRoute gateway; Use remote gateways, set on the spoke, which uses the hub's gateway (the spoke must not have its own).",
+    "A peering is two links: one in each VNet. Its status is Initiated until both links exist, then Connected. The portal creates both links at once if you have rights on both VNets. With the Azure command-line interface (CLI) you create each side yourself.",
+    "The four settings on each link: Allow access to the remote VNet, the basic on switch; Allow forwarded traffic, which accepts traffic that a firewall or network virtual appliance (NVA) in the other VNet passes on (traffic that didn't start there); Allow gateway transit, set on the hub, which lets peers use the hub's virtual private network (VPN) or ExpressRoute gateway; Use remote gateways, set on the spoke, which uses the hub's gateway (the spoke must not have its own).",
     "Peering is not transitive: if spoke 1 and spoke 2 both peer with the hub, they still can't talk to each other.",
     "Making spokes talk: a firewall or NVA in the hub plus route tables (UDRs) in the spokes; Azure Virtual Network Manager connectivity configurations; Virtual WAN; or peer the spokes directly.",
     "Across regions, subscriptions and tenants: peering works across regions (global peering), across subscriptions and even across Entra tenants, if you have rights on both sides. Gateway transit works with global peering too.",
@@ -29,6 +29,18 @@
     {
       "myth": "Global peering traffic is free.",
       "reality": "No. Peering is billed per GB, in and out."
+    },
+    {
+      "myth": "Allow gateway transit is set on the spoke.",
+      "reality": "No. Allow gateway transit goes on the hub's link. Use remote gateways goes on the spoke's link."
+    },
+    {
+      "myth": "A spoke can use the hub's gateway and keep its own gateway too.",
+      "reality": "No. Use remote gateways only works if the spoke has no gateway of its own."
+    },
+    {
+      "myth": "Peering only works inside one subscription.",
+      "reality": "No. It works across subscriptions, regions and even Entra tenants, if you have rights on both sides."
     }
   ],
   "comparisons": [
@@ -84,10 +96,14 @@
   },
   "previous": {
     "engineer": [
-      "f891c51c508c"
+      "f891c51c508c",
+      "f4bcdfd04236"
     ],
     "configuration.limits": [
       "e36cef5f9cc8"
+    ],
+    "misconceptions": [
+      "37b4eb25aa86"
     ]
   }
 }

@@ -62,7 +62,7 @@
     {
       "symptom": "A user was just given a role but still gets AuthorizationFailed.",
       "cause": "Their sign-in token is old and doesn't include the new role yet.",
-      "fix": "Wait up to 10 minutes, or sign out and in. In the CLI, run az account clear and then az login."
+      "fix": "Wait up to 10 minutes, or sign out and in. In the Azure command-line interface (CLI), run az account clear and then az login."
     },
     {
       "symptom": "A Contributor can't give a role to a managed identity during a deployment.",
@@ -115,7 +115,8 @@
       "f7c56fe81d53"
     ],
     "troubleshooting": [
-      "31d9687c1d1d"
+      "31d9687c1d1d",
+      "d90755216aad"
     ],
     "configuration.limits": [
       "40c6d4915e05"

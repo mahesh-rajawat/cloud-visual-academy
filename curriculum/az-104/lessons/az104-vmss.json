@@ -195,6 +195,18 @@
     {
       "myth": "You need Uniform mode for autoscale.",
       "reality": "No. Both modes support autoscale. Flexible is recommended for new deployments."
+    },
+    {
+      "myth": "The Automatic upgrade policy updates instances safely, in small batches.",
+      "reality": "No. Automatic can update all instances at once, in any order. Use Rolling for batches with health checks."
+    },
+    {
+      "myth": "By default, scale-in removes the oldest VM.",
+      "reality": "No. The Default policy first keeps zones and fault domains balanced, then removes the VM with the highest instance ID. OldestVM is a separate policy you choose."
+    },
+    {
+      "myth": "With several scale-in rules, autoscale removes VMs when any one of them is true.",
+      "reality": "No. Any one scale-out rule can add VMs. But all scale-in rules must be true before VMs are removed."
     }
   ],
   "architectureDecisions": [

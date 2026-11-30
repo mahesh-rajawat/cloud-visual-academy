@@ -3,8 +3,8 @@
   "engineer": [
     "Platform metrics: collected every minute unless a metric's definition says otherwise, kept 93 days, no setup needed. One chart shows at most 30 days at a time; pan the chart to see older data.",
     "Metrics explorer: pick the scope, the metric, how to combine values (Average, Min, Max, Sum, Count), the time range and the time grain. Split or filter by dimensions, for example per disk (LUN) or per API name. Pin charts to dashboards or workbooks.",
-    "Activity log: management events for the subscription: create, delete, role changes, service health. Kept 90 days. To keep it longer or query it with KQL, export it with a diagnostic setting.",
-    "Resource logs: what happens inside a resource, for example Key Vault access, storage reads or NSG events. Not collected until you create a diagnostic setting.",
+    "Activity log: management events for the subscription: create, delete, role changes, service health. Kept 90 days. To keep it longer or query it with Kusto Query Language (KQL), export it with a diagnostic setting.",
+    "Resource logs: what happens inside a resource, for example Key Vault access, storage reads or network security group (NSG) events. Not collected until you create a diagnostic setting.",
     "A diagnostic setting picks categories and destinations: Log Analytics workspace, to query and alert; storage account, to archive cheaply; Event Hubs, to stream to a SIEM; partner solutions. Up to 5 diagnostic settings per resource.",
     "Data from inside the VM (performance counters, Windows events, Syslog, text logs): needs the Azure Monitor Agent plus a data collection rule (DCR) that says what to collect and where to send it. The old Log Analytics agent is retired.",
     "Log Analytics workspace settings: region; access control mode (resource-context or workspace); table plans and retention (interactive, plus long-term up to 12 years); daily cap."
@@ -29,6 +29,18 @@
     {
       "myth": "The average shows the worst moment.",
       "reality": "No. Use Maximum to see peaks."
+    },
+    {
+      "myth": "Platform metrics are kept forever.",
+      "reality": "No. They're kept 93 days. To keep them longer, send them to Log Analytics with a diagnostic setting."
+    },
+    {
+      "myth": "The activity log shows what happens inside a resource, like who read a secret.",
+      "reality": "No. The activity log records management actions (create, change, delete). Data access is in resource logs."
+    },
+    {
+      "myth": "A data collection rule alone collects logs from inside a VM.",
+      "reality": "No. The VM also needs the Azure Monitor Agent. The DCR says what to collect; the agent collects it."
     }
   ],
   "comparisons": [
@@ -73,7 +85,11 @@
   },
   "previous": {
     "engineer": [
-      "68423c1bdee2"
+      "68423c1bdee2",
+      "e9b315b077b5"
+    ],
+    "misconceptions": [
+      "2e949b6bf9df"
     ]
   }
 }

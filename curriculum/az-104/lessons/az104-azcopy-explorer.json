@@ -24,7 +24,7 @@
     "Both need permission to the data: either sign in with Microsoft Entra ID (and have a data role), or use a SAS token or account key."
   ],
   "engineer": [
-    "Signing in to AzCopy: azcopy login (interactive, device code, managed identity or service principal) needs an Entra data role such as Storage Blob Data Contributor. Owner or Contributor alone is not enough. Or add a SAS to each URL instead.",
+    "Signing in to AzCopy: azcopy login (interactive, device code, managed identity or service principal) needs an Entra data role such as Storage Blob Data Contributor. Owner or Contributor alone is not enough. Or add a shared access signature (SAS) to each URL instead.",
     "AzCopy commands: azcopy copy, a one-time copy (add --recursive for folders); azcopy sync, copies only new or changed files, by last-modified time (add --delete-destination=true to also delete what you deleted); azcopy make, creates a container or share; azcopy remove; azcopy list; azcopy jobs list, resume and show, to finish a failed transfer.",
     "Copying between accounts: happens inside Azure (server-side copy), so the data never passes through your computer.",
     "Handy flags: --include-pattern; --exclude-pattern; --overwrite; --put-md5, saves a checksum; --cap-mbps, limits speed; --block-blob-tier, sets the tier on upload.",
@@ -191,6 +191,18 @@
     {
       "myth": "Copying between two accounts downloads the data to your PC first.",
       "reality": "No. AzCopy copies directly between accounts, inside Azure."
+    },
+    {
+      "myth": "azcopy sync deletes files at the destination that you deleted at the source.",
+      "reality": "No. It only adds and updates files. It deletes only if you add --delete-destination=true."
+    },
+    {
+      "myth": "azcopy sync checks file contents to find changes.",
+      "reality": "No. By default it compares last-modified times. Hash checks happen only if you ask for them."
+    },
+    {
+      "myth": "Storage Explorer runs inside Azure, so the storage firewall doesn't block it.",
+      "reality": "No. It runs on your computer. Your IP or network must be allowed, just like for AzCopy."
     }
   ],
   "architectureDecisions": [

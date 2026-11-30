@@ -25,16 +25,16 @@
     "Public load balancer: internet traffic to a public frontend IP. Internal load balancer: traffic inside the VNet (or from peered/on-premises networks) to a private frontend IP."
   ],
   "engineer": [
-    "The parts: frontend IP, the address clients connect to; backend pool, the VMs' network cards (NICs) or IP addresses (all in one VNet); health probe, which checks each VM (TCP, HTTP or HTTPS, every few seconds); load-balancing rule, which sends a frontend port to a backend port; inbound NAT rule, which forwards one port to one VM; outbound rule, for outbound internet.",
+    "The parts: frontend IP, the address clients connect to; backend pool, the VMs' network cards (NICs) or IP addresses (all in one virtual network, or VNet); health probe, which checks each VM (TCP, HTTP or HTTPS, every few seconds); load-balancing rule, which sends a frontend port to a backend port; inbound network address translation (NAT) rule, which forwards one port to one VM; outbound rule, for outbound internet.",
     "Session persistence (on the rule): None, the default, which spreads by 5-tuple; Client IP, so the same client always goes to the same VM; Client IP and protocol.",
     "SKU: Standard (Basic was retired on 30 September 2025). Standard can be zone-redundant or zonal, gives detailed metrics, and supports HA ports on internal load balancers.",
     "Gateway Load Balancer: a separate SKU that puts third-party appliances (NVAs) into the traffic path without changing it. You chain it to a Standard public load balancer frontend or a VM's Standard public IP configuration. It can't be a next hop in a route table (UDR).",
     "Global tier: a public Standard load balancer with the Global tier (cross-region load balancer) spreads traffic across regional load balancers.",
-    "Standard is closed by default: the backend VMs' NSGs must allow the client traffic. Traffic from inside the VNet to an internal load balancer is allowed by the default rules.",
+    "Standard is closed by default: the backend VMs' network security groups (NSGs) must allow the client traffic. Traffic from inside the VNet to an internal load balancer is allowed by the default rules.",
     "Health probes come from 168.63.129.16 (service tag AzureLoadBalancer). The default NSG rule AllowAzureLoadBalancerInBound allows them. Your own deny rule with a lower number can block them. A VM that fails the probe gets no new connections.",
     "Checking problems: the Health Probe Status and Data Path Availability metrics; Load Balancer Insights; the app listens on the probe port and path (an HTTP probe needs a 200 reply); the OS firewall; NSGs; the VM is in the backend pool.",
     "A known limit: a backend VM can't call its own internal load balancer's frontend and land on itself.",
-    "Other load balancers: Application Gateway for layer 7 (URL paths, TLS, WAF); Front Door for global HTTP; Traffic Manager for global routing using DNS."
+    "Other load balancers: Application Gateway for layer 7: URL paths, Transport Layer Security (TLS) offload and a web application firewall (WAF). Front Door for global HTTP. Traffic Manager for global routing using the Domain Name System (DNS)."
   ],
   "animation": {
     "id": "dns-lb-sim",
@@ -225,6 +225,18 @@
     {
       "myth": "A Standard load balancer lets traffic in without NSGs.",
       "reality": "No. Standard is closed by default. NSGs must allow the traffic."
+    },
+    {
+      "myth": "With session persistence None, each packet can go to a different VM.",
+      "reality": "No. It uses a 5-tuple hash, so all packets of one connection go to the same VM. Only new connections can land on other VMs."
+    },
+    {
+      "myth": "An internal load balancer needs a public IP.",
+      "reality": "No. Its frontend is a private IP from a subnet in the VNet."
+    },
+    {
+      "myth": "You must add an NSG rule so health probes can reach the VMs.",
+      "reality": "No. The default rule AllowAzureLoadBalancerInBound already allows probes from 168.63.129.16. Only your own deny rule with a lower number blocks them."
     }
   ],
   "architectureDecisions": [

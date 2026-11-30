@@ -1,11 +1,11 @@
 {
-  "learningObjective": "Put VMs in availability sets or zones. Explain fault domains and update domains. Match each option to the failures it survives and its SLA.",
+  "learningObjective": "Put VMs in availability sets or zones. Explain fault domains and update domains. Match each option to the failures it survives and its service-level agreement (SLA).",
   "engineer": [
     "Availability set: spreads VMs across racks in one datacenter.",
     "Fault domains: groups of racks that share power and network. Up to 3 (2 or 3, depending on the region). If one fails, VMs in the others keep running.",
     "Update domains: groups that Azure restarts one at a time during planned maintenance. Up to 20 (default 5). The fault and update domain counts can't be changed after the set is created.",
     "Availability set tips: use the Aligned SKU for managed disks, so disks follow the fault domains. SLA: 99.95% for two or more VMs in a set. Sets give lower latency between VMs than zones, because the VMs are physically closer.",
-    "Availability zones: separate buildings in one region, each with its own power, cooling and network. Put VMs in different zones (zones: ['1'], ['2'], ['3']). Use services that also span zones: Standard Load Balancer, Standard public IP, and ZRS disks where supported. SLA: 99.99% for two or more VMs across two or more zones.",
+    "Availability zones: separate buildings in one region, each with its own power, cooling and network. Put VMs in different zones (zones: ['1'], ['2'], ['3']). Use services that also span zones: Standard Load Balancer, Standard public IP, and zone-redundant storage (ZRS) disks where supported. SLA: 99.99% for two or more VMs across two or more zones.",
     "Single VM SLA: 99.9%, if all its disks are Premium SSD, Premium SSD v2 or Ultra (lower for other disk types).",
     "Rules: you choose the availability set when you create the VM. You can't add an existing VM to a set; recreate it from its disks. A VM can't be in both a set and a zone.",
     "Scale sets: a Flexible scale set spreads VMs across zones and fault domains for you.",
@@ -32,6 +32,18 @@
     {
       "myth": "One VM in a zone gets 99.99%.",
       "reality": "No. 99.99% needs two or more VMs across zones."
+    },
+    {
+      "myth": "Update domains protect you from hardware failures.",
+      "reality": "No. Update domains are for planned maintenance: Azure restarts them one at a time. Fault domains protect you from rack power and network failures."
+    },
+    {
+      "myth": "You can add more fault domains or update domains to a set later.",
+      "reality": "No. The counts are fixed when you create the set."
+    },
+    {
+      "myth": "Availability zones protect you if the whole region goes down.",
+      "reality": "No. Zones are inside one region. For a region outage, copy VMs to another region with Azure Site Recovery."
     }
   ],
   "comparisons": [
@@ -87,7 +99,14 @@
   },
   "previous": {
     "engineer": [
-      "739455bd6619"
+      "739455bd6619",
+      "e616d0c85c2c"
+    ],
+    "learningObjective": [
+      "5e7e545e06b1"
+    ],
+    "misconceptions": [
+      "f88ac91678b6"
     ]
   }
 }

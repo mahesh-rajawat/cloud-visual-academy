@@ -10,7 +10,7 @@
     "Fixing existing resources: Modify and DeployIfNotExists only fix existing resources through a remediation task. The task uses the assignment's managed identity, and that identity needs the roles listed in the definition (roleDefinitionIds).",
     "What Policy checks: Resource Manager requests to create or update resources. Deny doesn't check deletes; use DenyAction to block deletes. Deny also doesn't check actions such as starting or stopping a VM.",
     "Tag limits: up to 50 tags on each resource, resource group and subscription. A tag name can be 512 characters (128 on storage accounts); a value can be 256. Not every resource type supports tags.",
-    "Tag rules to remember: resources don't inherit tags from their resource group or subscription. Tags are plain text, so never put secrets in them. The Tag Contributor role can change tags without other access to the resource, but in the portal it can only tag subscriptions; for resources and resource groups use PowerShell, the CLI or the REST API.",
+    "Tag rules to remember: resources don't inherit tags from their resource group or subscription. Tags are plain text, so never put secrets in them. The Tag Contributor role can change tags without other access to the resource, but in the portal it can only tag subscriptions; for resources and resource groups use PowerShell, the Azure command-line interface (CLI) or the REST API.",
     "Who can assign policy: anyone with Microsoft.Authorization/policyAssignments/write, such as Owner or Resource Policy Contributor. Contributor can't, because Microsoft.Authorization writes are removed from it."
   ],
   "example": {
@@ -114,7 +114,8 @@
   },
   "previous": {
     "engineer": [
-      "f3973493088d"
+      "f3973493088d",
+      "3a4aaf9d5694"
     ]
   }
 }
