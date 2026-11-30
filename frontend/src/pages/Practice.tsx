@@ -26,7 +26,7 @@ export default function Practice() {
   const [exam, setExam] = useState<ExamSlug>((params.get('exam') as ExamSlug) || 'az-104')
   const [mode, setMode] = useState<Mode>((params.get('mode') as Mode) || 'topic')
   const reg = registries[exam]
-  const [scope, setScope] = useState<string>('')
+  const [scope, setScope] = useState<string>(params.get('scope') ?? '')
   const [run, setRun] = useState<{ qs: Question[]; key: number; timed?: number } | null>(null)
   const mistakes = useAsync(() => (online ? api.mistakes(exam) : Promise.resolve([])), [exam, online, run?.key])
 

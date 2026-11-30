@@ -34,6 +34,20 @@ The app shows only AZ-104 by default; the content for the other exams stays in t
 
 Valid values: `az-104`, `az-305`, `az-900`, `ai-901`, `aws-clf-c02` (comma-separated), or `all`. Tests always run with all exams.
 
+## Azure sandbox labs (`/sandbox`)
+
+An educational simulation of the Azure portal and Cloud Shell that runs entirely in the browser, so AZ-104 tasks can be
+practised without a subscription (it works on the read-only GitHub Pages site too). Labs are graded on the resulting
+configuration and its behaviour: test requests show the route, peering and security rules that decide them.
+
+- Engine: `frontend/src/sandbox/engine` (RBAC with data plane, locks, Policy, resource rules, network/storage/autoscale
+  evaluators). Terminal: `frontend/src/sandbox/terminal` (simulated `az` and Azure PowerShell over the same state).
+- Lab content: `curriculum/az-104/labs/*.json` (format in `frontend/src/sandbox/labs/schema.ts`), linked to lessons and
+  objectives; 10 pilot labs across the five domains, each proven solvable by its reference solution in the tests.
+- Results are recorded as attempts with mode `lab`, so they count in the same mastery and review system as questions.
+- Progress and decisions: [docs/sandbox-progress.md](docs/sandbox-progress.md). Rule sources and limits:
+  [docs/sandbox-verification.md](docs/sandbox-verification.md).
+
 ## Tests and audits
 
 ```bash

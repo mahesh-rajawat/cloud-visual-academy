@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "id": "governance-guardrails",
+  "title": "Guardrails: allowed regions and delete protection",
+  "domain": "identity-governance",
+  "objectiveIds": [
+    "AZ104-1.3.1",
+    "AZ104-1.3.2",
+    "AZ104-1.3.4"
+  ],
+  "lessonIds": [
+    "az104-policy-tags",
+    "az104-resource-locks"
+  ],
+  "difficulty": "intermediate",
+  "minutes": 25,
+  "kind": "build",
+  "prerequisites": [
+    "What Azure Policy Deny does to new and existing resources",
+    "CanNotDelete vs ReadOnly locks"
+  ],
+  "scenario": "Data must stay in Europe. New resources may only go to West Europe or North Europe, except in rg-sandbox, where developers test anything. Production in rg-prod must never be deleted by accident, but must still be changeable.",
+  "environment": [
+    "Resource groups rg-prod, rg-dev and rg-sandbox",
+    "A virtual network in rg-prod",
+    "You are Owner of the subscription"
+  ],
+  "requirements": [
+    "New resources outside West Europe and North Europe are blocked in rg-prod and rg-dev",
+    "rg-sandbox is not restricted",
+    "Nobody can delete anything in rg-prod",
+    "People can still change resources in rg-prod"
+  ],
+  "services": [
+    "Policy",
+    "Locks",
+    "Resource groups"
+  ],
+  "seed": {
+    "resourceGroups": [
+      {
+        "name": "rg-prod",
+        "location": "westeurope"
+      },
+      {
+        "name": "rg-dev",
+        "location": "westeurope"
+      },
+      {
+        "name": "rg-sandbox",
+        "location": "westeurope"
+      }
+    ],
+    "resources": [
+      {
+        "type": "Microsoft.Network/virtualNetworks",
+        "name": "vnet-prod",
+        "resourceGroup": "rg-prod",
+        "properties": {
+          "addressSpace": [
+            "10.10.0.0/16"
+          ]
+        }
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "policy",
+      "title": "Allow only European regions (except the sandbox)",
+      "points": 60,
+      "steps": [
+        "Open Policy → Assign.",
+        "Definition: Allowed locations. Scope: the subscription.",
+        "Parameter: westeurope and northeurope.",
+        "Exclusions: rg-sandbox.",
+        "Keep enforcement Enabled (Default)."
+      ],
+      "checks": [
+        {
+          "kind": "policyWouldDeny",
+          "resource": {
+            "type": "Microsoft.Network/virtualNetworks",
+            "location": "eastus"
+          },
+          "scope": "rg:rg-prod",
+          "expect": true,
+          "label": "East US is blocked in rg-prod",
+          "fail": "A resource in eastus could still be created in rg-prod"
+        },
+        {
+          "kind": "policyWouldDeny",
+          "resource": {
+            "type": "Microsoft.Network/virtualNetworks",
+            "location": "eastus"
+          },
+          "scope": "rg:rg-dev",
+          "expect": true,
+          "label": "East US is blocked in rg-dev",
+          "fail": "A resource in eastus could still be created in rg-dev"
+        },
+        {
+          "kind": "policyWouldDeny",
+          "resource": {
+            "type": "Microsoft.Network/virtualNetworks",
+            "location": "northeurope"
+          },
+          "scope": "rg:rg-prod",
+          "expect": false,
+          "label": "North Europe is allowed",
+          "fail": "North Europe is blocked too"
+        },
+        {
+          "kind": "policyWouldDeny",
+          "resource": {
+            "type": "Microsoft.Network/virtualNetworks",
+            "location": "eastus"
+          },
+          "scope": "rg:rg-sandbox",
+          "expect": false,
+          "label": "rg-sandbox is not restricted",
+          "fail": "rg-sandbox is restricted too"
+        }
+      ],
+      "hints": [
+        "One assignment high up is easier to manage than one per resource group.",
+        "Assignments have exclusions (notScopes) for the places a rule shouldn't apply.",
+        "Assign \"Allowed locations\" at the subscription with westeurope and northeurope, and exclude rg-sandbox."
+      ],
+      "solution": {
+        "portal": [
+          "Policy → Assign policy → Scope: subscription, Exclusions: rg-sandbox",
+          "Definition: Allowed locations → parameters westeurope, northeurope → Create"
+        ],
+        "cli": [
+          "az policy assignment create -n eu-only --policy allowedLocations --scope /subscriptions/<sub> --not-scopes /subscriptions/<sub>/resourceGroups/rg-sandbox --params '{\"listOfAllowedLocations\":{\"value\":[\"westeurope\",\"northeurope\"]}}'"
+        ]
+      },
+      "explanation": "A Deny policy at the subscription is inherited by every resource group under it. The exclusion removes rg-sandbox and everything in it. Existing resources are not deleted; they would only be reported as non-compliant."
+    },
+    {
+      "id": "lock",
+      "title": "Protect production from deletion",
+      "points": 40,
+      "steps": [
+        "Open Locks on rg-prod.",
+        "Add a lock with type Delete (CanNotDelete)."
+      ],
+      "checks": [
+        {
+          "kind": "lock",
+          "scope": "rg:rg-prod",
+          "level": "CanNotDelete",
+          "label": "rg-prod has a delete lock",
+          "fail": "No CanNotDelete lock covers rg-prod"
+        },
+        {
+          "kind": "lock",
+          "scope": "Microsoft.Network/virtualNetworks:rg-prod/vnet-prod",
+          "level": "ReadOnly",
+          "expect": "absent",
+          "label": "Resources can still be changed",
+          "fail": "A ReadOnly lock stops all changes in rg-prod"
+        }
+      ],
+      "hints": [
+        "There are two lock types. Only one of them still allows changes.",
+        "Use CanNotDelete (shown as \"Delete\" in the portal) on rg-prod."
+      ],
+      "solution": {
+        "portal": [
+          "rg-prod → Locks → Add → Lock type: Delete"
+        ],
+        "cli": [
+          "az lock create -n no-delete --lock-type CanNotDelete -g rg-prod"
+        ]
+      },
+      "explanation": "CanNotDelete blocks deletes for everyone, Owners included, and is inherited by every resource in the group. ReadOnly would also block changes and POST actions such as starting VMs."
+    }
+  ],
+  "failureScenarios": [
+    "Assigning the policy per resource group and forgetting rg-dev.",
+    "Excluding nothing, so the sandbox is blocked too.",
+    "Using ReadOnly, which blocks all changes.",
+    "Setting enforcement to DoNotEnforce, which only reports."
+  ],
+  "wrapUp": "Policy decides what may be created; locks protect what exists. Both apply to everyone, whatever their role.",
+  "docs": [
+    {
+      "title": "Policy assignment structure (exclusions, enforcement mode)",
+      "url": "https://learn.microsoft.com/azure/governance/policy/concepts/assignment-structure"
+    },
+    {
+      "title": "Lock your resources",
+      "url": "https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources"
+    }
+  ],
+  "realAzure": {
+    "permissions": [
+      "Resource Policy Contributor (or Owner) on the subscription",
+      "Owner or User Access Administrator on rg-prod for the lock"
+    ],
+    "steps": [
+      "Assign the built-in \"Allowed locations\" policy at a test subscription or resource group.",
+      "Add a CanNotDelete lock to a test resource group."
+    ],
+    "verify": [
+      {
+        "command": "az lock list -g rg-prod -o table",
+        "expect": "One CanNotDelete lock"
+      },
+      {
+        "command": "az group delete -n rg-prod --yes",
+        "expect": "ScopeLocked error"
+      }
+    ],
+    "cost": "Free.",
+    "cleanup": [
+      "az lock delete -n no-delete -g rg-prod",
+      "az policy assignment delete -n eu-only"
+    ]
+  },
+  "examMinutes": 12,
+  "referenceSolution": [
+    "az policy assignment create -n eu-only --policy allowedLocations --scope /subscriptions/00000000-sbx0-4000-8000-000000000001 --not-scopes /subscriptions/00000000-sbx0-4000-8000-000000000001/resourceGroups/rg-sandbox --params '{\"listOfAllowedLocations\":{\"value\":[\"westeurope\",\"northeurope\"]}}'",
+    "az lock create -n no-delete --lock-type CanNotDelete -g rg-prod"
+  ]
+}

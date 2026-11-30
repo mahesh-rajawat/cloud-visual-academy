@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "id": "tshoot-storage-team",
+  "title": "Troubleshoot: the storage team can't change anything",
+  "domain": "identity-governance",
+  "objectiveIds": [
+    "AZ104-1.2.3",
+    "AZ104-1.3.2",
+    "AZ104-2.2.1"
+  ],
+  "lessonIds": [
+    "az104-rbac",
+    "az104-resource-locks"
+  ],
+  "difficulty": "intermediate",
+  "minutes": 20,
+  "kind": "troubleshoot",
+  "prerequisites": [
+    "Roles add up; locks apply to everyone",
+    "Management roles vs data roles"
+  ],
+  "scenario": "Ben looks after storage in rg-finance. He reports \"AuthorizationFailed\" when he tries to change stfinance01. After someone gave him Owner as a quick fix, he got \"ScopeLocked\" instead. Fix it properly: Ben must manage storage accounts in rg-finance with the least access, and nothing in rg-finance may be deleted.",
+  "environment": [
+    "rg-finance with storage accounts stfinance01 and starchive01",
+    "User Ben",
+    "Something in this environment is wrong"
+  ],
+  "requirements": [
+    "Ben can change storage accounts in rg-finance",
+    "Ben is not an Owner",
+    "Nothing in rg-finance can be deleted",
+    "Changes in rg-finance are possible"
+  ],
+  "services": [
+    "IAM",
+    "Locks",
+    "Storage"
+  ],
+  "seed": {
+    "resourceGroups": [
+      {
+        "name": "rg-finance",
+        "location": "westeurope"
+      }
+    ],
+    "users": [
+      {
+        "id": "ben",
+        "name": "Ben",
+        "userPrincipalName": "ben@contoso.com",
+        "department": "Storage"
+      }
+    ],
+    "resources": [
+      {
+        "type": "Microsoft.Storage/storageAccounts",
+        "name": "stfinance01",
+        "resourceGroup": "rg-finance"
+      },
+      {
+        "type": "Microsoft.Storage/storageAccounts",
+        "name": "starchive01",
+        "resourceGroup": "rg-finance"
+      }
+    ],
+    "roleAssignments": [
+      {
+        "principal": "you",
+        "role": "Owner",
+        "scope": "subscription"
+      },
+      {
+        "principal": "ben",
+        "role": "Reader",
+        "scope": "rg:rg-finance"
+      },
+      {
+        "principal": "ben",
+        "role": "Owner",
+        "scope": "Microsoft.Storage/storageAccounts:rg-finance/starchive01"
+      }
+    ],
+    "locks": [
+      {
+        "name": "freeze",
+        "level": "ReadOnly",
+        "scope": "rg:rg-finance"
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "lock",
+      "title": "Fix the lock",
+      "points": 50,
+      "steps": [
+        "Open Locks on rg-finance.",
+        "The ReadOnly lock blocks every change for everyone, even Owners. It also blocks new role assignments in rg-finance.",
+        "Delete it. You add delete protection back at the end."
+      ],
+      "checks": [
+        {
+          "kind": "lock",
+          "scope": "Microsoft.Storage/storageAccounts:rg-finance/stfinance01",
+          "level": "ReadOnly",
+          "expect": "absent",
+          "label": "No ReadOnly lock blocks changes",
+          "fail": "A ReadOnly lock still blocks every change"
+        },
+        {
+          "kind": "lock",
+          "scope": "Microsoft.Storage/storageAccounts:rg-finance/starchive01",
+          "level": "CanNotDelete",
+          "label": "Deletes are blocked again",
+          "fail": "Nothing stops deletes in rg-finance now"
+        }
+      ],
+      "hints": [
+        "\"ScopeLocked\" with Owner means it isn't a role problem.",
+        "Delete protection without blocking changes is the other lock type."
+      ],
+      "solution": {
+        "portal": [
+          "rg-finance → Locks → delete \"freeze\"",
+          "After fixing roles: Locks → Add → Lock type: Delete"
+        ],
+        "cli": [
+          "az lock delete -n freeze -g rg-finance",
+          "az lock create -n no-delete --lock-type CanNotDelete -g rg-finance"
+        ]
+      },
+      "explanation": "Locks apply to everyone regardless of role, which is why Owner didn't help. ReadOnly also blocks role assignments inside its scope, because role assignments are extension resources that inherit the lock. CanNotDelete keeps the delete protection and allows changes."
+    },
+    {
+      "id": "role",
+      "title": "Give Ben the right role",
+      "points": 50,
+      "steps": [
+        "Use Check access for Ben on stfinance01 with Microsoft.Storage/storageAccounts/write.",
+        "Reader only reads. Add Storage Account Contributor for Ben on rg-finance.",
+        "Remove his Owner role on starchive01.",
+        "Then add a CanNotDelete lock on rg-finance."
+      ],
+      "checks": [
+        {
+          "kind": "permission",
+          "principal": "ben",
+          "scope": "Microsoft.Storage/storageAccounts:rg-finance/stfinance01",
+          "operation": "Microsoft.Storage/storageAccounts/write",
+          "expect": "allowed",
+          "label": "Ben can change stfinance01",
+          "fail": "Ben still can't change stfinance01"
+        },
+        {
+          "kind": "roleCount",
+          "principal": "ben",
+          "role": "Owner",
+          "max": 0,
+          "label": "Ben is not an Owner anywhere",
+          "fail": "Ben still has Owner"
+        },
+        {
+          "kind": "permission",
+          "principal": "ben",
+          "scope": "rg:rg-finance",
+          "operation": "Microsoft.Authorization/roleAssignments/write",
+          "expect": "denied",
+          "label": "Ben can't give access",
+          "fail": "Ben can still give access to others"
+        }
+      ],
+      "hints": [
+        "Reader only reads. Owner is far more than he needs.",
+        "Look for a built-in role made for managing storage accounts.",
+        "Assign Storage Account Contributor to Ben at rg-finance, then remove the Owner assignment on starchive01."
+      ],
+      "solution": {
+        "portal": [
+          "rg-finance → IAM → Add → Storage Account Contributor → Ben",
+          "starchive01 → IAM → remove Owner for Ben"
+        ],
+        "cli": [
+          "az role assignment create --assignee ben@contoso.com --role \"Storage Account Contributor\" -g rg-finance",
+          "az role assignment delete --assignee ben@contoso.com --role Owner --scope <starchive01 id>",
+          "az lock create -n no-delete --lock-type CanNotDelete -g rg-finance"
+        ]
+      },
+      "explanation": "Reader has only */read. Storage Account Contributor allows Microsoft.Storage/storageAccounts/* without Microsoft.Authorization writes, so Ben can manage accounts but not give access."
+    }
+  ],
+  "failureScenarios": [
+    "Fixing it with Owner: too much access, and the lock still blocks.",
+    "Removing the lock completely: deletes are possible again."
+  ],
+  "wrapUp": "AuthorizationFailed is a role problem; ScopeLocked is a lock problem. Fix the lock first: a ReadOnly lock also blocks the role changes you need.",
+  "docs": [
+    {
+      "title": "Troubleshoot Azure RBAC",
+      "url": "https://learn.microsoft.com/azure/role-based-access-control/troubleshooting"
+    },
+    {
+      "title": "Lock your resources",
+      "url": "https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources"
+    }
+  ],
+  "realAzure": {
+    "permissions": [
+      "Owner on a test resource group"
+    ],
+    "steps": [
+      "Put a ReadOnly lock on a test group and try to change a storage account in it.",
+      "Replace it with CanNotDelete and try again."
+    ],
+    "verify": [
+      {
+        "command": "az storage account update -n <account> -g <rg> --min-tls-version TLS1_2",
+        "expect": "ScopeLocked with ReadOnly; success with CanNotDelete"
+      }
+    ],
+    "cost": "A storage account with no data costs almost nothing.",
+    "cleanup": [
+      "az lock delete -n <lock> -g <rg>",
+      "az group delete -n <rg> --yes"
+    ]
+  },
+  "examMinutes": 12,
+  "referenceSolution": [
+    "az lock delete -n freeze -g rg-finance",
+    "az role assignment create --assignee ben@contoso.com --role \"Storage Account Contributor\" -g rg-finance",
+    "az role assignment delete --assignee ben@contoso.com --role Owner --scope /subscriptions/00000000-sbx0-4000-8000-000000000001/resourceGroups/rg-finance/providers/Microsoft.Storage/storageAccounts/starchive01",
+    "az lock create -n no-delete --lock-type CanNotDelete -g rg-finance"
+  ]
+}

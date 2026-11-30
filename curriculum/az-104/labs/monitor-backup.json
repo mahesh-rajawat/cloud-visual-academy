@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "id": "monitor-backup",
+  "title": "Audit logs and VM backups for a production app",
+  "domain": "monitoring-recovery",
+  "objectiveIds": [
+    "AZ104-5.1.2",
+    "AZ104-5.2.1",
+    "AZ104-5.2.3"
+  ],
+  "lessonIds": [
+    "az104-monitor-metrics-logs",
+    "az104-backup-vaults",
+    "az104-backup-policy-restore"
+  ],
+  "difficulty": "intermediate",
+  "minutes": 25,
+  "kind": "build",
+  "prerequisites": [
+    "Resource logs need a diagnostic setting",
+    "A Recovery Services vault protects VMs in its own region",
+    "Standard vs Enhanced backup policies"
+  ],
+  "scenario": "Auditors want to see who reads secrets in kv-prod, in a Log Analytics workspace. The VM vm-prod1 must be backed up every 4 hours, keeping daily points for at least 30 days.",
+  "environment": [
+    "rg-prod (West Europe) with kv-prod and vm-prod1",
+    "No workspace and no vault yet",
+    "You are Owner of the subscription"
+  ],
+  "requirements": [
+    "kv-prod audit logs go to a Log Analytics workspace named law-ops",
+    "A Recovery Services vault in West Europe",
+    "A policy that backs up every 4 hours and keeps daily points 30 days or more",
+    "vm-prod1 is protected with that policy"
+  ],
+  "services": [
+    "Monitoring",
+    "Backup",
+    "Security"
+  ],
+  "seed": {
+    "resourceGroups": [
+      {
+        "name": "rg-prod",
+        "location": "westeurope"
+      }
+    ],
+    "resources": [
+      {
+        "type": "Microsoft.Network/virtualNetworks",
+        "name": "vnet-prod",
+        "resourceGroup": "rg-prod",
+        "properties": {
+          "addressSpace": [
+            "10.60.0.0/16"
+          ],
+          "subnets": [
+            {
+              "name": "app",
+              "addressPrefix": "10.60.1.0/24"
+            }
+          ]
+        }
+      },
+      {
+        "type": "Microsoft.Compute/virtualMachines",
+        "name": "vm-prod1",
+        "resourceGroup": "rg-prod",
+        "properties": {
+          "subnet": "vnet-prod/app"
+        }
+      },
+      {
+        "type": "Microsoft.KeyVault/vaults",
+        "name": "kv-prod",
+        "resourceGroup": "rg-prod"
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "logs",
+      "title": "Send Key Vault audit logs to Log Analytics",
+      "points": 40,
+      "steps": [
+        "Create a Log Analytics workspace law-ops in rg-prod.",
+        "Open kv-prod → Diagnostic settings → Add.",
+        "Category AuditEvent (or allLogs), destination law-ops."
+      ],
+      "checks": [
+        {
+          "kind": "resource",
+          "type": "Microsoft.KeyVault/vaults",
+          "name": "kv-prod",
+          "where": [
+            {
+              "path": "properties.diagnosticSettings",
+              "op": "some",
+              "where": [
+                {
+                  "path": "workspace",
+                  "op": "eq",
+                  "value": "law-ops"
+                },
+                {
+                  "path": "category",
+                  "op": "in",
+                  "value": [
+                    "AuditEvent",
+                    "allLogs"
+                  ]
+                }
+              ]
+            }
+          ],
+          "label": "kv-prod sends audit logs to law-ops",
+          "fail": "kv-prod has no diagnostic setting sending AuditEvent logs to law-ops"
+        }
+      ],
+      "hints": [
+        "Resource logs aren't collected until you create a diagnostic setting.",
+        "The Key Vault category for who-did-what is AuditEvent."
+      ],
+      "solution": {
+        "portal": [
+          "Log Analytics workspaces → Create law-ops",
+          "kv-prod → Diagnostic settings → Add → AuditEvent → Send to law-ops"
+        ],
+        "cli": [
+          "az monitor log-analytics workspace create -g rg-prod -n law-ops",
+          "az monitor diagnostic-settings create --name kv-audit --resource kv-prod --workspace law-ops --logs '[{\"category\":\"AuditEvent\",\"enabled\":true}]'"
+        ]
+      },
+      "explanation": "Platform metrics and the activity log are collected automatically. Data-plane logs, such as reading secrets, appear only after a diagnostic setting sends them somewhere."
+    },
+    {
+      "id": "backup",
+      "title": "Back up vm-prod1 every 4 hours",
+      "points": 60,
+      "steps": [
+        "Create Recovery Services vault rsv-prod in rg-prod (West Europe).",
+        "Add a policy: Enhanced, every 4 hours, daily points 30 days.",
+        "Protect vm-prod1 with that policy."
+      ],
+      "checks": [
+        {
+          "kind": "resource",
+          "type": "Microsoft.RecoveryServices/vaults",
+          "where": [
+            {
+              "path": "location",
+              "op": "eq",
+              "value": "westeurope"
+            },
+            {
+              "path": "properties.policies",
+              "op": "some",
+              "where": [
+                {
+                  "path": "tier",
+                  "op": "eq",
+                  "value": "Enhanced"
+                },
+                {
+                  "path": "frequencyHours",
+                  "op": "eq",
+                  "value": 4
+                },
+                {
+                  "path": "dailyRetentionDays",
+                  "op": "gte",
+                  "value": 30
+                }
+              ]
+            }
+          ],
+          "label": "A West Europe vault with a 4-hour policy",
+          "fail": "No vault in West Europe has an Enhanced policy every 4 hours with 30+ days"
+        },
+        {
+          "kind": "resource",
+          "type": "Microsoft.RecoveryServices/vaults",
+          "where": [
+            {
+              "path": "properties.protectedItems",
+              "op": "some",
+              "where": [
+                {
+                  "path": "vm",
+                  "op": "eq",
+                  "value": "vm-prod1"
+                },
+                {
+                  "path": "policy",
+                  "op": "neq",
+                  "value": "DefaultPolicy"
+                }
+              ]
+            }
+          ],
+          "label": "vm-prod1 is protected by the new policy",
+          "fail": "vm-prod1 isn't protected, or still uses DefaultPolicy (once a day)"
+        }
+      ],
+      "hints": [
+        "The vault must be in the same region as the VM.",
+        "A Standard policy backs up once a day; more often needs Enhanced.",
+        "Create an Enhanced policy with frequency 4 hours, then enable backup for vm-prod1 with it."
+      ],
+      "solution": {
+        "portal": [
+          "Recovery Services vaults → Create rsv-prod (West Europe)",
+          "Backup policies → Add → Azure VM → Enhanced → every 4 hours, daily 30 days",
+          "Backup → Azure VM → vm-prod1 → the new policy"
+        ],
+        "cli": [
+          "az backup vault create -g rg-prod -n rsv-prod -l westeurope",
+          "az backup policy create -g rg-prod --vault-name rsv-prod -n vm-every-4h --backup-management-type AzureIaasVM --policy '{\"properties\":{\"policyType\":\"V2\",\"schedulePolicy\":{\"scheduleRunFrequency\":\"Hourly\",\"hourlySchedule\":{\"interval\":4}},\"retentionPolicy\":{\"dailySchedule\":{\"retentionDuration\":{\"count\":30}}}}}'",
+          "az backup protection enable-for-vm -g rg-prod --vault-name rsv-prod --vm vm-prod1 --policy-name vm-every-4h"
+        ]
+      },
+      "explanation": "Enhanced policies allow backups every 4, 6, 8, 12 or 24 hours; Standard is once a day. A vault protects VMs in its own region."
+    }
+  ],
+  "failureScenarios": [
+    "Creating the vault in North Europe: vm-prod1 can't be selected.",
+    "Using DefaultPolicy: only one backup a day.",
+    "Expecting Key Vault logs without a diagnostic setting."
+  ],
+  "wrapUp": "Logs need a diagnostic setting; backups need a vault in the same region and a policy that matches the requirement.",
+  "docs": [
+    {
+      "title": "Key Vault logging",
+      "url": "https://learn.microsoft.com/azure/key-vault/general/logging"
+    },
+    {
+      "title": "Enhanced policy for Azure VM backup",
+      "url": "https://learn.microsoft.com/azure/backup/backup-azure-vms-enhanced-policy"
+    }
+  ],
+  "realAzure": {
+    "permissions": [
+      "Monitoring Contributor for the diagnostic setting",
+      "Backup Contributor and Virtual Machine Contributor for the backup"
+    ],
+    "steps": [
+      "Create the workspace and the diagnostic setting.",
+      "Create a vault, an Enhanced policy, and protect a small test VM."
+    ],
+    "verify": [
+      {
+        "command": "az monitor diagnostic-settings list --resource <kv-prod id> -o table",
+        "expect": "kv-audit with workspace law-ops"
+      },
+      {
+        "command": "az backup item list -g rg-prod -v rsv-prod -o table",
+        "expect": "vm-prod1 with your policy"
+      }
+    ],
+    "cost": "Log ingestion and backup storage are billed; the VM costs per hour. Stop protection and delete backup data before deleting the vault.",
+    "cleanup": [
+      "az backup protection disable -g rg-prod -v rsv-prod -c vm-prod1 -i vm-prod1 --delete-backup-data true --yes",
+      "az group delete -n rg-prod --yes"
+    ]
+  },
+  "examMinutes": 15,
+  "referenceSolution": [
+    "az monitor log-analytics workspace create -g rg-prod -n law-ops",
+    "az monitor diagnostic-settings create --name kv-audit --resource kv-prod --workspace law-ops --logs '[{\"category\":\"AuditEvent\",\"enabled\":true}]'",
+    "az backup vault create -g rg-prod -n rsv-prod -l westeurope",
+    "az backup policy create -g rg-prod --vault-name rsv-prod -n vm-every-4h --backup-management-type AzureIaasVM --policy '{\"properties\":{\"policyType\":\"V2\",\"schedulePolicy\":{\"scheduleRunFrequency\":\"Hourly\",\"hourlySchedule\":{\"interval\":4}},\"retentionPolicy\":{\"dailySchedule\":{\"retentionDuration\":{\"count\":30}}}}}'",
+    "az backup protection enable-for-vm -g rg-prod --vault-name rsv-prod --vm vm-prod1 --policy-name vm-every-4h"
+  ]
+}

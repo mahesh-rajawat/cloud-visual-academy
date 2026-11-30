@@ -1,3 +1,4 @@
+import type { LabDefinition } from '../sandbox/labs/schema'
 import type { AnimationMeta, CoverageReport, ExamSlug, Lesson, Objective, Question, Registry } from './types'
 import az900 from '@curriculum/az-900/objectives.json'
 import az104 from '@curriculum/az-104/objectives.json'
@@ -47,6 +48,12 @@ const questionModules = import.meta.glob<Question[]>('../../../curriculum/*/ques
 export const allLessons: Lesson[] = Object.values(lessonModules)
 export const lessons: Lesson[] = allLessons.filter((l) => examEnabled(l.exam))
 export const questions: Question[] = Object.values(questionModules).flat().filter((q) => examEnabled(q.exam))
+
+/** Sandbox labs live with the rest of the content (curriculum/<exam>/labs/*.json); the engine in src/sandbox reads them. */
+export type Lab = LabDefinition & { exam: ExamSlug }
+const labModules = import.meta.glob<LabDefinition>('../../../curriculum/*/labs/*.json', { eager: true, import: 'default' })
+export const allLabs: Lab[] = Object.entries(labModules).map(([path, lab]) => ({ ...lab, exam: path.split('/').at(-3) as ExamSlug }))
+export const labs: Lab[] = allLabs.filter((l) => examEnabled(l.exam))
 export const animations = (animationsJson as AnimationMeta[]).filter((a) => examEnabled(a.exam as ExamSlug))
 export const coverage = coverageJson as unknown as CoverageReport
 
@@ -105,6 +112,19 @@ export function lessonSequence(exam: ExamSlug): Lesson[] {
 
 export function findLesson(id: string): Lesson | undefined {
   return lessons.find((l) => l.id === id)
+}
+
+export function findLab(id: string): Lab | undefined {
+  return labs.find((l) => l.id === id)
+}
+
+/** Labs that practise this lesson (lessons don't list labs; the link lives in the lab file only). */
+export function labsForLesson(lessonId: string): Lab[] {
+  return labs.filter((l) => l.lessonIds.includes(lessonId))
+}
+
+export function labsForObjective(objectiveId: string): Lab[] {
+  return labs.filter((l) => l.objectiveIds.includes(objectiveId))
 }
 
 export function questionsFor(exam: ExamSlug, objectiveIds?: string[]): Question[] {

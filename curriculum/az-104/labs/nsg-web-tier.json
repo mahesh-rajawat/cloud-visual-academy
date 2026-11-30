@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "id": "nsg-web-tier",
+  "title": "Secure a two-tier app with NSGs",
+  "domain": "networking",
+  "objectiveIds": [
+    "AZ104-4.2.1",
+    "AZ104-4.2.2",
+    "AZ104-4.1.3"
+  ],
+  "lessonIds": [
+    "az104-nsg-asg",
+    "az104-public-ip"
+  ],
+  "difficulty": "intermediate",
+  "minutes": 30,
+  "kind": "build",
+  "prerequisites": [
+    "NSG priority and default rules",
+    "Subnet NSG then NIC NSG for inbound traffic",
+    "The VirtualNetwork service tag"
+  ],
+  "scenario": "A shop has a web VM with a public IP and a database VM. Customers must reach the web server on HTTPS. Only the web server may reach SQL on port 1433. Nobody may RDP to the web server from the internet.",
+  "environment": [
+    "rg-shop with vnet-shop (subnets web, db, test)",
+    "vm-web in web (public IP pip-web), vm-db in db, vm-test in test",
+    "No NSGs yet",
+    "You are Owner of the subscription"
+  ],
+  "requirements": [
+    "Internet → vm-web on TCP 443: allowed",
+    "Internet → vm-web on TCP 3389: blocked",
+    "vm-web → vm-db on TCP 1433: allowed",
+    "vm-test → vm-db on TCP 1433: blocked"
+  ],
+  "services": [
+    "Networking",
+    "Network Watcher"
+  ],
+  "seed": {
+    "resourceGroups": [
+      {
+        "name": "rg-shop",
+        "location": "westeurope"
+      }
+    ],
+    "resources": [
+      {
+        "type": "Microsoft.Network/virtualNetworks",
+        "name": "vnet-shop",
+        "resourceGroup": "rg-shop",
+        "properties": {
+          "addressSpace": [
+            "10.50.0.0/16"
+          ],
+          "subnets": [
+            {
+              "name": "web",
+              "addressPrefix": "10.50.1.0/24"
+            },
+            {
+              "name": "db",
+              "addressPrefix": "10.50.2.0/24"
+            },
+            {
+              "name": "test",
+              "addressPrefix": "10.50.3.0/24"
+            }
+          ]
+        }
+      },
+      {
+        "type": "Microsoft.Network/publicIPAddresses",
+        "name": "pip-web",
+        "resourceGroup": "rg-shop"
+      },
+      {
+        "type": "Microsoft.Compute/virtualMachines",
+        "name": "vm-web",
+        "resourceGroup": "rg-shop",
+        "properties": {
+          "subnet": "vnet-shop/web",
+          "publicIp": "pip-web"
+        }
+      },
+      {
+        "type": "Microsoft.Compute/virtualMachines",
+        "name": "vm-db",
+        "resourceGroup": "rg-shop",
+        "properties": {
+          "subnet": "vnet-shop/db"
+        }
+      },
+      {
+        "type": "Microsoft.Compute/virtualMachines",
+        "name": "vm-test",
+        "resourceGroup": "rg-shop",
+        "properties": {
+          "subnet": "vnet-shop/test"
+        }
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "web",
+      "title": "Let customers in on HTTPS only",
+      "points": 50,
+      "steps": [
+        "Create NSG nsg-web in rg-shop.",
+        "Add an inbound rule: priority 100, source Internet, TCP, destination port 443, Allow.",
+        "Associate nsg-web with the subnet vnet-shop/web.",
+        "Send a test request from the internet to vm-web on 443, then on 3389."
+      ],
+      "checks": [
+        {
+          "kind": "flow",
+          "from": {
+            "internet": true
+          },
+          "to": "vm-web",
+          "port": 443,
+          "expect": "allowed",
+          "label": "Internet → vm-web:443 allowed",
+          "fail": "HTTPS from the internet doesn't reach vm-web"
+        },
+        {
+          "kind": "flow",
+          "from": {
+            "internet": true
+          },
+          "to": "vm-web",
+          "port": 3389,
+          "expect": "blocked",
+          "label": "Internet → vm-web:3389 blocked",
+          "fail": "RDP from the internet reaches vm-web"
+        }
+      ],
+      "hints": [
+        "A Standard public IP lets nothing in until an NSG allows it.",
+        "Allow only port 443 from the Internet service tag; the default DenyAllInBound blocks the rest."
+      ],
+      "solution": {
+        "portal": [
+          "Network security groups → Create nsg-web",
+          "Inbound rules → Add: 100, Internet, TCP, 443, Allow",
+          "vnet-shop → Subnets → web → NSG nsg-web"
+        ],
+        "cli": [
+          "az network nsg create -g rg-shop -n nsg-web",
+          "az network nsg rule create -g rg-shop --nsg-name nsg-web -n allow-https --priority 100 --direction Inbound --access Allow --protocol Tcp --source-address-prefixes Internet --destination-port-ranges 443",
+          "az network vnet subnet update -g rg-shop --vnet-name vnet-shop -n web --network-security-group nsg-web"
+        ]
+      },
+      "explanation": "Standard public IPs are secure by default. Your allow rule at priority 100 opens 443 only; DenyAllInBound (65500) still blocks 3389."
+    },
+    {
+      "id": "db",
+      "title": "Only the web server reaches SQL",
+      "points": 50,
+      "steps": [
+        "Create NSG nsg-db.",
+        "Allow TCP 1433 from 10.50.1.0/24 (the web subnet) at priority 100.",
+        "Deny TCP 1433 from VirtualNetwork at priority 200.",
+        "Associate nsg-db with vnet-shop/db and test from vm-web and vm-test."
+      ],
+      "checks": [
+        {
+          "kind": "flow",
+          "from": {
+            "vm": "vm-web"
+          },
+          "to": "vm-db",
+          "port": 1433,
+          "expect": "allowed",
+          "label": "vm-web → vm-db:1433 allowed",
+          "fail": "vm-web can't reach SQL"
+        },
+        {
+          "kind": "flow",
+          "from": {
+            "vm": "vm-test"
+          },
+          "to": "vm-db",
+          "port": 1433,
+          "expect": "blocked",
+          "label": "vm-test → vm-db:1433 blocked",
+          "fail": "vm-test can still reach SQL"
+        }
+      ],
+      "hints": [
+        "The default AllowVnetInBound (65000) lets every subnet in. Allowing the web subnet isn't enough on its own.",
+        "Add a deny for 1433 from VirtualNetwork with a number after your allow rule and before 65000."
+      ],
+      "solution": {
+        "portal": [
+          "Create nsg-db → inbound: 100 allow 10.50.1.0/24 TCP 1433; 200 deny VirtualNetwork TCP 1433 → associate with subnet db"
+        ],
+        "cli": [
+          "az network nsg create -g rg-shop -n nsg-db",
+          "az network nsg rule create -g rg-shop --nsg-name nsg-db -n allow-sql-web --priority 100 --source-address-prefixes 10.50.1.0/24 --destination-port-ranges 1433 --protocol Tcp --access Allow",
+          "az network nsg rule create -g rg-shop --nsg-name nsg-db -n deny-sql-vnet --priority 200 --source-address-prefixes VirtualNetwork --destination-port-ranges 1433 --protocol Tcp --access Deny",
+          "az network vnet subnet update -g rg-shop --vnet-name vnet-shop -n db --network-security-group nsg-db"
+        ]
+      },
+      "explanation": "Rules are checked by priority and the first match wins. 100 lets the web subnet in, 200 blocks every other VNet source before AllowVnetInBound at 65000 can allow it. An ASG for the web servers is an equally valid source."
+    }
+  ],
+  "failureScenarios": [
+    "Allow 443 but forget to associate the NSG: still blocked (secure by default).",
+    "Only an allow rule on nsg-db: AllowVnetInBound lets vm-test in too.",
+    "Deny at priority 50: it beats the allow, so the web server is blocked."
+  ],
+  "wrapUp": "Lowest number first, first match wins, and AllowVnetInBound is wider than it looks.",
+  "docs": [
+    {
+      "title": "How network security groups filter traffic",
+      "url": "https://learn.microsoft.com/azure/virtual-network/network-security-group-how-it-works"
+    },
+    {
+      "title": "IP flow verify",
+      "url": "https://learn.microsoft.com/azure/network-watcher/ip-flow-verify-overview"
+    }
+  ],
+  "realAzure": {
+    "permissions": [
+      "Network Contributor and Virtual Machine Contributor on the resource group"
+    ],
+    "steps": [
+      "Build the VNet, NSGs and three small VMs (no data needed).",
+      "Use Network Watcher → IP flow verify to test each flow."
+    ],
+    "verify": [
+      {
+        "command": "az network watcher test-ip-flow -g rg-shop --vm vm-db --direction Inbound --protocol TCP --local 10.50.2.4:1433 --remote 10.50.3.4:50000",
+        "expect": "Access: Deny, ruleName: securityRules/deny-sql-vnet"
+      }
+    ],
+    "cost": "Three small VMs and a public IP cost per hour. Delete them after the lab.",
+    "cleanup": [
+      "az group delete -n rg-shop --yes"
+    ]
+  },
+  "examMinutes": 15,
+  "referenceSolution": [
+    "az network nsg create -g rg-shop -n nsg-web",
+    "az network nsg rule create -g rg-shop --nsg-name nsg-web -n allow-https --priority 100 --direction Inbound --access Allow --protocol Tcp --source-address-prefixes Internet --destination-port-ranges 443",
+    "az network vnet subnet update -g rg-shop --vnet-name vnet-shop -n web --network-security-group nsg-web",
+    "az network nsg create -g rg-shop -n nsg-db",
+    "az network nsg rule create -g rg-shop --nsg-name nsg-db -n allow-sql-web --priority 100 --source-address-prefixes 10.50.1.0/24 --destination-port-ranges 1433 --protocol Tcp --access Allow",
+    "az network nsg rule create -g rg-shop --nsg-name nsg-db -n deny-sql-vnet --priority 200 --source-address-prefixes VirtualNetwork --destination-port-ranges 1433 --protocol Tcp --access Deny",
+    "az network vnet subnet update -g rg-shop --vnet-name vnet-shop -n db --network-security-group nsg-db"
+  ]
+}

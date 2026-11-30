@@ -1,0 +1,236 @@
+{
+  "schemaVersion": 1,
+  "id": "vm-zones",
+  "title": "Two web VMs that survive a zone failure",
+  "domain": "compute",
+  "objectiveIds": [
+    "AZ104-3.2.1",
+    "AZ104-3.2.4",
+    "AZ104-3.2.6"
+  ],
+  "lessonIds": [
+    "az104-vm-create",
+    "az104-vm-availability"
+  ],
+  "difficulty": "intermediate",
+  "minutes": 20,
+  "kind": "build",
+  "prerequisites": [
+    "Availability zones vs availability sets",
+    "VM sizes and Azure Policy"
+  ],
+  "scenario": "The web tier needs two VMs that keep running if one datacenter (zone) in West Europe fails. Admins use Bastion, so the VMs must not have public IPs. A company policy limits VM sizes.",
+  "environment": [
+    "rg-web with vnet-web (subnet web)",
+    "Policy \"Allowed VM sizes\": Standard_B2s and Standard_D2s_v5 only",
+    "You are Owner of the subscription"
+  ],
+  "requirements": [
+    "Two VMs named vm-web1 and vm-web2 in vnet-web/web",
+    "They are in different availability zones",
+    "No public IP addresses",
+    "Sizes follow the company policy"
+  ],
+  "services": [
+    "Compute",
+    "Policy"
+  ],
+  "seed": {
+    "resourceGroups": [
+      {
+        "name": "rg-web",
+        "location": "westeurope"
+      }
+    ],
+    "resources": [
+      {
+        "type": "Microsoft.Network/virtualNetworks",
+        "name": "vnet-web",
+        "resourceGroup": "rg-web",
+        "properties": {
+          "addressSpace": [
+            "10.30.0.0/16"
+          ],
+          "subnets": [
+            {
+              "name": "web",
+              "addressPrefix": "10.30.1.0/24"
+            }
+          ]
+        }
+      }
+    ],
+    "policies": [
+      {
+        "name": "allowed-vm-sizes",
+        "definition": "allowedVmSizes",
+        "scope": "subscription",
+        "parameters": {
+          "listOfAllowedSKUs": [
+            "Standard_B2s",
+            "Standard_D2s_v5"
+          ]
+        }
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "vms",
+      "title": "Create two VMs in different zones",
+      "points": 70,
+      "steps": [
+        "Create vm-web1 in rg-web: zone 1, size Standard_D2s_v5, subnet vnet-web/web, no public IP.",
+        "Create vm-web2 the same way in zone 2.",
+        "Try size Standard_E4s_v5 once to see the policy error."
+      ],
+      "checks": [
+        {
+          "kind": "resource",
+          "type": "Microsoft.Compute/virtualMachines",
+          "name": "vm-web1",
+          "where": [
+            {
+              "path": "properties.subnet",
+              "op": "eq",
+              "value": "vnet-web/web"
+            }
+          ],
+          "label": "vm-web1 exists in vnet-web/web",
+          "fail": "vm-web1 is missing or in the wrong subnet"
+        },
+        {
+          "kind": "resource",
+          "type": "Microsoft.Compute/virtualMachines",
+          "name": "vm-web2",
+          "where": [
+            {
+              "path": "properties.subnet",
+              "op": "eq",
+              "value": "vnet-web/web"
+            }
+          ],
+          "label": "vm-web2 exists in vnet-web/web",
+          "fail": "vm-web2 is missing or in the wrong subnet"
+        },
+        {
+          "kind": "distinct",
+          "type": "Microsoft.Compute/virtualMachines",
+          "path": "properties.zone",
+          "where": [
+            {
+              "path": "resourceGroup",
+              "op": "eq",
+              "value": "rg-web"
+            },
+            {
+              "path": "properties.zone",
+              "op": "in",
+              "value": [
+                "1",
+                "2",
+                "3"
+              ]
+            }
+          ],
+          "min": 2,
+          "label": "The VMs are in two different zones",
+          "fail": "The VMs aren't in two different availability zones"
+        }
+      ],
+      "hints": [
+        "The zone is chosen when a VM is created; you can't change it later.",
+        "Put vm-web1 in zone 1 and vm-web2 in zone 2 (or 3)."
+      ],
+      "solution": {
+        "portal": [
+          "Virtual machines → Create → zone 1 → size Standard_D2s_v5 → subnet vnet-web/web → public IP none (repeat for vm-web2 in zone 2)"
+        ],
+        "cli": [
+          "az vm create -g rg-web -n vm-web1 --image Ubuntu2404 --size Standard_D2s_v5 --zone 1 --vnet-name vnet-web --subnet web --public-ip-address \"\"",
+          "az vm create -g rg-web -n vm-web2 --image Ubuntu2404 --size Standard_D2s_v5 --zone 2 --vnet-name vnet-web --subnet web --public-ip-address \"\""
+        ]
+      },
+      "explanation": "Zones are separate datacenters with their own power, cooling and network. Two or more VMs across two or more zones get the 99.99% SLA. An availability set only spreads VMs across racks in one datacenter (99.95%)."
+    },
+    {
+      "id": "nopip",
+      "title": "Keep the VMs private",
+      "points": 30,
+      "steps": [
+        "Make sure neither VM has a public IP."
+      ],
+      "checks": [
+        {
+          "kind": "resource",
+          "type": "Microsoft.Compute/virtualMachines",
+          "where": [
+            {
+              "path": "resourceGroup",
+              "op": "eq",
+              "value": "rg-web"
+            },
+            {
+              "path": "properties.publicIp",
+              "op": "truthy"
+            }
+          ],
+          "expect": "absent",
+          "label": "No VM has a public IP",
+          "fail": "A VM in rg-web has a public IP"
+        }
+      ],
+      "hints": [
+        "Admins reach VMs through Bastion, so no public IP is needed."
+      ],
+      "solution": {
+        "portal": [
+          "VM → Networking → network card → IP configuration → public IP: None"
+        ],
+        "cli": [
+          "Create the VMs with --public-ip-address \"\""
+        ]
+      },
+      "explanation": "Every public IP is a door to the internet. Bastion gives RDP and SSH over the private IPs."
+    }
+  ],
+  "failureScenarios": [
+    "Using Standard_E4s_v5: RequestDisallowedByPolicy.",
+    "Both VMs in the same zone: one zone failure stops the site.",
+    "Trying to change the zone after creation: not allowed."
+  ],
+  "wrapUp": "Zones protect against a datacenter failure; availability sets protect against a rack failure. Neither protects against a whole region going down.",
+  "docs": [
+    {
+      "title": "Availability options for Azure VMs",
+      "url": "https://learn.microsoft.com/azure/virtual-machines/availability"
+    },
+    {
+      "title": "Create a zonal VM",
+      "url": "https://learn.microsoft.com/azure/virtual-machines/create-portal-availability-zone"
+    }
+  ],
+  "realAzure": {
+    "permissions": [
+      "Virtual Machine Contributor and Network Contributor on the resource group"
+    ],
+    "steps": [
+      "Create two small VMs in zones 1 and 2 without public IPs (use B-series to save money)."
+    ],
+    "verify": [
+      {
+        "command": "az vm list -g rg-web --query \"[].{name:name, zone:zones[0]}\" -o table",
+        "expect": "vm-web1 zone 1, vm-web2 zone 2"
+      }
+    ],
+    "cost": "Two small VMs cost per hour while running. Deallocate or delete them straight after.",
+    "cleanup": [
+      "az group delete -n rg-web --yes"
+    ]
+  },
+  "examMinutes": 12,
+  "referenceSolution": [
+    "az vm create -g rg-web -n vm-web1 --image Ubuntu2404 --size Standard_D2s_v5 --zone 1 --vnet-name vnet-web --subnet web --public-ip-address \"\"",
+    "az vm create -g rg-web -n vm-web2 --image Ubuntu2404 --size Standard_D2s_v5 --zone 2 --vnet-name vnet-web --subnet web --public-ip-address \"\""
+  ]
+}

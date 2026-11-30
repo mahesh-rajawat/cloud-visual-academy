@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "id": "rbac-ops-team",
+  "title": "Least-privilege access for an operations team",
+  "domain": "identity-governance",
+  "objectiveIds": [
+    "AZ104-1.2.1",
+    "AZ104-1.2.2",
+    "AZ104-1.2.3"
+  ],
+  "lessonIds": [
+    "az104-rbac"
+  ],
+  "difficulty": "basic",
+  "minutes": 20,
+  "kind": "build",
+  "prerequisites": [
+    "What a role, a scope and a security principal are",
+    "Roles are inherited by child scopes"
+  ],
+  "scenario": "Contoso's Ops team must start, stop, restart and resize the app's VMs in rg-app. They must not change networks, must not give access to anyone, and must not touch rg-shared.",
+  "environment": [
+    "Resource groups rg-app and rg-shared",
+    "vm-web and its network vnet-app in rg-app",
+    "vm-legacy in rg-shared",
+    "Users Ana and Ben, both members of the group \"Ops team\"",
+    "You are Owner of the subscription"
+  ],
+  "requirements": [
+    "Ops team members can restart VMs in rg-app",
+    "They can't change virtual networks or give access",
+    "They have no access to rg-shared",
+    "Access is managed through the group, not per person"
+  ],
+  "services": [
+    "IAM",
+    "Compute",
+    "Entra ID"
+  ],
+  "seed": {
+    "resourceGroups": [
+      {
+        "name": "rg-app",
+        "location": "westeurope"
+      },
+      {
+        "name": "rg-shared",
+        "location": "westeurope"
+      }
+    ],
+    "users": [
+      {
+        "id": "ana",
+        "name": "Ana",
+        "userPrincipalName": "ana@contoso.com",
+        "department": "IT"
+      },
+      {
+        "id": "ben",
+        "name": "Ben",
+        "userPrincipalName": "ben@contoso.com",
+        "department": "IT"
+      }
+    ],
+    "groups": [
+      {
+        "id": "ops-team",
+        "name": "Ops team",
+        "members": [
+          "ana",
+          "ben"
+        ]
+      }
+    ],
+    "resources": [
+      {
+        "type": "Microsoft.Network/virtualNetworks",
+        "name": "vnet-app",
+        "resourceGroup": "rg-app",
+        "properties": {
+          "addressSpace": [
+            "10.1.0.0/16"
+          ],
+          "subnets": [
+            {
+              "name": "web",
+              "addressPrefix": "10.1.1.0/24"
+            }
+          ]
+        }
+      },
+      {
+        "type": "Microsoft.Network/virtualNetworks",
+        "name": "vnet-shared",
+        "resourceGroup": "rg-shared",
+        "properties": {
+          "addressSpace": [
+            "10.9.0.0/16"
+          ],
+          "subnets": [
+            {
+              "name": "apps",
+              "addressPrefix": "10.9.1.0/24"
+            }
+          ]
+        }
+      },
+      {
+        "type": "Microsoft.Compute/virtualMachines",
+        "name": "vm-web",
+        "resourceGroup": "rg-app",
+        "properties": {
+          "subnet": "vnet-app/web"
+        }
+      },
+      {
+        "type": "Microsoft.Compute/virtualMachines",
+        "name": "vm-legacy",
+        "resourceGroup": "rg-shared",
+        "properties": {
+          "subnet": "vnet-shared/apps"
+        }
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "grant",
+      "title": "Give the Ops team the right role at the right scope",
+      "points": 70,
+      "steps": [
+        "Open IAM and pick the scope rg-app.",
+        "Add a role assignment: role Virtual Machine Contributor, member the group \"Ops team\".",
+        "Use Check access to confirm Ana can restart vm-web but can't write networks."
+      ],
+      "checks": [
+        {
+          "kind": "permission",
+          "principal": "ana",
+          "scope": "Microsoft.Compute/virtualMachines:rg-app/vm-web",
+          "operation": "Microsoft.Compute/virtualMachines/restart/action",
+          "expect": "allowed",
+          "label": "Ana can restart vm-web",
+          "fail": "Ana can't restart vm-web yet"
+        },
+        {
+          "kind": "permission",
+          "principal": "ben",
+          "scope": "Microsoft.Compute/virtualMachines:rg-app/vm-web",
+          "operation": "Microsoft.Compute/virtualMachines/write",
+          "expect": "allowed",
+          "label": "Ben can resize vm-web",
+          "fail": "Ben can't change vm-web"
+        },
+        {
+          "kind": "permission",
+          "principal": "ana",
+          "scope": "rg:rg-app",
+          "operation": "Microsoft.Network/virtualNetworks/write",
+          "expect": "denied",
+          "label": "Ana can't change networks",
+          "fail": "Ana can change virtual networks: the role is too broad"
+        },
+        {
+          "kind": "permission",
+          "principal": "ana",
+          "scope": "rg:rg-app",
+          "operation": "Microsoft.Authorization/roleAssignments/write",
+          "expect": "denied",
+          "label": "Ana can't give access",
+          "fail": "Ana can give access to others: the role is too broad"
+        },
+        {
+          "kind": "permission",
+          "principal": "ana",
+          "scope": "Microsoft.Compute/virtualMachines:rg-shared/vm-legacy",
+          "operation": "Microsoft.Compute/virtualMachines/restart/action",
+          "expect": "denied",
+          "label": "No access to rg-shared",
+          "fail": "Ana can restart vm-legacy in rg-shared: the scope is too high"
+        }
+      ],
+      "hints": [
+        "Think about the smallest scope that still covers every VM the team needs.",
+        "There is a built-in role made for managing VMs without their network.",
+        "Assign Virtual Machine Contributor to the group \"Ops team\" at the resource group rg-app."
+      ],
+      "solution": {
+        "portal": [
+          "IAM → scope rg-app → Add role assignment",
+          "Role: Virtual Machine Contributor",
+          "Members: Ops team → Save"
+        ],
+        "cli": [
+          "az role assignment create --assignee \"Ops team\" --role \"Virtual Machine Contributor\" -g rg-app"
+        ]
+      },
+      "explanation": "Virtual Machine Contributor allows Microsoft.Compute/virtualMachines/* but not Microsoft.Network/virtualNetworks/write or Microsoft.Authorization/*/write. Given at rg-app, it is inherited by every VM in that group, now and later, and stops there."
+    },
+    {
+      "id": "group",
+      "title": "Manage access through the group",
+      "points": 30,
+      "steps": [
+        "Check that Ana and Ben have no roles of their own.",
+        "If you added them one by one, remove those assignments."
+      ],
+      "checks": [
+        {
+          "kind": "roleCount",
+          "principal": "ana",
+          "max": 0,
+          "label": "No direct role for Ana",
+          "fail": "Ana has a role given directly"
+        },
+        {
+          "kind": "roleCount",
+          "principal": "ben",
+          "max": 0,
+          "label": "No direct role for Ben",
+          "fail": "Ben has a role given directly"
+        }
+      ],
+      "hints": [
+        "Who joins and leaves the team should change access automatically.",
+        "Give the role to the group, not to each person."
+      ],
+      "solution": {
+        "portal": [
+          "IAM → Role assignments → remove any assignment for Ana or Ben"
+        ],
+        "cli": [
+          "az role assignment delete --assignee ana@contoso.com --role \"Virtual Machine Contributor\" -g rg-app"
+        ]
+      },
+      "explanation": "With the role on the group, a new team member gets access when added to the group, and loses it when removed. No role assignments need changing."
+    }
+  ],
+  "failureScenarios": [
+    "Giving Contributor: Ana could then change networks.",
+    "Giving Owner: Ana could give access to others.",
+    "Assigning at the subscription: Ana could restart vm-legacy too."
+  ],
+  "wrapUp": "Least privilege means the smallest role at the smallest scope that does the job. Roles flow down from a scope to everything inside it, never up.",
+  "docs": [
+    {
+      "title": "Assign Azure roles using the Azure portal",
+      "url": "https://learn.microsoft.com/azure/role-based-access-control/role-assignments-portal"
+    },
+    {
+      "title": "Virtual Machine Contributor",
+      "url": "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/compute#virtual-machine-contributor"
+    }
+  ],
+  "realAzure": {
+    "permissions": [
+      "Owner or User Access Administrator on the resource group"
+    ],
+    "steps": [
+      "Create a security group \"Ops team\" in Microsoft Entra ID and add a test user.",
+      "Assign Virtual Machine Contributor to the group on your resource group."
+    ],
+    "verify": [
+      {
+        "command": "az role assignment list -g <rg> --query \"[].{role:roleDefinitionName, who:principalName}\" -o table",
+        "expect": "One row: Virtual Machine Contributor for Ops team"
+      }
+    ],
+    "cost": "Free: role assignments and groups cost nothing.",
+    "cleanup": [
+      "az role assignment delete --assignee \"<group object id>\" --role \"Virtual Machine Contributor\" -g <rg>"
+    ]
+  },
+  "examMinutes": 10,
+  "referenceSolution": [
+    "az role assignment create --assignee \"Ops team\" --role \"Virtual Machine Contributor\" -g rg-app"
+  ]
+}

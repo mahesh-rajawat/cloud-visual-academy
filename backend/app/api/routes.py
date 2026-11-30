@@ -57,7 +57,7 @@ def list_lesson_progress(exam: str | None = None, db: Session = Depends(get_db))
 def record_attempt(body: schemas.AttemptIn, db: Session = Depends(get_db)):
     now = utcnow()
     db.add(QuestionAttempt(**body.model_dump(), created_at=now))
-    if body.mode in ("review", "practice", "mock", "lesson"):
+    if body.mode in ("review", "practice", "mock", "lesson", "lab"):
         item = db.scalar(select(ReviewItem).where(ReviewItem.exam == body.exam,
                                                   ReviewItem.objective_id == body.objective_id))
         if item is None:

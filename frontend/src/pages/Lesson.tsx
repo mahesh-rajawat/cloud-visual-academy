@@ -9,7 +9,7 @@ import { Walkthrough } from '../components/Walkthrough'
 import { useProgress } from '../hooks/useProgress'
 import { api } from '../services/api'
 import { useApp } from '../services/AppContext'
-import { EXAM_LABEL, findLesson, hiddenPrerequisiteLesson, findObjective, lessonForObjective, lessonSequence, questionsFor, registries } from '../services/curriculum'
+import { EXAM_LABEL, findLesson, hiddenPrerequisiteLesson, findObjective, labsForLesson, lessonForObjective, lessonSequence, questionsFor, registries } from '../services/curriculum'
 import type { Lesson } from '../services/types'
 import { Rich, RichParagraph, WithLeads } from '../components/RichText'
 import { LOOKALIKES } from '../services/clarity'
@@ -117,6 +117,17 @@ function Prerequisite({ p, repeat }: { p: { text: string; objectiveId?: string; 
 }
 
 /** Lessons whose services are easy to mix up point to the side-by-side comparison and drill. */
+function SandboxLink({ lessonId }: { lessonId: string }) {
+  const list = labsForLesson(lessonId)
+  if (!list.length) return null
+  return (
+    <aside className="card border-emerald-200 p-3 text-sm dark:border-emerald-900" aria-label="Sandbox labs">
+      <p className="font-medium">Practise it without a subscription, in the Azure sandbox:</p>
+      <ul className="ml-5 mt-1 list-disc">{list.map((l) => <li key={l.id}><Link className="text-sky-700 underline dark:text-sky-400" to={`/sandbox/lab/${l.id}`}>{l.title}</Link> <span className="text-xs text-slate-500">({l.kind === 'troubleshoot' ? 'troubleshooting' : l.difficulty}, about {l.minutes} min)</span></li>)}</ul>
+    </aside>
+  )
+}
+
 function ConfusionLink({ lessonId }: { lessonId: string }) {
   const groups = LOOKALIKES.filter((g) => g.lesson === lessonId)
   if (!groups.length) return null
@@ -213,6 +224,7 @@ export default function LessonPage() {
         </header>
         <Walkthrough key={lesson.id} data={w} />
         <ConfusionLink lessonId={lesson.id} />
+        <SandboxLink lessonId={lesson.id} />
         {Anim && (
           <section aria-labelledby="lite-sim-h">
             <h2 id="lite-sim-h" className="mb-1 text-base font-semibold">Try it yourself in the simulator</h2>
@@ -252,6 +264,7 @@ export default function LessonPage() {
           <button type="button" className="btn-primary" onClick={() => void markComplete()} disabled={!online}>{progress?.completed ? '✓ Completed (update)' : 'Mark lesson complete'}</button>
         </header>
         <ConfusionLink lessonId={lesson.id} />
+        <SandboxLink lessonId={lesson.id} />
         <section aria-labelledby="anim-h">
           <h2 id="anim-h" className="mb-1 text-sm font-semibold">Try it yourself</h2>
           <p className="mb-2 text-sm text-slate-500">{lesson.animation.caption}</p>

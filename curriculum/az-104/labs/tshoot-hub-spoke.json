@@ -1,0 +1,331 @@
+{
+  "schemaVersion": 1,
+  "id": "tshoot-hub-spoke",
+  "title": "Troubleshoot: spokes can't talk through the hub",
+  "domain": "networking",
+  "objectiveIds": [
+    "AZ104-4.1.2",
+    "AZ104-4.1.4",
+    "AZ104-4.1.5"
+  ],
+  "lessonIds": [
+    "az104-vnet-peering",
+    "az104-udr",
+    "az104-network-troubleshooting"
+  ],
+  "difficulty": "advanced",
+  "minutes": 30,
+  "kind": "troubleshoot",
+  "prerequisites": [
+    "Peering needs both sides and is not transitive",
+    "Routes to a network virtual appliance (NVA)",
+    "IP forwarding and \"allow forwarded traffic\""
+  ],
+  "scenario": "Contoso uses hub and spoke. All spoke-to-spoke traffic must pass through the firewall VM vm-nva in the hub. After a change last night, vm-a in spoke-a can't reach vm-b in spoke-b on SSH, and the hub can't reach spoke-b at all. Find and fix every fault without adding a direct spoke-to-spoke peering.",
+  "environment": [
+    "rg-hub with vnet-hub (vm-nva at 10.0.1.4), vnet-spoke-a (vm-a), vnet-spoke-b (vm-b)",
+    "Route table rt-spoke-a sends 10.2.0.0/16 to 10.0.1.4",
+    "Something in this environment is wrong"
+  ],
+  "requirements": [
+    "vm-a → vm-b on TCP 22 works, through vm-nva",
+    "vm-nva → vm-b on TCP 22 works",
+    "No direct peering between the spokes"
+  ],
+  "services": [
+    "Networking",
+    "Network Watcher"
+  ],
+  "seed": {
+    "resourceGroups": [
+      {
+        "name": "rg-hub",
+        "location": "westeurope"
+      }
+    ],
+    "resources": [
+      {
+        "type": "Microsoft.Network/virtualNetworks",
+        "name": "vnet-hub",
+        "resourceGroup": "rg-hub",
+        "properties": {
+          "addressSpace": [
+            "10.0.0.0/16"
+          ],
+          "subnets": [
+            {
+              "name": "nva",
+              "addressPrefix": "10.0.1.0/24"
+            }
+          ]
+        }
+      },
+      {
+        "type": "Microsoft.Network/routeTables",
+        "name": "rt-spoke-a",
+        "resourceGroup": "rg-hub",
+        "properties": {
+          "routes": [
+            {
+              "name": "to-spoke-b",
+              "addressPrefix": "10.2.0.0/16",
+              "nextHopType": "VirtualAppliance",
+              "nextHopIp": "10.0.1.4"
+            }
+          ]
+        }
+      },
+      {
+        "type": "Microsoft.Network/virtualNetworks",
+        "name": "vnet-spoke-a",
+        "resourceGroup": "rg-hub",
+        "properties": {
+          "addressSpace": [
+            "10.1.0.0/16"
+          ],
+          "subnets": [
+            {
+              "name": "app",
+              "addressPrefix": "10.1.1.0/24",
+              "routeTable": "rt-spoke-a"
+            }
+          ],
+          "peerings": [
+            {
+              "name": "a-to-hub",
+              "remoteVnet": "vnet-hub",
+              "allowVnetAccess": true,
+              "allowForwardedTraffic": false
+            }
+          ]
+        }
+      },
+      {
+        "type": "Microsoft.Network/virtualNetworks",
+        "name": "vnet-spoke-b",
+        "resourceGroup": "rg-hub",
+        "properties": {
+          "addressSpace": [
+            "10.2.0.0/16"
+          ],
+          "subnets": [
+            {
+              "name": "app",
+              "addressPrefix": "10.2.1.0/24"
+            }
+          ]
+        }
+      },
+      {
+        "type": "Microsoft.Network/virtualNetworks",
+        "name": "vnet-hub",
+        "resourceGroup": "rg-hub",
+        "properties": {
+          "peerings": [
+            {
+              "name": "hub-to-a",
+              "remoteVnet": "vnet-spoke-a",
+              "allowVnetAccess": true,
+              "allowForwardedTraffic": true
+            },
+            {
+              "name": "hub-to-b",
+              "remoteVnet": "vnet-spoke-b",
+              "allowVnetAccess": true,
+              "allowForwardedTraffic": true
+            }
+          ]
+        }
+      },
+      {
+        "type": "Microsoft.Compute/virtualMachines",
+        "name": "vm-nva",
+        "resourceGroup": "rg-hub",
+        "properties": {
+          "subnet": "vnet-hub/nva",
+          "ipForwarding": false
+        }
+      },
+      {
+        "type": "Microsoft.Compute/virtualMachines",
+        "name": "vm-a",
+        "resourceGroup": "rg-hub",
+        "properties": {
+          "subnet": "vnet-spoke-a/app"
+        }
+      },
+      {
+        "type": "Microsoft.Compute/virtualMachines",
+        "name": "vm-b",
+        "resourceGroup": "rg-hub",
+        "properties": {
+          "subnet": "vnet-spoke-b/app"
+        }
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "peering",
+      "title": "Fix the hub ↔ spoke-b peering",
+      "points": 35,
+      "steps": [
+        "Test vm-nva → vm-b on port 22 and read the peering step.",
+        "Look at the peerings on vnet-spoke-b.",
+        "Add the missing side, with \"Allow forwarded traffic\" on."
+      ],
+      "checks": [
+        {
+          "kind": "flow",
+          "from": {
+            "vm": "vm-nva"
+          },
+          "to": "vm-b",
+          "port": 22,
+          "expect": "allowed",
+          "label": "vm-nva → vm-b works",
+          "fail": "The hub still can't reach spoke-b"
+        }
+      ],
+      "hints": [
+        "A peering with only one side is \"Initiated\", not \"Connected\".",
+        "vnet-spoke-b has no peering back to vnet-hub."
+      ],
+      "solution": {
+        "portal": [
+          "vnet-spoke-b → Peerings → Add → remote vnet-hub, allow forwarded traffic on"
+        ],
+        "cli": [
+          "az network vnet peering create -g rg-hub -n b-to-hub --vnet-name vnet-spoke-b --remote-vnet vnet-hub --allow-vnet-access true --allow-forwarded-traffic true"
+        ]
+      },
+      "explanation": "Peering needs a link in each VNet. Until both exist, its state is Initiated and no traffic flows."
+    },
+    {
+      "id": "nva",
+      "title": "Make spoke-to-spoke traffic flow through the appliance",
+      "points": 65,
+      "steps": [
+        "Test vm-a → vm-b on port 22 and read each step.",
+        "Fix what stops the appliance from forwarding.",
+        "Fix what stops spoke-b accepting forwarded traffic.",
+        "Don't peer the spokes directly."
+      ],
+      "checks": [
+        {
+          "kind": "flow",
+          "from": {
+            "vm": "vm-a"
+          },
+          "to": "vm-b",
+          "port": 22,
+          "expect": "allowed",
+          "label": "vm-a → vm-b works",
+          "fail": "vm-a still can't reach vm-b"
+        },
+        {
+          "kind": "resource",
+          "type": "Microsoft.Network/virtualNetworks",
+          "name": "vnet-spoke-a",
+          "where": [
+            {
+              "path": "properties.peerings",
+              "op": "some",
+              "where": [
+                {
+                  "path": "remoteVnet",
+                  "op": "eq",
+                  "value": "vnet-spoke-b"
+                }
+              ]
+            }
+          ],
+          "expect": "absent",
+          "label": "No direct spoke peering (spoke-a)",
+          "fail": "vnet-spoke-a peers directly with spoke-b, so traffic skips the firewall"
+        },
+        {
+          "kind": "resource",
+          "type": "Microsoft.Network/virtualNetworks",
+          "name": "vnet-spoke-b",
+          "where": [
+            {
+              "path": "properties.peerings",
+              "op": "some",
+              "where": [
+                {
+                  "path": "remoteVnet",
+                  "op": "eq",
+                  "value": "vnet-spoke-a"
+                }
+              ]
+            }
+          ],
+          "expect": "absent",
+          "label": "No direct spoke peering (spoke-b)",
+          "fail": "vnet-spoke-b peers directly with spoke-a, so traffic skips the firewall"
+        }
+      ],
+      "hints": [
+        "An appliance drops traffic meant for other addresses unless its network card allows it.",
+        "The traffic reaching spoke-b didn't start in the hub, so spoke-b's peering must accept forwarded traffic.",
+        "Turn on IP forwarding on vm-nva, and \"Allow forwarded traffic\" on the spoke-b → hub peering."
+      ],
+      "solution": {
+        "portal": [
+          "vm-nva → Networking → network card → IP forwarding: Enabled",
+          "vnet-spoke-b → Peerings → b-to-hub → Allow forwarded traffic"
+        ],
+        "cli": [
+          "az network nic update -g rg-hub -n vm-nvaVMNic --ip-forwarding true",
+          "az network vnet peering create -g rg-hub -n b-to-hub --vnet-name vnet-spoke-b --remote-vnet vnet-hub --allow-forwarded-traffic true"
+        ]
+      },
+      "explanation": "Peering is not transitive, so the route sends spoke-b traffic to the appliance. The appliance needs IP forwarding to pass it on, and spoke-b must allow forwarded traffic on its peering to the hub. (Return traffic needs a matching route in spoke-b; the sandbox checks the forward path.)"
+    }
+  ],
+  "failureScenarios": [
+    "Peering spoke-a to spoke-b directly: it works, but skips the firewall.",
+    "Fixing only IP forwarding: spoke-b still refuses forwarded traffic.",
+    "Fixing only the route: the appliance drops the traffic."
+  ],
+  "wrapUp": "Hub and spoke has three moving parts: Connected peerings, a route to the appliance, and forwarding allowed both on the appliance and on the receiving peering.",
+  "docs": [
+    {
+      "title": "Virtual network peering",
+      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview"
+    },
+    {
+      "title": "Hub-spoke network topology",
+      "url": "https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke"
+    },
+    {
+      "title": "Virtual network traffic routing",
+      "url": "https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview"
+    }
+  ],
+  "realAzure": {
+    "permissions": [
+      "Network Contributor and Virtual Machine Contributor on the resource group"
+    ],
+    "steps": [
+      "Build three VNets, the peerings, a route table and three small Linux VMs; turn on IP forwarding in Azure and in the NVA's Linux (net.ipv4.ip_forward=1).",
+      "Use Network Watcher → Next hop from vm-a to vm-b."
+    ],
+    "verify": [
+      {
+        "command": "az network watcher show-next-hop -g rg-hub --vm vm-a --source-ip 10.1.1.4 --dest-ip 10.2.1.4",
+        "expect": "nextHopType VirtualAppliance, nextHopIpAddress 10.0.1.4"
+      }
+    ],
+    "cost": "Peering is billed per GB and the VMs per hour. Delete everything after the lab.",
+    "cleanup": [
+      "az group delete -n rg-hub --yes"
+    ]
+  },
+  "examMinutes": 18,
+  "referenceSolution": [
+    "az network vnet peering create -g rg-hub -n b-to-hub --vnet-name vnet-spoke-b --remote-vnet vnet-hub --allow-vnet-access true --allow-forwarded-traffic true",
+    "az network nic update -g rg-hub -n vm-nvaVMNic --ip-forwarding true"
+  ]
+}

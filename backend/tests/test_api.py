@@ -113,3 +113,14 @@ def test_lab_screenshots_roundtrip(client):
     assert client.post("/api/screenshots", json={"lesson_id": "x", "data_url": "data:image/png;base64,***"}).status_code == 400
     client.delete(f"/api/screenshots/{made['id']}")
     assert client.get("/api/screenshots", params={"lesson_id": "az104-rbac"}).json() == []
+
+
+def test_lab_results_count_as_objective_evidence(client):
+    # Sandbox lab tasks are recorded as attempts, so they share the question bank's mastery and review rules.
+    for ok in (True, True, False):
+        r = client.post("/api/attempts", json={"exam": "az-104", "question_id": "lab:nsg-web-tier:db",
+                                                "objective_id": "AZ104-4.2.1", "correct": ok, "confidence": 2,
+                                                "seconds": 60, "mode": "lab"})
+        assert r.status_code == 200
+    m = client.get("/api/mastery/az-104").json()["AZ104-4.2.1"]
+    assert m["attempts"] == 3 and m["mastery"] == 67

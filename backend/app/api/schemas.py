@@ -34,7 +34,7 @@ class AttemptIn(BaseModel):
     correct: bool
     confidence: int = Field(ge=1, le=3, default=2)
     seconds: float = Field(ge=0, le=3600, default=0)
-    mode: Literal["practice", "mock", "diagnostic", "review", "lesson"] = "practice"
+    mode: Literal["practice", "mock", "diagnostic", "review", "lesson", "lab"] = "practice"
 
 
 class ExamSessionIn(BaseModel):

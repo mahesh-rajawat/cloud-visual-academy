@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import Compare from './pages/Compare'
@@ -13,7 +14,11 @@ import { Analytics, Bookmarks, Search, SettingsPage } from './pages/Misc'
 import Practice from './pages/Practice'
 import Reviews from './pages/Reviews'
 import Sprint from './pages/Sprint'
-import { PLAN_EXAMS, examEnabled } from './services/curriculum'
+import { PLAN_EXAMS, examEnabled, labs } from './services/curriculum'
+
+// The sandbox is a separate section with its own engine, loaded only when opened.
+const SandboxHome = lazy(() => import('./sandbox/ui/SandboxHome'))
+const SandboxLab = lazy(() => import('./sandbox/ui/SandboxLab'))
 
 export default function App() {
   return (
@@ -30,6 +35,8 @@ export default function App() {
         <Route path="/reviews" element={<Reviews />} />
         <Route path="/animations" element={<AnimationLibrary />} />
         <Route path="/labs" element={<Labs />} />
+        {labs.length > 0 && <Route path="/sandbox" element={<Suspense fallback={<p>Loading the sandbox…</p>}><SandboxHome /></Suspense>} />}
+        {labs.length > 0 && <Route path="/sandbox/lab/:labId" element={<Suspense fallback={<p>Loading the lab…</p>}><SandboxLab /></Suspense>} />}
         {examEnabled('aws-clf-c02') && <Route path="/compare" element={<Compare />} />}
         <Route path="/coverage" element={<Coverage />} />
         <Route path="/analytics" element={<Analytics />} />

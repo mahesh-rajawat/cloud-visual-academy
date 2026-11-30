@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useApp } from '../services/AppContext'
-import { EXAMS, PLAN_EXAMS, examEnabled, registries } from '../services/curriculum'
+import { EXAMS, PLAN_EXAMS, examEnabled, registries, labs } from '../services/curriculum'
 
 type NavItem = { to: string; label: string; icon: string; show?: boolean }
 
@@ -17,6 +17,7 @@ const NAV: NavItem[] = [
   { to: '/reviews', label: 'Daily recall', icon: '↻' },
   { to: '/animations', label: 'Animation library', icon: '▶' },
   { to: '/labs', label: 'Labs', icon: '⚙' },
+  { to: '/sandbox', label: 'Azure sandbox', icon: '⌂', show: labs.length > 0 },
   { to: '/compare', label: 'Azure ↔ AWS', icon: '⇄', show: examEnabled('aws-clf-c02') },
   { to: '/coverage', label: 'Coverage audit', icon: '☰' },
   { to: '/analytics', label: 'Analytics', icon: '◔' },

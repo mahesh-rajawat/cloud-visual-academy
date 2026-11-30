@@ -1,0 +1,357 @@
+{
+  "schemaVersion": 1,
+  "id": "storage-private-endpoint",
+  "title": "Private access to blob storage",
+  "domain": "storage",
+  "objectiveIds": [
+    "AZ104-4.2.5",
+    "AZ104-2.1.1",
+    "AZ104-4.3.1"
+  ],
+  "lessonIds": [
+    "az104-service-private-endpoints",
+    "az104-storage-network",
+    "az104-azure-dns"
+  ],
+  "difficulty": "advanced",
+  "minutes": 35,
+  "kind": "build",
+  "prerequisites": [
+    "Private endpoint vs service endpoint",
+    "Private DNS zones and VNet links",
+    "Storage data roles"
+  ],
+  "scenario": "The app on vm-app reads files from stdata01. Security wants storage traffic to stay private: the account must not be reachable from the internet, and the app's identity may only read blobs.",
+  "environment": [
+    "rg-data with vnet-app (subnets app and endpoints)",
+    "vm-app in the app subnet, with a system-assigned managed identity (\"vm-app identity\")",
+    "Storage account stdata01, open to all networks",
+    "You are Owner of the subscription"
+  ],
+  "requirements": [
+    "vm-app reads blobs in stdata01 through a private endpoint",
+    "The internet can't reach stdata01",
+    "vm-app's identity can read but not write blobs"
+  ],
+  "services": [
+    "Storage",
+    "Networking",
+    "IAM"
+  ],
+  "seed": {
+    "resourceGroups": [
+      {
+        "name": "rg-data",
+        "location": "westeurope"
+      }
+    ],
+    "servicePrincipals": [
+      {
+        "id": "mi-vm-app",
+        "name": "vm-app identity",
+        "kind": "managedIdentity"
+      }
+    ],
+    "resources": [
+      {
+        "type": "Microsoft.Network/virtualNetworks",
+        "name": "vnet-app",
+        "resourceGroup": "rg-data",
+        "properties": {
+          "addressSpace": [
+            "10.20.0.0/16"
+          ],
+          "subnets": [
+            {
+              "name": "app",
+              "addressPrefix": "10.20.1.0/24"
+            },
+            {
+              "name": "endpoints",
+              "addressPrefix": "10.20.2.0/24"
+            }
+          ]
+        }
+      },
+      {
+        "type": "Microsoft.Compute/virtualMachines",
+        "name": "vm-app",
+        "resourceGroup": "rg-data",
+        "properties": {
+          "subnet": "vnet-app/app",
+          "identity": true
+        }
+      },
+      {
+        "type": "Microsoft.Storage/storageAccounts",
+        "name": "stdata01",
+        "resourceGroup": "rg-data"
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "endpoint",
+      "title": "Create a private endpoint for blob",
+      "points": 25,
+      "steps": [
+        "Create a private endpoint in rg-data.",
+        "Subnet: vnet-app/endpoints. Target: stdata01. Sub-resource: blob."
+      ],
+      "checks": [
+        {
+          "kind": "resource",
+          "type": "Microsoft.Network/privateEndpoints",
+          "where": [
+            {
+              "path": "properties.target",
+              "op": "eq",
+              "value": "stdata01"
+            },
+            {
+              "path": "properties.groupId",
+              "op": "eq",
+              "value": "blob"
+            },
+            {
+              "path": "properties.subnet",
+              "op": "in",
+              "value": [
+                "vnet-app/endpoints",
+                "vnet-app/app"
+              ]
+            }
+          ],
+          "label": "A blob private endpoint for stdata01 in vnet-app",
+          "fail": "No private endpoint for stdata01 with sub-resource blob in vnet-app"
+        }
+      ],
+      "hints": [
+        "A private endpoint connects to one sub-resource of a service.",
+        "For blobs, the sub-resource (group ID) is \"blob\"."
+      ],
+      "solution": {
+        "portal": [
+          "Private endpoints → Create → subnet vnet-app/endpoints → target stdata01 → sub-resource blob"
+        ],
+        "cli": [
+          "az network private-endpoint create -g rg-data -n pe-stdata01-blob --vnet-name vnet-app --subnet endpoints --private-connection-resource-id <stdata01 id> --group-id blob --connection-name stdata01-blob"
+        ]
+      },
+      "explanation": "The private endpoint is a network card with a private IP in your subnet, connected to the blob service of this one account."
+    },
+    {
+      "id": "dns",
+      "title": "Make the name resolve to the private IP",
+      "points": 25,
+      "steps": [
+        "Create the private DNS zone privatelink.blob.core.windows.net in rg-data.",
+        "Link it to vnet-app.",
+        "Add the A record for stdata01, or turn on DNS integration on the private endpoint (it adds the record for you).",
+        "Test storage access from vm-app: the DNS step should show a 10.20.2.x address."
+      ],
+      "checks": [
+        {
+          "kind": "resource",
+          "type": "Microsoft.Network/privateDnsZones",
+          "name": "privatelink.blob.core.windows.net",
+          "where": [
+            {
+              "path": "properties.vnetLinks",
+              "op": "some",
+              "where": [
+                {
+                  "path": "vnet",
+                  "op": "eq",
+                  "value": "vnet-app"
+                }
+              ]
+            }
+          ],
+          "label": "The privatelink zone is linked to vnet-app",
+          "fail": "privatelink.blob.core.windows.net isn't linked to vnet-app"
+        },
+        {
+          "kind": "resource",
+          "type": "Microsoft.Network/privateDnsZones",
+          "name": "privatelink.blob.core.windows.net",
+          "where": [
+            {
+              "path": "properties.records",
+              "op": "some",
+              "where": [
+                {
+                  "path": "name",
+                  "op": "eq",
+                  "value": "stdata01"
+                }
+              ]
+            }
+          ],
+          "label": "An A record exists for stdata01",
+          "fail": "The zone has no A record for stdata01"
+        }
+      ],
+      "hints": [
+        "Without DNS, vm-app still resolves the public IP and never uses the private endpoint.",
+        "The zone name for blobs is privatelink.blob.core.windows.net.",
+        "Create the zone, add a virtual network link to vnet-app, and set the private endpoint's DNS integration to the zone."
+      ],
+      "solution": {
+        "portal": [
+          "Private DNS zones → Create privatelink.blob.core.windows.net",
+          "Zone → Virtual network links → Add vnet-app",
+          "Private endpoint → DNS integration → the zone"
+        ],
+        "cli": [
+          "az network private-dns zone create -g rg-data -n privatelink.blob.core.windows.net",
+          "az network private-dns link vnet create -g rg-data -n link-app --zone-name privatelink.blob.core.windows.net --virtual-network vnet-app --registration-enabled false",
+          "az network private-endpoint dns-zone-group create -g rg-data --endpoint-name pe-stdata01-blob -n default --private-dns-zone privatelink.blob.core.windows.net --zone-name blob"
+        ]
+      },
+      "explanation": "stdata01.blob.core.windows.net points (CNAME) to stdata01.privatelink.blob.core.windows.net. Only clients whose VNet is linked to the private zone get the private IP; everyone else still gets the public one."
+    },
+    {
+      "id": "public",
+      "title": "Close the public endpoint",
+      "points": 25,
+      "steps": [
+        "Open stdata01 → Networking.",
+        "Set public network access to Disabled."
+      ],
+      "checks": [
+        {
+          "kind": "storageAccess",
+          "from": {
+            "internet": true
+          },
+          "account": "stdata01",
+          "operation": "read",
+          "auth": "key",
+          "expect": "denied",
+          "label": "The internet can't reach stdata01",
+          "fail": "stdata01 can still be reached from the internet"
+        }
+      ],
+      "hints": [
+        "Private endpoint traffic isn't checked by the storage firewall, so you can close public access completely."
+      ],
+      "solution": {
+        "portal": [
+          "stdata01 → Networking → Public network access: Disabled"
+        ],
+        "cli": [
+          "az storage account update -n stdata01 -g rg-data --public-network-access Disabled"
+        ]
+      },
+      "explanation": "With public network access Disabled, only private endpoints work. A firewall with \"selected networks\" would also block the internet, but leaves the public endpoint open to allowed networks."
+    },
+    {
+      "id": "data",
+      "title": "Let the app read blobs, and nothing more",
+      "points": 25,
+      "steps": [
+        "Open stdata01 → IAM.",
+        "Add Storage Blob Data Reader for \"vm-app identity\".",
+        "Test access from vm-app with Entra ID: read should work through the private endpoint, write should fail."
+      ],
+      "checks": [
+        {
+          "kind": "storageAccess",
+          "from": {
+            "vm": "vm-app"
+          },
+          "account": "stdata01",
+          "operation": "read",
+          "auth": "entra",
+          "principal": "mi-vm-app",
+          "expect": "allowed",
+          "mustUsePrivateEndpoint": true,
+          "label": "vm-app reads blobs through the private endpoint",
+          "fail": "vm-app can't read blobs through the private endpoint"
+        },
+        {
+          "kind": "storageAccess",
+          "from": {
+            "vm": "vm-app"
+          },
+          "account": "stdata01",
+          "operation": "write",
+          "auth": "entra",
+          "principal": "mi-vm-app",
+          "expect": "denied",
+          "label": "vm-app can't write blobs",
+          "fail": "vm-app can write blobs: the role is too broad"
+        }
+      ],
+      "hints": [
+        "Owner or Contributor on the account give no data access with Entra ID.",
+        "Pick the data role that only reads."
+      ],
+      "solution": {
+        "portal": [
+          "stdata01 → IAM → Add → Storage Blob Data Reader → Managed identity: vm-app identity"
+        ],
+        "cli": [
+          "az role assignment create --assignee \"vm-app identity\" --role \"Storage Blob Data Reader\" --scope <stdata01 id>"
+        ]
+      },
+      "explanation": "Data access with Entra ID needs a data role (DataActions). Storage Blob Data Reader allows reading and listing blobs only."
+    }
+  ],
+  "failureScenarios": [
+    "Creating the endpoint but no DNS: traffic still goes to the public endpoint.",
+    "Forgetting the VNet link: the zone exists but vm-app can't see it.",
+    "Giving Contributor instead of a data role: no data access.",
+    "Disabling public access before DNS works: the app breaks."
+  ],
+  "wrapUp": "A private endpoint needs three things to work: the endpoint, DNS that returns its private IP, and permission to the data.",
+  "docs": [
+    {
+      "title": "Use private endpoints for Azure Storage",
+      "url": "https://learn.microsoft.com/azure/storage/common/storage-private-endpoints"
+    },
+    {
+      "title": "Azure private endpoint DNS configuration",
+      "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+    },
+    {
+      "title": "Storage Blob Data Reader",
+      "url": "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/storage#storage-blob-data-reader"
+    }
+  ],
+  "realAzure": {
+    "permissions": [
+      "Contributor on the resource group",
+      "User Access Administrator (or Owner) to give the data role"
+    ],
+    "steps": [
+      "Create a VNet with two subnets, a small Linux VM with a system-assigned identity, and a storage account.",
+      "Create the private endpoint with DNS integration.",
+      "Give the VM's identity Storage Blob Data Reader, then disable public network access."
+    ],
+    "verify": [
+      {
+        "command": "nslookup <account>.blob.core.windows.net   (run on the VM)",
+        "expect": "A 10.x private address, via <account>.privatelink.blob.core.windows.net"
+      },
+      {
+        "command": "az storage blob list --account-name <account> -c <container> --auth-mode login   (run on the VM after az login --identity)",
+        "expect": "The blob list"
+      }
+    ],
+    "cost": "Private endpoints are billed per hour and per GB; the VM costs per hour while running. Delete everything after the lab.",
+    "cleanup": [
+      "az group delete -n <rg> --yes"
+    ]
+  },
+  "examMinutes": 20,
+  "referenceSolution": [
+    "az network private-endpoint create -g rg-data -n pe-stdata01-blob --vnet-name vnet-app --subnet endpoints --private-connection-resource-id /subscriptions/00000000-sbx0-4000-8000-000000000001/resourceGroups/rg-data/providers/Microsoft.Storage/storageAccounts/stdata01 --group-id blob --connection-name stdata01-blob",
+    "az network private-dns zone create -g rg-data -n privatelink.blob.core.windows.net",
+    "az network private-dns link vnet create -g rg-data -n link-app --zone-name privatelink.blob.core.windows.net --virtual-network vnet-app --registration-enabled false",
+    "az network private-endpoint dns-zone-group create -g rg-data --endpoint-name pe-stdata01-blob -n default --private-dns-zone privatelink.blob.core.windows.net --zone-name blob",
+    "az storage account update -n stdata01 -g rg-data --public-network-access Disabled",
+    "az role assignment create --assignee \"vm-app identity\" --role \"Storage Blob Data Reader\" --scope /subscriptions/00000000-sbx0-4000-8000-000000000001/resourceGroups/rg-data/providers/Microsoft.Storage/storageAccounts/stdata01"
+  ]
+}

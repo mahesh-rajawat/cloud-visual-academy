@@ -1,0 +1,227 @@
+{
+  "schemaVersion": 1,
+  "id": "vmss-autoscale",
+  "title": "Autoscale a scale set on CPU",
+  "domain": "compute",
+  "objectiveIds": [
+    "AZ104-3.2.7"
+  ],
+  "lessonIds": [
+    "az104-vmss"
+  ],
+  "difficulty": "intermediate",
+  "minutes": 20,
+  "kind": "build",
+  "prerequisites": [
+    "Scale out vs scale in",
+    "Autoscale rules, look-back window and cooldown"
+  ],
+  "scenario": "The shop's web tier, vmss-shop, runs 3 instances all the time. Add autoscale: never fewer than 2 or more than 6 instances; add one when average CPU is above 70% for 10 minutes; remove one when it is below 30% for 10 minutes.",
+  "environment": [
+    "rg-shop with vnet-shop and the scale set vmss-shop (3 instances, manual scale)",
+    "You are Owner of the subscription"
+  ],
+  "requirements": [
+    "Between 2 and 6 instances",
+    "Scale out when CPU is high",
+    "Scale in when CPU is low",
+    "No change at normal CPU (around 50%)"
+  ],
+  "services": [
+    "Compute",
+    "Monitoring"
+  ],
+  "seed": {
+    "resourceGroups": [
+      {
+        "name": "rg-shop",
+        "location": "westeurope"
+      }
+    ],
+    "resources": [
+      {
+        "type": "Microsoft.Network/virtualNetworks",
+        "name": "vnet-shop",
+        "resourceGroup": "rg-shop",
+        "properties": {
+          "addressSpace": [
+            "10.40.0.0/16"
+          ],
+          "subnets": [
+            {
+              "name": "web",
+              "addressPrefix": "10.40.1.0/24"
+            }
+          ]
+        }
+      },
+      {
+        "type": "Microsoft.Compute/virtualMachineScaleSets",
+        "name": "vmss-shop",
+        "resourceGroup": "rg-shop",
+        "properties": {
+          "subnet": "vnet-shop/web",
+          "capacity": 3,
+          "zones": [
+            "1",
+            "2",
+            "3"
+          ]
+        }
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "limits",
+      "title": "Turn on autoscale with limits",
+      "points": 30,
+      "steps": [
+        "Open vmss-shop → Scaling.",
+        "Turn on custom autoscale. Minimum 2, maximum 6, current 3."
+      ],
+      "checks": [
+        {
+          "kind": "resource",
+          "type": "Microsoft.Compute/virtualMachineScaleSets",
+          "name": "vmss-shop",
+          "where": [
+            {
+              "path": "properties.autoscaleEnabled",
+              "op": "truthy"
+            },
+            {
+              "path": "properties.minimum",
+              "op": "eq",
+              "value": 2
+            },
+            {
+              "path": "properties.maximum",
+              "op": "eq",
+              "value": 6
+            }
+          ],
+          "label": "Autoscale on, 2 to 6 instances",
+          "fail": "Custom autoscale isn't on with minimum 2 and maximum 6"
+        }
+      ],
+      "hints": [
+        "The limits are part of the autoscale profile."
+      ],
+      "solution": {
+        "portal": [
+          "vmss-shop → Scaling → Custom autoscale → minimum 2, maximum 6, default 3"
+        ],
+        "cli": [
+          "az monitor autoscale create -g rg-shop --resource vmss-shop --resource-type Microsoft.Compute/virtualMachineScaleSets --name vmss-shop-autoscale --min-count 2 --max-count 6 --count 3"
+        ]
+      },
+      "explanation": "Autoscale never goes below the minimum or above the maximum, whatever the rules say."
+    },
+    {
+      "id": "rules",
+      "title": "Add scale-out and scale-in rules",
+      "points": 70,
+      "steps": [
+        "Add a rule: Percentage CPU greater than 70, 10 minutes, increase by 1.",
+        "Add a rule: Percentage CPU less than 30, 10 minutes, decrease by 1.",
+        "Use the autoscale tester: try 85%, 50% and 15% for 15 minutes."
+      ],
+      "checks": [
+        {
+          "kind": "autoscale",
+          "vmss": "vmss-shop",
+          "cpu": 85,
+          "minutes": 15,
+          "expect": "out",
+          "label": "Scales out at 85% CPU",
+          "fail": "High CPU doesn't add an instance"
+        },
+        {
+          "kind": "autoscale",
+          "vmss": "vmss-shop",
+          "cpu": 50,
+          "minutes": 15,
+          "expect": "none",
+          "label": "No change at 50% CPU",
+          "fail": "The count changes at normal CPU: the thresholds are too close"
+        },
+        {
+          "kind": "autoscale",
+          "vmss": "vmss-shop",
+          "cpu": 15,
+          "minutes": 15,
+          "expect": "in",
+          "label": "Scales in at 15% CPU",
+          "fail": "Low CPU doesn't remove an instance"
+        },
+        {
+          "kind": "autoscale",
+          "vmss": "vmss-shop",
+          "cpu": 85,
+          "minutes": 5,
+          "expect": "none",
+          "label": "Short spikes are ignored",
+          "fail": "A 5-minute spike already scales out: the look-back window is too short"
+        }
+      ],
+      "hints": [
+        "You need two rules: one to add, one to remove.",
+        "Keep a gap between the thresholds, or autoscale bounces up and down.",
+        "Out: CPU > 70 for 10 min, +1. In: CPU < 30 for 10 min, −1."
+      ],
+      "solution": {
+        "portal": [
+          "Scaling → Add a rule → CPU > 70, 10 min, increase 1",
+          "Add a rule → CPU < 30, 10 min, decrease 1"
+        ],
+        "cli": [
+          "az monitor autoscale rule create -g rg-shop --autoscale-name vmss-shop-autoscale --condition \"Percentage CPU > 70 avg 10m\" --scale out 1",
+          "az monitor autoscale rule create -g rg-shop --autoscale-name vmss-shop-autoscale --condition \"Percentage CPU < 30 avg 10m\" --scale in 1"
+        ]
+      },
+      "explanation": "Autoscale adds instances when any scale-out rule is met, and removes them only when all scale-in rules are met. The look-back window ignores short spikes; the gap between 30% and 70% stops flapping."
+    }
+  ],
+  "failureScenarios": [
+    "Thresholds too close (for example 60/55): the set flaps or never scales in.",
+    "Only a scale-out rule: the set grows and never shrinks.",
+    "A 5-minute look-back: short spikes trigger scaling."
+  ],
+  "wrapUp": "Autoscale = limits + rules. Any scale-out rule adds; all scale-in rules must agree to remove.",
+  "docs": [
+    {
+      "title": "Understand autoscale settings",
+      "url": "https://learn.microsoft.com/azure/azure-monitor/autoscale/autoscale-understanding-settings"
+    },
+    {
+      "title": "Autoscale flapping",
+      "url": "https://learn.microsoft.com/azure/azure-monitor/autoscale/autoscale-flapping"
+    }
+  ],
+  "realAzure": {
+    "permissions": [
+      "Virtual Machine Contributor and Monitoring Contributor on the resource group"
+    ],
+    "steps": [
+      "Create a small scale set with 2 instances.",
+      "Add the autoscale setting and the two rules with the CLI commands above."
+    ],
+    "verify": [
+      {
+        "command": "az monitor autoscale show -g rg-shop -n vmss-shop-autoscale --query \"profiles[0].{min:capacity.minimum,max:capacity.maximum,rules:length(rules)}\"",
+        "expect": "min 2, max 6, rules 2"
+      }
+    ],
+    "cost": "You pay for each running instance. Keep the set small and delete it after the lab.",
+    "cleanup": [
+      "az group delete -n rg-shop --yes"
+    ]
+  },
+  "examMinutes": 12,
+  "referenceSolution": [
+    "az monitor autoscale create -g rg-shop --resource vmss-shop --resource-type Microsoft.Compute/virtualMachineScaleSets --name vmss-shop-autoscale --min-count 2 --max-count 6 --count 3",
+    "az monitor autoscale rule create -g rg-shop --autoscale-name vmss-shop-autoscale --condition \"Percentage CPU > 70 avg 10m\" --scale out 1",
+    "az monitor autoscale rule create -g rg-shop --autoscale-name vmss-shop-autoscale --condition \"Percentage CPU < 30 avg 10m\" --scale in 1"
+  ]
+}

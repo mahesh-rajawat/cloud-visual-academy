@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "id": "storage-secure-account",
+  "title": "Create a protected storage account for audit logs",
+  "domain": "storage",
+  "objectiveIds": [
+    "AZ104-2.2.1",
+    "AZ104-2.2.2",
+    "AZ104-2.3.7"
+  ],
+  "lessonIds": [
+    "az104-storage-accounts",
+    "az104-storage-redundancy",
+    "az104-data-protection"
+  ],
+  "difficulty": "basic",
+  "minutes": 15,
+  "kind": "build",
+  "prerequisites": [
+    "Storage redundancy options",
+    "Soft delete and versioning"
+  ],
+  "scenario": "Compliance needs a new storage account, stauditlogs01, in rg-audit. It must survive a datacenter (zone) failure, only accept modern TLS, never allow anonymous reads, and keep deleted or overwritten blobs for at least 14 days.",
+  "environment": [
+    "Empty resource group rg-audit (West Europe)",
+    "You are Owner of the subscription"
+  ],
+  "requirements": [
+    "Account name stauditlogs01, Standard performance",
+    "Survives a zone failure",
+    "Minimum TLS 1.2",
+    "No anonymous blob access",
+    "Deleted blobs recoverable for 14 days or more",
+    "Overwritten blobs recoverable",
+    "Deleted containers recoverable"
+  ],
+  "services": [
+    "Storage"
+  ],
+  "seed": {
+    "resourceGroups": [
+      {
+        "name": "rg-audit",
+        "location": "westeurope"
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "create",
+      "title": "Create the account with the right redundancy and security",
+      "points": 50,
+      "steps": [
+        "Create storage account stauditlogs01 in rg-audit.",
+        "Redundancy: ZRS (or GZRS).",
+        "Minimum TLS 1.2, blob anonymous access off."
+      ],
+      "checks": [
+        {
+          "kind": "resource",
+          "type": "Microsoft.Storage/storageAccounts",
+          "name": "stauditlogs01",
+          "where": [
+            {
+              "path": "properties.sku",
+              "op": "in",
+              "value": [
+                "Standard_ZRS",
+                "Standard_GZRS",
+                "Standard_RAGZRS"
+              ]
+            }
+          ],
+          "label": "Zone-redundant storage",
+          "fail": "stauditlogs01 doesn't exist or isn't zone-redundant (ZRS, GZRS or RA-GZRS)"
+        },
+        {
+          "kind": "resource",
+          "type": "Microsoft.Storage/storageAccounts",
+          "name": "stauditlogs01",
+          "where": [
+            {
+              "path": "properties.minimumTlsVersion",
+              "op": "eq",
+              "value": "TLS1_2"
+            }
+          ],
+          "label": "Minimum TLS 1.2",
+          "fail": "Minimum TLS isn't 1.2"
+        },
+        {
+          "kind": "resource",
+          "type": "Microsoft.Storage/storageAccounts",
+          "name": "stauditlogs01",
+          "where": [
+            {
+              "path": "properties.allowBlobPublicAccess",
+              "op": "falsy"
+            }
+          ],
+          "label": "No anonymous access",
+          "fail": "Blob anonymous access is allowed"
+        }
+      ],
+      "hints": [
+        "LRS keeps copies in one datacenter. Which option spreads them across zones?",
+        "ZRS, GZRS and RA-GZRS all survive a zone failure."
+      ],
+      "solution": {
+        "portal": [
+          "Storage accounts → Create → name stauditlogs01 → Redundancy ZRS → Advanced: TLS 1.2, anonymous access off"
+        ],
+        "cli": [
+          "az storage account create -n stauditlogs01 -g rg-audit --sku Standard_ZRS --kind StorageV2 --min-tls-version TLS1_2 --allow-blob-public-access false"
+        ]
+      },
+      "explanation": "ZRS writes three copies across three zones at the same time, so one zone can fail without losing access. LRS would not survive a zone failure."
+    },
+    {
+      "id": "protect",
+      "title": "Turn on data protection",
+      "points": 50,
+      "steps": [
+        "Open stauditlogs01 → Data protection.",
+        "Blob soft delete: 14 days or more. Container soft delete: on. Versioning: on."
+      ],
+      "checks": [
+        {
+          "kind": "resource",
+          "type": "Microsoft.Storage/storageAccounts",
+          "name": "stauditlogs01",
+          "where": [
+            {
+              "path": "properties.blobSoftDeleteDays",
+              "op": "gte",
+              "value": 14
+            }
+          ],
+          "label": "Blob soft delete ≥ 14 days",
+          "fail": "Blob soft delete is off or under 14 days"
+        },
+        {
+          "kind": "resource",
+          "type": "Microsoft.Storage/storageAccounts",
+          "name": "stauditlogs01",
+          "where": [
+            {
+              "path": "properties.containerSoftDeleteDays",
+              "op": "gte",
+              "value": 1
+            }
+          ],
+          "label": "Container soft delete on",
+          "fail": "Container soft delete is off"
+        },
+        {
+          "kind": "resource",
+          "type": "Microsoft.Storage/storageAccounts",
+          "name": "stauditlogs01",
+          "where": [
+            {
+              "path": "properties.versioning",
+              "op": "truthy"
+            }
+          ],
+          "label": "Versioning on",
+          "fail": "Versioning is off, so overwritten blobs can't be recovered as versions"
+        }
+      ],
+      "hints": [
+        "Soft delete covers deletes; versioning covers overwrites.",
+        "Blob soft delete alone doesn't bring back a deleted container."
+      ],
+      "solution": {
+        "portal": [
+          "stauditlogs01 → Data protection → blob soft delete 14 days, container soft delete 7 days, versioning on"
+        ],
+        "cli": [
+          "az storage account blob-service-properties update --account-name stauditlogs01 -g rg-audit --enable-delete-retention true --delete-retention-days 14 --enable-container-delete-retention true --container-delete-retention-days 7 --enable-versioning true"
+        ]
+      },
+      "explanation": "Redundancy copies deletes too. Soft delete, container soft delete and versioning are what let you undo mistakes."
+    }
+  ],
+  "failureScenarios": [
+    "Choosing GRS: it copies to a second region, but in the main region all three copies are in one datacenter (LRS), so a zone failure takes the account offline until a failover.",
+    "Only blob soft delete: a deleted container is lost."
+  ],
+  "wrapUp": "Redundancy protects against hardware and site failure; soft delete and versioning protect against mistakes.",
+  "docs": [
+    {
+      "title": "Azure Storage redundancy",
+      "url": "https://learn.microsoft.com/azure/storage/common/storage-redundancy"
+    },
+    {
+      "title": "Data protection overview",
+      "url": "https://learn.microsoft.com/azure/storage/blobs/data-protection-overview"
+    }
+  ],
+  "realAzure": {
+    "permissions": [
+      "Storage Account Contributor on the resource group"
+    ],
+    "steps": [
+      "Create the account with the CLI command from the solution.",
+      "Turn on soft delete and versioning under Data protection."
+    ],
+    "verify": [
+      {
+        "command": "az storage account show -n stauditlogs01 -g rg-audit --query \"{sku:sku.name, tls:minimumTlsVersion, anon:allowBlobPublicAccess}\"",
+        "expect": "Standard_ZRS, TLS1_2, false"
+      },
+      {
+        "command": "az storage account blob-service-properties show --account-name stauditlogs01 -g rg-audit --query \"{softDelete:deleteRetentionPolicy, versioning:isVersioningEnabled}\"",
+        "expect": "enabled true, days 14; versioning true"
+      }
+    ],
+    "cost": "An empty account costs almost nothing. Storage account names are global, so add a suffix in real Azure.",
+    "cleanup": [
+      "az group delete -n rg-audit --yes"
+    ]
+  },
+  "examMinutes": 10,
+  "referenceSolution": [
+    "az storage account create -n stauditlogs01 -g rg-audit --sku Standard_ZRS --kind StorageV2 --min-tls-version TLS1_2 --allow-blob-public-access false",
+    "az storage account blob-service-properties update --account-name stauditlogs01 -g rg-audit --enable-delete-retention true --delete-retention-days 14 --enable-container-delete-retention true --container-delete-retention-days 7 --enable-versioning true"
+  ]
+}
