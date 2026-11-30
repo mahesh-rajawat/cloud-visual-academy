@@ -1,0 +1,282 @@
+{
+  "az104-q-rbac-01": {
+    "explanation": "Step 1: the team must create and manage everything in the group, so it needs write access to all resource types. Step 2: it must not give access to others, so it must not have Microsoft.Authorization write actions. Contributor has Actions \"*\" minus Microsoft.Authorization/*/Write, /*/Delete and elevateAccess, so it fits both.",
+    "options": {
+      "a": "Owner can also create role assignments, so the team could give access to others. That breaks the requirement.",
+      "c": "User Access Administrator only manages role assignments. It can't create or change resources, so the team couldn't do its work.",
+      "d": "Reader can only look. The team couldn't create or change anything."
+    },
+    "memory": "Owner = Contributor + give access. Contributor = everything except giving access.",
+    "from": "08ea9ba9fbc2"
+  },
+  "az104-q-rbac-04": {
+    "explanation": "A role assignment has three parts: who (the principal), which role, and where (the scope). The command must name the Ops group as the principal, Reader as the role, and the resource group rg-web as the scope.",
+    "options": {
+      "b": "The scope is the whole subscription, so Ops could read every resource group, not only rg-web.",
+      "c": "az ad group member add only adds a member to a group. It has no --role option and gives no Azure access.",
+      "d": "az role definition create defines a new custom role. It doesn't give any role to anyone."
+    },
+    "memory": "Role assignment = who + what role + where.",
+    "from": "e967c5aca5f6"
+  },
+  "az104-q-rg-03": {
+    "explanation": "az group delete removes the resource group and every resource in it. --yes skips the confirmation prompt, and --no-wait returns at once while Azure keeps deleting in the background. The delete fails if any resource inside is locked.",
+    "options": {
+      "b": "Deleting a resource group never checks whether it is empty. Everything inside is deleted with it.",
+      "c": "Azure doesn't move resources anywhere before deleting a group. They are deleted with it.",
+      "d": "There is no delay option. --no-wait only means the command doesn't wait for the delete to finish."
+    },
+    "memory": "--no-wait = \"don't wait for me\", not \"do it later\".",
+    "from": "cbb45201285c"
+  },
+  "az104-q-sub-01": {
+    "explanation": "Changing a subscription's directory moves it to a different Microsoft Entra tenant. The users and groups in the old role assignments don't exist in the new tenant, so Azure deletes every Azure role assignment. Managed identities and Key Vault access also need fixing.",
+    "options": {
+      "a": "Azure doesn't look for matching users in the new tenant. Identities in different tenants are different objects.",
+      "c": "There is no approval or suspended state. The assignments are deleted.",
+      "d": "No role is kept, including Owner. All Azure role assignments are removed."
+    },
+    "memory": "New directory = start access from zero. New bill payer = nothing changes.",
+    "from": "0f3e42772197"
+  },
+  "az104-q-mg-01": {
+    "explanation": "A management group tree can have up to six levels below the root. The root level and the subscription level don't count.",
+    "options": {
+      "a": "Three is fewer than the real limit of six.",
+      "c": "Ten is more than the limit. Azure stops at six levels below the root.",
+      "d": "There is a fixed limit: six levels below the root."
+    },
+    "memory": "Six levels below the root, root and subscriptions not counted.",
+    "from": "d0acb6505580"
+  },
+  "az104-q-mg-02": {
+    "explanation": "Step 1: moving the subscription under MG-Prod means it inherits MG-Prod's assignments straight away. Step 2: Deny blocks new create and update requests that break the rule. Step 3: existing resources are only reported as non-compliant; Policy never deletes them.",
+    "options": {
+      "a": "Azure Policy never deletes resources. Existing ones are only reported.",
+      "c": "Inheritance starts when the subscription is moved. There is no 24-hour wait before the rule applies to new requests.",
+      "d": "A move isn't blocked by non-compliant resources. They are reported after the move."
+    },
+    "memory": "Policy blocks new mistakes and reports old ones; it never deletes.",
+    "from": "9cd57a266036"
+  },
+  "az104-q-ent-04": {
+    "explanation": "When \"On-premises sync enabled\" is Yes, the user comes from on-premises Active Directory. On-premises AD is the source of authority, so synced attributes are read-only in the cloud. Change the attribute in AD; sync then updates Entra ID.",
+    "options": {
+      "b": "No cloud role can edit synced attributes, not even Global Administrator. The source of authority is on-premises.",
+      "c": "Deleting the user breaks their identity, group memberships and access, and the account would sync back from AD anyway.",
+      "d": "The CLI uses the same API, so the same read-only rule applies."
+    },
+    "memory": "Synced user? Change it where it comes from: on-premises AD.",
+    "from": "cb6d07c794e7"
+  },
+  "az104-q-ent-09": {
+    "explanation": "Which domains can be invited is controlled by the collaboration restrictions in External collaboration settings. Choose \"Allow invitations only to the specified domains\" and add fabrikam.com.",
+    "options": {
+      "b": "Guest user access decides what guests can see in your directory, not which domains you can invite.",
+      "c": "Conditional Access decides how and when users sign in. It doesn't decide who can be invited.",
+      "d": "Allowed locations is an Azure Policy for resource regions. It has nothing to do with guest invitations."
+    },
+    "memory": "Who may be invited = collaboration restrictions. What guests may see = guest user access.",
+    "from": "eab38c41c96c"
+  },
+  "az104-q-ent-12": {
+    "explanation": "The reset worked in the cloud, but the new password never reached on-premises Active Directory, so on-premises PCs still accept the old one. Password writeback sends the new password from Entra ID back to AD. Turn it on in Entra Connect or Cloud Sync, and in Password reset > On-premises integration.",
+    "options": {
+      "b": "Password hash synchronisation copies password hashes from AD to the cloud. Here the password must go the other way, from the cloud to AD.",
+      "c": "Licences given through groups don't change where a password is written.",
+      "d": "The number of methods decides whether a user may reset at all. The reset already worked here."
+    },
+    "memory": "Writeback = cloud to on-premises. Hash sync = on-premises to cloud.",
+    "from": "6b0cca84029d"
+  },
+  "az104-q-x-001": {
+    "explanation": "Creating and managing users and groups is directory work, so it needs a Microsoft Entra role, not an Azure role. User Administrator manages users and groups (and resets passwords for non-admins) without control over the rest of the tenant.",
+    "options": {
+      "a": "Global Administrator can change everything in the tenant. That is far more than this job needs.",
+      "b": "Subscription Owner is an Azure role for resources. It gives no permission in the directory.",
+      "d": "Reports Reader can only read sign-in and usage reports. It can't create users or groups."
+    },
+    "memory": "Directory work = Entra roles. Azure resources = Azure roles.",
+    "from": "d066da697018"
+  },
+  "az104-q-x-004": {
+    "explanation": "Some services are not available in every country, so a licence can only be given directly to a user whose usage location is set. Job title, manager and department are optional details.",
+    "options": {
+      "a": "Job title is optional. It is useful for dynamic group rules, but not needed for licences.",
+      "b": "Manager is optional and has nothing to do with licensing.",
+      "c": "Department is optional. It is often used in dynamic group rules, not for licences."
+    },
+    "memory": "No usage location, no direct licence. Group licences fall back to the tenant's country.",
+    "from": "4ce15259f84b"
+  },
+  "az104-q-x-008": {
+    "explanation": "In B2B collaboration your tenant only holds a guest record. The guest signs in with their own work, school or personal account, so their home organisation keeps control of their password and MFA.",
+    "options": {
+      "a": "You don't create a password for a B2B guest. They sign in with their own account.",
+      "c": "Shared accounts defeat auditing and are not how B2B works. Each guest uses their own identity.",
+      "d": "B2B sign-in doesn't need a VPN. Guests sign in over the internet like other users."
+    },
+    "memory": "B2B guest = their account, your access.",
+    "from": "b8b8f5a85b0d"
+  },
+  "az104-q-x-010": {
+    "explanation": "Password change (the user knows the old password) is free for cloud users. Password reset (the user forgot it) for cloud users needs Microsoft 365 Business Standard or higher, or Microsoft Entra ID P1 or P2. Without one of those, the user can't reset.",
+    "options": {
+      "b": "Admins always have SSPR under the admin policy, but ordinary users can use it too when the licence covers them.",
+      "c": "SSPR is for your own users, not only guests. Guests reset their password with their home organisation.",
+      "d": "Writeback only matters for users synced from on-premises AD. This user is cloud-only."
+    },
+    "memory": "Change = free. Reset = Business Standard+ or P1. Writeback = P1 or Business Premium.",
+    "stem": "A cloud-only user's licences include neither Microsoft Entra ID P1/P2 nor Microsoft 365 Business Standard or higher. The user cannot reset a forgotten password with SSPR. Why?",
+    "from": "9bbba82e9dc3"
+  },
+  "az104-q-x-012": {
+    "explanation": "User Access Administrator can create and remove role assignments but can't create or change the resources themselves, which is exactly \"give access, but don't build\".",
+    "options": {
+      "a": "Contributor can create and change resources but can't give access, which is the opposite of what is asked.",
+      "c": "Reader can only look at resources. It can't give access.",
+      "d": "Security Admin is a Microsoft Entra role for security settings. It doesn't manage Azure role assignments."
+    },
+    "memory": "User Access Administrator: manage access, not resources.",
+    "from": "3fa389f982ba"
+  },
+  "az104-q-x-013": {
+    "explanation": "Give access at the smallest scope that covers what is needed. Reader on rg-web covers every resource in it, including ones created later, and nothing else.",
+    "options": {
+      "a": "The root management group would give read access to every subscription in the tenant.",
+      "b": "The subscription would give read access to every resource group, not only rg-web.",
+      "d": "It works for today's resources, but new resources in rg-web wouldn't be covered, and many assignments are harder to manage."
+    },
+    "memory": "Smallest scope that still covers everything needed.",
+    "from": "f75c10223c2d"
+  },
+  "az104-q-x-014": {
+    "explanation": "Roles add up, and each applies to its scope and everything below. Contributor on RG1 lets User1 create a VM in RG1. Reader on the subscription lets User1 view everything, including RG2. Neither role lets User1 give access to others.",
+    "options": {
+      "b": "In RG2, User1 only has Reader from the subscription, so they can't create anything there.",
+      "d": "Contributor can't create role assignments (Microsoft.Authorization writes are removed from it), so User1 can't give Reader to anyone."
+    },
+    "memory": "Roles add up; each one only works at its scope and below.",
+    "from": "336cfb741cd7"
+  },
+  "az104-q-x-016": {
+    "explanation": "Microsoft Entra roles manage the directory; Azure roles manage resources. A Global Administrator has no Azure role by default, so no subscriptions appear. They can elevate access to get User Access Administrator at root scope (/), give themselves the right role, then remove the elevation.",
+    "options": {
+      "b": "Licences switch on services such as Microsoft 365 or Entra ID P1. They never give Azure resource access.",
+      "c": "MFA affects how you sign in, not which subscriptions you can see once signed in.",
+      "d": "Subscriptions are not tied to a region, and region doesn't affect what you can see."
+    },
+    "memory": "Entra role ≠ Azure role. Global Admin sees Azure only after elevating.",
+    "from": "1214386fd637"
+  },
+  "az104-q-x-017": {
+    "explanation": "A Deny policy assigned at a management group applies to every subscription and resource group below it. \"Allowed locations\" with UAE North and UAE Central blocks new resources anywhere else.",
+    "options": {
+      "a": "Locks stop deletes or changes to existing resources. They can't control which region new resources use.",
+      "c": "Reader would stop everyone creating anything at all, not just in other regions.",
+      "d": "Tags only label resources. They don't block anything."
+    },
+    "memory": "Rules about what may be created = Policy. Protection from deletes = locks.",
+    "from": "007871f51ed8"
+  },
+  "az104-q-x-018": {
+    "explanation": "A Modify policy changes create and update requests from now on. Existing resources are only marked non-compliant. To fix them, create a remediation task; it uses the assignment's managed identity, which needs the roles the policy lists.",
+    "options": {
+      "a": "The daily evaluation only reports compliance. It never changes existing resources.",
+      "c": "Audit only reports. It would stop the tag being added even to new resources.",
+      "d": "Recreating 200 resources is risky and unnecessary. A remediation task fixes them in place."
+    },
+    "memory": "Modify and DeployIfNotExists fix old resources only through a remediation task.",
+    "from": "70f6451fe1e8"
+  },
+  "az104-q-x-019": {
+    "explanation": "CanNotDelete (shown as \"Delete\" in the portal) lets people read and change the server but blocks deletes, even for Owners.",
+    "options": {
+      "a": "ReadOnly also blocks changes, so admins couldn't update the server's settings.",
+      "c": "Reader would stop admins changing settings, which they must still be able to do.",
+      "d": "The Deny effect doesn't check delete requests. DenyAction is the effect for blocking deletes."
+    },
+    "memory": "Delete lock = change yes, delete no. ReadOnly = change no, delete no.",
+    "from": "834ed3c29436"
+  },
+  "az104-q-x-020": {
+    "explanation": "Locks can be applied to a subscription, a resource group or a resource, never to a management group. To protect everything under MG-Prod, lock each subscription, or assign an Azure Policy with the DenyAction effect at MG-Prod.",
+    "options": {
+      "a": "You can't create a lock on a management group at all, so nothing is applied below it.",
+      "c": "No lock is created, now or later, at management group scope.",
+      "d": "Management group locks don't exist in any form."
+    },
+    "memory": "Locks: subscription, resource group, resource. Never management group.",
+    "from": "6b8da11aac04"
+  },
+  "az104-q-x-021": {
+    "explanation": "Resources don't inherit tags from their resource group, not even new ones. To copy the tag, use an \"Inherit a tag from the resource group\" policy (Modify, with remediation for existing resources) or tag the resources yourself.",
+    "options": {
+      "a": "Tags are not inherited. Only the resource group itself gets the tag.",
+      "c": "Billing doesn't add tags. Cost Management can show inherited tags in cost reports if you turn that on, but the resources stay untagged.",
+      "d": "Adding a tag to the group doesn't remove anything."
+    },
+    "memory": "Tags never flow down by themselves; Policy copies them.",
+    "from": "24e58760315a"
+  },
+  "az104-q-x-022": {
+    "explanation": "\"Must be blocked\" means a Deny effect. The built-in \"Require a tag on resources\" denies any create or update request without the Department tag.",
+    "options": {
+      "a": "Audit lets the resource be created and only reports it.",
+      "b": "Append adds a fixed value. It can't know each resource's correct department, and it doesn't block the request.",
+      "d": "AuditIfNotExists only reports missing related settings. It blocks nothing."
+    },
+    "memory": "Block = Deny. Report = Audit. Fix = Modify.",
+    "from": "0551e0b0051a"
+  },
+  "az104-q-x-023": {
+    "explanation": "Resource groups can't be renamed. Create the new group, move the resources into it (resource IDs change; roles given directly on resources don't move), then delete the old group.",
+    "options": {
+      "a": "The portal has no rename option for resource groups.",
+      "c": "az group update changes tags and some properties, not the name.",
+      "d": "A tag called \"name\" is just a label. The resource group's real name doesn't change."
+    },
+    "memory": "No rename for resource groups: create, move, delete.",
+    "from": "00ce8ce79710"
+  },
+  "az104-q-x-025": {
+    "explanation": "Who pays and which directory you sign in with are separate. Transferring billing ownership changes who pays and keeps the tenant, role assignments and resources unchanged.",
+    "options": {
+      "a": "Changing the directory moves the subscription to another tenant and deletes all role assignments. It doesn't change who pays.",
+      "c": "Moving everything to a new subscription is a lot of work and risk, when a billing transfer does the job.",
+      "d": "Management groups organise rules and access. They don't decide who pays."
+    },
+    "memory": "New payer = billing transfer. New tenant = change directory (access is lost).",
+    "from": "2dbf83cee9eb"
+  },
+  "az104-q-x-026": {
+    "explanation": "vCPU quotas are set per subscription, per region and per VM family. Check Usage + quotas, then request an increase (or pick another size or region).",
+    "options": {
+      "b": "Quotas don't depend on the resource group, so moving the VMs changes nothing.",
+      "c": "Tags have no effect on quotas.",
+      "d": "The operating system doesn't change the vCPU count the VMs need."
+    },
+    "memory": "Quota = subscription + region + VM family.",
+    "from": "05b3419488c6"
+  },
+  "az104-q-x-027": {
+    "explanation": "A budget alert can use Forecasted cost as well as Actual cost. A Forecasted alert fires when spending is predicted to pass the threshold, before it happens.",
+    "options": {
+      "b": "Azure Policy checks resource settings. It doesn't track spending.",
+      "c": "Locks stop deletes or changes. They have nothing to do with cost alerts.",
+      "d": "An Actual 100% alert only fires after the money has been spent, and cost data is also 8 to 24 hours late."
+    },
+    "memory": "Forecast = warning before. Actual = alarm after.",
+    "from": "a985bb85e455"
+  },
+  "az104-q-x-028": {
+    "explanation": "A budget only sends alerts. Resources keep running unless you connect an action group that runs automation, such as a runbook that stops VMs.",
+    "options": {
+      "a": "Budgets never stop resources by themselves.",
+      "b": "Budgets never delete anything.",
+      "d": "Budgets don't block deployments. Only Policy or permissions can do that."
+    },
+    "memory": "Budgets warn; automation acts.",
+    "from": "9a3f6acdca1b"
+  }
+}

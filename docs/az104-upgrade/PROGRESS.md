@@ -3,7 +3,7 @@
 Persistent checklist so the work can resume in any session. Update it at the end of every batch. Stages follow the
 upgrade brief; "done" means done and tested, not drafted.
 
-Last updated: 30 November 2026 (batch 1)
+Last updated: 30 November 2026 (batch 2)
 
 ## How to resume
 
@@ -20,12 +20,12 @@ Last updated: 30 November 2026 (batch 1)
 | Stage | Status | Notes |
 |---|---|---|
 | 1. Inspect repository and official syllabus | Done | Outline of 17 Apr 2026 still current; 82 objectives, weights match |
-| 2. Audit all lessons and questions | Partly | All 47 lessons and 394 questions measured. Expert accuracy review: 9 of 47 lessons |
-| 3. Correct verified technical inaccuracies | Partly | Batch 1: 8 lessons + 2 sandbox rules. Remaining external-review items listed in AUDIT.md §4 |
+| 2. Audit all lessons and questions | Partly | All 47 lessons and 394 questions measured. Expert accuracy review: 16 of 47 lessons (all of domain 1) |
+| 3. Correct verified technical inaccuracies | Partly | Batch 1: 8 lessons + 2 sandbox rules; batch 2: 6 identity lessons. Remaining external-review items in AUDIT.md §4 |
 | 4. Language, examples, teaching structure | Not started | Gaps: traps (23 lessons), second example (11), abbreviations (36) |
 | 5. Animations and break-and-fix exercises | Not started | Sandbox labs (10) already give break-and-fix for 6 lessons |
-| 6. Improve existing questions | Not started | 328 without wrong-answer explanations; 152 short explanations; 29 near-duplicate pairs |
-| 7. New questions, 20+ case studies, 5 mock exams | Not started | 67 objectives under 6 questions; mock pool must be reserved (not shown in practice/review) |
+| 6. Improve existing questions | Partly | Domain 1 done (28 rewritten). Left: 270 questions with issues in domains 2–5; conceptual duplicates for the reviewer pass |
+| 7. New questions, 20+ case studies, 5 mock exams | Started | Reserved mock pool mechanism and leak test in place (pool empty). 67 objectives under 6 questions |
 | 8. Practical labs and readiness assessment | Not started | Readiness criteria from the brief; Practice Assessment as final checkpoint |
 | 9. Independent review pass (separate reviewer agent) | Not started | |
 | 10. Tests, rendered-site check, final report | Not started | |
@@ -38,14 +38,14 @@ Q = questions complete (≥6 per objective, all wrong answers explained).
 | Lesson | M | R | C | S | Q |
 |---|---|---|---|---|---|
 | az104-entra-users-groups | ✓ | ✓ | ✓ | | |
-| az104-entra-licensing-guests | ✓ | | | | |
+| az104-entra-licensing-guests | ✓ | ✓ | ✓ | | |
 | az104-sspr | ✓ | ✓ | ✓ | | |
-| az104-rbac | ✓ | | | | |
-| az104-policy-tags | ✓ | | | | |
-| az104-resource-locks | ✓ | | | | |
-| az104-resource-groups-subscriptions | ✓ | | | | |
-| az104-management-groups | ✓ | | | | |
-| az104-cost-management | ✓ | | | | |
+| az104-rbac | ✓ | ✓ | ✓ | | |
+| az104-policy-tags | ✓ | ✓ | ✓ | | |
+| az104-resource-locks | ✓ | ✓ | ✓ | | |
+| az104-resource-groups-subscriptions | ✓ | ✓ | ✓ | | |
+| az104-management-groups | ✓ | ✓ | – | | |
+| az104-cost-management | ✓ | ✓ | ✓ | | |
 | az104-storage-accounts | ✓ | | | | |
 | az104-storage-keys-sas | ✓ | ✓ | ✓ | | |
 | az104-storage-network | ✓ | ✓ | ✓ | | |
@@ -87,10 +87,10 @@ Q = questions complete (≥6 per objective, all wrong answers explained).
 
 ## Next batch
 
-1. Expert review (R) of the remaining identity and governance lessons: rbac, policy-tags, resource-locks,
-   resource-groups-subscriptions, management-groups, cost-management, entra-licensing-guests. Record evidence.
-2. Finish the remaining external-review items (AUDIT.md §4).
-3. Start Stage 6 on the identity domain: add wrong-answer explanations to its questions, fix the 60-character
-   explanations, resolve its near-duplicates.
-4. Decide the mock-exam reservation mechanism (a `pool: "mock"` field on questions, excluded from practice and review
-   until the first mock attempt). It must stay compatible with existing progress data.
+1. Batch 3, storage (domain 2): expert review of the 10 storage lessons not yet reviewed, open storage items from
+   AUDIT.md §4 (trusted services and resource-instance exceptions, user delegation SAS limits), and rewrite the
+   storage questions with issues (wrong answers not explained, short explanations).
+2. Then compute (domain 3), networking (4), monitoring (5) in the same pattern.
+3. Stage 7 starts after domain 5: new questions to reach 6+ per objective, case studies, mock exams in the reserved pool.
+4. Question overlay: `scripts/content/simple/az-104/questions.json` (run `python scripts/simplify_tool.py
+   stamp-questions az-104` after a fresh build whenever entries are added).

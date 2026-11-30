@@ -29,7 +29,7 @@
     "Locks apply to everyone: even Owner. To create or remove a lock you need Microsoft.Authorization/locks/*, which Owner and User Access Administrator have. Contributor can't manage locks.",
     "Locks pass down: a lock on a subscription or resource group covers everything inside it. If there are several, the strictest one wins. You can't lock a management group.",
     "Deleting a group with a locked resource: deleting a resource group or subscription fails if anything inside it is locked.",
-    "ReadOnly surprises: it blocks POST actions too. On a storage account, nobody can list the keys, so the portal can't use keys to show data; on a resource group with a VM, nobody can start or restart the VM; on an App Service, Visual Studio Server Explorer can't show the app's files.",
+    "ReadOnly surprises: it blocks POST actions too. On a storage account, nobody can list the keys, so the portal can't use keys to show data; on a resource group with a VM, nobody can start or restart the VM; on an App Service, Visual Studio Server Explorer can't show the app's files. On a storage account, it also stops new role assignments scoped to that account or its containers.",
     "Locks don't protect data: CanNotDelete on a storage account doesn't stop someone deleting blobs or files if they have data permissions. It doesn't stop a SQL user dropping tables either. Protect data with soft delete, versioning or immutability.",
     "Locks can stop Azure cleaning up: a CanNotDelete lock on a resource group can stop services removing their own leftovers, for example Azure Backup deleting old restore point collections. Lock the single resource instead when this matters."
   ],

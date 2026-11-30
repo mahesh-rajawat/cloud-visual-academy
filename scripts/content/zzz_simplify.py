@@ -11,7 +11,7 @@ from builder import CUR
 
 stale: list[str] = []
 applied = 0
-for path in sorted(SIMPLE.glob("*/*.json")):
+for path in sorted(p for p in SIMPLE.glob("*/*.json") if p.name != "questions.json"):
     simple = json.loads(path.read_text())
     target = CUR / path.parent.name / "lessons" / path.name
     assert target.exists(), f"{path}: no lesson {target.name}"
@@ -35,6 +35,32 @@ for path in sorted(SIMPLE.glob("*/*.json")):
         put(lesson, field, value)
         applied += 1
     target.write_text(json.dumps(lesson, indent=2, ensure_ascii=False) + "\n")
+
+# Questions: simple/<exam>/questions.json maps a question ID to better explanations (plus an optional memory rule).
+# "from" is a hash of the generated question it was written for, so an edited source question is caught too.
+for path in sorted(SIMPLE.glob("*/questions.json")):
+    fixes = json.loads(path.read_text())
+    qpath = CUR / path.parent.name / "questions.json"
+    qs = json.loads(qpath.read_text())
+    by_id = {q["id"]: q for q in qs}
+    for qid, fix in fixes.items():
+        q = by_id.get(qid)
+        assert q is not None, f"{path}: no question {qid}"
+        if q.get("simplified") == fix["from"]:
+            continue
+        if digest(q) != fix["from"]:
+            stale.append(f"{path.parent.name}/questions {qid}")
+            continue
+        for oid, text in fix.get("options", {}).items():
+            opt = next((o for o in q["options"] if o["id"] == oid), None)
+            assert opt is not None, f"{path}: {qid} has no option {oid}"
+            opt["explanation"] = text
+        for key in ("explanation", "memory", "stem"):
+            if key in fix:
+                q[key] = fix[key]
+        q["simplified"] = fix["from"]
+        applied += 1
+    qpath.write_text(json.dumps(qs, indent=2, ensure_ascii=False) + "\n")
 
 assert not stale, "Source text changed after it was simplified; rewrite these (scripts/simplify_tool.py show):\n" + "\n".join(stale)
 print(f"zzz_simplify: {applied} fields swapped for plain wording")

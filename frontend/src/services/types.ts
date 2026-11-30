@@ -137,6 +137,10 @@ export interface Question {
   /** matching: each left item maps to an option id. */
   pairs?: Array<{ left: string; answer: string }>
   explanation: string
+  /** A short rule that helps the learner remember the answer. */
+  memory?: string
+  /** 'mock' reserves the question for mock exams; it never appears in lessons, practice or review. */
+  pool?: 'mock'
   docs: string[]
   diagnosticFor?: string[] // AZ-104 lesson ids this AZ-900 question gates
   diagnostic?: boolean // part of the short AZ-900 foundations diagnostic

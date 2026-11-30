@@ -47,7 +47,11 @@ const questionModules = import.meta.glob<Question[]>('../../../curriculum/*/ques
 /** Every lesson, including hidden exams' (used for refreshers of prerequisite topics). */
 export const allLessons: Lesson[] = Object.values(lessonModules)
 export const lessons: Lesson[] = allLessons.filter((l) => examEnabled(l.exam))
-export const questions: Question[] = Object.values(questionModules).flat().filter((q) => examEnabled(q.exam))
+const enabledQuestions: Question[] = Object.values(questionModules).flat().filter((q) => examEnabled(q.exam))
+/** Questions for lessons, practice, search and review. Mock-exam questions are reserved and never appear here. */
+export const questions: Question[] = enabledQuestions.filter((q) => q.pool !== 'mock')
+/** The reserved mock-exam pool: unseen questions, used only by full mock exams. */
+export const mockQuestions: Question[] = enabledQuestions.filter((q) => q.pool === 'mock')
 
 /** Sandbox labs live with the rest of the content (curriculum/<exam>/labs/*.json); the engine in src/sandbox reads them. */
 export type Lab = LabDefinition & { exam: ExamSlug }

@@ -2,7 +2,7 @@
   "learningObjective": "Give licences to users directly or through groups. Fix licence errors. Invite guest users from other companies and control what they can do.",
   "engineer": [
     "Group-based licensing: give a licence to a group, and every direct member gets it. Members of a group inside the group do not get it. Remove someone from the group and they lose the licence. You need a plan that includes this feature, such as Entra ID P1 or Microsoft 365 E3.",
-    "Usage location: a direct licence needs the user's usageLocation set first. A licence from a group works without it, because the user takes the tenant's country.",
+    "Usage location: a direct licence needs the user's usageLocation set first. With a group licence, a user with no usage location takes the tenant's country. That fallback can fail with \"usage location not allowed\" if the service isn't offered in the tenant's country, so set the real location on users.",
     "Licence errors on a group: open the group's Licenses page to see them. Common ones: not enough licences (CountViolation); two plans that clash (MutuallyExclusiveViolation); a plan that needs another plan first; a usage location where the service isn't allowed. Fix the cause, then click Reprocess.",
     "Turning off parts of a licence: you can switch off single service plans (for example Exchange) in each assignment.",
     "Direct plus group: a user can get the same licence directly and from a group. It still uses only one licence. Remove the direct one and the group one stays.",
@@ -96,5 +96,10 @@
     "configuration.limits": "c2f7eee18ac3",
     "configuration.permissions": "47fd90b9475f",
     "configuration.prerequisites": "df3fa79ce065"
+  },
+  "previous": {
+    "engineer": [
+      "07dd101d8289"
+    ]
   }
 }

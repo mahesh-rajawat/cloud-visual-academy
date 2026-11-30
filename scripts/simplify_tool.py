@@ -4,6 +4,7 @@
   simplify_tool.py show <exam> <lesson-id>...   print the text to rewrite, as it is in the lesson now
   simplify_tool.py stamp <exam> <lesson-id>...  record which source text each simple file was written from
   simplify_tool.py missing <exam>               list lessons without a simple file
+  simplify_tool.py stamp-questions <exam>       record which generated questions simple/<exam>/questions.json improves
 
 Write simple/<exam>/<lesson>.json with only the rewritten fields, run stamp before the next build, then build.
 """
@@ -46,10 +47,26 @@ def stamp(exam: str, lid: str) -> None:
     print(f"stamped {lid}: {', '.join(frm)}")
 
 
+def stamp_questions(exam: str) -> None:
+    """Records the hash of each generated question that simple/<exam>/questions.json improves (run on a fresh build)."""
+    path = SIMPLE / exam / "questions.json"
+    fixes = json.loads(path.read_text())
+    qs = {q["id"]: q for q in json.loads((CUR / exam / "questions.json").read_text())}
+    for qid, fix in fixes.items():
+        q = dict(qs[qid])
+        if q.pop("simplified", None) is not None and "from" in fix:
+            continue  # already applied in this build; keep the original hash
+        fix["from"] = digest(q)
+    path.write_text(json.dumps(fixes, indent=2, ensure_ascii=False) + "\n")
+    print(f"stamped {len(fixes)} questions")
+
+
 if __name__ == "__main__":
     cmd, exam, *ids = sys.argv[1:]
+    if cmd == "stamp-questions":
+        stamp_questions(exam)
     if cmd == "missing":
-        have = {p.stem for p in (SIMPLE / exam).glob("*.json")}
+        have = {p.stem for p in (SIMPLE / exam).glob("*.json") if p.name != "questions.json"}
         print("\n".join(sorted(p.stem for p in (CUR / exam / "lessons").glob("*.json") if p.stem not in have)))
     for lid in ids:
         {"show": show, "stamp": stamp}[cmd](exam, lid)

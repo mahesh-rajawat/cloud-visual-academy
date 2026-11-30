@@ -33,11 +33,11 @@
     "Budget options: filter by resource group, resource, service or tag. Reset monthly, quarterly or yearly. Set a start date and an end date.",
     "Budget alerts: each alert is a percentage of the budget, checked against Actual cost or Forecasted cost. A budget can have up to five alerts. Send them to email addresses, or to an action group.",
     "Action groups on budgets: only on subscription and resource group budgets. An action group can send email or SMS, or call a webhook, Logic App, Azure Function or Automation runbook.",
-    "Cost data is late: new usage usually shows up after 8 to 24 hours. So an Actual alert arrives after the money is spent. A Forecast alert warns you earlier when spending is steady.",
+    "Cost data is late: new usage usually shows up after 8 to 24 hours, and budgets are checked against it once every 24 hours; emails usually go out within an hour of that check. So an Actual alert arrives after the money is spent. A Forecast alert warns you earlier when spending is steady. A new subscription can take up to 48 hours before every Cost Management feature works.",
     "Cost analysis: group or filter by resource group, service, location or tag. Save views. Schedule exports to a storage account. Tag reports only work if the resources themselves are tagged, or you turn on tag inheritance in Cost Management.",
     "Other alert types: credit alerts (Azure Prepayment); department spending quota alerts (Enterprise Agreement, EA); cost anomaly alerts, for sudden unusual spend.",
     "Advisor cost tips: resize or shut down VMs and scale sets that are hardly used; buy reservations or savings plans; delete idle resources.",
-    "Tuning the VM tip: you choose the average CPU level that counts as 'hardly used' (5, 10, 15, 20 or 100%) and how many days to look back (7 to 90). You can postpone or dismiss tips, and set Advisor alerts to hear about new ones.",
+    "Tuning the VM tip: per subscription, you choose the average CPU level that counts as \"hardly used\" and how far back to look (7, 14, 21, 30, 60 or 90 days). New settings can take up to 24 to 48 hours to show in the tips. You can postpone or dismiss tips, and set Advisor alerts to hear about new ones.",
     "Roles: Cost Management Reader to view costs. Cost Management Contributor (or Contributor) to create budgets and exports. Advisor needs at least Reader on the resources."
   ],
   "animation": {
@@ -122,7 +122,7 @@
     ],
     "limits": [
       "Budgets only alert; they never stop anything",
-      "Up to five alerts per budget",
+      "Up to five alert thresholds (and five email addresses) per budget",
       "Cost data is hours late, not minutes"
     ],
     "portal": [

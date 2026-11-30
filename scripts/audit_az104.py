@@ -100,7 +100,7 @@ def rate(l: dict, lang: dict, sec: dict, objs: list[str], by_obj: dict, labs: li
     cfg = l.get("configuration") or {}
     qs = [q for o in objs for q in by_obj[o]]
     min_q = min((len(by_obj[o]) for o in objs), default=0)
-    no_distractor = sum(1 for q in qs if any(len(o.get("explanation", "")) < 15 for o in q["options"]))
+    no_distractor = sum(1 for q in qs if q["answerMode"] in ("single", "multiple") and any(len(o.get("explanation", "")) < 20 for o in q["options"] if o["id"] not in q["correct"]))
     approaches = [k for k in ("portal", "cli", "powershell", "bicep") if cfg.get(k)]
     tlabs = [x["id"] for x in labs if l["id"] in x["lessonIds"]]
     clamp = lambda n: max(0, min(10, n))
@@ -155,8 +155,8 @@ def main() -> None:
         ids = {o["id"] for o in q["options"]}
         if not set(q["correct"]) <= ids and q["answerMode"] != "matching":
             q_issues[q["id"]].append("correct answer refers to a missing option")
-        if any(len(o.get("explanation", "")) < 15 for o in q["options"]):
-            q_issues[q["id"]].append("an option has no useful explanation")
+        if q["answerMode"] in ("single", "multiple") and any(len(o.get("explanation", "")) < 20 for o in q["options"] if o["id"] not in q["correct"]):
+            q_issues[q["id"]].append("a wrong answer isn't explained")
         if len(q["explanation"]) < 60:
             q_issues[q["id"]].append("overall explanation under 60 characters")
         if not q.get("docs"):
@@ -164,10 +164,11 @@ def main() -> None:
         if q["answerMode"] == "multiple" and not re.search(r"\b(two|three|four|2|3|4)\b|each correct|select all", q["stem"], re.I):
             q_issues[q["id"]].append("multiple-answer stem doesn't say how many to pick")
     dupes = []
-    stems = [(q["id"], norm(q["stem"])) for q in qs]
+    # Compare what the learner actually sees and must pick: stem, code and the correct answer text.
+    stems = [(q["id"], norm(" ".join([q["stem"], q.get("code") or "", *[o["text"] for o in q["options"] if o["id"] in q["correct"]]]))) for q in qs]
     for i, (a, sa) in enumerate(stems):
         for b, sb in stems[i + 1:]:
-            if abs(len(sa) - len(sb)) < 60 and SequenceMatcher(None, sa, sb).ratio() > 0.82:
+            if abs(len(sa) - len(sb)) < 80 and SequenceMatcher(None, sa, sb).ratio() > 0.82:
                 dupes.append((a, b))
 
     # Lesson rows.
@@ -196,7 +197,7 @@ def main() -> None:
     summary = {
         "date": date.today().isoformat(), "outline": reg.get("skillsMeasuredAsOf"), "objectives": len(objectives), "lessons": len(rows),
         "questions": len(qs), "questionsPerObjective": per_obj, "objectivesUnder6": sorted(o for o, n in per_obj.items() if n < 6),
-        "types": types, "difficulty": diff, "perDomain": per_domain, "questionIssues": q_issues, "nearDuplicates": dupes, "labs": len(labs),
+        "types": types, "difficulty": diff, "perDomain": per_domain, "mockPool": sum(1 for q in qs if q.get("pool") == "mock"), "questionIssues": q_issues, "nearDuplicates": dupes, "labs": len(labs),
     }
     (OUT / "audit.json").write_text(json.dumps({"summary": summary, "lessons": rows}, indent=2, ensure_ascii=False, default=dict) + "\n")
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import evidence from '../../../docs/az104-upgrade/evidence.json'
 import notes from '../../../docs/az104-upgrade/review-notes.json'
-import { allLessons, findObjective } from '../services/curriculum'
+import { allLessons, findObjective, mockQuestions, questions, questionsFor } from '../services/curriculum'
 
 // Structural checks on the upgrade records. They prove the records are consistent, not that the content is accurate.
 describe('AZ-104 upgrade records', () => {
@@ -23,5 +23,14 @@ describe('AZ-104 upgrade records', () => {
       expect(n.reviewer).toMatch(/^AI/)
       expect(['KEEP', 'IMPROVE', 'REGENERATE']).toContain(n.classification)
     }
+  })
+})
+
+describe('reserved mock-exam pool', () => {
+  it('never leaks into practice, lessons or review', () => {
+    const reserved = new Set(mockQuestions.map((q) => q.id))
+    expect(questions.some((q) => reserved.has(q.id))).toBe(false)
+    expect(questionsFor('az-104').some((q) => reserved.has(q.id))).toBe(false)
+    expect(mockQuestions.every((q) => q.pool === 'mock')).toBe(true)
   })
 })

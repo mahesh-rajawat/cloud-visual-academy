@@ -90,7 +90,35 @@ workflow details, storage trusted-service and resource-instance exceptions, user
 7-day limit, Container Registry SKU features, service endpoint routing in the sandbox engine, Azure Monitor Agent and
 data collection rule steps, and alert destinations.
 
-## 5. What this audit does not show
+## 5. Batch 2 (30 November 2026): identity and governance
+
+Expert review against the documentation of the remaining seven identity and governance lessons (all 16 domain-1
+lessons are now reviewed). Corrections:
+
+| Lesson | Finding | Evidence |
+|---|---|---|
+| rbac | "A few minutes" → up to 10 minutes; several hours for data roles at management group scope; about 24 h for managed identities in groups | azure-docs `role-based-access-control/troubleshooting.md` |
+| policy-tags | Effect order completed (Manual, AuditIfNotExists, DenyAction last); assignment takes ~5 min, 24 h cycle, ~15 min per resource; Tag Contributor can tag only subscriptions in the portal | `effect-basics.md`, `get-compliance-data.md`, `tag-resources.md` |
+| resource-locks | ReadOnly on a storage account blocks role assignments on it | `lock-resources.md` |
+| resource-groups-subscriptions | The move lock can last up to four hours; resources keep running | `move-resource-group-and-subscription.md` |
+| cost-management | Budgets evaluated every 24 h, emails within an hour, new subscriptions up to 48 h; unverified Advisor CPU menu removed; lookback values confirmed | `tutorial-acm-create-budgets.md`; Microsoft Learn (Advisor) |
+| entra-licensing-guests | Tenant-location fallback can fail with "usage location not allowed" | Microsoft Learn (group-based licensing) |
+| management-groups | No change needed: all limits confirmed | `management-groups/overview.md` |
+
+Question bank, identity domain:
+- All 28 identity questions with weak or short explanations were rewritten: each wrong answer now says why it fails,
+  hard ones reason in steps, and each has a memory rule.
+- One factual fix: q-x-010 implied SSPR reset needs P1 only; Microsoft 365 Business Standard also includes it.
+- Explanations now show "Study: <lesson>" with the objective ID, and an optional "Remember" rule.
+- The duplicate check now compares stem, code and correct answer. The earlier 29 "near-duplicates" were mostly
+  different commands under the same "What does this command do?" stem; 1 real pair remains (/27 vs /28, a deliberate
+  variant). Conceptual duplicates with different wording (e.g. two "budget reaches 100%" questions) need the
+  reviewer pass.
+- Reserved mock-exam pool: questions with `pool: "mock"` are excluded from lessons, practice, search and review
+  (`mockQuestions` in `services/curriculum.ts`; leak test in `src/test/quality.test.ts`). The pool is empty until mock
+  exams are written.
+
+## 6. What this audit does not show
 
 - 38 lessons have no expert accuracy review yet. Their measured scores are about structure and language only.
 - Real-Azure lab steps have not been executed by us in a subscription.

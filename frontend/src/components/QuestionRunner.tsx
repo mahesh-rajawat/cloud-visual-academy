@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { lessonForObjective } from '../services/curriculum'
 import { api } from '../services/api'
 import { useApp } from '../services/AppContext'
 import { displayOptions, isCorrect, shuffle, type Answer } from '../services/exam'
@@ -94,6 +96,12 @@ function OrderingInput({ q, value, onChange, locked }: { q: Question; value: str
     )
 }
 
+/** Points back to the lesson that teaches this objective. */
+function StudyLink({ objectiveId }: { objectiveId: string }) {
+  const lesson = lessonForObjective(objectiveId)
+  return lesson ? <p className="mt-2 text-xs">Study: <Link className="text-sky-700 underline dark:text-sky-400" to={`/lesson/${lesson.id}`}>{lesson.title}</Link> <span className="text-slate-500">({objectiveId})</span></p> : <p className="mt-2 text-xs text-slate-500">Objective {objectiveId}</p>
+}
+
 export function QuestionExplanation({ q, answer }: { q: Question; answer: Answer | undefined }) {
   const ok = isCorrect(q, answer)
   return (
@@ -109,6 +117,8 @@ export function QuestionExplanation({ q, answer }: { q: Question; answer: Answer
       )}
       {q.answerMode === 'ordering' && <p>Correct order: {q.correct.map((id) => q.options.find((o) => o.id === id)?.text).join(' → ')}</p>}
       {q.answerMode === 'matching' && <ul>{q.pairs?.map((p) => <li key={p.left}>{p.left} → <strong>{q.options.find((o) => o.id === p.answer)?.text}</strong></li>)}</ul>}
+      {q.memory && <p className="mt-2 rounded bg-amber-50 px-2 py-1 text-xs dark:bg-amber-950/40"><strong>Remember:</strong> <Rich text={q.memory} /></p>}
+      <StudyLink objectiveId={q.objectiveId} />
       <p className="mt-2 text-xs">Docs: {q.docs.map((d) => <a key={d} href={d} target="_blank" rel="noreferrer" className="mr-2 text-sky-700 underline dark:text-sky-400">{new URL(d).pathname.split('/').filter(Boolean).slice(-1)[0]}</a>)}</p>
     </div>
   )

@@ -155,6 +155,116 @@
       "exceptions": "",
       "status": "needs-human-review",
       "note": "Follows from SAS signing; not re-fetched today"
+    },
+    {
+      "lessonId": "az104-rbac",
+      "objectiveId": "AZ104-1.2.3",
+      "claim": "Role assignment changes can take up to 10 minutes; DataActions roles at management group scope can take several hours on the data plane; managed identities in groups are cached about 24 hours.",
+      "source": "https://learn.microsoft.com/azure/role-based-access-control/troubleshooting",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure RBAC",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": "Lesson corrected 2026-11-30"
+    },
+    {
+      "lessonId": "az104-rbac",
+      "objectiveId": "AZ104-1.2.3",
+      "claim": "Elevating access gives User Access Administrator at root scope (/); remove it when done.",
+      "source": "https://learn.microsoft.com/azure/role-based-access-control/elevate-access-global-admin",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure RBAC",
+      "exceptions": "Only Global Administrators can elevate",
+      "status": "verified-docs",
+      "note": ""
+    },
+    {
+      "lessonId": "az104-policy-tags",
+      "objectiveId": "AZ104-1.3.1",
+      "claim": "Effect order: disabled, append/modify, deny, audit, manual, auditIfNotExists, denyAction; after success auditIfNotExists and deployIfNotExists.",
+      "source": "https://learn.microsoft.com/azure/governance/policy/concepts/effect-basics",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure Policy (Resource Manager modes)",
+      "exceptions": "Resource Provider modes are evaluated by the provider",
+      "status": "verified-docs",
+      "note": "Lesson corrected 2026-11-30"
+    },
+    {
+      "lessonId": "az104-policy-tags",
+      "objectiveId": "AZ104-1.3.1",
+      "claim": "New or changed assignments take about 5 minutes to apply; standard compliance cycle every 24 hours; per-resource results about 15 minutes after a change.",
+      "source": "https://learn.microsoft.com/azure/governance/policy/how-to/get-compliance-data",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure Policy",
+      "exceptions": "No fixed completion time for large scopes",
+      "status": "verified-docs",
+      "note": "Lesson corrected 2026-11-30"
+    },
+    {
+      "lessonId": "az104-policy-tags",
+      "objectiveId": "AZ104-1.3.3",
+      "claim": "50 tags per resource, resource group and subscription; name 512 characters (128 for storage accounts), value 256; resources don't inherit tags; Tag Contributor can tag only subscriptions in the portal.",
+      "source": "https://learn.microsoft.com/azure/azure-resource-manager/management/tag-resources",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure Resource Manager",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": "Lesson corrected 2026-11-30"
+    },
+    {
+      "lessonId": "az104-resource-groups-subscriptions",
+      "objectiveId": "AZ104-1.3.4",
+      "claim": "During a move both resource groups are locked for changes for up to four hours; resources keep running; role assignments on moved resources don't move; subscriptions must be in the same tenant.",
+      "source": "https://learn.microsoft.com/azure/azure-resource-manager/management/move-resource-group-and-subscription",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure Resource Manager",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": "Lesson corrected 2026-11-30"
+    },
+    {
+      "lessonId": "az104-management-groups",
+      "objectiveId": "AZ104-1.3.7",
+      "claim": "Up to 10,000 management groups per directory, six levels of depth, one parent each; root ID equals the tenant ID; root can't be moved or deleted; default management group configurable.",
+      "source": "https://learn.microsoft.com/azure/governance/management-groups/overview",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Management groups",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": ""
+    },
+    {
+      "lessonId": "az104-cost-management",
+      "objectiveId": "AZ104-1.3.6",
+      "claim": "Cost data typically arrives in 8–24 hours; budgets are evaluated every 24 hours; up to five thresholds and five emails; action groups only for subscription and resource group budgets; new subscriptions up to 48 hours.",
+      "source": "https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Cost Management",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": "Lesson corrected 2026-11-30"
+    },
+    {
+      "lessonId": "az104-cost-management",
+      "objectiveId": "AZ104-1.3.6",
+      "claim": "Advisor VM right-sizing lookback: 7, 14, 21, 30, 60 or 90 days; CPU threshold configurable per subscription.",
+      "source": "https://learn.microsoft.com/azure/advisor/advisor-cost-recommendations",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure Advisor",
+      "exceptions": "Exact CPU threshold options not confirmed",
+      "status": "needs-human-review",
+      "note": "From Microsoft Learn search results; page text not fetched"
+    },
+    {
+      "lessonId": "az104-entra-licensing-guests",
+      "objectiveId": "AZ104-1.1.3",
+      "claim": "Group-based licensing doesn't apply to nested group members; users without usage location take the tenant's location, which can fail if the service isn't offered there.",
+      "source": "https://learn.microsoft.com/entra/identity/users/licensing-group-advanced",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Microsoft Entra ID",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": "From Microsoft Learn search results quoting the page"
     }
   ]
 }

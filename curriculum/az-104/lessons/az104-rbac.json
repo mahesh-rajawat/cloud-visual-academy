@@ -37,7 +37,7 @@
     "Deny assignments: the only thing that beats a role. You can't create them yourself. Azure features such as Managed Applications and deployment stacks create them.",
     "Two kinds of roles: Azure roles control Azure resources (VMs, storage, networks); Entra roles control the directory (users, groups, licences). A Global Administrator can't see Azure resources by default. They can 'elevate', which gives them User Access Administrator at the very top (/).",
     "Data access is separate: Owner of a storage account can't read blobs with Entra sign-in. You need a data role such as Storage Blob Data Reader (it uses DataActions). The portal may still show data, because it can fall back to the account keys.",
-    "Changes take a few minutes: new role assignments need fresh sign-in tokens. Signing out and in again gets a new token.",
+    "Changes can take up to 10 minutes: Azure Resource Manager caches role data, so a new or removed role assignment may not work straight away. Signing out and in again (or getting a new access token) forces a refresh. Two slower cases: data roles (DataActions) given at management group scope can take several hours to reach the data plane, and managed identities in a group can keep an old view for about 24 hours.",
     "Who can give roles: anyone with Microsoft.Authorization/roleAssignments/write, which means Owner, User Access Administrator, or Role Based Access Control Administrator (this one can be limited with conditions)."
   ],
   "animation": {
@@ -138,7 +138,7 @@
       "Up to 4,000 role assignments per subscription",
       "Up to 500 role assignments per management group",
       "Management groups go up to six levels below the root (not counting the root or subscriptions)",
-      "Role changes can take a few minutes to work"
+      "Role changes can take up to 10 minutes to work (longer for data roles at management group scope)"
     ],
     "portal": [
       "Open the scope (management group, subscription, resource group or resource) > Access control (IAM).",
@@ -195,7 +195,7 @@
     {
       "symptom": "A user was just given a role but still gets AuthorizationFailed.",
       "cause": "Their sign-in token is old and doesn't include the new role yet.",
-      "fix": "Wait a few minutes, or sign out and in. In the CLI, run az account clear and then az login."
+      "fix": "Wait up to 10 minutes, or sign out and in. In the CLI, run az account clear and then az login."
     },
     {
       "symptom": "A Contributor can't give a role to a managed identity during a deployment.",
