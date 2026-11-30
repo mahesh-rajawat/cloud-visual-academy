@@ -1,7 +1,7 @@
 {
   "learningObjective": "Choose and change a storage account's redundancy, based on what failure you must survive, whether you need to read during an outage, how much data you can lose, and feature limits. Know what happens in each failure.",
   "engineer": [
-    "Writes in the main region: a write only counts as done when all three copies are saved at the same time. LRS keeps the three copies in one datacenter. ZRS spreads them across three zones.",
+    "Writes in the main region: a write only counts as done when all three copies are saved at the same time. LRS keeps the three copies in one datacenter. ZRS spreads them across three or more availability zones.",
     "How durable each option is (per year): LRS at least 11 nines; ZRS at least 12 nines; GRS, RA-GRS, GZRS and RA-GZRS at least 16 nines.",
     "Copying to the second region: this happens in the background (asynchronously) to the paired region. It's usually less than 15 minutes behind, but there's no guarantee (no SLA). That gap is your RPO: the data you could lose.",
     "Last Sync Time: the property geoReplicationStats.lastSyncTime tells you up to when the second region is complete. Anything written after it could be lost in a disaster.",
@@ -101,5 +101,10 @@
     "configuration.limits": "69f5e2a572e6",
     "configuration.permissions": "36952a640350",
     "configuration.prerequisites": "e77cd6b74cc6"
+  },
+  "previous": {
+    "engineer": [
+      "3c2908986955"
+    ]
   }
 }

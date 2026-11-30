@@ -289,5 +289,155 @@
     "findings": [
       "Usage location fallback failure"
     ]
+  },
+  "az104-storage-accounts": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs articles/storage",
+    "technicalAccuracy": 8,
+    "logicalSequence": 8,
+    "visualExplanation": 8,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Names, premium redundancy, CMK requirements confirmed (storage-account-overview.md, customer-managed-keys-overview.md). Added: Queue/Table data is covered by CMK only if chosen at creation; infrastructure encryption only on GPv2, premium block blob, premium page blob (infrastructure-encryption-enable.md).",
+      "logicalSequence": "Order of topics follows how the feature is set up and used.",
+      "visualExplanation": "Storage simulators model the documented rules for this topic.",
+      "examRelevance": "Covers the mapped storage objectives."
+    },
+    "findings": [
+      "CMK scope for Queue/Table",
+      "Infrastructure encryption account types"
+    ]
+  },
+  "az104-storage-redundancy": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs articles/storage",
+    "technicalAccuracy": 9,
+    "logicalSequence": 8,
+    "visualExplanation": 8,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Durability 11/12/16 nines, secondary always LRS, archive only on LRS/GRS/RA-GRS, conversions for zone changes all confirmed (storage-redundancy.md, redundancy-migration.md). ZRS wording changed to \"three or more zones\".",
+      "logicalSequence": "Order of topics follows how the feature is set up and used.",
+      "visualExplanation": "Storage simulators model the documented rules for this topic.",
+      "examRelevance": "Covers the mapped storage objectives."
+    },
+    "findings": [
+      "ZRS: three or more zones"
+    ]
+  },
+  "az104-object-replication": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs articles/storage",
+    "technicalAccuracy": 7,
+    "logicalSequence": 8,
+    "visualExplanation": 8,
+    "examRelevance": 8,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Prerequisites confirmed. Corrections (object-replication-overview.md): archived blobs in source or destination make replication fail for that blob; destination writes fail with 409 but tier changes are possible; by default only new blobs are copied; cross-tenant blocked by default only for accounts created from 15 Dec 2023.",
+      "logicalSequence": "Order of topics follows how the feature is set up and used.",
+      "visualExplanation": "Storage simulators model the documented rules for this topic.",
+      "examRelevance": "Covers the mapped storage objectives."
+    },
+    "findings": [
+      "Archive behaviour",
+      "Destination tier changes",
+      "Cross-tenant default date"
+    ]
+  },
+  "az104-tiers-lifecycle": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs articles/storage",
+    "technicalAccuracy": 7,
+    "logicalSequence": 8,
+    "visualExplanation": 8,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Minimum days and rehydration times confirmed. Corrections (access-tiers-overview.md, archive-rehydrate-overview.md): default tier can be Hot, Cool or Cold; Archive can't be the default; smart tier exists; priority rehydration limited to 10 GiB per account per hour. Cheapest-action rule confirmed (lifecycle-management-policy-structure.md).",
+      "logicalSequence": "Order of topics follows how the feature is set up and used.",
+      "visualExplanation": "Storage simulators model the documented rules for this topic.",
+      "examRelevance": "Covers the mapped storage objectives."
+    },
+    "findings": [
+      "Default tier options",
+      "Smart tier",
+      "Rehydration throughput limit"
+    ]
+  },
+  "az104-data-protection": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs articles/storage",
+    "technicalAccuracy": 8,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Soft delete 1–365 days, container soft delete default 7 days, share soft delete default on with 7 days, 200 share snapshots confirmed. Added: snapshots kept up to 10 years; separate blob/container retention can lose blobs in a restored container.",
+      "logicalSequence": "Order of topics follows how the feature is set up and used.",
+      "visualExplanation": "Storage simulators model the documented rules for this topic.",
+      "examRelevance": "Covers the mapped storage objectives."
+    },
+    "findings": [
+      "Snapshot retention",
+      "Retention interaction"
+    ]
+  },
+  "az104-containers-shares": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs articles/storage",
+    "technicalAccuracy": 6,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 8,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Out of date on Azure Files billing (storage-files-planning.md, storage-files-scale-targets.md): four models now (SSD provisioned v2, HDD provisioned v2, SSD provisioned v1, HDD pay-as-you-go), 256 TiB per share on provisioned v2, NFS on SSD (HDD preview). Rewritten. The 5 TiB / large file shares rule for older pay-as-you-go accounts is kept but needs human review (not found in current scale-target page).",
+      "logicalSequence": "Order of topics follows how the feature is set up and used.",
+      "visualExplanation": "Storage simulators model the documented rules for this topic.",
+      "examRelevance": "Covers the mapped storage objectives."
+    },
+    "findings": [
+      "Azure Files billing models",
+      "Share size limits",
+      "NFS requirements"
+    ]
+  },
+  "az104-files-identity": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs articles/storage",
+    "technicalAccuracy": 7,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 8,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Two-layer permissions, share roles and port 445 match the lesson review. Identity-source page not fetched (path moved); current support for cloud-only identities with Entra Kerberos needs human review.",
+      "logicalSequence": "Order of topics follows how the feature is set up and used.",
+      "visualExplanation": "Storage simulators model the documented rules for this topic.",
+      "examRelevance": "Covers the mapped storage objectives."
+    },
+    "findings": [
+      "Cloud-only Entra Kerberos support: needs human review"
+    ]
+  },
+  "az104-azcopy-explorer": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs articles/storage",
+    "technicalAccuracy": 8,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 8,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Data role requirement for azcopy login, sync/copy behaviour and job resume confirmed (storage-use-azcopy-v10.md).",
+      "logicalSequence": "Order of topics follows how the feature is set up and used.",
+      "visualExplanation": "Storage simulators model the documented rules for this topic.",
+      "examRelevance": "Covers the mapped storage objectives."
+    },
+    "findings": []
   }
 }

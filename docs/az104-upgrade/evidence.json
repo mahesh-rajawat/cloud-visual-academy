@@ -265,6 +265,116 @@
       "exceptions": "",
       "status": "verified-docs",
       "note": "From Microsoft Learn search results quoting the page"
+    },
+    {
+      "lessonId": "az104-storage-keys-sas",
+      "objectiveId": "AZ104-2.1.2",
+      "claim": "User delegation SAS is supported for Blob Storage (including Data Lake), Queue Storage, Table Storage and Azure Files; stored access policies only with service SAS; user delegation key valid at most 7 days.",
+      "source": "https://learn.microsoft.com/azure/storage/common/storage-sas-overview",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure Storage",
+      "exceptions": "A SAS expiring later than 7 days still stops after 7 days",
+      "status": "verified-docs",
+      "note": "Lesson and q-x-033 corrected (were blob-only)"
+    },
+    {
+      "lessonId": "az104-tiers-lifecycle",
+      "objectiveId": "AZ104-2.3.3",
+      "claim": "Default access tier can be hot, cool or cold (hot by default); archive can't be the default; smart tier moves data between hot, cool and cold.",
+      "source": "https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Blob Storage (GPv2)",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": "Lesson corrected"
+    },
+    {
+      "lessonId": "az104-tiers-lifecycle",
+      "objectiveId": "AZ104-2.3.3",
+      "claim": "Standard rehydration up to 15 hours, high priority under an hour for objects under 10 GB; at most 10 GiB per account per hour with priority retrieval.",
+      "source": "https://learn.microsoft.com/azure/storage/blobs/archive-rehydrate-overview",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Blob Storage",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": "Lesson corrected"
+    },
+    {
+      "lessonId": "az104-tiers-lifecycle",
+      "objectiveId": "AZ104-2.3.5",
+      "claim": "When several actions apply to a blob, lifecycle management applies the least expensive one; rule changes can take up to 24 hours.",
+      "source": "https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-policy-structure",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Blob Storage",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": ""
+    },
+    {
+      "lessonId": "az104-object-replication",
+      "objectiveId": "AZ104-2.2.3",
+      "claim": "Requires versioning on both accounts and change feed on the source; not supported with hierarchical namespace; destination writes fail with 409; archived blobs stop replication; cross-tenant disabled by default for accounts created from 15 Dec 2023.",
+      "source": "https://learn.microsoft.com/azure/storage/blobs/object-replication-overview",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Blob Storage",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": "Lesson corrected"
+    },
+    {
+      "lessonId": "az104-storage-redundancy",
+      "objectiveId": "AZ104-2.2.2",
+      "claim": "Durability: LRS 11 nines, ZRS 12 nines, GRS/GZRS 16 nines; secondary always LRS; archive only on LRS, GRS, RA-GRS.",
+      "source": "https://learn.microsoft.com/azure/storage/common/storage-redundancy",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure Storage",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": ""
+    },
+    {
+      "lessonId": "az104-storage-accounts",
+      "objectiveId": "AZ104-2.2.4",
+      "claim": "Infrastructure encryption only at creation, on GPv2, premium block blob or premium page blob; CMK needs soft delete and purge protection; Queue/Table use CMK only if configured at creation.",
+      "source": "https://learn.microsoft.com/azure/storage/common/infrastructure-encryption-enable",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure Storage",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": "Lesson corrected"
+    },
+    {
+      "lessonId": "az104-data-protection",
+      "objectiveId": "AZ104-2.3.4",
+      "claim": "File shares: soft delete default on (7 days, 1–365); up to 200 snapshots per share, kept up to 10 years; container soft delete default 7 days.",
+      "source": "https://learn.microsoft.com/azure/storage/files/storage-files-prevent-file-share-deletion",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure Files, Blob Storage",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": "Lesson corrected"
+    },
+    {
+      "lessonId": "az104-containers-shares",
+      "objectiveId": "AZ104-2.3.1",
+      "claim": "Azure Files billing models: SSD provisioned v2 and HDD provisioned v2 up to 256 TiB per share; SSD provisioned v1 and HDD pay-as-you-go up to 100 TiB; NFS on SSD (HDD preview).",
+      "source": "https://learn.microsoft.com/azure/storage/files/storage-files-scale-targets",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure Files",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": "Lesson rewritten"
+    },
+    {
+      "lessonId": "az104-containers-shares",
+      "objectiveId": "AZ104-2.3.1",
+      "claim": "On older HDD pay-as-you-go accounts, shares above 5 TiB need large file shares (raises the limit to 100 TiB, can't be turned off).",
+      "source": "https://learn.microsoft.com/azure/storage/files/storage-files-planning",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure Files (HDD pay-as-you-go)",
+      "exceptions": "",
+      "status": "needs-human-review",
+      "note": "Not found on the current scale-targets page; kept from the earlier lesson"
     }
   ]
 }

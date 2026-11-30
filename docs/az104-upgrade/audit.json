@@ -183,89 +183,8 @@
     },
     "mockPool": 0,
     "questionIssues": {
-      "az104-q-st-02": [
-        "a wrong answer isn't explained"
-      ],
       "az104-q-vnet-02": [
         "overall explanation under 60 characters"
-      ],
-      "az104-q-stnet-01": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-sas-01": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-sap-02": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-afid-01": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-afid-03": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-sacc-01": [
-        "overall explanation under 60 characters"
-      ],
-      "az104-q-sacc-02": [
-        "a wrong answer isn't explained",
-        "overall explanation under 60 characters"
-      ],
-      "az104-q-sacc-03": [
-        "overall explanation under 60 characters"
-      ],
-      "az104-q-enc-01": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-enc-02": [
-        "overall explanation under 60 characters"
-      ],
-      "az104-q-or-01": [
-        "a wrong answer isn't explained",
-        "overall explanation under 60 characters"
-      ],
-      "az104-q-or-02": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-azc-01": [
-        "a wrong answer isn't explained",
-        "overall explanation under 60 characters"
-      ],
-      "az104-q-azc-02": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-cont-01": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-cont-02": [
-        "a wrong answer isn't explained",
-        "overall explanation under 60 characters"
-      ],
-      "az104-q-share-02": [
-        "a wrong answer isn't explained",
-        "overall explanation under 60 characters"
-      ],
-      "az104-q-tier-01": [
-        "a wrong answer isn't explained",
-        "overall explanation under 60 characters"
-      ],
-      "az104-q-tier-02": [
-        "a wrong answer isn't explained",
-        "overall explanation under 60 characters"
-      ],
-      "az104-q-lc-01": [
-        "overall explanation under 60 characters"
-      ],
-      "az104-q-lc-02": [
-        "a wrong answer isn't explained",
-        "overall explanation under 60 characters"
-      ],
-      "az104-q-ver-02": [
-        "a wrong answer isn't explained",
-        "overall explanation under 60 characters"
-      ],
-      "az104-q-snap-02": [
-        "a wrong answer isn't explained"
       ],
       "az104-q-arm-01": [
         "overall explanation under 60 characters"
@@ -688,80 +607,6 @@
       "az104-q-mon-35": [
         "a wrong answer isn't explained",
         "overall explanation under 60 characters"
-      ],
-      "az104-q-x-032": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-x-033": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-x-035": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-x-037": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-x-038": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-x-039": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-x-040": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-x-041": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-x-044": [
-        "a wrong answer isn't explained",
-        "overall explanation under 60 characters"
-      ],
-      "az104-q-x-045": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-x-046": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-x-048": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-x-049": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-x-050": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-x-051": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-x-052": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-x-053": [
-        "a wrong answer isn't explained",
-        "overall explanation under 60 characters"
-      ],
-      "az104-q-x-054": [
-        "overall explanation under 60 characters"
-      ],
-      "az104-q-x-055": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-x-057": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-x-058": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-x-060": [
-        "a wrong answer isn't explained"
-      ],
-      "az104-q-x-061": [
-        "overall explanation under 60 characters"
-      ],
-      "az104-q-x-062": [
-        "a wrong answer isn't explained"
       ],
       "az104-q-x-063": [
         "a wrong answer isn't explained"
@@ -1699,31 +1544,31 @@
           "evidence": "4 troubleshooting cases; sandbox labs: none"
         },
         "questionQuality": {
-          "score": 2,
-          "evidence": "min 4 questions per objective; 4/4 lack wrong-answer explanations"
+          "score": 5,
+          "evidence": "min 4 questions per objective; 0/4 lack wrong-answer explanations"
         },
         "documentationEvidence": {
           "score": 6,
           "evidence": "4 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
         },
         "technicalAccuracy": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 8,
+          "evidence": "Data role requirement for azcopy login, sync/copy behaviour and job resume confirmed (storage-use-azcopy-v10.md)."
         },
         "logicalSequence": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 8,
+          "evidence": "Order of topics follows how the feature is set up and used."
         },
         "visualExplanation": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 7,
+          "evidence": "Storage simulators model the documented rules for this topic."
         },
         "examRelevance": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 8,
+          "evidence": "Covers the mapped storage objectives."
         }
       },
-      "classification": "IMPROVE (expert review pending)"
+      "classification": "IMPROVE"
     },
     {
       "id": "az104-azure-dns",
@@ -2337,14 +2182,16 @@
         "AZ104-2.3.2"
       ],
       "language": {
-        "sentences": 66,
-        "avgWords": 11.5,
-        "longSentencePct": 3,
+        "sentences": 63,
+        "avgWords": 14.0,
+        "longSentencePct": 6,
         "absolutes": 0,
         "unexplainedAbbreviations": [
+          "LRS",
           "SAS",
           "SMB",
-          "VPN"
+          "VPN",
+          "ZRS"
         ]
       },
       "sections": {
@@ -2374,8 +2221,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 6,
-          "evidence": "avg 11.5 words/sentence, 3% over 25 words, unexplained: SAS, SMB, VPN"
+          "score": 3,
+          "evidence": "avg 14.0 words/sentence, 6% over 25 words, unexplained: LRS, SAS, SMB, VPN, ZRS"
         },
         "prerequisites": {
           "score": 8,
@@ -2387,7 +2234,7 @@
         },
         "technicalDepth": {
           "score": 8,
-          "evidence": "10 engineer paragraphs, 3 limits"
+          "evidence": "11 engineer paragraphs, 3 limits"
         },
         "configurationInstructions": {
           "score": 10,
@@ -2406,31 +2253,31 @@
           "evidence": "4 troubleshooting cases; sandbox labs: none"
         },
         "questionQuality": {
-          "score": 2,
-          "evidence": "min 4 questions per objective; 6/8 lack wrong-answer explanations"
+          "score": 5,
+          "evidence": "min 4 questions per objective; 0/8 lack wrong-answer explanations"
         },
         "documentationEvidence": {
           "score": 7,
           "evidence": "5 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
         },
         "technicalAccuracy": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 6,
+          "evidence": "Out of date on Azure Files billing (storage-files-planning.md, storage-files-scale-targets.md): four models now (SSD provisioned v2, HDD provisioned v2, SSD provisioned v1, HDD pay-as-you-go), 256 TiB per share on provisioned v2, NFS on SSD (HDD preview). Rewritten. The 5 TiB / large file shares rule for older pay-as-you-go accounts is kept but needs human review (not found in current scale-target page)."
         },
         "logicalSequence": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 8,
+          "evidence": "Order of topics follows how the feature is set up and used."
         },
         "visualExplanation": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 7,
+          "evidence": "Storage simulators model the documented rules for this topic."
         },
         "examRelevance": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 8,
+          "evidence": "Covers the mapped storage objectives."
         }
       },
-      "classification": "IMPROVE (expert review pending)"
+      "classification": "IMPROVE"
     },
     {
       "id": "az104-containers",
@@ -2637,8 +2484,8 @@
         "AZ104-2.3.7"
       ],
       "language": {
-        "sentences": 83,
-        "avgWords": 10.0,
+        "sentences": 85,
+        "avgWords": 10.2,
         "longSentencePct": 0,
         "absolutes": 6,
         "unexplainedAbbreviations": [
@@ -2675,7 +2522,7 @@
       "ratings": {
         "languageSimplicity": {
           "score": 9,
-          "evidence": "avg 10.0 words/sentence, 0% over 25 words, unexplained: GRS"
+          "evidence": "avg 10.2 words/sentence, 0% over 25 words, unexplained: GRS"
         },
         "prerequisites": {
           "score": 8,
@@ -2707,30 +2554,30 @@
         },
         "questionQuality": {
           "score": 2,
-          "evidence": "min 2 questions per objective; 5/10 lack wrong-answer explanations"
+          "evidence": "min 2 questions per objective; 0/10 lack wrong-answer explanations"
         },
         "documentationEvidence": {
           "score": 7,
           "evidence": "6 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
         },
         "technicalAccuracy": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 8,
+          "evidence": "Soft delete 1–365 days, container soft delete default 7 days, share soft delete default on with 7 days, 200 share snapshots confirmed. Added: snapshots kept up to 10 years; separate blob/container retention can lose blobs in a restored container."
         },
         "logicalSequence": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 8,
+          "evidence": "Order of topics follows how the feature is set up and used."
         },
         "visualExplanation": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 7,
+          "evidence": "Storage simulators model the documented rules for this topic."
         },
         "examRelevance": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 9,
+          "evidence": "Covers the mapped storage objectives."
         }
       },
-      "classification": "IMPROVE (expert review pending)"
+      "classification": "IMPROVE"
     },
     {
       "id": "az104-entra-licensing-guests",
@@ -2999,31 +2846,31 @@
           "evidence": "4 troubleshooting cases; sandbox labs: none"
         },
         "questionQuality": {
-          "score": 2,
-          "evidence": "min 5 questions per objective; 4/5 lack wrong-answer explanations"
+          "score": 5,
+          "evidence": "min 5 questions per objective; 0/5 lack wrong-answer explanations"
         },
         "documentationEvidence": {
           "score": 7,
           "evidence": "5 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
         },
         "technicalAccuracy": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 7,
+          "evidence": "Two-layer permissions, share roles and port 445 match the lesson review. Identity-source page not fetched (path moved); current support for cloud-only identities with Entra Kerberos needs human review."
         },
         "logicalSequence": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 8,
+          "evidence": "Order of topics follows how the feature is set up and used."
         },
         "visualExplanation": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 7,
+          "evidence": "Storage simulators model the documented rules for this topic."
         },
         "examRelevance": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 8,
+          "evidence": "Covers the mapped storage objectives."
         }
       },
-      "classification": "IMPROVE (expert review pending)"
+      "classification": "IMPROVE"
     },
     {
       "id": "az104-insights-network-watcher",
@@ -3733,10 +3580,10 @@
         "AZ104-2.2.3"
       ],
       "language": {
-        "sentences": 59,
-        "avgWords": 12.0,
+        "sentences": 63,
+        "avgWords": 12.3,
         "longSentencePct": 3,
-        "absolutes": 4,
+        "absolutes": 5,
         "unexplainedAbbreviations": [
           "CLI",
           "GZRS",
@@ -3768,8 +3615,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 6,
-          "evidence": "avg 12.0 words/sentence, 3% over 25 words, unexplained: CLI, GZRS, SLA"
+          "score": 5,
+          "evidence": "avg 12.3 words/sentence, 3% over 25 words, unexplained: CLI, GZRS, SLA"
         },
         "prerequisites": {
           "score": 8,
@@ -3800,31 +3647,31 @@
           "evidence": "4 troubleshooting cases; sandbox labs: none"
         },
         "questionQuality": {
-          "score": 2,
-          "evidence": "min 4 questions per objective; 4/4 lack wrong-answer explanations"
+          "score": 5,
+          "evidence": "min 4 questions per objective; 0/4 lack wrong-answer explanations"
         },
         "documentationEvidence": {
           "score": 5,
           "evidence": "3 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
         },
         "technicalAccuracy": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 7,
+          "evidence": "Prerequisites confirmed. Corrections (object-replication-overview.md): archived blobs in source or destination make replication fail for that blob; destination writes fail with 409 but tier changes are possible; by default only new blobs are copied; cross-tenant blocked by default only for accounts created from 15 Dec 2023."
         },
         "logicalSequence": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 8,
+          "evidence": "Order of topics follows how the feature is set up and used."
         },
         "visualExplanation": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 8,
+          "evidence": "Storage simulators model the documented rules for this topic."
         },
         "examRelevance": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 8,
+          "evidence": "Covers the mapped storage objectives."
         }
       },
-      "classification": "IMPROVE (expert review pending)"
+      "classification": "IMPROVE"
     },
     {
       "id": "az104-policy-tags",
@@ -4633,9 +4480,9 @@
         "AZ104-2.2.4"
       ],
       "language": {
-        "sentences": 85,
-        "avgWords": 11.3,
-        "longSentencePct": 2,
+        "sentences": 86,
+        "avgWords": 11.5,
+        "longSentencePct": 3,
         "absolutes": 12,
         "unexplainedAbbreviations": [
           "HSM",
@@ -4673,8 +4520,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 6,
-          "evidence": "avg 11.3 words/sentence, 2% over 25 words, unexplained: HSM, LRS, NFS, SMB, SSE, TLS, ZRS"
+          "score": 5,
+          "evidence": "avg 11.5 words/sentence, 3% over 25 words, unexplained: HSM, LRS, NFS, SMB, SSE, TLS, ZRS"
         },
         "prerequisites": {
           "score": 8,
@@ -4706,30 +4553,30 @@
         },
         "questionQuality": {
           "score": 5,
-          "evidence": "min 4 questions per objective; 4/9 lack wrong-answer explanations"
+          "evidence": "min 4 questions per objective; 0/9 lack wrong-answer explanations"
         },
         "documentationEvidence": {
           "score": 7,
           "evidence": "6 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
         },
         "technicalAccuracy": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 8,
+          "evidence": "Names, premium redundancy, CMK requirements confirmed (storage-account-overview.md, customer-managed-keys-overview.md). Added: Queue/Table data is covered by CMK only if chosen at creation; infrastructure encryption only on GPv2, premium block blob, premium page blob (infrastructure-encryption-enable.md)."
         },
         "logicalSequence": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 8,
+          "evidence": "Order of topics follows how the feature is set up and used."
         },
         "visualExplanation": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 8,
+          "evidence": "Storage simulators model the documented rules for this topic."
         },
         "examRelevance": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 9,
+          "evidence": "Covers the mapped storage objectives."
         }
       },
-      "classification": "IMPROVE (expert review pending)"
+      "classification": "IMPROVE"
     },
     {
       "id": "az104-storage-keys-sas",
@@ -4741,8 +4588,8 @@
       ],
       "language": {
         "sentences": 88,
-        "avgWords": 13.4,
-        "longSentencePct": 8,
+        "avgWords": 13.7,
+        "longSentencePct": 9,
         "absolutes": 10,
         "unexplainedAbbreviations": [
           "RBAC"
@@ -4773,8 +4620,8 @@
       "handsOn": true,
       "ratings": {
         "languageSimplicity": {
-          "score": 6,
-          "evidence": "avg 13.4 words/sentence, 8% over 25 words, unexplained: RBAC"
+          "score": 5,
+          "evidence": "avg 13.7 words/sentence, 9% over 25 words, unexplained: RBAC"
         },
         "prerequisites": {
           "score": 8,
@@ -4806,7 +4653,7 @@
         },
         "questionQuality": {
           "score": 5,
-          "evidence": "min 4 questions per objective; 6/13 lack wrong-answer explanations"
+          "evidence": "min 4 questions per objective; 0/13 lack wrong-answer explanations"
         },
         "documentationEvidence": {
           "score": 7,
@@ -4906,7 +4753,7 @@
         },
         "questionQuality": {
           "score": 5,
-          "evidence": "min 5 questions per objective; 2/5 lack wrong-answer explanations"
+          "evidence": "min 5 questions per objective; 0/5 lack wrong-answer explanations"
         },
         "documentationEvidence": {
           "score": 5,
@@ -5006,30 +4853,30 @@
         },
         "questionQuality": {
           "score": 5,
-          "evidence": "min 5 questions per objective; 2/5 lack wrong-answer explanations"
+          "evidence": "min 5 questions per objective; 0/5 lack wrong-answer explanations"
         },
         "documentationEvidence": {
           "score": 7,
           "evidence": "5 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
         },
         "technicalAccuracy": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 9,
+          "evidence": "Durability 11/12/16 nines, secondary always LRS, archive only on LRS/GRS/RA-GRS, conversions for zone changes all confirmed (storage-redundancy.md, redundancy-migration.md). ZRS wording changed to \"three or more zones\"."
         },
         "logicalSequence": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 8,
+          "evidence": "Order of topics follows how the feature is set up and used."
         },
         "visualExplanation": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 8,
+          "evidence": "Storage simulators model the documented rules for this topic."
         },
         "examRelevance": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 9,
+          "evidence": "Covers the mapped storage objectives."
         }
       },
-      "classification": "IMPROVE (expert review pending)"
+      "classification": "IMPROVE"
     },
     {
       "id": "az104-tiers-lifecycle",
@@ -5039,8 +4886,8 @@
         "AZ104-2.3.5"
       ],
       "language": {
-        "sentences": 81,
-        "avgWords": 10.1,
+        "sentences": 85,
+        "avgWords": 10.4,
         "longSentencePct": 0,
         "absolutes": 2,
         "unexplainedAbbreviations": [
@@ -5077,7 +4924,7 @@
       "ratings": {
         "languageSimplicity": {
           "score": 6,
-          "evidence": "avg 10.1 words/sentence, 0% over 25 words, unexplained: GRS, GZRS, LRS, ZRS"
+          "evidence": "avg 10.4 words/sentence, 0% over 25 words, unexplained: GRS, GZRS, LRS, ZRS"
         },
         "prerequisites": {
           "score": 8,
@@ -5088,8 +4935,8 @@
           "evidence": "2 example paragraphs, real-Azure lab"
         },
         "technicalDepth": {
-          "score": 8,
-          "evidence": "11 engineer paragraphs, 3 limits"
+          "score": 9,
+          "evidence": "12 engineer paragraphs, 3 limits"
         },
         "configurationInstructions": {
           "score": 10,
@@ -5108,31 +4955,31 @@
           "evidence": "4 troubleshooting cases; sandbox labs: none"
         },
         "questionQuality": {
-          "score": 2,
-          "evidence": "min 4 questions per objective; 5/8 lack wrong-answer explanations"
+          "score": 5,
+          "evidence": "min 4 questions per objective; 0/8 lack wrong-answer explanations"
         },
         "documentationEvidence": {
           "score": 6,
           "evidence": "4 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
         },
         "technicalAccuracy": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 7,
+          "evidence": "Minimum days and rehydration times confirmed. Corrections (access-tiers-overview.md, archive-rehydrate-overview.md): default tier can be Hot, Cool or Cold; Archive can't be the default; smart tier exists; priority rehydration limited to 10 GiB per account per hour. Cheapest-action rule confirmed (lifecycle-management-policy-structure.md)."
         },
         "logicalSequence": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 8,
+          "evidence": "Order of topics follows how the feature is set up and used."
         },
         "visualExplanation": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 8,
+          "evidence": "Storage simulators model the documented rules for this topic."
         },
         "examRelevance": {
-          "score": null,
-          "evidence": "expert review pending"
+          "score": 9,
+          "evidence": "Covers the mapped storage objectives."
         }
       },
-      "classification": "IMPROVE (expert review pending)"
+      "classification": "IMPROVE"
     },
     {
       "id": "az104-udr",

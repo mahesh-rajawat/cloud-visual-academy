@@ -278,5 +278,493 @@
     },
     "memory": "Budgets warn; automation acts.",
     "from": "9a3f6acdca1b"
+  },
+  "az104-q-st-02": {
+    "explanation": "Two requirements decide it. Step 1: reading during an outage with no failover needs a readable secondary endpoint, so an RA- option. Step 2: the archive tier works only on LRS, GRS and RA-GRS accounts, not on zone-redundant ones. Only RA-GRS meets both.",
+    "options": {
+      "a": "RA-GZRS has a readable secondary, but zone-redundant accounts (ZRS, GZRS, RA-GZRS) don't support the archive tier.",
+      "c": "GZRS has no readable secondary until a failover, and it doesn't support the archive tier either.",
+      "d": "ZRS keeps all copies in one region, so a regional outage stops reads."
+    },
+    "memory": "Read during outage = RA-. Archive = no Z.",
+    "from": "f7d75712f57e"
+  },
+  "az104-q-stnet-01": {
+    "explanation": "Azure services in the same region as the storage account reach it over private Azure addresses, so a public IP rule never matches them. To let the web app in, use VNet integration with a service endpoint (and a VNet rule) or a private endpoint.",
+    "options": {
+      "b": "Single addresses are written without a prefix; /31 and /32 aren't supported. That isn't why this request fails.",
+      "c": "Network rules are checked before any role. A role can't get the request past the firewall, and Storage Account Contributor is a management role anyway.",
+      "d": "The storage firewall supports IPv4 rules. The problem is that same-region traffic doesn't use the public IP."
+    },
+    "memory": "Same region? IP rules don't see you.",
+    "from": "6649bca99a42"
+  },
+  "az104-q-sas-01": {
+    "explanation": "A SAS is signed with one account key. If that key is regenerated, the signature no longer matches and every account SAS and service SAS signed with it fails with 403, even though its permissions and expiry are still fine.",
+    "options": {
+      "b": "A SAS authorises the request itself, so the container's anonymous access level doesn't affect it.",
+      "c": "Versioning keeps old blob content. It has no effect on SAS signatures.",
+      "d": "A SAS has no usage counter; it works until it expires or its signing key changes."
+    },
+    "memory": "Signature did not match = the signing key changed (or the URL was edited).",
+    "from": "9f9f754a1fda"
+  },
+  "az104-q-sap-02": {
+    "explanation": "A container, file share, queue or table can hold at most five stored access policies at once.",
+    "options": {
+      "b": "One is too few: you can have up to five.",
+      "c": "Ten is more than allowed: the limit is five.",
+      "d": "There is a fixed limit of five per container, share, queue or table."
+    },
+    "memory": "Stored access policies: five per container.",
+    "from": "c3f43f1cc650"
+  },
+  "az104-q-afid-01": {
+    "explanation": "Access to Azure Files with identities has two layers: the share-level role and the NTFS permissions on files and folders. Both must allow the action; the stricter one wins. The role allows writing, so the NTFS permissions on \\Budgets must be what's blocking.",
+    "options": {
+      "b": "Storage Blob Data Contributor is for blob data. It plays no part in SMB access to file shares.",
+      "c": "If port 445 were blocked, the share wouldn't mount at all. Here the user can connect but one folder is denied.",
+      "d": "Share snapshots are read-only copies. They don't change permissions on the live share."
+    },
+    "memory": "Share role AND NTFS: the stricter one wins.",
+    "from": "9b3846605362"
+  },
+  "az104-q-afid-03": {
+    "explanation": "SMB uses outbound TCP port 445, which many home internet providers block. The office VPN works because it doesn't use the home provider's path to port 445. Check port 445 first (Test-NetConnection -Port 445).",
+    "options": {
+      "b": "Versioning is a blob feature and doesn't affect mounting file shares.",
+      "c": "Redundancy decides where copies are kept. It doesn't affect whether clients can connect.",
+      "d": "A share's size limit doesn't stop clients from mounting it."
+    },
+    "memory": "SMB = port 445; home providers often block it.",
+    "from": "18cce3f4c6d2"
+  },
+  "az104-q-sacc-01": {
+    "explanation": "Storage account names must be 3 to 24 characters, lowercase letters and numbers only, and unique across all of Azure.",
+    "options": {
+      "b": "Hyphens aren't allowed in storage account names.",
+      "c": "Uppercase letters aren't allowed.",
+      "d": "Two characters is too short: the minimum is three."
+    },
+    "memory": "Storage account name: 3–24, lowercase letters and numbers only.",
+    "from": "069491cee815"
+  },
+  "az104-q-sacc-02": {
+    "explanation": "NFS 4.1 Azure file shares need SSD file shares on a FileStorage account (the \"premium\" file shares: SSD provisioned v1 or v2). NFS on HDD shares is only in preview.",
+    "options": {
+      "b": "General-purpose v2 accounts hold HDD pay-as-you-go shares, which are SMB only.",
+      "c": "Premium block blob accounts are for blobs. They don't hold Azure file shares.",
+      "d": "Large file shares only raise the size limit. The shares are still SMB only."
+    },
+    "memory": "NFS file shares = SSD (FileStorage).",
+    "from": "4566981b9497"
+  },
+  "az104-q-sacc-03": {
+    "explanation": "The minimum TLS version setting rejects requests that use older TLS versions. Set it to TLS 1.2.",
+    "options": {
+      "b": "Secure transfer required forces HTTPS, but HTTPS can still use TLS 1.0 or 1.1 unless the minimum version is raised.",
+      "c": "Infrastructure encryption is a second layer of encryption for stored data. It doesn't control TLS versions.",
+      "d": "A private endpoint changes the network path, not which TLS versions are accepted."
+    },
+    "memory": "Secure transfer = HTTPS only. Minimum TLS = which HTTPS versions.",
+    "from": "3f130cb447de"
+  },
+  "az104-q-enc-01": {
+    "explanation": "Customer-managed keys need a key vault with soft delete and purge protection, so the key can't be lost by mistake. The storage account's managed identity also needs get, wrapKey and unwrapKey on the key (for example Key Vault Crypto Service Encryption User).",
+    "options": {
+      "b": "You don't turn off Microsoft-managed keys first. Switching to your own key replaces them in one step.",
+      "c": "Customer-managed keys work on standard accounts too.",
+      "d": "Redundancy has nothing to do with customer-managed keys."
+    },
+    "memory": "Your own key needs: soft delete + purge protection + identity access.",
+    "from": "0477d3ef9617"
+  },
+  "az104-q-enc-02": {
+    "explanation": "Infrastructure (double) encryption can only be turned on when an account (or an encryption scope) is created. For an existing account, create a new account with it on and move the data.",
+    "options": {
+      "b": "You can't turn infrastructure encryption on or off after the account is created.",
+      "c": "Secure transfer protects data in transit, not a second layer at rest.",
+      "d": "Your own key changes who controls the key, but it's still one layer of service encryption."
+    },
+    "memory": "Double encryption: only at creation.",
+    "from": "7a3fb79de7fd"
+  },
+  "az104-q-or-01": {
+    "explanation": "Object replication needs blob versioning on both the source and destination accounts, and change feed on the source account.",
+    "options": {
+      "c": "Redundancy isn't a requirement. Object replication works with any supported redundancy.",
+      "d": "Object replication doesn't work at all on accounts with hierarchical namespace."
+    },
+    "memory": "Versions on both, change feed on the source.",
+    "from": "46226d60b4cf"
+  },
+  "az104-q-or-02": {
+    "explanation": "Once the replication policy exists, writes to the destination container fail with 409 (Conflict). Replication is one-way, so apps must write to the source.",
+    "options": {
+      "b": "Replication only goes from source to destination; the write isn't even accepted.",
+      "c": "A failed write doesn't suspend the policy.",
+      "d": "Nothing moves the blob to Archive. (If you archive a destination blob yourself, that blob stops replicating.)"
+    },
+    "memory": "Destination of object replication = read-only for writes.",
+    "from": "a3c3a459e346"
+  },
+  "az104-q-azc-01": {
+    "explanation": "azcopy login uses Microsoft Entra ID, so the upload needs a data role such as Storage Blob Data Contributor. Owner only manages the account (control plane) and gives no data access.",
+    "options": {
+      "b": "Running as a Windows administrator changes local permissions only. Azure still checks the data role.",
+      "c": "Versioning keeps old content. It doesn't give permission to upload.",
+      "d": "sync and copy use the same sign-in and need the same data role."
+    },
+    "memory": "Owner manages the account; data roles open the data.",
+    "from": "084fd48348a2"
+  },
+  "az104-q-azc-02": {
+    "explanation": "azcopy sync compares the local folder with the container and uploads only new or changed files. --delete-destination=true also deletes blobs that no longer exist locally, making the container a mirror of the folder.",
+    "options": {
+      "b": "The source comes first and is the local folder, so data goes from the folder to the container, not the other way.",
+      "c": "Copying everything every time and keeping extra blobs is what azcopy copy does, not sync.",
+      "d": "Nothing on the local side is deleted. --delete-destination only affects the destination."
+    },
+    "memory": "sync = copy only differences; --delete-destination = mirror.",
+    "from": "42d3df425ca2"
+  },
+  "az104-q-cont-01": {
+    "explanation": "A container can only allow anonymous access if the storage account allows blob anonymous access. If the account setting is off, the Blob and Container levels aren't available.",
+    "options": {
+      "b": "An empty container can still have an anonymous access level.",
+      "c": "Versioning doesn't affect anonymous access settings.",
+      "d": "Redundancy doesn't affect anonymous access settings."
+    },
+    "memory": "Account setting first, then the container level.",
+    "from": "cdfe64a83611"
+  },
+  "az104-q-cont-02": {
+    "explanation": "Container names: 3 to 63 characters, lowercase letters, numbers and hyphens, starting with a letter or number, with no two hyphens in a row.",
+    "options": {
+      "b": "Uppercase letters and underscores aren't allowed.",
+      "c": "Two characters is too short: the minimum is three.",
+      "d": "Two hyphens in a row aren't allowed."
+    },
+    "memory": "Container name: 3–63, lowercase, single hyphens.",
+    "from": "0c9530a063d0"
+  },
+  "az104-q-share-02": {
+    "explanation": "SMB clients connect to Azure Files on outbound TCP port 445.",
+    "options": {
+      "b": "Port 443 is for HTTPS (REST). SMB mounts use 445.",
+      "c": "Port 2049 is NFS, not SMB.",
+      "d": "UDP 137 is NetBIOS name service; Azure Files doesn't use it."
+    },
+    "memory": "SMB 445, NFS 2049, HTTPS 443.",
+    "from": "569a42370b82"
+  },
+  "az104-q-tier-01": {
+    "explanation": "Cool has a 30-day minimum. Deleting after 10 days means you are charged for the remaining 20 days of Cool storage (early deletion).",
+    "options": {
+      "b": "Cool has a 30-day minimum, so an early delete is charged.",
+      "c": "The 180-day minimum belongs to Archive. This blob was in Cool.",
+      "d": "Rehydration only applies to blobs in Archive."
+    },
+    "memory": "Minimum days: Cool 30, Cold 90, Archive 180.",
+    "from": "88934cae49b3"
+  },
+  "az104-q-tier-02": {
+    "explanation": "Archived blobs can't be read until rehydrated. High priority usually finishes in under an hour for blobs under 10 GB, which meets the deadline for a 3 GB blob. (Priority rehydration is limited to 10 GiB per account per hour.)",
+    "options": {
+      "b": "Reads keep failing with 409 until rehydration finishes, however often you retry.",
+      "c": "Standard priority can take up to 15 hours, too slow for a one-hour deadline.",
+      "d": "Soft delete protects against deletes. It doesn't make archived data readable."
+    },
+    "memory": "Archive must be rehydrated first: High = about an hour, Standard = up to 15 hours.",
+    "from": "c49b1b9e61a3"
+  },
+  "az104-q-lc-01": {
+    "explanation": "When several lifecycle actions apply to the same blob in one run, the cheapest action is applied. Delete is cheaper than tierToArchive, so the blob is deleted.",
+    "options": {
+      "b": "Only one action is applied: the cheapest. The blob isn't archived first.",
+      "c": "Rules that overlap are allowed; lifecycle management decides between them by cost.",
+      "d": "The conflict is resolved, not ignored: the cheapest action wins."
+    },
+    "memory": "Lifecycle conflict: the cheapest action wins (delete first).",
+    "from": "97248bce1d1a"
+  },
+  "az104-q-lc-02": {
+    "explanation": "Lifecycle policies run about once a day, and new or changed rules can take up to 24 hours before the first run. Thirty minutes is too soon.",
+    "options": {
+      "b": "Rules also apply to existing blobs that match their conditions.",
+      "c": "There is no restart for storage accounts, and it wouldn't speed up the policy.",
+      "d": "Lifecycle management works on general-purpose v2 accounts."
+    },
+    "memory": "Lifecycle: up to 24 hours to start.",
+    "from": "b9b1798abec6"
+  },
+  "az104-q-ver-02": {
+    "explanation": "Deleting a container deletes everything in it, including versions and soft-deleted blobs. Only container soft delete can bring a container back, and it was off.",
+    "options": {
+      "b": "Blob soft delete protects single blobs, not a whole container that was deleted.",
+      "c": "Versions live inside the container, so they were deleted with it.",
+      "d": "Deletes are copied to the secondary region too, so failover brings nothing back."
+    },
+    "memory": "Container deleted? Only container soft delete helps.",
+    "from": "f682efac5407"
+  },
+  "az104-q-snap-02": {
+    "explanation": "Each Azure file share can have up to 200 share snapshots, and they can be kept for up to 10 years.",
+    "options": {
+      "b": "Fifty is fewer than the real limit of 200.",
+      "c": "One thousand is more than the limit of 200.",
+      "d": "There is a fixed limit: 200 snapshots per share."
+    },
+    "memory": "Share snapshots: up to 200.",
+    "from": "cbe011fccdd9"
+  },
+  "az104-q-x-032": {
+    "explanation": "With \"selected networks\", the firewall also checks requests the portal makes from your browser, so your office public IP must be allowed. Add it as an IP rule.",
+    "options": {
+      "b": "Roles don't get past the network firewall; the network is checked first.",
+      "c": "Rotating keys changes credentials, not which networks are allowed.",
+      "d": "Soft delete protects data from deletes. It doesn't affect network access."
+    },
+    "memory": "Firewall before roles: no allowed network, no data.",
+    "from": "58ef90401ef5"
+  },
+  "az104-q-x-033": {
+    "explanation": "A user delegation SAS is signed with a user delegation key that you get by signing in with Microsoft Entra ID, not with an account key. It works for Blob Storage (including Data Lake), Queue Storage, Table Storage and Azure Files, and lasts at most 7 days.",
+    "options": {
+      "a": "An account SAS is signed with an account key.",
+      "b": "A service SAS is signed with an account key.",
+      "d": "A stored access policy is a set of rules a service SAS can use. It isn't a SAS type."
+    },
+    "memory": "User delegation SAS = Entra ID, max 7 days.",
+    "from": "8650a39a1140"
+  },
+  "az104-q-x-035": {
+    "explanation": "When a service SAS uses a stored access policy, each field (such as expiry or permissions) must be set in the policy or in the SAS, not in both. Setting the expiry twice makes the SAS invalid, so requests fail with 403.",
+    "options": {
+      "b": "Only a service SAS can use a stored access policy; an account SAS can't.",
+      "c": "Policy changes take up to 30 seconds to apply once, not on every request.",
+      "d": "Stored access policies can set an expiry time."
+    },
+    "memory": "Policy + SAS: each field in one place only.",
+    "from": "e90564a32453"
+  },
+  "az104-q-x-037": {
+    "explanation": "Storage Account Key Operator Service Role allows only listing and regenerating access keys, which is exactly what the automation needs.",
+    "options": {
+      "a": "Storage Account Contributor can also change all the account's settings: more than needed.",
+      "b": "Owner can do everything, including giving access: far too much.",
+      "d": "Storage Blob Data Owner is a data role. It can't list or regenerate keys."
+    },
+    "memory": "Keys only = Key Operator Service Role.",
+    "from": "f5701f47822d"
+  },
+  "az104-q-x-038": {
+    "explanation": "A key expiration policy sets how many days keys may go without rotation. Azure Policy can then report accounts whose keys are older than the policy allows.",
+    "options": {
+      "b": "Lifecycle rules move and delete blobs. They don't track keys.",
+      "c": "Stored access policies control service SAS, not account keys.",
+      "d": "Soft delete protects blobs from deletes. It doesn't track key age."
+    },
+    "memory": "Key age warning = key expiration policy.",
+    "from": "46656925f8a7"
+  },
+  "az104-q-x-039": {
+    "explanation": "Storage File Data SMB Share Contributor gives read, write and delete over SMB. Elevated Contributor adds changing NTFS permissions, which isn't wanted here.",
+    "options": {
+      "a": "Share Reader only allows reading.",
+      "c": "Elevated Contributor also allows changing NTFS permissions, which the requirement excludes.",
+      "d": "Storage Account Contributor manages the account and gives no SMB data access with user identities."
+    },
+    "memory": "Reader → Contributor → Elevated (adds NTFS changes).",
+    "from": "eaabf564a95f"
+  },
+  "az104-q-x-040": {
+    "explanation": "Mounting with the storage account key gives full access to the share and skips identity-based permissions completely. Removing a share-level role has no effect on key-based mounts. Mount with user identities instead (and consider turning off key access).",
+    "options": {
+      "a": "Role changes usually take effect within minutes, and they don't affect key-based mounts at all.",
+      "c": "With the key there is no identity check, so neither roles nor NTFS permissions limit the user.",
+      "d": "The share's billing model doesn't change how key-based access works."
+    },
+    "memory": "Account key = full access, no identity checks.",
+    "from": "55f31914f0c5"
+  },
+  "az104-q-x-041": {
+    "explanation": "Premium block blob accounts use SSDs and are built for high transaction rates and low latency with block blobs.",
+    "options": {
+      "a": "General-purpose v2 is the right default for most data, but it isn't designed for the lowest latency at very high transaction rates.",
+      "c": "SSD file share accounts (FileStorage) hold Azure Files, not block blobs.",
+      "d": "Premium page blob accounts are for page blobs such as VHD disks, not block blobs."
+    },
+    "memory": "Many small fast blob transactions = Premium block blobs.",
+    "from": "c82dd28ab62d"
+  },
+  "az104-q-x-044": {
+    "explanation": "RA-GRS and RA-GZRS give a read-only endpoint, <account>-secondary, that you can read from at any time, while the primary is healthy too.",
+    "options": {
+      "a": "That is true for GRS and GZRS without RA-. With RA- you can read the secondary at any time.",
+      "c": "Reading the secondary only needs the -secondary endpoint; no private endpoint is required.",
+      "d": "Changing to LRS removes the secondary copy completely."
+    },
+    "memory": "RA- = read the -secondary endpoint any time.",
+    "from": "e4a3fa106777"
+  },
+  "az104-q-x-045": {
+    "explanation": "Object replication needs blob versioning on both accounts and change feed on the source account.",
+    "options": {
+      "a": "Versioning is needed on the destination too, not only the source.",
+      "c": "Soft delete isn't a requirement for object replication.",
+      "d": "Hierarchical namespace isn't supported with object replication."
+    },
+    "memory": "Versions on both, change feed on the source.",
+    "from": "724ca8d616e9"
+  },
+  "az104-q-x-046": {
+    "explanation": "Once a container is a replication destination, writes to it fail with 409 (Conflict) for as long as the policy exists.",
+    "options": {
+      "b": "Object replication doesn't delete the destination; it copies into it.",
+      "c": "Versioning is required but doesn't block writes by itself. The replication policy does.",
+      "d": "Key changes would cause 403 signature errors for key-based requests, not this."
+    },
+    "memory": "Destination of object replication = read-only for writes.",
+    "from": "74c7e78de36d"
+  },
+  "az104-q-x-048": {
+    "explanation": "For customer-managed keys, the key vault must have soft delete and purge protection turned on, so the key can't be permanently lost by mistake.",
+    "options": {
+      "c": "Disabling public network access is optional hardening, not a requirement.",
+      "d": "Either key vault permission model (access policies or RBAC) can be used."
+    },
+    "memory": "Your own key needs: soft delete + purge protection.",
+    "from": "ed4768c4d25e"
+  },
+  "az104-q-x-049": {
+    "explanation": "azcopy sync compares source and destination and copies only new or changed files, which is what a nightly incremental copy needs.",
+    "options": {
+      "b": "azcopy copy with no options copies everything again every night.",
+      "c": "az storage account create makes a storage account. It doesn't copy files.",
+      "d": "azcopy make creates a container or share. It doesn't copy files."
+    },
+    "memory": "Nightly differences = azcopy sync.",
+    "from": "b4700535a2f7"
+  },
+  "az104-q-x-050": {
+    "explanation": "AzCopy keeps a plan file for every job. azcopy jobs resume <job-id> continues from where it stopped (give the same SAS again if one was used).",
+    "options": {
+      "b": "Copying again with --overwrite=true uploads all 200,000 files again.",
+      "c": "Starting over throws away the work already done.",
+      "d": "Storage Explorer would start a new transfer from the beginning."
+    },
+    "memory": "Interrupted AzCopy job = azcopy jobs resume.",
+    "from": "a24edb787745"
+  },
+  "az104-q-x-051": {
+    "explanation": "NFS Azure file shares need SSD file shares on a FileStorage account (the \"premium\" file shares). NFS on HDD shares is only in preview. NFS shares must also be reached through a private network path.",
+    "options": {
+      "a": "General-purpose v2 accounts hold HDD pay-as-you-go shares, which are SMB only.",
+      "c": "Premium block blob accounts hold blobs, not Azure file shares.",
+      "d": "SMB 3.1 is a different protocol. It doesn't give you NFS."
+    },
+    "memory": "NFS file shares = SSD (FileStorage) + private network.",
+    "from": "a19413d8c843"
+  },
+  "az104-q-x-052": {
+    "explanation": "SMB uses outbound TCP port 445, and many home internet providers block it. A timeout is the typical sign. Use a VPN, ExpressRoute or Azure File Sync instead.",
+    "options": {
+      "b": "A share's size doesn't cause connection timeouts.",
+      "c": "Soft delete protects deleted shares. It doesn't affect connections.",
+      "d": "A size limit (quota) doesn't stop clients from connecting."
+    },
+    "memory": "SMB timeout from home = port 445 blocked.",
+    "from": "fe2a4aeb69a3"
+  },
+  "az104-q-x-053": {
+    "explanation": "The Blob access level lets anyone read a blob if they know its URL, but not list what is in the container. The account must also allow blob anonymous access.",
+    "options": {
+      "a": "Private allows no anonymous access at all.",
+      "c": "Container level also lets anyone list the container's blobs.",
+      "d": "Hot is an access tier for cost, not an access level."
+    },
+    "memory": "Blob = read by URL. Container = read + list.",
+    "from": "4bd136e0f49d"
+  },
+  "az104-q-x-054": {
+    "explanation": "Append blobs are built for adding data to the end of a blob, as in logging.",
+    "options": {
+      "a": "Block blobs are best for most files, but appending line by line is what append blobs are made for.",
+      "c": "Page blobs are for random reads and writes, such as VHD disks.",
+      "d": "Archive is an access tier, not a blob type."
+    },
+    "memory": "Logs = append blobs.",
+    "from": "d3d27162fe35"
+  },
+  "az104-q-x-055": {
+    "explanation": "Archive has the lowest storage cost. Reading needs rehydration, which can take hours, and that fits \"several hours' notice\" for a once-a-year read.",
+    "options": {
+      "a": "Hot has the highest storage cost, made for data read often.",
+      "b": "Cool is cheaper than Hot, but not the cheapest.",
+      "c": "Cold is cheaper than Cool, but Archive costs even less to store."
+    },
+    "memory": "Rarely read + hours of notice = Archive.",
+    "from": "0799c879c788"
+  },
+  "az104-q-x-057": {
+    "explanation": "File share soft delete keeps a deleted share (and its snapshots) for the retention period you set, from 1 to 365 days. Set 14 days.",
+    "options": {
+      "a": "Blob soft delete protects blobs, not file shares.",
+      "b": "Snapshots are deleted together with the share, so they can't bring it back.",
+      "d": "Versioning is a blob feature; Azure Files doesn't use it."
+    },
+    "memory": "Share deleted? Share soft delete. File deleted? Share snapshot.",
+    "from": "6f26ff49f9a1"
+  },
+  "az104-q-x-058": {
+    "explanation": "A share snapshot is a read-only, point-in-time copy of the whole share. Snapshots are incremental, so they only store what changed.",
+    "options": {
+      "a": "Snapshots cover the whole share and are read-only.",
+      "c": "Snapshots stay in the same account, not another region.",
+      "d": "Snapshots contain the files (and their permissions), not only the permissions."
+    },
+    "memory": "Share snapshot = read-only copy of the whole share.",
+    "from": "6f072ca9bfce"
+  },
+  "az104-q-x-060": {
+    "explanation": "Rules based on when a blob was last read (daysAfterLastAccessTimeGreaterThan) need last access time tracking turned on for the account.",
+    "options": {
+      "b": "Versioning isn't needed for last-access rules.",
+      "c": "Change feed isn't needed for last-access rules.",
+      "d": "Hierarchical namespace isn't needed for last-access rules."
+    },
+    "memory": "Last-access rules need access time tracking.",
+    "from": "c2ca4598aeb3"
+  },
+  "az104-q-x-061": {
+    "explanation": "Blob versioning saves the previous content as a version every time a blob is written, so an overwrite can be undone.",
+    "options": {
+      "b": "Container soft delete protects against deleting a whole container, not overwriting a blob.",
+      "c": "Change feed records that changes happened, but doesn't keep the old content.",
+      "d": "Redundancy copies the overwrite too; it keeps no history."
+    },
+    "memory": "Overwrites = versioning. Deletes = soft delete.",
+    "from": "89bc998b5273"
+  },
+  "az104-q-x-062": {
+    "explanation": "You pay for every version you keep. A lifecycle rule that deletes (or moves to cheaper tiers) previous versions after N days keeps the cost under control.",
+    "options": {
+      "a": "Soft delete isn't what is growing; versions are.",
+      "c": "Changing redundancy has only a small effect, and the versions keep piling up.",
+      "d": "Deleting the container loses all the data."
+    },
+    "memory": "Versioning cost = lifecycle rules for old versions.",
+    "from": "99d1791a04b5"
+  },
+  "az104-q-share-01": {
+    "explanation": "On older general-purpose v2 (HDD pay-as-you-go) accounts, shares above 5 TiB need the large file shares setting, which raises the limit to 100 TiB and can't be turned off again. New provisioned v2 file shares go up to 256 TiB.",
+    "options": {
+      "b": "The tier (Transaction optimized, Hot, Cool) changes cost, not the maximum size.",
+      "c": "NFS isn't available on general-purpose v2 accounts; NFS needs SSD file shares.",
+      "d": "File shares can't be joined into one bigger share."
+    },
+    "memory": "Older pay-as-you-go shares: over 5 TiB needs large file shares.",
+    "from": "b455e949c4d3"
   }
 }

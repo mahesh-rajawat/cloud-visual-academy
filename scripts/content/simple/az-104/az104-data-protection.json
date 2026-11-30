@@ -6,10 +6,10 @@
     "Blob soft delete: keeps deleted blobs, snapshots and versions for 1 to 365 days.",
     "Soft delete with versioning on: a delete turns the current content into an older version. Recover by making that version current again.",
     "Soft delete without versioning: a deleted blob is marked soft-deleted, and an overwrite keeps the old content as a soft-deleted snapshot. Recover both with Undelete Blob. Microsoft recommends turning on versioning and soft delete together.",
-    "Container soft delete: brings back a deleted container with everything in it (1 to 365 days). Blob soft delete alone does not protect you if the whole container is deleted.",
+    "Container soft delete: brings back a deleted container with everything in it (1 to 365 days). Blob soft delete alone does not protect you if the whole container is deleted. The default is 7 days. Blob and container soft delete have separate retention: if the blob setting is shorter, blobs in a restored container may already be gone.",
     "Point-in-time restore: puts block blob containers back to how they were at an earlier time. Needs versioning, change feed and blob soft delete.",
     "Immutable storage (WORM, write once read many): nobody can change or delete the data. Use time-based retention or a legal hold, for compliance.",
-    "File share snapshots: read-only copies of the whole share, saving only changes (incremental). Up to 200 per share. Restore single files from the portal or from Windows 'Previous versions'. Azure Backup can take them on a schedule.",
+    "File share snapshots: read-only copies of the whole share, saving only changes (incremental). Up to 200 per share, kept for up to 10 years. Restore single files from the portal or from Windows 'Previous versions'. Azure Backup can take them on a schedule.",
     "File share soft delete: protects whole shares, not single files (1 to 365 days; on by default for new accounts, with 7 days). Deleting a share also deletes its snapshots, so share soft delete protects both. For single files, use snapshots."
   ],
   "example": {
@@ -93,5 +93,10 @@
     "configuration.limits": "e3c39907180b",
     "configuration.permissions": "14754b3a04c3",
     "configuration.prerequisites": "ca3ac8f9f391"
+  },
+  "previous": {
+    "engineer": [
+      "f7023df02d74"
+    ]
   }
 }

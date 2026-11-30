@@ -2,11 +2,11 @@
   "learningObjective": "Set up object replication between storage accounts, meet what it needs first, and explain how it's different from geo-redundant storage.",
   "engineer": [
     "What it needs first: blob versioning on both accounts; change feed on the source account; no hierarchical namespace (Data Lake accounts don't work).",
-    "What it copies: block blobs only. Blobs in the Archive tier are not copied.",
-    "The replication policy: it holds rules. Each rule says: from this source container, to this destination container, optionally only blobs starting with a prefix, and whether to copy existing blobs too or only new ones. With the API or CLI, create the policy on the destination first, then on the source.",
+    "What it copies: block blobs only, in the Hot, Cool or Cold tier. If a blob is moved to Archive, in the source or the destination, replication of that blob fails.",
+    "The replication policy: it holds rules. Each rule says: from this source container, to this destination container, optionally only blobs starting with a prefix, and whether to copy existing blobs too or only new ones. With the API or CLI, create the policy on the destination first, then on the source. By default only new blobs are copied; you can choose to copy existing ones too.",
     "Timing: copying happens in the background, with no guaranteed time (no SLA). Each blob on the source shows its replication status: Complete or Failed.",
-    "Destination is read-only: while the policy exists, you can't write to the copied blobs in the destination container.",
-    "Other tenants: copying to an account in another Entra tenant is blocked by default on new accounts (AllowCrossTenantReplication = false).",
+    "Destination is read-only: once the policy exists, writes to the destination container fail with 409 (Conflict). You can still change a destination blob's tier, for example to Archive, but that blob then stops replicating.",
+    "Other tenants: copying to an account in another Entra tenant is blocked by default for accounts created from 15 December 2023 (AllowCrossTenantReplication = false). Use full resource IDs in policies.",
     "When to use it: faster reads for users in another region; processing data in another region, close to the compute; sending data to several accounts; saving money by copying to an account on a cheaper tier."
   ],
   "example": {
@@ -26,8 +26,8 @@
       "reality": "No. There is no failover. It just copies containers in the background."
     },
     {
-      "myth": "Every blob type is copied.",
-      "reality": "No. Only block blobs, and not ones in the Archive tier."
+      "myth": "Every blob type is copied, in every tier.",
+      "reality": "No. Only block blobs in Hot, Cool or Cold. A blob moved to Archive stops replicating."
     }
   ],
   "comparisons": [
@@ -90,5 +90,13 @@
     "configuration.limits": "b712e84d7ab5",
     "configuration.permissions": "d6882b3654b1",
     "configuration.prerequisites": "0b61d02a89f1"
+  },
+  "previous": {
+    "engineer": [
+      "5dcb00706e57"
+    ],
+    "misconceptions": [
+      "29b077c3ffd2"
+    ]
   }
 }

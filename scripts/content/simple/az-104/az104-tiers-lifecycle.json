@@ -1,9 +1,10 @@
 {
   "learningObjective": "Pick an access tier based on how often data is read. Plan for minimum days and the wait to bring archived data back. Automate moving and deleting blobs with lifecycle rules.",
   "engineer": [
-    "Tiers basics: tiers are for block blobs. The account's default tier (Hot or Cool) applies to blobs without their own tier. You can set one blob's tier with Set Blob Tier. Premium block blob accounts don't use tiers.",
+    "Tiers basics: tiers are for block blobs. The account's default tier (Hot, Cool or Cold; Hot unless you change it) applies to blobs without their own tier. Archive can't be the default. You can set one blob's tier with Set Blob Tier. Premium block blob accounts don't use tiers.",
+    "Smart tier: a newer option where Azure moves blobs between Hot, Cool and Cold for you, based on how they are used. Lifecycle rules remain the way to set your own timings and to archive or delete.",
     "Archive is offline: reading an archived blob returns 409 BlobArchived. First you must bring it back (rehydrate): change its tier to Hot, Cool or Cold, or copy it to one of those tiers.",
-    "How long rehydration takes: Standard priority, up to 15 hours. High priority, usually under an hour for blobs under 10 GB.",
+    "How long rehydration takes: Standard priority, up to 15 hours. High priority, usually under an hour for blobs under 10 GB. With High priority, at most 10 GiB per storage account can be rehydrated per hour.",
     "Where archive works: not on ZRS, GZRS or RA-GZRS accounts.",
     "Minimum days (early deletion): Cool 30 days; Cold 90 days; Archive 180 days. Move or delete a blob sooner and you still pay for the remaining days.",
     "Lifecycle rules: a JSON policy. Each rule has filters, to choose blobs (blobTypes, prefixMatch, blobIndexMatch), and actions, for the current blob, its snapshots and its versions.",
@@ -91,5 +92,10 @@
     "configuration.limits": "0079f2865056",
     "configuration.permissions": "ebcae4e257d5",
     "configuration.prerequisites": "e0ba7649a528"
+  },
+  "previous": {
+    "engineer": [
+      "79da660311b3"
+    ]
   }
 }

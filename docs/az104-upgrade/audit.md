@@ -20,10 +20,10 @@ These numbers come from `scripts/audit_az104.py`. They measure structure and lan
 | az104-backup-vaults | 11.9 | 6% | GRS, LRS, ZRS | E two examples, G traps | 9 | 2 |
 | az104-bastion | 11.2 | 4% | NSG, TLS, VNet | C concept, E two examples, G traps | 5 | 1 |
 | az104-container-scaling | 9.8 | 5% | – | G traps | 5 | 1 |
-| az104-containers-shares | 11.5 | 3% | SAS, SMB, VPN | F comparison, G traps | 8 | 2 |
+| az104-containers-shares | 14.0 | 6% | LRS, SAS, SMB, VPN, ZRS | F comparison, G traps | 8 | 2 |
 | az104-containers | 11.5 | 7% | DNS, RBAC, VNet | – | 13 | 3 |
 | az104-cost-management | 11.1 | 3% | – | – | 5 | 1 |
-| az104-data-protection | 10.0 | 0% | GRS | K mastery questions | 10 | 3 |
+| az104-data-protection | 10.2 | 0% | GRS | K mastery questions | 10 | 3 |
 | az104-entra-licensing-guests | 13.1 | 6% | – | – | 9 | 2 |
 | az104-entra-users-groups | 13.1 | 10% | CLI, RBAC | – | 9 | 2 |
 | az104-files-identity | 11.7 | 3% | RBAC, SMB, VPN | – | 5 | 1 |
@@ -34,7 +34,7 @@ These numbers come from `scripts/audit_az104.py`. They measure structure and lan
 | az104-monitor-metrics-logs | 11.6 | 8% | KQL, NSG | G traps | 10 | 2 |
 | az104-network-troubleshooting | 9.6 | 0% | DNS, NIC, NSG, VNet | E two examples, G traps | 5 | 1 |
 | az104-nsg-asg | 11.0 | 3% | – | – | 13 | 0 |
-| az104-object-replication | 12.0 | 3% | CLI, GZRS, SLA | G traps | 4 | 1 |
+| az104-object-replication | 12.3 | 3% | CLI, GZRS, SLA | G traps | 4 | 1 |
 | az104-policy-tags | 11.7 | 5% | CLI | – | 12 | 1 |
 | az104-public-ip | 11.0 | 0% | NAT, VPN | E two examples, G traps | 6 | 0 |
 | az104-rbac | 12.2 | 6% | CLI | – | 12 | 3 |
@@ -43,11 +43,11 @@ These numbers come from `scripts/audit_az104.py`. They measure structure and lan
 | az104-service-private-endpoints | 11.3 | 3% | DNS, NAT, NSG, VPN | G traps | 10 | 1 |
 | az104-site-recovery | 10.5 | 2% | VNet | G traps | 9 | 2 |
 | az104-sspr | 11.7 | 4% | MFA | – | 5 | 1 |
-| az104-storage-accounts | 11.3 | 2% | HSM, LRS, NFS, SMB, SSE, TLS, ZRS | – | 9 | 2 |
-| az104-storage-keys-sas | 13.4 | 8% | RBAC | – | 13 | 3 |
+| az104-storage-accounts | 11.5 | 3% | HSM, LRS, NFS, SMB, SSE, TLS, ZRS | – | 9 | 2 |
+| az104-storage-keys-sas | 13.7 | 9% | RBAC | – | 13 | 3 |
 | az104-storage-network | 12.9 | 6% | DNS, SAS, SMB | – | 5 | 1 |
 | az104-storage-redundancy | 12.3 | 4% | GZRS, RPO, SLA | – | 5 | 1 |
-| az104-tiers-lifecycle | 10.1 | 0% | GRS, GZRS, LRS, ZRS | F comparison | 8 | 2 |
+| az104-tiers-lifecycle | 10.4 | 0% | GRS, GZRS, LRS, ZRS | F comparison | 8 | 2 |
 | az104-udr | 11.8 | 3% | NAT, NVA, VPN | E two examples | 7 | 0 |
 | az104-vm-availability | 10.5 | 0% | SLA, ZRS | G traps | 5 | 1 |
 | az104-vm-create | 11.9 | 5% | – | – | 12 | 3 |
@@ -67,20 +67,20 @@ Expert criteria (accuracy, sequence, visuals, exam relevance) show '–' until a
 | az104-app-service-ops | 5 | 8 | 8 | 9 | 8 | 8 | 6 | 8 | 2 | 7 | – | – | – | – | IMPROVE (expert review pending) |
 | az104-app-service-plans | 8 | 8 | 6 | 6 | 10 | 8 | 6 | 8 | 2 | 7 | – | – | – | – | IMPROVE (expert review pending) |
 | az104-arm-bicep | 4 | 8 | 8 | 10 | 10 | 8 | 6 | 8 | 2 | 7 | 5 | 8 | 7 | 9 | IMPROVE |
-| az104-azcopy-explorer | 8 | 8 | 8 | 6 | 8 | 6 | 8 | 8 | 2 | 6 | – | – | – | – | IMPROVE (expert review pending) |
+| az104-azcopy-explorer | 8 | 8 | 8 | 6 | 8 | 6 | 8 | 8 | 5 | 6 | 8 | 8 | 7 | 8 | IMPROVE |
 | az104-azure-dns | 8 | 6 | 6 | 8 | 8 | 6 | 6 | 6 | 5 | 7 | – | – | – | – | IMPROVE (expert review pending) |
 | az104-backup-policy-restore | 6 | 6 | 6 | 7 | 8 | 6 | 6 | 6 | 2 | 6 | – | – | – | – | IMPROVE (expert review pending) |
 | az104-backup-reports | 10 | 8 | 6 | 6 | 8 | 4 | 6 | 4 | 2 | 5 | – | – | – | – | IMPROVE (expert review pending) |
 | az104-backup-vaults | 5 | 6 | 6 | 7 | 8 | 6 | 6 | 6 | 2 | 6 | – | – | – | – | IMPROVE (expert review pending) |
 | az104-bastion | 6 | 6 | 6 | 6 | 8 | 6 | 6 | 6 | 2 | 5 | – | – | – | – | IMPROVE (expert review pending) |
 | az104-container-scaling | 9 | 8 | 8 | 7 | 8 | 8 | 6 | 6 | 2 | 6 | – | – | – | – | IMPROVE (expert review pending) |
-| az104-containers-shares | 6 | 8 | 8 | 8 | 10 | 8 | 4 | 8 | 2 | 7 | – | – | – | – | IMPROVE (expert review pending) |
+| az104-containers-shares | 3 | 8 | 8 | 8 | 10 | 8 | 4 | 8 | 5 | 7 | 6 | 8 | 7 | 8 | IMPROVE |
 | az104-containers | 5 | 8 | 8 | 10 | 8 | 8 | 6 | 10 | 2 | 7 | 5 | 8 | 7 | 8 | IMPROVE |
 | az104-cost-management | 9 | 10 | 8 | 8 | 10 | 8 | 6 | 8 | 5 | 7 | 7 | 8 | 7 | 8 | IMPROVE |
-| az104-data-protection | 9 | 8 | 8 | 8 | 10 | 8 | 6 | 8 | 2 | 7 | – | – | – | – | IMPROVE (expert review pending) |
+| az104-data-protection | 9 | 8 | 8 | 8 | 10 | 8 | 6 | 8 | 2 | 7 | 8 | 8 | 7 | 9 | IMPROVE |
 | az104-entra-licensing-guests | 7 | 8 | 8 | 8 | 8 | 8 | 6 | 8 | 5 | 7 | 8 | 8 | 7 | 8 | IMPROVE |
 | az104-entra-users-groups | 4 | 8 | 8 | 9 | 8 | 8 | 6 | 8 | 5 | 7 | 6 | 8 | 7 | 8 | IMPROVE |
-| az104-files-identity | 6 | 8 | 8 | 6 | 8 | 8 | 6 | 8 | 2 | 7 | – | – | – | – | IMPROVE (expert review pending) |
+| az104-files-identity | 6 | 8 | 8 | 6 | 8 | 8 | 6 | 8 | 5 | 7 | 7 | 8 | 7 | 8 | IMPROVE |
 | az104-insights-network-watcher | 7 | 8 | 6 | 6 | 8 | 4 | 6 | 6 | 2 | 7 | – | – | – | – | IMPROVE (expert review pending) |
 | az104-kql | 9 | 6 | 6 | 5 | 8 | 4 | 6 | 6 | 2 | 5 | – | – | – | – | IMPROVE (expert review pending) |
 | az104-load-balancer | 3 | 8 | 8 | 7 | 8 | 6 | 6 | 8 | 2 | 6 | – | – | – | – | IMPROVE (expert review pending) |
@@ -88,7 +88,7 @@ Expert criteria (accuracy, sequence, visuals, exam relevance) show '–' until a
 | az104-monitor-metrics-logs | 6 | 6 | 8 | 5 | 8 | 4 | 6 | 6 | 2 | 6 | 7 | 8 | 7 | 8 | IMPROVE |
 | az104-network-troubleshooting | 6 | 8 | 6 | 6 | 8 | 4 | 6 | 6 | 2 | 6 | – | – | – | – | IMPROVE (expert review pending) |
 | az104-nsg-asg | 9 | 10 | 10 | 9 | 10 | 8 | 8 | 10 | 8 | 7 | – | – | – | – | IMPROVE (expert review pending) |
-| az104-object-replication | 6 | 8 | 8 | 6 | 8 | 8 | 8 | 8 | 2 | 5 | – | – | – | – | IMPROVE (expert review pending) |
+| az104-object-replication | 5 | 8 | 8 | 6 | 8 | 8 | 8 | 8 | 5 | 5 | 7 | 8 | 8 | 8 | IMPROVE |
 | az104-policy-tags | 8 | 10 | 10 | 8 | 10 | 8 | 8 | 10 | 5 | 7 | 8 | 8 | 8 | 9 | IMPROVE |
 | az104-public-ip | 8 | 6 | 6 | 7 | 8 | 6 | 6 | 6 | 5 | 5 | – | – | – | – | IMPROVE (expert review pending) |
 | az104-rbac | 6 | 10 | 10 | 8 | 10 | 10 | 8 | 10 | 5 | 7 | 8 | 8 | 8 | 9 | IMPROVE |
@@ -97,11 +97,11 @@ Expert criteria (accuracy, sequence, visuals, exam relevance) show '–' until a
 | az104-service-private-endpoints | 5 | 6 | 8 | 7 | 8 | 6 | 6 | 6 | 2 | 6 | – | – | – | – | IMPROVE (expert review pending) |
 | az104-site-recovery | 9 | 6 | 8 | 7 | 8 | 6 | 6 | 6 | 2 | 6 | – | – | – | – | IMPROVE (expert review pending) |
 | az104-sspr | 8 | 8 | 8 | 7 | 8 | 8 | 6 | 8 | 5 | 7 | 7 | 8 | 7 | 8 | IMPROVE |
-| az104-storage-accounts | 6 | 8 | 8 | 8 | 10 | 8 | 6 | 8 | 5 | 7 | – | – | – | – | IMPROVE (expert review pending) |
-| az104-storage-keys-sas | 6 | 8 | 8 | 8 | 8 | 8 | 6 | 8 | 5 | 7 | 8 | 8 | 7 | 9 | IMPROVE |
+| az104-storage-accounts | 5 | 8 | 8 | 8 | 10 | 8 | 6 | 8 | 5 | 7 | 8 | 8 | 8 | 9 | IMPROVE |
+| az104-storage-keys-sas | 5 | 8 | 8 | 8 | 8 | 8 | 6 | 8 | 5 | 7 | 8 | 8 | 7 | 9 | IMPROVE |
 | az104-storage-network | 4 | 8 | 8 | 8 | 10 | 8 | 6 | 8 | 5 | 5 | 7 | 8 | 8 | 9 | IMPROVE |
-| az104-storage-redundancy | 5 | 8 | 10 | 7 | 10 | 8 | 8 | 8 | 5 | 7 | – | – | – | – | IMPROVE (expert review pending) |
-| az104-tiers-lifecycle | 6 | 8 | 8 | 8 | 10 | 8 | 4 | 8 | 2 | 6 | – | – | – | – | IMPROVE (expert review pending) |
+| az104-storage-redundancy | 5 | 8 | 10 | 7 | 10 | 8 | 8 | 8 | 5 | 7 | 9 | 8 | 8 | 9 | IMPROVE |
+| az104-tiers-lifecycle | 6 | 8 | 8 | 9 | 10 | 8 | 4 | 8 | 5 | 6 | 7 | 8 | 8 | 9 | IMPROVE |
 | az104-udr | 6 | 6 | 6 | 7 | 8 | 6 | 6 | 8 | 5 | 5 | 6 | 8 | 7 | 8 | IMPROVE |
 | az104-vm-availability | 8 | 8 | 8 | 8 | 10 | 8 | 6 | 6 | 2 | 6 | – | – | – | – | IMPROVE (expert review pending) |
 | az104-vm-create | 9 | 8 | 8 | 7 | 10 | 8 | 6 | 8 | 2 | 7 | – | – | – | – | IMPROVE (expert review pending) |
@@ -116,15 +116,13 @@ Expert criteria (accuracy, sequence, visuals, exam relevance) show '–' until a
 - Difficulty (1–3): {1: 43, 2: 311, 3: 40}
 - Per domain: {'AZ104-4': 77, 'AZ104-1': 72, 'AZ104-2': 71, 'AZ104-3': 113, 'AZ104-5': 61}
 - Objectives with fewer than 6 questions: 67 of 82
-- Questions with structural issues: 270
+- Questions with structural issues: 222
 - Near-duplicate stem pairs (similarity > 0.82): 1
 
 - az104-q-aca-01: a wrong answer isn't explained; overall explanation under 60 characters
 - az104-q-aca-02: a wrong answer isn't explained; overall explanation under 60 characters
 - az104-q-aci-01: a wrong answer isn't explained
 - az104-q-aci-02: a wrong answer isn't explained; overall explanation under 60 characters
-- az104-q-afid-01: a wrong answer isn't explained
-- az104-q-afid-03: a wrong answer isn't explained
 - az104-q-arm-01: overall explanation under 60 characters
 - az104-q-arm-04: overall explanation under 60 characters
 - az104-q-arm-05: a wrong answer isn't explained; overall explanation under 60 characters
@@ -148,20 +146,12 @@ Expert criteria (accuracy, sequence, visuals, exam relevance) show '–' until a
 - az104-q-asp-04: a wrong answer isn't explained; overall explanation under 60 characters
 - az104-q-asp-05: overall explanation under 60 characters
 - az104-q-asp-06: a wrong answer isn't explained
-- az104-q-azc-01: a wrong answer isn't explained; overall explanation under 60 characters
-- az104-q-azc-02: a wrong answer isn't explained
-- az104-q-cont-01: a wrong answer isn't explained
-- az104-q-cont-02: a wrong answer isn't explained; overall explanation under 60 characters
 - az104-q-cont-acr-01: a wrong answer isn't explained; overall explanation under 60 characters
 - az104-q-cont-acr-02: a wrong answer isn't explained; overall explanation under 60 characters
 - az104-q-cont-acr-03: overall explanation under 60 characters
 - az104-q-cscale-01: overall explanation under 60 characters
 - az104-q-cscale-02: a wrong answer isn't explained; overall explanation under 60 characters
 - az104-q-cscale-03: a wrong answer isn't explained; overall explanation under 60 characters
-- az104-q-enc-01: a wrong answer isn't explained
-- az104-q-enc-02: overall explanation under 60 characters
-- az104-q-lc-01: overall explanation under 60 characters
-- az104-q-lc-02: a wrong answer isn't explained; overall explanation under 60 characters
 - az104-q-mon-1: a wrong answer isn't explained; overall explanation under 60 characters
 - az104-q-mon-11: a wrong answer isn't explained; overall explanation under 60 characters
 - az104-q-mon-12: a wrong answer isn't explained; overall explanation under 60 characters
@@ -228,20 +218,6 @@ Expert criteria (accuracy, sequence, visuals, exam relevance) show '–' until a
 - az104-q-net-7: a wrong answer isn't explained; overall explanation under 60 characters
 - az104-q-net-8: a wrong answer isn't explained; overall explanation under 60 characters
 - az104-q-net-9: a wrong answer isn't explained
-- az104-q-or-01: a wrong answer isn't explained; overall explanation under 60 characters
-- az104-q-or-02: a wrong answer isn't explained
-- az104-q-sacc-01: overall explanation under 60 characters
-- az104-q-sacc-02: a wrong answer isn't explained; overall explanation under 60 characters
-- az104-q-sacc-03: overall explanation under 60 characters
-- az104-q-sap-02: a wrong answer isn't explained
-- az104-q-sas-01: a wrong answer isn't explained
-- az104-q-share-02: a wrong answer isn't explained; overall explanation under 60 characters
-- az104-q-snap-02: a wrong answer isn't explained
-- az104-q-st-02: a wrong answer isn't explained
-- az104-q-stnet-01: a wrong answer isn't explained
-- az104-q-tier-01: a wrong answer isn't explained; overall explanation under 60 characters
-- az104-q-tier-02: a wrong answer isn't explained; overall explanation under 60 characters
-- az104-q-ver-02: a wrong answer isn't explained; overall explanation under 60 characters
 - az104-q-vm-01: a wrong answer isn't explained; overall explanation under 60 characters
 - az104-q-vm-02: a wrong answer isn't explained
 - az104-q-vm-03: a wrong answer isn't explained
@@ -258,30 +234,6 @@ Expert criteria (accuracy, sequence, visuals, exam relevance) show '–' until a
 - az104-q-vmss-02: overall explanation under 60 characters
 - az104-q-vmss-03: a wrong answer isn't explained; overall explanation under 60 characters
 - az104-q-vnet-02: overall explanation under 60 characters
-- az104-q-x-032: a wrong answer isn't explained
-- az104-q-x-033: a wrong answer isn't explained
-- az104-q-x-035: a wrong answer isn't explained
-- az104-q-x-037: a wrong answer isn't explained
-- az104-q-x-038: a wrong answer isn't explained
-- az104-q-x-039: a wrong answer isn't explained
-- az104-q-x-040: a wrong answer isn't explained
-- az104-q-x-041: a wrong answer isn't explained
-- az104-q-x-044: a wrong answer isn't explained; overall explanation under 60 characters
-- az104-q-x-045: a wrong answer isn't explained
-- az104-q-x-046: a wrong answer isn't explained
-- az104-q-x-048: a wrong answer isn't explained
-- az104-q-x-049: a wrong answer isn't explained
-- az104-q-x-050: a wrong answer isn't explained
-- az104-q-x-051: a wrong answer isn't explained
-- az104-q-x-052: a wrong answer isn't explained
-- az104-q-x-053: a wrong answer isn't explained; overall explanation under 60 characters
-- az104-q-x-054: overall explanation under 60 characters
-- az104-q-x-055: a wrong answer isn't explained
-- az104-q-x-057: a wrong answer isn't explained
-- az104-q-x-058: a wrong answer isn't explained
-- az104-q-x-060: a wrong answer isn't explained
-- az104-q-x-061: overall explanation under 60 characters
-- az104-q-x-062: a wrong answer isn't explained
 - az104-q-x-063: a wrong answer isn't explained
 - az104-q-x-064: a wrong answer isn't explained
 - az104-q-x-065: a wrong answer isn't explained

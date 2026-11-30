@@ -118,7 +118,26 @@ Question bank, identity domain:
   (`mockQuestions` in `services/curriculum.ts`; leak test in `src/test/quality.test.ts`). The pool is empty until mock
   exams are written.
 
-## 6. What this audit does not show
+## 6. Batch 3 (30 November 2026): storage
+
+All 10 storage lessons are now reviewed. Corrections, each checked against `MicrosoftDocs/azure-docs/articles/storage`:
+
+| Lesson | Finding |
+|---|---|
+| storage-keys-sas | User delegation SAS is **not blob-only**: Blob (incl. Data Lake), Queue, Table and Azure Files. A SAS longer than 7 days still stops after 7 days |
+| tiers-lifecycle | Default tier can be Hot, Cool **or Cold**; Archive can't be the default; new **smart tier**; priority rehydration limited to 10 GiB per account per hour |
+| object-replication | Archived blobs (source or destination) make replication **fail** for that blob; destination writes fail with 409 but tier changes are allowed; only new blobs by default; cross-tenant blocked by default for accounts from 15 Dec 2023 |
+| containers-shares | Azure Files now has four billing models (SSD/HDD provisioned v2, SSD provisioned v1, HDD pay-as-you-go), 256 TiB shares on v2, NFS on SSD (HDD preview). Rewritten; the 5 TiB large-file-shares rule kept for older accounts but flagged for human review |
+| storage-accounts | Queue/Table data uses your key only if chosen at creation; infrastructure encryption only on GPv2, premium block blob, premium page blob |
+| storage-redundancy | ZRS uses three **or more** zones |
+| data-protection | Share snapshots kept up to 10 years; blob and container soft delete have separate retention |
+| files-identity, azcopy-explorer | No factual change; cloud-only Entra Kerberos support needs human review |
+
+Questions: all 49 storage questions with issues rewritten (wrong answers explained, memory rules), including fixes from
+the corrections above (q-x-033 user delegation SAS scope; NFS answers use SSD file shares; q-share-01 qualified).
+Storage now has no structural question issues.
+
+## 7. What this audit does not show
 
 - 38 lessons have no expert accuracy review yet. Their measured scores are about structure and language only.
 - Real-Azure lab steps have not been executed by us in a subscription.

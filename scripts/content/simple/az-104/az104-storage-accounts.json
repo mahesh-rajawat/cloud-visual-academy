@@ -6,9 +6,9 @@
     "Account types: Standard GPv2, for all services and every redundancy option; Premium block blobs, LRS or ZRS, for fast blobs with lots of transactions; Premium file shares, LRS or ZRS, for SMB and NFS; Premium page blobs, for page blobs and unmanaged disks. Old GPv1 and BlobStorage accounts should be upgraded to GPv2.",
     "Safe defaults: require secure transfer (HTTPS, and SMB 3 encryption); minimum TLS 1.2; no anonymous blob access; turn off Shared Key access where you can; limit network access.",
     "Encryption at rest (storage service encryption, SSE): always on, 256-bit AES, and can't be turned off. Microsoft-managed keys are the default.",
-    "Your own keys (customer-managed keys, CMK): keep the key in Key Vault or Managed HSM. The vault needs soft delete and purge protection. The account's managed identity needs get, wrapKey and unwrapKey on the key (the Key Vault Crypto Service Encryption User role). Turn on automatic key version updates so rotated keys are picked up.",
+    "Your own keys (customer-managed keys, CMK): keep the key in Key Vault or Managed HSM. The vault needs soft delete and purge protection. The account's managed identity needs get, wrapKey and unwrapKey on the key (the Key Vault Crypto Service Encryption User role). Turn on automatic key version updates so rotated keys are picked up. Queue and Table data is only covered by your key if you choose that when you create the account.",
     "The CMK risk: if the key is disabled, deleted, or the identity loses access, the data can't be read.",
-    "Double encryption (infrastructure encryption): adds a second AES-256 layer with a different key. You can only turn it on when you create the account.",
+    "Double encryption (infrastructure encryption): adds a second AES-256 layer with a different key. You can only turn it on when you create the account (or an encryption scope), and only on general-purpose v2, premium block blob or premium page blob accounts.",
     "Encryption scopes: use a different key (Microsoft-managed or your own) for one container or blob.",
     "Encryption in transit: set by secure transfer and minimum TLS version. Client-side encryption is done by your own app with the SDK."
   ],
@@ -94,5 +94,10 @@
     "configuration.limits": "23696726cc3d",
     "configuration.permissions": "74489c544faa",
     "configuration.prerequisites": "22aa3d5f91fe"
+  },
+  "previous": {
+    "engineer": [
+      "1e2f4247b10c"
+    ]
   }
 }
