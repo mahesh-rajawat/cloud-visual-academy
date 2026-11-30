@@ -236,7 +236,7 @@ export default function LessonPage() {
   )
 
   const fullView = (
-    <div className={`grid gap-4 ${topicsOpen ? 'xl:grid-cols-[260px_minmax(0,1fr)] 2xl:grid-cols-[240px_minmax(0,1fr)_480px]' : 'xl:grid-cols-[40px_minmax(0,1fr)_440px] 2xl:grid-cols-[40px_minmax(0,1fr)_540px]'}`}>
+    <div className={`grid gap-4 ${topicsOpen ? 'xl:grid-cols-[260px_minmax(0,1fr)] 2xl:grid-cols-[240px_minmax(0,1fr)_480px] 3xl:grid-cols-[240px_minmax(0,1fr)_640px]' : 'xl:grid-cols-[40px_minmax(0,1fr)_440px] 2xl:grid-cols-[40px_minmax(0,1fr)_540px] 3xl:grid-cols-[40px_minmax(0,1fr)_680px]'}`}>
       <CurriculumNav lesson={lesson} open={topicsOpen} onToggle={toggleTopics} />
 
       {/* Center: animation */}

@@ -29,7 +29,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
   const nav = useNavigate()
-  // Lessons use the whole screen width; other pages stay centred for readability.
+  // Lessons use more of the screen than other pages, but stay centred on very wide monitors.
   const wide = useLocation().pathname.startsWith('/lesson/')
   return (
     <div className="flex min-h-screen">
@@ -68,7 +68,7 @@ export function Layout({ children }: { children: ReactNode }) {
             {error}<button type="button" className="underline" onClick={() => setError(null)}>Dismiss</button>
           </div>
         )}
-        <main id="main" className={`mx-auto w-full flex-1 p-4 md:p-6 ${wide ? '' : 'max-w-[1760px]'}`}>{children}</main>
+        <main id="main" className={`mx-auto w-full flex-1 p-4 md:p-6 ${wide ? 'max-w-[2400px]' : 'max-w-[1760px]'}`}>{children}</main>
       </div>
     </div>
   )
