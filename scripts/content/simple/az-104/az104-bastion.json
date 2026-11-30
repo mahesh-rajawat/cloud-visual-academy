@@ -1,12 +1,15 @@
 {
   "learningObjective": "Deploy Azure Bastion with the right SKU and subnet, so admins can RDP and SSH to VMs that have no public IP.",
   "engineer": [
-    "SKUs: Developer, free, shared, one connection at a time, no subnet needed, only in some regions; Basic; Standard, which adds native client support (your own RDP or SSH app), shareable links, more hosts, connecting by IP address and custom ports; Premium, which adds session recording and a private-only option.",
-    "What Basic, Standard and Premium need: a subnet named exactly AzureBastionSubnet, /26 or bigger, and a Standard public IP (Premium private-only doesn't need the IP).",
-    "Which VMs it reaches: VMs in its own VNet and in peered VNets.",
+    "SKUs, Developer: free, runs on shared infrastructure, connects to one VM at a time, needs no subnet and no public IP. It can't reach peered VNets, and it's only in some regions. Use it for dev and test.",
+    "SKUs, Basic: a dedicated host with 2 fixed instances. Portal connections (RDP and SSH) to VMs in its VNet and peered VNets.",
+    "SKUs, Standard: adds host scaling (2 to 50 instances), native client support (your own RDP or SSH app), file upload and download, shareable links, connecting by IP address, custom ports, RDP to Linux and SSH to Windows.",
+    "SKUs, Premium: adds session recording and a private-only option (no public IP).",
+    "What Basic, Standard and Premium need: a subnet named exactly AzureBastionSubnet, /26 or bigger, and a Standard, static public IP (Premium private-only doesn't need the IP).",
+    "Which VMs it reaches: VMs in its own VNet and in peered VNets. Developer reaches only its own VNet.",
     "NSG rules: the VMs' NSGs must allow RDP (3389) or SSH (22) from the AzureBastionSubnet range. An NSG on AzureBastionSubnet itself needs a specific set of required rules.",
     "Native client: az network bastion rdp or az network bastion ssh. Needs Standard or Premium, with Native client support turned on.",
-    "Cost: per hour for each Bastion, plus outbound data. Extra scale units on Standard or Premium cost more per hour."
+    "Cost: Developer is free. Other SKUs are paid per hour for each Bastion, plus outbound data (the first 5 GB a month are free). Extra instances on Standard or Premium cost more per hour."
   ],
   "example": {
     "title": "Removing public IPs used for admin",
@@ -46,7 +49,7 @@
     },
     {
       "symptom": "az network bastion ssh fails.",
-      "cause": "Basic SKU, or native client support is off.",
+      "cause": "Developer or Basic SKU, or native client support is off.",
       "fix": "Upgrade to Standard and turn on native client support."
     },
     {
@@ -72,5 +75,13 @@
     "troubleshooting": "19bddacf4592",
     "configuration.limits": "02b559239592",
     "configuration.permissions": "9e4728057e11"
+  },
+  "previous": {
+    "engineer": [
+      "0fd43e8e6d83"
+    ],
+    "troubleshooting": [
+      "93df2aa3d34a"
+    ]
   }
 }

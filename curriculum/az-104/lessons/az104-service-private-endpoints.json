@@ -22,13 +22,14 @@
   ],
   "engineer": [
     "Service endpoints, how to set up: turn one on for a subnet and a service (Microsoft.Storage, Microsoft.Sql, Microsoft.KeyVault…). Then add a virtual network rule on the service's firewall.",
-    "Service endpoints, what changes: the service now sees the VM's private IP as the source. So old IP rules for your public IPs stop matching for those VMs.",
-    "Service endpoints, limits: they don't work from on-premises, and usually not from peered VNets. Service endpoint policies can limit traffic to specific storage accounts. They are free.",
-    "Private endpoints: a network card (NIC) with a private IP in your subnet, connected to one part of a service (for example blob, file, or sqlServer). They work from peered VNets and from on-premises over VPN or ExpressRoute. After adding one, you can turn public network access off. Billed per hour and per GB.",
+    "Service endpoints, what changes: the service now sees the VM's private IP as the source. So old IP rules for your public IPs stop matching for those VMs. Open connections to the service are closed once when you turn the endpoint on.",
+    "Service endpoints, limits: they don't work from on-premises. Each subnet needs its own service endpoint, also subnets in peered VNets. DNS doesn't change: the name still resolves to the public IP. Service endpoint policies can limit traffic to specific storage accounts. Service endpoints are free.",
+    "Private endpoints: a network card (NIC) with a private IP in your subnet, connected to one part of a service (for example blob, file, or sqlServer). The private endpoint must be in the same region and subscription as its VNet. The service itself can be in another region. Private endpoints work from peered VNets and from on-premises over VPN or ExpressRoute. After adding one, you can turn public network access off. Billed per hour and per GB.",
     "Private endpoint DNS, the usual problem: the public name (stcontoso.blob.core.windows.net) points (CNAME) to stcontoso.privatelink.blob.core.windows.net. A private DNS zone, privatelink.blob.core.windows.net, linked to the VNet, answers with the private IP.",
     "On-premises DNS: on-premises DNS must forward these names to Azure, for example through Azure DNS Private Resolver.",
     "Approval: a private endpoint connection is approved automatically if you have rights on the resource. Otherwise the resource owner approves it by hand.",
-    "NSGs and route tables (UDRs) on private endpoints: turn on network policies on the subnet if you want them to apply."
+    "NSGs and route tables (UDRs) on private endpoints: network policies are off by default on the subnet. Turn them on for NSGs, for route tables, or for both.",
+    "Sending private endpoint traffic through a firewall: the endpoint adds its own /32 route. A UDR for 0.0.0.0/0 doesn't override it. Use a UDR prefix as specific as the VNet's address space (or more), and turn on network policies for route tables."
   ],
   "animation": {
     "id": "network-access-sim",

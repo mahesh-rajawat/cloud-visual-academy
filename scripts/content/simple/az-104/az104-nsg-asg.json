@@ -8,12 +8,12 @@
     "Default rules: 65000, AllowVnetInBound and AllowVnetOutBound; 65001, AllowAzureLoadBalancerInBound and AllowInternetOutBound; 65500, DenyAllInBound and DenyAllOutBound. You can't delete them, but your own rules (lower numbers) come first.",
     "What a rule matches (5-tuple): source; source port; destination; destination port; protocol (TCP, UDP, ICMP or Any).",
     "Sources and destinations can be: IP ranges; service tags, such as Internet, VirtualNetwork, AzureLoadBalancer or Storage.WestEurope; ASGs.",
-    "NSGs remember connections (stateful): if incoming 443 is allowed, the reply is allowed automatically. You don't write an outbound rule for it. Connections already open aren't cut straight away when you change a rule.",
+    "NSGs remember connections (stateful): if incoming 443 is allowed, the reply is allowed automatically. You don't write an outbound rule for it. Changing or removing a rule doesn't cut connections that are already open. Rules only affect new connections.",
     "VirtualNetwork is wider than it sounds: the tag includes the VNet, peered VNets, and on-premises networks connected through a gateway. So AllowVnetInBound allows a lot.",
     "Standard SKU public IPs are closed by default: incoming traffic is blocked until an NSG allows it. (Basic public IPs were open, and were retired in September 2025.)",
     "ASG rules: all network cards in an ASG must be in the same VNet. A rule with ASGs as both source and destination needs both ASGs in that same VNet.",
     "Effective security rules: shows the subnet and NIC NSGs merged, with service tags expanded (portal: VM > Networking > Effective security rules, or Get-AzEffectiveNetworkSecurityGroup). The VM must be running.",
-    "IP flow verify (Network Watcher): tests one 5-tuple and tells you which rule allowed or denied it."
+    "IP flow verify (Network Watcher): tests one TCP or UDP flow and tells you which rule allowed or denied it. For ICMP, use NSG diagnostics."
   ],
   "example": {
     "title": "A three-tier app without IP lists",
@@ -88,7 +88,7 @@
     }
   ],
   "configuration.limits": [
-    "Your rule priorities: 100 to 4096; up to 1,000 rules per NSG by default",
+    "Your rule priorities: 100 to 4096; up to 2,000 rules per NSG",
     "One NSG per subnet and one per network card; one NSG can be used on many subnets and cards",
     "ASGs: all network cards in one ASG must be in the same VNet"
   ],
@@ -112,5 +112,13 @@
     "configuration.limits": "95127fb808a7",
     "configuration.permissions": "81dff349998a",
     "configuration.prerequisites": "42e488b0f0ef"
+  },
+  "previous": {
+    "engineer": [
+      "bb40ae2e7c15"
+    ],
+    "configuration.limits": [
+      "8b1eb61b1c24"
+    ]
   }
 }

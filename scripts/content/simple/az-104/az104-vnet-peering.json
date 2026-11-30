@@ -5,9 +5,9 @@
     "The four settings on each link: Allow access to the remote VNet, the basic on switch; Allow forwarded traffic, which accepts traffic that a firewall or NVA in the other VNet passes on (traffic that didn't start there); Allow gateway transit, set on the hub, which lets peers use the hub's VPN or ExpressRoute gateway; Use remote gateways, set on the spoke, which uses the hub's gateway (the spoke must not have its own).",
     "Peering is not transitive: if spoke 1 and spoke 2 both peer with the hub, they still can't talk to each other.",
     "Making spokes talk: a firewall or NVA in the hub plus route tables (UDRs) in the spokes; Azure Virtual Network Manager connectivity configurations; Virtual WAN; or peer the spokes directly.",
-    "Across subscriptions and tenants: peering works across subscriptions and even Entra tenants, if you have rights on both sides.",
+    "Across regions, subscriptions and tenants: peering works across regions (global peering), across subscriptions and even across Entra tenants, if you have rights on both sides. Gateway transit works with global peering too.",
     "Resizing: you can change a peered VNet's address space later, then sync the peering.",
-    "Cost: peering traffic is charged per GB, both in and out. Global peering (across regions) costs more."
+    "Cost: peering traffic is charged per GB, both in and out. Global peering (across regions) costs more. With gateway transit, the spoke also pays peering charges for traffic to and from the hub's gateway."
   ],
   "example": {
     "title": "A hub for shared services",
@@ -64,7 +64,7 @@
     }
   ],
   "configuration.limits": [
-    "500 peerings per VNet (more with Azure Virtual Network Manager)",
+    "650 peerings per VNet (Azure Virtual Network Manager can connect up to 1,000 spokes to one hub)",
     "Address spaces must not overlap",
     "Use remote gateways needs a gateway in the other VNet and none in this one"
   ],
@@ -81,5 +81,13 @@
     "troubleshooting": "fc63f08d9452",
     "configuration.limits": "a70333fdda70",
     "configuration.permissions": "d2a1b11e817e"
+  },
+  "previous": {
+    "engineer": [
+      "f891c51c508c"
+    ],
+    "configuration.limits": [
+      "e36cef5f9cc8"
+    ]
   }
 }

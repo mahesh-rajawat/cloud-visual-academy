@@ -2,18 +2,18 @@
   "learningObjective": "Set up backup and restore, network access in and out (access restrictions, private endpoints, VNet integration), and deployment slots with safe swaps.",
   "engineer": [
     "Automatic backups: Basic tier and higher. Azure takes them every hour and keeps them 30 days. No storage account needed. Limit 30 GB. They never include databases.",
-    "Custom backups: Basic tier and higher (on Basic, only the production slot). Saved to your own storage account, on demand or on a schedule (at most every 2 hours). Limit 10 GB, including any linked database. Keep them 0 to 30 days, or forever.",
+    "Custom backups: Basic tier and higher (on Basic, only the production slot). Saved to your own storage account, on demand or on a schedule (at most every 2 hours). Limit 10 GB, of which at most 4 GB can be a linked database; up to 12 backups a day (manual and scheduled). Keep them 0 to 30 days, or forever.",
     "Databases in backups: custom backups stop supporting linked databases on 31 March 2028. Back up databases with their own backup features.",
     "Restoring: to the same app, another app, or a slot.",
     "Controlling who can reach the app (inbound): access restrictions are allow and deny rules in priority order, by IP range, service tag, or VNet subnet (with a service endpoint), and the SCM (Kudu) site has its own rules. Private endpoints (Basic and higher) give the app a private IP; you can then turn off public access, and you need the privatelink.azurewebsites.net private DNS zone.",
-    "Letting the app reach private things (outbound): regional VNet integration (Basic and higher) lets the app call resources in or through a VNet, such as private endpoints, VMs, or on-premises through gateways. It needs its own subnet, delegated to App Service.",
+    "Letting the app reach private things (outbound): regional VNet integration (Basic and higher) lets the app call resources in or through a VNet, such as private endpoints, VMs, or on-premises through gateways. It needs its own subnet, delegated to App Service. The subnet's size can't change after the app uses it, and scaling temporarily doubles the IPs used, so Microsoft suggests a /26.",
     "Route all: turn on vnetRouteAllEnabled to send all outbound traffic through the VNet, so NSGs, route tables (UDRs) and NAT gateway apply.",
     "Hybrid connections: reach one specific host and port on-premises.",
     "Deployment slots: Standard has 5, Premium and Isolated have 20. Each slot has its own web address and can be deployed on its own.",
     "What a swap moves: the app content and normal settings swap. Settings marked 'Deployment slot setting' (sticky) stay with their slot.",
     "Settings that never swap: custom domains; TLS certificates; scale settings; IP restrictions; Always On; VNet integration; managed identities; WebJobs schedulers; diagnostic settings.",
     "How swaps avoid downtime: the target slot's settings are applied to the source instances, and they are warmed up (applicationInitialization) before traffic switches.",
-    "Swap options: swap with preview pauses halfway so you can test; auto swap (Windows apps) swaps automatically after each deployment; testing in production sends a percentage of traffic to a slot. To roll back, swap again."
+    "Swap options: swap with preview pauses halfway so you can test; auto swap (Windows apps) swaps automatically after each deployment; testing in production sends a percentage of traffic to a slot. To roll back, swap again. Swap with preview can't be used when site authentication is turned on in either slot."
   ],
   "example": {
     "title": "Releases with no downtime",
@@ -99,5 +99,10 @@
     "configuration.limits": "3ed186bbc730",
     "configuration.permissions": "6fa9c166c020",
     "configuration.prerequisites": "57b4d9811a40"
+  },
+  "previous": {
+    "engineer": [
+      "474464bd57b5"
+    ]
   }
 }

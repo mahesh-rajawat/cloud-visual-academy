@@ -29,7 +29,8 @@
   "engineer": [
     "Disk operations: attach or detach data disks while the VM runs; make a disk bigger, never smaller (data disks can often grow without downtime, then you extend the partition in the OS); change the disk type, for example Standard SSD to Premium SSD, with the VM deallocated; take incremental snapshots, for backup or copying; set host caching per disk (None, ReadOnly or ReadWrite).",
     "Disk limits: the VM size decides the maximum number of data disks and the total speed (IOPS and throughput).",
-    "Disk speed: Premium SSD gets faster as it gets bigger (P-tiers). With Premium SSD v2 and Ultra, you set speed separately from size. They have limits: Ultra can't be an OS disk, and both need zones.",
+    "Disk speed: Premium SSD gets faster as it gets bigger (P-tiers). With Premium SSD v2 and Ultra, you set size, IOPS and throughput separately and can change them without downtime. Neither can be an OS disk (Ultra disks are always empty data disks), and Premium SSD v2 has no host caching. Premium SSD v2 can be zonal or non-zonal.",
+    "Standard HDD as an OS disk is retiring on 8 September 2028. Use Standard SSD or Premium SSD for OS disks.",
     "Encryption options: server-side encryption (SSE) with platform-managed keys, the default and always on; SSE with your own keys, through a disk encryption set that points to a Key Vault key; encryption at host, where data is encrypted on the VM's host and stays encrypted all the way to storage; Azure Disk Encryption (ADE), the old option, which encrypts inside the VM.",
     "What encryption at host adds: the temporary disk and ephemeral OS disk are encrypted with platform keys. The caches of the OS and data disks use the same key type as each disk (add a disk encryption set for your own keys).",
     "Step 1, register once per subscription: az feature register --namespace Microsoft.Compute --name EncryptionAtHost, then wait until it shows Registered.",

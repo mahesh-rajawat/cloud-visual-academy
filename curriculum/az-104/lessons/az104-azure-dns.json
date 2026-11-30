@@ -21,13 +21,13 @@
   "engineer": [
     "Delegating a domain: you still buy the domain from a registrar. Create the zone in Azure, then change the domain's NS records at the registrar to the four Azure name servers shown on the zone (ns1-0x.azure-dns.com, .net, .org, .info).",
     "Child zones: to hand a subdomain to another zone, add NS records for it in the parent zone.",
-    "Record types: A; AAAA; CNAME; MX; NS; PTR; SOA; SRV; TXT; CAA.",
+    "Record types: A; AAAA; CAA; CNAME; MX; NS; PTR; SOA; SRV; TXT. If the zone is signed with DNSSEC, DS and TLSA records also work.",
     "CNAME rules: a CNAME can't be at the root of the zone (@), and can't share its name with any other record.",
-    "Alias records (A, AAAA or CNAME): point straight at an Azure resource (a public IP, Traffic Manager, Front Door, or another record set). They can be used at the root, and update by themselves when the resource's IP changes.",
+    "Alias records (A, AAAA or CNAME): point straight at an Azure resource: a Standard public IP, a Traffic Manager profile, a CDN endpoint, a Front Door endpoint, or another record set in the same zone. At the root (@), use an alias A or AAAA record. Alias records update by themselves when the resource's IP changes, so no record is left pointing at nothing.",
     "TTL: how many seconds other DNS servers keep (cache) an answer. Lower it before a planned change.",
     "Buying domains: Azure DNS doesn't sell domain names. Buy them from a registrar (or App Service domains).",
     "Private DNS zones: connect a zone to VNets with virtual network links.",
-    "Autoregistration: turn it on in a link, and VMs in that VNet get A records automatically. A VNet can autoregister in only one private zone, but can be linked (to look up names) to many.",
+    "Autoregistration: turn it on in a link, and VMs in that VNet get A records automatically. It works only for VMs, and it creates no PTR (reverse) records. A VNet can autoregister in only one private zone, but can be linked (to look up names) to many.",
     "Private zones need Azure DNS: VMs must use Azure-provided DNS (168.63.129.16), or your own DNS servers must forward to it.",
     "Azure DNS Private Resolver: inbound and outbound endpoints, so on-premises and Azure can look up each other's names without running DNS VMs."
   ],

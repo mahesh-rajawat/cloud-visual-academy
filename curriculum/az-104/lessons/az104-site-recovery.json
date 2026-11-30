@@ -20,14 +20,15 @@
     "A test failover proves it works without affecting production."
   ],
   "engineer": [
-    "Where the vault goes: create the Recovery Services vault in the target region, not the source region.",
+    "Where the vault goes: in any region except the source region. Most teams use the target region.",
     "Turning on replication: from the VM (Disaster recovery) or from the vault. Choose the target region; the resource group; the VNet and subnet; availability options; a cache storage account in the source region; a replication policy. The Mobility service extension is installed on the VMs.",
-    "Replication policy: keeps recovery points for up to 15 days, and sets how often app-consistent snapshots are taken.",
+    "Replication policy: how long recovery points are kept (default 1 day, up to 15 days with managed disks) and how often app-consistent snapshots are taken (off by default). Crash-consistent points are made every 5 minutes.",
     "Network mapping: says which target VNet each source VNet fails over to.",
     "Recovery plans: put VMs into ordered groups, with scripts or manual steps in between, for apps with several tiers.",
     "Test failover: pick a recovery point and an isolated VNet. Check the app works. Then click Cleanup test failover. Production isn't touched.",
-    "Recovery point choices: Latest, the least data lost, but slower because it processes pending data first; Latest processed, the fastest recovery; Latest app-consistent; Custom.",
-    "After a real failover: Commit, which throws away the other recovery points; Re-protect, which starts copying from the second region back to the first; later, fail back the same way.",
+    "Recovery point choices: Latest, the least data lost (lowest RPO), but slower because it processes pending data first; Latest processed, the fastest recovery (lowest RTO); Latest app-consistent; Custom, only for one VM, not for a recovery plan.",
+    "Source region down: pending data can't be processed any more, so fail over to Latest processed.",
+    "After a real failover: Commit, which deletes the other recovery points, so you can't change the recovery point any more; Re-protect, when the VM shows 'Failover committed', which starts copying from the second region back to the first; later, fail back the same way.",
     "RPO and RTO: RPO is how much data you can afford to lose. RTO is how long recovery can take. Site Recovery copies continuously, so RPO for Azure VMs is low."
   ],
   "animation": {
@@ -168,8 +169,8 @@
   "troubleshooting": [
     {
       "symptom": "You can't pick a vault in the source region.",
-      "cause": "For Azure-to-Azure, the vault must be in another region.",
-      "fix": "Create the vault in the target region."
+      "cause": "For Azure-to-Azure, the vault can't be in the source region.",
+      "fix": "Create the vault in another region, usually the target region."
     },
     {
       "symptom": "Re-protect isn't available.",

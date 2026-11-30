@@ -20,7 +20,7 @@
   ],
   "engineer": [
     "How KQL reads: start with a table, then pipe (|) the rows through one step after another, top to bottom. For example: Perf | where … | summarize … | render timechart.",
-    "The main steps: where, keeps matching rows; project, keeps only the columns you list; extend, adds a calculated column; summarize, groups and counts (count(), avg(), max(), percentile()) by columns or by time with bin(TimeGenerated, 1h); order by or sort; take or limit, the first N rows; top; join; render, draws a chart (timechart, barchart).",
+    "The main steps: where, keeps matching rows; project, keeps only the columns you list; extend, adds a calculated column; summarize, groups and counts (count(), avg(), max(), percentile()) by columns or by time with bin(TimeGenerated, 1h); order by or sort; take or limit, any N rows, in no fixed order; top, the first N rows after sorting by a column; join; render, draws a chart (timechart, barchart).",
     "Time: use the time range picker, or where TimeGenerated > ago(1h). Use bin() to group rows into time buckets for charts.",
     "Query 1, which machines stopped reporting: Heartbeat | summarize LastSeen = max(TimeGenerated) by Computer | where LastSeen < ago(5m)",
     "Query 2, who deleted things: AzureActivity | where OperationNameValue endswith 'DELETE'",
@@ -186,6 +186,10 @@
     {
       "myth": "summarize keeps all the columns.",
       "reality": "No. Only the results and the 'by' columns are left."
+    },
+    {
+      "myth": "take 10 shows the first 10 rows.",
+      "reality": "No. take gives any 10 rows, and they can change each time. Use top 10 by a column, or sort first."
     }
   ],
   "architectureDecisions": [

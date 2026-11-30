@@ -24,13 +24,15 @@
     "Alerts tell you immediately when a backup or restore job fails."
   ],
   "engineer": [
-    "Reports, step 1: add a diagnostic setting on each vault that sends backup data to a Log Analytics workspace, in resource-specific mode (tables such as AddonAzureBackupJobs and CoreAzureBackup). Use Azure Policy to do this for every vault.",
-    "Reports, step 2: open Backup reports in Business continuity center (or in the vault). Tabs: Summary; Backup items; Usage; Jobs; Policies; Optimize.",
-    "Reports, timing: the first data can take up to 24 hours to appear.",
-    "Built-in alerts: Azure Monitor raises Backup alerts automatically, for example failed backup jobs, or security events such as backup data being soft-deleted. The old classic backup alerts are replaced.",
+    "Reports, step 1: add a diagnostic setting on each vault (Recovery Services and Backup vaults) that sends backup data to a Log Analytics workspace, in resource-specific mode (tables such as AddonAzureBackupJobs and CoreAzureBackup). The workspace can be in any region or subscription. Use Azure Policy to do this for every vault.",
+    "Reports, step 2: open Backup reports in Resiliency (formerly Business Continuity Center) or in the vault. Tabs: Summary; Backup items; Usage; Jobs; Policies; Optimize.",
+    "Reports, timing: the first data can take up to 24 hours. Reports show only full days (UTC), never today. Check them about two days after setup.",
+    "Keep history: a workspace keeps data 30 days by default. Raise the retention to see longer trends.",
+    "Built-in alerts: Azure Monitor raises Backup alerts automatically. Security alerts (Sev0), for example backup data deleted, can't be turned off. Job failure alerts (Sev1), for example a failed backup or restore, are on by default and can be turned off.",
+    "Classic backup alerts are deprecated (31 March 2026). Use the built-in Azure Monitor alerts.",
     "Getting told about alerts: built-in alerts don't email anyone by themselves. Use an alert processing rule to send them to an action group.",
     "Custom alerts: write log search alerts on the backup tables for anything else.",
-    "Site Recovery: its health and job alerts also come through Azure Monitor alerts.",
+    "Site Recovery: it also has built-in Azure Monitor alerts (on by default) for health and job problems.",
     "Backup jobs page in the vault: shows each job's status, error codes and suggested fixes, live."
   ],
   "animation": {
@@ -293,7 +295,7 @@
         "label": "Alerts",
         "title": "Built-in alerts",
         "body": [
-          "Azure Backup raises Azure Monitor alerts for problems such as job failures, security events (like deleting backup data) and more. They appear under Alerts in the vault and in Business Continuity Center."
+          "Azure Backup raises Azure Monitor alerts for problems such as job failures, security events (like deleting backup data) and more. They appear under Alerts in the vault and in Resiliency (formerly Business Continuity Center)."
         ],
         "show": [
           "vault",
@@ -510,7 +512,7 @@
         "see": "diag-backup listed."
       },
       {
-        "do": "Search 'Business Continuity Center' (or 'Backup center') > Monitoring + Reporting > Reports (Backup reports). Select law-lab as the workspace.",
+        "do": "Search 'Resiliency' (formerly Business Continuity Center) > Monitoring + Reporting > Reports (Backup reports). Select law-lab as the workspace.",
         "see": "Report tabs: Summary, Backup items, Usage, Jobs, Policies, Optimize. Data appears within 24 hours of activity."
       },
       {

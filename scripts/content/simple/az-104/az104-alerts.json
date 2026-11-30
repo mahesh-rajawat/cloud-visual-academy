@@ -2,13 +2,15 @@
   "learningObjective": "Create metric, log search and activity log alert rules. Set up action groups. Use alert processing rules to send or silence notifications.",
   "engineer": [
     "An alert rule has four parts: scope, what to watch; condition, the signal, how to combine it, the comparison, a fixed or dynamic threshold, how far back to look and how often to check; actions, the action groups to call; details, severity 0 to 4 (0 is the most serious), name and auto-resolve.",
-    "Alert types: metric alerts, almost real time, and they resolve themselves when the problem goes away; log search alerts, a KQL query run on a schedule; activity log alerts, for example when a VM is deleted, or for Service Health and Resource Health events; smart detection; Prometheus alerts.",
+    "Alert types: metric alerts, which check a metric on a schedule; log search alerts, a KQL query run on a schedule; activity log alerts, for example when a VM is deleted, or for Service Health and Resource Health events; smart detection; Prometheus alerts.",
+    "Stateful or stateless: a stateful alert fires once, then stays quiet until the problem is resolved. A stateless alert fires every time the condition is met. Metric alerts are stateful by default. Activity log alerts are always stateless.",
     "Action groups, who to tell: email, SMS, Azure app push notification, voice call, or email everyone with an Azure Resource Manager role.",
     "Action groups, what to run: Automation runbook; Azure Functions; Event Hubs; ITSM tool; Logic Apps; webhook or secure webhook.",
     "Action group tips: one action group can be used by many rules. SMS, voice and email have rate limits.",
-    "Alert processing rules: choose a scope (subscription, resource group or resource) and filters (severity, alert rule, resource type…). Then either add action groups, or silence notifications. You can give them a schedule, once or repeating.",
-    "Silenced still means fired: suppressed alerts still fire and still appear in the alerts list. Only the notifications are stopped.",
-    "Alert states: the condition is Fired or Resolved. Your response is New, Acknowledged or Closed."
+    "Alert processing rules: choose a scope (subscription, resource group or resource) and filters (severity, alert rule, resource type…). Then either add action groups, or silence notifications. You can give them a schedule, once or repeating. The scope must be in the same subscription as the rule.",
+    "Exceptions: alert processing rules don't affect Service Health alerts. An action group used for Service Health alerts must use the Global region.",
+    "Silenced still means fired: suppressed alerts still fire and still appear in the alerts list. Only the notifications are stopped. If one rule silences and another adds an action group, silencing wins.",
+    "Alert states: the condition is Fired or Resolved. Your response is New, Acknowledged or Closed. Fired alerts are kept for 30 days."
   ],
   "example": {
     "title": "Calling the right team",
@@ -30,6 +32,10 @@
     {
       "myth": "Each alert rule needs its own action group.",
       "reality": "No. Many rules can share one action group."
+    },
+    {
+      "myth": "Every alert fires again and again while the problem lasts.",
+      "reality": "Only stateless alerts do. Stateful alerts (metric alerts by default) fire once and then wait until the problem is resolved."
     }
   ],
   "comparisons": [
@@ -71,5 +77,13 @@
     "comparisons": "bc6e7f8c9df3",
     "troubleshooting": "ab7339dbf840",
     "configuration.permissions": "c554cc2de377"
+  },
+  "previous": {
+    "engineer": [
+      "5af9479e90d1"
+    ],
+    "misconceptions": [
+      "1de5475e2d16"
+    ]
   }
 }

@@ -19,12 +19,12 @@
     "You can attach public IPs to VM NICs, load balancers, application gateways, VPN gateways, NAT gateways, Azure Firewall and Bastion."
   ],
   "engineer": [
-    "SKU: Standard is the only choice for new public IPs (Basic was retired on 30 September 2025).",
+    "SKU: Standard is the only choice for new public IPs. It comes as Standard (v1) or the newer Standard v2. Basic was retired on 30 September 2025.",
     "Standard public IPs: always static; closed to incoming traffic until an NSG allows it (secure by default); support availability zones.",
-    "Zone options: zone-redundant, survives a zone failure; zonal, pinned to one zone; no zone. You can't change this after creation.",
-    "Tier: Regional, the normal one; Global, used with the cross-region load balancer.",
-    "Routing preference: Microsoft network, the default, where traffic stays on Microsoft's network as long as possible; Internet, cheaper, where traffic uses internet providers' networks.",
-    "Public IP prefix: reserves a block of static addresses next to each other (for example a /28), so partners can allow-list one range.",
+    "Zone options: zone-redundant, which survives a zone failure; zonal, pinned to one zone. Standard IPs created with no zone are now zone-redundant in regions that have zones. You can't change the zone setting after creation.",
+    "Tier: Regional, the normal one; Global, used with the cross-region load balancer (Standard v1 only for now).",
+    "Routing preference: Microsoft network, the default, where traffic stays on Microsoft's network as long as possible; Internet, cheaper, where traffic uses internet providers' networks. Standard v2 doesn't support Internet routing preference.",
+    "Public IP prefix: reserves a block of static addresses next to each other, so partners can allow-list one range. IPv4 sizes go from /28 (16 addresses) to /31 (2 addresses). A NAT gateway can use at most 16 IPs, so a /28 is the biggest prefix it can take.",
     "Cost: you pay for every public IP per hour, attached or not.",
     "Attaching: attach or detach a public IP on a network card's (NIC's) IP configuration. A VM can have one public IP per IP configuration. If the VM only needs to reach the internet (outbound), use a NAT gateway instead."
   ],

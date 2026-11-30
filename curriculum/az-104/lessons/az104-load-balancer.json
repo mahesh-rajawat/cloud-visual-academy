@@ -27,8 +27,10 @@
   "engineer": [
     "The parts: frontend IP, the address clients connect to; backend pool, the VMs' network cards (NICs) or IP addresses (all in one VNet); health probe, which checks each VM (TCP, HTTP or HTTPS, every few seconds); load-balancing rule, which sends a frontend port to a backend port; inbound NAT rule, which forwards one port to one VM; outbound rule, for outbound internet.",
     "Session persistence (on the rule): None, the default, which spreads by 5-tuple; Client IP, so the same client always goes to the same VM; Client IP and protocol.",
-    "SKU: Standard only (Basic was retired on 30 September 2025). Standard can be zone-redundant or zonal, gives detailed metrics, and supports HA ports on internal load balancers.",
-    "Standard is closed by default: the backend VMs' NSGs must allow the client traffic.",
+    "SKU: Standard (Basic was retired on 30 September 2025). Standard can be zone-redundant or zonal, gives detailed metrics, and supports HA ports on internal load balancers.",
+    "Gateway Load Balancer: a separate SKU that puts third-party appliances (NVAs) into the traffic path without changing it. You chain it to a Standard public load balancer frontend or a VM's Standard public IP configuration. It can't be a next hop in a route table (UDR).",
+    "Global tier: a public Standard load balancer with the Global tier (cross-region load balancer) spreads traffic across regional load balancers.",
+    "Standard is closed by default: the backend VMs' NSGs must allow the client traffic. Traffic from inside the VNet to an internal load balancer is allowed by the default rules.",
     "Health probes come from 168.63.129.16 (service tag AzureLoadBalancer). The default NSG rule AllowAzureLoadBalancerInBound allows them. Your own deny rule with a lower number can block them. A VM that fails the probe gets no new connections.",
     "Checking problems: the Health Probe Status and Data Path Availability metrics; Load Balancer Insights; the app listens on the probe port and path (an HTTP probe needs a 200 reply); the OS firewall; NSGs; the VM is in the backend pool.",
     "A known limit: a backend VM can't call its own internal load balancer's frontend and land on itself.",
@@ -123,7 +125,8 @@
     ],
     "limits": [
       "Backend pool members must be in one VNet",
-      "HA ports only on internal Standard load balancers"
+      "HA ports only on internal Standard load balancers",
+      "A Standard load balancer can move to another resource group, but not to another subscription"
     ],
     "portal": [
       "Create a resource > Load balancer: SKU Standard, type Public or Internal, tier Regional.",

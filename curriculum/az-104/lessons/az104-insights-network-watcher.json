@@ -25,11 +25,13 @@
     "Network Watcher diagnoses and monitors network connectivity; Connection Monitor tests connections continuously."
   ],
   "engineer": [
-    "VM insights: turn it on for VMs or scale sets. It installs the Azure Monitor Agent and a DCR that sends performance data to a workspace. The optional Map feature also shows which machines talk to which. You see CPU, memory, disk and network trends, the busiest machines, and their processes and connections.",
+    "VM insights (in the portal: enhanced monitoring): turn it on for VMs or scale sets. It installs the Azure Monitor Agent and links a data collection rule (DCR). Guest performance data goes to a Log Analytics workspace (classic, logs-based) or, with the newer OpenTelemetry option, to an Azure Monitor workspace. You see CPU, memory, disk and network trends, and the busiest machines.",
+    "VM insights Map: shows processes and which machines talk to which. It needs the Dependency agent. Map is deprecated: it stops working after 30 June 2028. Since 30 September 2025 you can't add new VMs to it from the portal.",
     "Storage insights: no setup, it uses storage platform metrics. Shows capacity, availability, transactions, end-to-end and server latency, and failures by type, across your accounts.",
     "Network insights: a map and health view of network resources (gateways, load balancers, VNets), with links to each resource's insights and to Connection Monitor results.",
     "Network Watcher tools: topology; IP flow verify; NSG diagnostics; next hop; effective security rules; connection troubleshoot; packet capture; VPN troubleshoot; VNet flow logs; Traffic analytics.",
-    "Connection Monitor, sources: Azure VMs with the Network Watcher agent extension, or Arc-enabled and on-premises machines with the Azure Monitor Agent.",
+    "NSG flow logs are retiring on 30 September 2027. You can no longer create new ones. Use VNet flow logs instead.",
+    "Connection Monitor, sources: Azure VMs and scale sets need the Network Watcher agent extension. On-premises machines must be Azure Arc-enabled first, then use the Azure Monitor Agent. Destinations need no agent.",
     "Connection Monitor, destinations and tests: an IP, a domain name (FQDN) or an Azure resource, tested with TCP, HTTP or ICMP. Set thresholds for the % of failed checks and the round-trip time (RTT).",
     "Connection Monitor, results: sent to Log Analytics, and can trigger alerts.",
     "One-off vs continuous: IP flow verify and next hop check one moment. Connection Monitor checks all the time."
@@ -209,6 +211,10 @@
     {
       "myth": "Connection Monitor works with nothing installed on the VM.",
       "reality": "No. Azure VM sources need the Network Watcher agent extension."
+    },
+    {
+      "myth": "NSG flow logs are the tool for new flow logging.",
+      "reality": "No. You can't create new NSG flow logs, and they retire on 30 September 2027. Use VNet flow logs."
     }
   ],
   "architectureDecisions": [

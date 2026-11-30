@@ -3,14 +3,14 @@
   "engineer": [
     "Azure keeps 5 addresses in every subnet: x.x.x.0, the network address; x.x.x.1, the default gateway; x.x.x.2 and x.x.x.3, used for Azure DNS; the last address, broadcast. So a /24 gives you 256 − 5 = 251 usable addresses.",
     "Subnet sizes: IPv4 subnets can be from /29 (smallest) to /2 (largest).",
-    "Address ranges to use: the private (RFC 1918) ranges 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. You can use public ranges you own, but they won't reach the internet from the VNet.",
+    "Address ranges to use: the private (RFC 1918) ranges 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. Azure also treats 100.64.0.0/10 (RFC 6598, shared address space) as private. You can use public ranges you own, but the internet can't reach them directly in your VNet.",
     "Ranges you can't use: 224.0.0.0/4 (multicast); 255.255.255.255/32 (broadcast); 127.0.0.0/8 (loopback); 169.254.0.0/16 (link-local); 168.63.129.16/32 (an Azure service address).",
     "A VNet lives in one region: it covers every availability zone in that region, and subnets aren't tied to a zone. To connect regions, use peering or gateways.",
-    "Special subnets with fixed names: GatewaySubnet, for VPN and ExpressRoute gateways (/27 or bigger recommended); AzureBastionSubnet, for Bastion (/26 or bigger); AzureFirewallSubnet, for Azure Firewall (/26).",
+    "Special subnets with fixed names: GatewaySubnet, for VPN and ExpressRoute gateways (/27 or bigger); AzureBastionSubnet, for Bastion (/26 or bigger); AzureFirewallSubnet, for Azure Firewall (/26). Never put other VMs in GatewaySubnet.",
     "Delegated subnets: some PaaS services need a subnet delegated to them. After that, only that service can use the subnet.",
     "Changing ranges later: a subnet's range can only change when the subnet is empty. A VNet's address space can be extended later (for peered VNets, sync the peering afterwards). So leave room; don't hand out the whole space on day one.",
     "Private IPs: Azure gives them out from the subnet (DHCP). To keep a fixed IP, set it to Static on the network card (NIC) in Azure. Never set a static IP inside the VM's OS.",
-    "Outbound internet: new VNets use private subnets by default (defaultOutboundAccess = false). The portal already does this, and so do API versions released after 31 March 2026. Existing VNets keep their old behaviour.",
+    "Outbound internet: with API versions released after 31 March 2026, subnets in new VNets are private by default (defaultOutboundAccess = false). The portal already does this. Existing VNets, and deployments that use older API versions, keep the old behaviour.",
     "Getting out of a private subnet: VMs need an explicit way out: a NAT gateway (recommended); a public IP on the VM; or a Standard load balancer with outbound rules."
   ],
   "example": {
@@ -97,5 +97,10 @@
   },
   "absorbs": [
     "e54034ecaf3a"
-  ]
+  ],
+  "previous": {
+    "engineer": [
+      "7f8be8822697"
+    ]
+  }
 }

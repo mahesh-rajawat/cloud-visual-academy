@@ -1,19 +1,21 @@
 {
   "learningObjective": "Create and set up Recovery Services vaults and Backup vaults, and pick the right vault for each kind of data.",
   "engineer": [
-    "Where to create the vault: in the same region as what it protects. (For Site Recovery, in the target region.)",
-    "Vault storage redundancy: GRS (default), LRS or ZRS. You can only change it before the first item is protected.",
-    "Cross Region Restore (CRR): lets you restore in the paired region. Needs GRS, and you must turn it on.",
-    "Vault security: soft delete, which keeps deleted backups 14 days by default and can be longer or always on; immutable vaults, where nobody can shorten retention or delete recovery points; multi-user authorization with Resource Guard, so critical actions need a second person; encryption with platform keys or your own keys; private endpoints.",
+    "Where to create the vault: in the same region as what it protects. (Site Recovery is different: any region except the source region, usually the target region.)",
+    "Vault storage redundancy: GRS (default), LRS or ZRS. You can only change it before you configure the first backup.",
+    "Cross Region Restore (CRR): lets you restore in the paired region whenever you choose. It needs GRS, and you must turn it on. Once it's on, you can't turn it off. Items can take up to 48 hours to appear in the second region. It costs extra.",
+    "Soft delete: deleted backup data is kept 14 days by default. You can set 14 to 180 days (days after 14 cost money). In Azure public regions soft delete is always on and can't be turned off. A deleted vault is soft-deleted too.",
+    "Immutable vault: nobody can delete recovery points early or shorten retention. 'Enabled' can be undone. 'Enabled and locked' can never be undone. It doesn't cover operational backups (snapshots) of blobs, files and disks.",
+    "More vault security: multi-user authorization with Resource Guard, so critical actions need a second person; encryption with platform keys or your own keys (choose your key before you protect the first item); private endpoints.",
     "Which vault for what: a Recovery Services vault for Azure VMs, SQL and SAP HANA in VMs, Azure Files, and Site Recovery; a Backup vault for Azure Blobs (operational and vaulted), Azure Disks (snapshots), Azure Database for PostgreSQL flexible server, AKS, and others in the support matrix.",
-    "One view of both: Business continuity center shows both vault types together.",
-    "Roles: Backup Contributor, manages everything; Backup Operator, backs up and restores but can't delete; Backup Reader, view only.",
+    "One view of both: Resiliency in Azure (formerly Business Continuity Center) shows both vault types together.",
+    "Roles: Backup Contributor, manages backups but can't delete the vault or give access to others; Backup Operator, the same but can't delete backups or manage policies; Backup Reader, view only.",
     "Backup vault identities: a Backup vault uses a managed identity, which needs roles on what it protects (for example Disk Backup Reader)."
   ],
   "example": {
     "title": "One region, two vaults",
     "body": [
-      "Contoso protects its VMs and file shares with rsv-prod-eus (GRS with Cross Region Restore). It protects its managed disks and blob containers with bv-prod-eus. Both use soft delete and immutability. Deleting backup data needs approval through Resource Guard."
+      "Contoso protects its VMs and file shares with rsv-prod-eus (GRS with Cross Region Restore, immutability enabled and locked). It protects its managed disks and blob containers with bv-prod-eus. Soft delete is on in both vaults. Deleting backup data needs approval through Resource Guard."
     ]
   },
   "architectureDecisions": [
@@ -27,8 +29,8 @@
       "reality": "No. A vault protects resources in its own region."
     },
     {
-      "myth": "Soft delete can't be turned off.",
-      "reality": "It can, unless it's set to always on."
+      "myth": "You can turn off soft delete to delete backups at once.",
+      "reality": "No. In Azure public regions soft delete is always on. Deleted backup data stays for 14 to 180 days."
     }
   ],
   "comparisons": [
@@ -75,5 +77,16 @@
     "troubleshooting": "4dc4dfa314b2",
     "configuration.limits": "2778ed29e291",
     "configuration.permissions": "c554cc2de377"
+  },
+  "previous": {
+    "engineer": [
+      "a1baf156de44"
+    ],
+    "example": [
+      "c2164a055c2f"
+    ],
+    "misconceptions": [
+      "ef0e6f2ac13d"
+    ]
   }
 }

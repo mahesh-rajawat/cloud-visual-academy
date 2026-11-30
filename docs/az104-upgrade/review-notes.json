@@ -149,20 +149,22 @@
   },
   "az104-vnet-subnets": {
     "reviewedOn": "2026-11-30",
-    "reviewer": "AI (Claude), lesson review 2026-11-23 re-read",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs",
     "technicalAccuracy": 8,
     "logicalSequence": 8,
-    "visualExplanation": 8,
+    "visualExplanation": 7,
     "examRelevance": 9,
     "classification": "IMPROVE",
     "evidence": {
-      "technicalAccuracy": "Reserved addresses, sizes and private-subnet default (defaultOutboundAccess false for new VNets via portal and API versions after 31 March 2026) match the 2026-11-23 review.",
-      "logicalSequence": "Addresses → reserved IPs → special subnets → growth → outbound.",
-      "visualExplanation": "Subnet planner validates real CIDR maths.",
-      "examRelevance": "Objective 4.1.1 covered."
+      "technicalAccuracy": "Reserved addresses, /29 to /2, blocked ranges and special subnet sizes match virtual-networks-faq.md, vpn-gateway-about-vpn-gateway-settings.md and configuration-settings.md (Bastion). Gaps: RFC 6598 100.64.0.0/10 is treated as private; default outbound wording tightened to default-outbound-access.md (API versions after 31 March 2026 for new VNets; older API versions keep the old default).",
+      "logicalSequence": "Address plan → reserved IPs → special subnets → changes later → outbound: sound.",
+      "visualExplanation": "Address planner shows the 5 reserved addresses per subnet.",
+      "examRelevance": "Objective 4.1.1 covered, including private subnets by default."
     },
     "findings": [
-      "Needs more questions (6 objective-level minimum)"
+      "Add RFC 6598 shared address space",
+      "Default outbound: API-version wording",
+      "Never deploy other VMs in GatewaySubnet"
     ]
   },
   "az104-rbac": {
@@ -439,5 +441,457 @@
       "examRelevance": "Covers the mapped storage objectives."
     },
     "findings": []
+  },
+  "az104-vm-create": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs and azure-compute-docs",
+    "technicalAccuracy": 8,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 8,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Sizes, quotas, reserved usernames, resize and move rules match the docs (availability options, resize). No factual error found.",
+      "logicalSequence": "Create → size → access → resize → move.",
+      "visualExplanation": "Simulator shows the resize-on-cluster rule; sandbox demonstrates 'deallocate first'.",
+      "examRelevance": "Objectives 3.2.1, 3.2.3, 3.2.4."
+    },
+    "findings": [
+      "No change needed; question explanations rewritten"
+    ]
+  },
+  "az104-vm-disks-encryption": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs and azure-compute-docs",
+    "technicalAccuracy": 7,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 8,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Premium SSD v2 / Ultra description incomplete: performance set separately and changeable without downtime; neither can be an OS disk; Premium SSD v2 has no host caching. Missing the Standard HDD OS disk retirement (8 Sep 2028). Source: disks-types.md.",
+      "logicalSequence": "Types → performance → encryption.",
+      "visualExplanation": "Disk comparison visual fine.",
+      "examRelevance": "Objectives 3.2.2, 3.2.5."
+    },
+    "findings": [
+      "Premium SSD v2 / Ultra details",
+      "Standard HDD OS disk retirement 2028"
+    ]
+  },
+  "az104-vm-availability": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs and azure-compute-docs",
+    "technicalAccuracy": 8,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Added: fault/update domain counts can't change after the set is created; sets give lower latency than zones. Limits (3 FD, 20 UD) confirmed in availability-set-overview.md.",
+      "logicalSequence": "Sets → zones → SLA.",
+      "visualExplanation": "Fault/update domain animation matches docs.",
+      "examRelevance": "Objective 3.2.6."
+    },
+    "findings": [
+      "FD/UD fixed at creation"
+    ]
+  },
+  "az104-vmss": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs and azure-compute-docs",
+    "technicalAccuracy": 8,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 8,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Upgrade modes (Automatic, Rolling, Manual), orchestration modes and scale-in policies match vmss docs. No factual error found.",
+      "logicalSequence": "Create → scale → upgrade.",
+      "visualExplanation": "Autoscale simulator; sandbox autoscale engine corrected in batch 1.",
+      "examRelevance": "Objective 3.2.7."
+    },
+    "findings": [
+      "No change needed; question explanations rewritten"
+    ]
+  },
+  "az104-container-scaling": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs and azure-compute-docs",
+    "technicalAccuracy": 8,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 8,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Added that max replicas can be raised to 1,000 (default max 10). Source: container-apps scale-app.md.",
+      "logicalSequence": "ACI fixed size → Container Apps rules.",
+      "visualExplanation": "Scale rule simulator.",
+      "examRelevance": "Objective 3.3.4."
+    },
+    "findings": [
+      "Replica limits"
+    ]
+  },
+  "az104-app-service-plans": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs and azure-compute-docs",
+    "technicalAccuracy": 8,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Premium v3 and Premium v4 both scale to 30 instances; tier limits otherwise correct (app-service-plans overview).",
+      "logicalSequence": "Plan → tier → scale.",
+      "visualExplanation": "Plan/instance visual.",
+      "examRelevance": "Objectives 3.4.1, 3.4.2."
+    },
+    "findings": [
+      "Premium v4 added"
+    ]
+  },
+  "az104-app-service-ops": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs and azure-compute-docs",
+    "technicalAccuracy": 7,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Custom backup limits added (10 GB, of which linked database max 4 GB; linked database backups end 31 Mar 2028); VNet integration subnet size can't change, /26 suggested; swap with preview unavailable with site authentication. Sources: manage-backup.md, overview-vnet-integration.md, deploy-staging-slots.md.",
+      "logicalSequence": "Slots → backup → networking.",
+      "visualExplanation": "Slot swap animation.",
+      "examRelevance": "Objectives 3.4.6–3.4.8."
+    },
+    "findings": [
+      "Backup limits",
+      "Integration subnet sizing",
+      "Swap with preview limitation"
+    ]
+  },
+  "az104-app-service-domains": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs and azure-compute-docs",
+    "technicalAccuracy": 8,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Added: no CNAME at the root, Azure DNS alias records also work, TXT asuid strongly recommended; managed certificates issued by DigiCert and may need a CAA record. Sources: app-service-web-tutorial-custom-domain.md, configure-ssl-certificate.md.",
+      "logicalSequence": "Domain → certificate → binding.",
+      "visualExplanation": "DNS record visual.",
+      "examRelevance": "Objectives 3.4.4, 3.4.5."
+    },
+    "findings": [
+      "Apex and alias records",
+      "DigiCert CAA"
+    ]
+  },
+  "az104-vnet-peering": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs",
+    "technicalAccuracy": 7,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Peering settings, non-transitivity and resize-then-sync match virtual-network-peering-overview.md. Outdated: the limit include (includes/azure-virtual-network-limits.md, 16 Oct 2025) lists 650 peerings per VNet, not 500. Missing: gateway transit works with global peering; spoke pays peering charges for gateway-transit traffic.",
+      "logicalSequence": "Two links → four settings → non-transitive → hub and spoke → cost: sound.",
+      "visualExplanation": "Peering simulator shows Initiated vs Connected and transit.",
+      "examRelevance": "Objective 4.1.2 covered."
+    },
+    "findings": [
+      "Peering limit 500 → 650",
+      "Gateway transit over global peering",
+      "Gateway transit charges on the spoke"
+    ]
+  },
+  "az104-public-ip": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs",
+    "technicalAccuracy": 6,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 8,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Outdated zone teaching: public-ip-addresses.md says formerly non-zonal Standard IPs are now zone-redundant in all regions with zones; non-zonal is only valid in regions without zones. Missing: Standard v2 SKU (always zone-redundant, no Internet routing preference, no Global tier yet). Prefix sizes /28 to /31 and the NAT gateway 16-IP limit added from public-ip-address-prefix.md.",
+      "logicalSequence": "SKU → zones → tier → routing preference → prefix → attach: sound.",
+      "visualExplanation": "Public IP configuration cards.",
+      "examRelevance": "Objective 4.1.3 covered; zone behaviour changes exam answers."
+    },
+    "findings": [
+      "No-zone Standard IPs are now zone-redundant in zone regions",
+      "Standard v2 SKU",
+      "Prefix sizes /28 to /31"
+    ]
+  },
+  "az104-network-troubleshooting": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs",
+    "technicalAccuracy": 5,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Wrong: said Connection troubleshoot needs the Network Watcher agent; connection-troubleshoot-overview.md (Apr 2026) says it is now agentless (packet capture still needs the agent, packet-capture-overview.md). NSG flow logs: retirement date is 30 Sep 2027 and new ones can't be created (include network-watcher-nsg-flow-logs-retirement.md). IP flow verify tests TCP/UDP only and VM NICs only; NSG diagnostics covers ICMP, scale sets and App Gateway v2. Connection troubleshoot sources/destinations listed.",
+      "logicalSequence": "Tool per question, then check order: sound.",
+      "visualExplanation": "Troubleshooting flow diagram.",
+      "examRelevance": "Objective 4.1.5 covered."
+    },
+    "findings": [
+      "Connection troubleshoot is agentless",
+      "NSG flow logs retire 30 Sep 2027",
+      "IP flow verify TCP/UDP only; NSG diagnostics for ICMP"
+    ]
+  },
+  "az104-nsg-asg": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs",
+    "technicalAccuracy": 8,
+    "logicalSequence": 9,
+    "visualExplanation": 8,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Order of evaluation, priorities, default rules, ASG same-VNet rules and same subscription/region association match network-security-groups-overview.md, application-security-groups.md and virtual-network-manage-subnet.md. Corrected: existing connections are not interrupted when a rule changes (only new connections are affected); limit include lists 2,000 rules per NSG (was 1,000); IP flow verify is TCP/UDP only.",
+      "logicalSequence": "Evaluation order → rules → tags/ASGs → tools: sound.",
+      "visualExplanation": "NSG flow simulator matches the documented order.",
+      "examRelevance": "Objectives 4.2.1 and 4.2.2 covered."
+    },
+    "findings": [
+      "Existing connections are kept when rules change",
+      "2,000 rules per NSG",
+      "IP flow verify TCP/UDP only"
+    ]
+  },
+  "az104-bastion": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs",
+    "technicalAccuracy": 7,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "bastion-sku-comparison.md: Developer has no VNet peering support and one VM connection at a time; Basic has 2 fixed instances; Standard 2-50 instances, adds Linux RDP / Windows SSH and file transfer; public IP must be Standard and static (configuration-settings.md). Lesson said Bastion reaches peered VNets without the Developer exception.",
+      "logicalSequence": "SKUs → requirements → reach → NSGs → native client → cost: sound.",
+      "visualExplanation": "SKU comparison table.",
+      "examRelevance": "Objective 4.2.3 covered."
+    },
+    "findings": [
+      "Developer can't reach peered VNets",
+      "SKU feature split per SKU",
+      "Public IP must be Standard + static"
+    ]
+  },
+  "az104-service-private-endpoints": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs",
+    "technicalAccuracy": 7,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Service endpoints: 'usually not from peered VNets' was vague; virtual-network-service-endpoints-overview.md says each subnet (including in peered VNets) must enable its own endpoint, DNS doesn't change, and open TCP connections are closed when switching. Private endpoints: must be in the same region and subscription as the VNet; the resource can be in another region (private-endpoint-overview.md). Network policies: off by default, NSG and/or route tables; 0.0.0.0/0 UDR doesn't override the /32 route (disable-private-endpoint-network-policy.md).",
+      "logicalSequence": "Service endpoints → private endpoints → DNS → approval → policies: sound.",
+      "visualExplanation": "Side-by-side path diagram.",
+      "examRelevance": "Objectives 4.2.4 and 4.2.5 covered."
+    },
+    "findings": [
+      "Per-subnet service endpoints incl. peered VNets",
+      "Private endpoint region/subscription rule",
+      "Network policy options and /32 route override"
+    ]
+  },
+  "az104-azure-dns": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs",
+    "technicalAccuracy": 8,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Delegation, CNAME rules, autoregistration limit match dns-alias.md, private-dns-autoregistration.md and private-dns-virtual-network-links.md. Added: DS and TLSA records with DNSSEC (dns-about-records-include.md); alias targets include CDN endpoints and need a Standard public IP; autoregistration only for VMs and creates no PTR records.",
+      "logicalSequence": "Public zones → records → alias → private zones → resolver: sound.",
+      "visualExplanation": "Delegation and resolution flow.",
+      "examRelevance": "Objective 4.3.1 covered."
+    },
+    "findings": [
+      "DNSSEC record types",
+      "Alias target list",
+      "Autoregistration only for VMs, no PTR"
+    ]
+  },
+  "az104-load-balancer": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs",
+    "technicalAccuracy": 8,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Components, persistence modes (5/2/3-tuple), probe behaviour and Basic retirement match skus.md, load-balancer-distribution-mode.md and load-balancer-custom-probe-overview.md. Missing: Gateway Load Balancer SKU (gateway-overview.md) and the Global tier (cross-region); internal VNet traffic to an internal LB is allowed by default; Standard LB can't move across subscriptions.",
+      "logicalSequence": "Parts → persistence → SKU → NSGs → probes → troubleshooting: sound.",
+      "visualExplanation": "Load balancer flow with probe states.",
+      "examRelevance": "Objectives 4.3.2 and 4.3.3 covered."
+    },
+    "findings": [
+      "Gateway Load Balancer SKU",
+      "Global tier",
+      "No cross-subscription move"
+    ]
+  },
+  "az104-alerts": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs",
+    "technicalAccuracy": 7,
+    "logicalSequence": 8,
+    "visualExplanation": 8,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Rules, action groups and processing rules were right, but stateful vs stateless was missing and metric alerts were described as always resolving themselves. alerts-overview.md: activity log alerts are always stateless; metric alerts are stateful by default (alerts-types.md); fired alerts kept 30 days. alerts-processing-rules.md: suppression wins over apply action group; rules don't affect Service Health alerts; scope in the same subscription. action-groups.md: Service Health needs a Global action group.",
+      "logicalSequence": "Rule parts → alert types → state → action groups → processing rules → alert states.",
+      "visualExplanation": "Alert simulator (window, aggregation, suppression, missing action group).",
+      "examRelevance": "Objective 5.1.4 covered."
+    },
+    "findings": [
+      "Stateful vs stateless added (activity log alerts always stateless)",
+      "Suppression beats apply-action-group; Service Health alerts not affected",
+      "Service Health action groups must be Global; alerts kept 30 days"
+    ]
+  },
+  "az104-kql": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs",
+    "technicalAccuracy": 8,
+    "logicalSequence": 9,
+    "visualExplanation": 8,
+    "examRelevance": 8,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Operators correct. One error: 'take or limit, the first N rows'. take-operator.md (dataexplorer-docs): no guarantee which records are returned unless the data is sorted.",
+      "logicalSequence": "Pipe model → operators → time → three real queries → scope.",
+      "visualExplanation": "KQL tab runs queries on a sample Perf table.",
+      "examRelevance": "Objective 5.1.3 covered."
+    },
+    "findings": [
+      "take returns any N rows, not the first N; top added"
+    ]
+  },
+  "az104-insights-network-watcher": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs",
+    "technicalAccuracy": 6,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Three outdated points. vminsights-maps-retirement.md: Map and the Dependency agent are deprecated, retire 30 June 2028, no new portal onboarding since 30 Sep 2025. NSG flow logs retire 30 Sep 2027 and can't be created any more (network-watcher include). connection-monitor-overview.md: on-premises sources must be Arc-enabled then use AMA; destinations need no agent. monitor-vm.md: enhanced monitoring can send OpenTelemetry metrics to an Azure Monitor workspace or logs-based metrics to Log Analytics. Storage insights needs no setup (storage-insights-overview.md).",
+      "logicalSequence": "VM insights → Storage → Network insights → Network Watcher tools → Connection Monitor.",
+      "visualExplanation": "Insights and Connection Monitor tabs.",
+      "examRelevance": "Objectives 5.1.5/5.1.6 covered."
+    },
+    "findings": [
+      "VM insights Map / Dependency agent deprecation (June 2028)",
+      "NSG flow logs retirement (Sep 2027), use VNet flow logs",
+      "Connection Monitor on-premises sources need Azure Arc + AMA",
+      "VM insights OpenTelemetry option mentioned"
+    ]
+  },
+  "az104-backup-vaults": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs",
+    "technicalAccuracy": 5,
+    "logicalSequence": 8,
+    "visualExplanation": 8,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "One statement was now wrong: 'Soft delete can be turned off unless always on'. secure-by-default.md: soft delete is enforced in all Azure public regions and can't be disabled; 14–180 days; vaults are soft-deleted too. backup-create-rs-vault.md: CRR can't be reverted once on; up to 48 h before items show in the secondary region. backup-azure-immutable-vault-concept.md: Enabled is reversible, Enabled and locked is not; immutability doesn't cover operational backups of blobs, files, disks (the example claimed it for a disks/blobs vault). azure-to-azure-tutorial-enable-replication.md: ASR vault in any region except the source. backup-rbac-rs-vault.md role limits. Business Continuity Center is now Resiliency (resiliency-overview.md).",
+      "logicalSequence": "Region → redundancy → CRR → security → which vault → roles.",
+      "visualExplanation": "Vault-choice tab (Recovery Services vault vs Backup vault).",
+      "examRelevance": "Objectives 5.2.1/5.2.2 covered."
+    },
+    "findings": [
+      "Soft delete can't be disabled in public regions; 14–180 days",
+      "CRR irreversible; 48 h to appear",
+      "Immutability enabled vs locked; not for operational backups (example fixed)",
+      "ASR vault: any region except source",
+      "Backup Contributor/Operator limits; Resiliency rename"
+    ]
+  },
+  "az104-backup-policy-restore": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs",
+    "technicalAccuracy": 7,
+    "logicalSequence": 8,
+    "visualExplanation": 8,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Mostly right. backup-instant-restore-capability.md: Standard also allows weekly backups (snapshots fixed at 5 days). backup-azure-vms-enhanced-policy.md: can't switch Enhanced back to Standard; max snapshot retention drops with more backups per day; zone-redundant snapshots; Trusted Launch with Standard only via CLI 2.73.0+/Az 14.0.0+/REST 2025-01-01+. backup-support-matrix-iaas.md: Create new VM must be in the source region; Replace existing snapshots the current VM first; Cross Subscription and Cross Zonal Restore. backup-sql-server-database-azure-vms.md: log backups every 15 min, kept up to 35 days.",
+      "logicalSequence": "Policy types → retention → how backup works → restore options → workloads.",
+      "visualExplanation": "Policy builder and restore picker tabs.",
+      "examRelevance": "Objectives 5.2.3/5.2.4 covered."
+    },
+    "findings": [
+      "Standard weekly option",
+      "Enhanced can't go back to Standard",
+      "Restore option details (same region, pre-replace snapshot, cross-subscription/zonal)",
+      "Example changed to 12-hour backups so 7-day snapshots stay valid"
+    ]
+  },
+  "az104-site-recovery": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs",
+    "technicalAccuracy": 6,
+    "logicalSequence": 9,
+    "visualExplanation": 8,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Vault location was stated as 'the target region'. azure-to-azure-tutorial-enable-replication.md: any region except the source region. azure-to-azure-architecture.md: default retention 1 day, app-consistent off by default, crash-consistent points every 5 minutes; common questions: 15 days max with managed disks. site-recovery-failover.md: if the source region is down, use Latest processed; commit deletes recovery points. DR drill tutorial: Custom only for a single VM, not a recovery plan.",
+      "logicalSequence": "Vault → enable replication → policy → mapping → plans → test → failover → commit/re-protect.",
+      "visualExplanation": "DR drill simulator (configure, test, fail over, commit, re-protect).",
+      "examRelevance": "Objectives 5.2.5/5.2.6 covered."
+    },
+    "findings": [
+      "Vault: any region except source (was 'target region')",
+      "Replication policy defaults; crash-consistent every 5 min",
+      "Source region down → Latest processed; Custom single VM only",
+      "Commit deletes recovery points; re-protect after 'Failover committed'"
+    ]
+  },
+  "az104-backup-reports": {
+    "reviewedOn": "2026-11-30",
+    "reviewer": "AI (Claude), against MicrosoftDocs",
+    "technicalAccuracy": 7,
+    "logicalSequence": 8,
+    "visualExplanation": 7,
+    "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "configure-reports.md: workspace can be in any region/subscription; up to 24 h for first data; reports show only full UTC days (view after ~2 days); workspace default retention 30 days. monitoring-and-alerts-overview.md: security alerts Sev0 can't be turned off; job failure alerts Sev1 can; classic alerts deprecated 31 March 2026. site-recovery-monitor-and-troubleshoot.md: Site Recovery built-in Azure Monitor alerts on by default. Business Continuity Center now Resiliency.",
+      "logicalSequence": "Diagnostic settings → reports → timing → built-in alerts → routing → custom alerts.",
+      "visualExplanation": "Reports and alerts gap tab.",
+      "examRelevance": "Objective 5.2.7 covered."
+    },
+    "findings": [
+      "Security vs job-failure built-in alerts",
+      "Classic alerts deprecated (31 Mar 2026)",
+      "Full-UTC-day reporting and workspace retention",
+      "Resiliency rename"
+    ]
   }
 }

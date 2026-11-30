@@ -137,8 +137,72 @@ Questions: all 49 storage questions with issues rewritten (wrong answers explain
 the corrections above (q-x-033 user delegation SAS scope; NFS answers use SSD file shares; q-share-01 qualified).
 Storage now has no structural question issues.
 
-## 7. What this audit does not show
+## 7. Batch 4 (30 November 2026): compute
 
-- 38 lessons have no expert accuracy review yet. Their measured scores are about structure and language only.
+All 10 compute lessons are now reviewed. Sources: `MicrosoftDocs/azure-docs` and `azure-compute-docs` (disks, availability
+sets, scale sets, Container Apps, App Service).
+
+| Lesson | Finding |
+|---|---|
+| vm-disks-encryption | Premium SSD v2 / Ultra: performance set separately, not OS disks, no host caching on v2; Standard HDD OS disks retire 8 Sep 2028 |
+| vm-availability | Fault/update domain counts fixed at creation; sets give lower latency than zones |
+| container-scaling | Max replicas can be raised to 1,000 |
+| app-service-plans | Premium v3 and v4 scale to 30 instances (v4 marked needs human review) |
+| app-service-ops | Backup limits 10 GB / 4 GB database, linked-database end 31 Mar 2028; integration subnet /26; swap with preview not with site authentication |
+| app-service-domains | No CNAME at the root, Azure DNS alias records, TXT asuid; DigiCert CAA record |
+| containers | ACR tiers: included storage, Premium-only features, zone redundancy default, downgrade needs geo-replications removed; ACI Never restart nuance |
+| vm-create, vmss | No factual change |
+
+Questions: all 96 compute questions with issues rewritten, plus q-aso-05 (backup limits: 10 GB, database at most 4 GB).
+ACR pull questions (q-cont-acr-02, q-x-088) now name Container Registry Repository Reader for registries in ABAC mode.
+
+## 8. Batch 5 (30 November 2026): networking
+
+All 10 networking lessons are now reviewed against `MicrosoftDocs/azure-docs` (virtual-network, load-balancer, bastion,
+dns, private-link, network-watcher).
+
+| Lesson | Finding |
+|---|---|
+| vnet-subnets | Added RFC 6598 (100.64.0.0/10) as private space; default outbound tied to API versions after 31 Mar 2026 (older API versions keep the old default) |
+| vnet-peering | Peerings per VNet 500 → 650 (limits include); gateway transit works over global peering; spoke pays peering charges for gateway-transit traffic |
+| public-ip | Standard IPs created without a zone are now zone-redundant in zone regions; Standard v2 SKU added; prefix sizes /28–/31 and NAT gateway 16-IP limit |
+| network-troubleshooting | Connection troubleshoot is now agentless (packet capture still needs the agent); NSG flow logs retire 30 Sep 2027; IP flow verify TCP/UDP only, NSG diagnostics for ICMP; connection troubleshoot sources/destinations |
+| nsg-asg | Rule changes don't interrupt existing connections; 2,000 rules per NSG (was 1,000); IP flow verify TCP/UDP only |
+| bastion | SKUs split one per line: Developer has no peering and one VM at a time; Basic 2 fixed instances; Standard 2–50, Linux RDP/Windows SSH, file transfer; public IP must be Standard + static |
+| service-private-endpoints | Service endpoints per subnet incl. peered VNets, DNS unchanged, open connections reset; private endpoint same region/subscription as VNet; network policies off by default, /32 route override rule |
+| azure-dns | DS/TLSA with DNSSEC; alias targets (Standard public IP, Traffic Manager, CDN, Front Door, record set); autoregistration only for VMs, no PTR |
+| load-balancer | Gateway Load Balancer SKU and Global tier added; internal VNet traffic to an internal LB allowed by default; no cross-subscription move |
+
+Questions: all 66 flagged networking questions rewritten. q-x-116's stem now says the public IP is zonal, because an IP
+created without a zone is now zone-redundant in regions with zones. Needs human review: the new limits (650 peerings,
+2,000 NSG rules) may differ from older exam material.
+
+## 9. Batch 6 (30 November 2026): monitor and maintain
+
+All 8 domain-5 lessons are now reviewed against `MicrosoftDocs/azure-monitor-docs` and `azure-docs` (backup,
+site-recovery, network-watcher).
+
+| Lesson | Finding |
+|---|---|
+| alerts | Added stateful vs stateless (activity log alerts always stateless; metric alerts stateful by default); suppression beats apply-action-group; processing rules don't affect Service Health alerts; Service Health action groups must be Global; alerts kept 30 days |
+| kql | `take` returns any N rows in no fixed order (was 'the first N'); `top` added; new misconception |
+| insights-network-watcher | VM insights Map + Dependency agent deprecated (retire 30 Jun 2028, no new portal onboarding since 30 Sep 2025); NSG flow logs retire 30 Sep 2027, no new ones; Connection Monitor on-premises sources need Azure Arc + AMA; OpenTelemetry option mentioned |
+| backup-vaults | Soft delete is always on in public regions (14–180 days) — old 'can be turned off' myth replaced; CRR irreversible and up to 48 h; immutability Enabled vs Enabled-and-locked, not for operational backups (example fixed); ASR vault any region except source; role limits; Business Continuity Center → Resiliency |
+| backup-policy-restore | Standard also weekly (snapshots fixed 5 days); Enhanced can't go back to Standard, lower snapshot max with more backups/day; restore details (same region, pre-replace snapshot, cross-subscription/zonal); SQL log backups kept up to 35 days; example uses 12-hour backups |
+| site-recovery | Vault in any region except the source (was 'target region'); policy defaults (1 day, app-consistent off, crash-consistent every 5 min); source down → Latest processed; Custom single-VM only; commit deletes recovery points |
+| backup-reports | Security (Sev0, can't disable) vs job-failure (Sev1) built-in alerts; classic alerts deprecated 31 Mar 2026; full-UTC-day reports, ~2 days after setup; workspace retention; Resiliency rename |
+
+Questions: all 60 flagged monitoring questions rewritten; explanations of q-mon-29, q-mon-23, q-x-148 and q-mon-14
+corrected. Needs human review: the daily retention range (7–9999 days) and the Backup reports tab list were not found on
+a fetched page; the vault-creation article still describes turning soft delete off, which conflicts with the newer
+secure-by-default article (the lessons follow the newer one).
+
+After batches 4–6: all 47 lessons expert-reviewed (AI), and the audit finds **0 questions** with unexplained wrong
+answers or short explanations (was 328 of 394). 86 evidence claims, 7 marked needs-human-review.
+
+## 10. What this audit does not show
+
+- The expert review is AI-performed against fetched documentation; question counts per objective (67 objectives under 6)
+  and case studies / mock exams are still open (stage 7).
 - Real-Azure lab steps have not been executed by us in a subscription.
 - No human subject-matter expert has reviewed any of this.

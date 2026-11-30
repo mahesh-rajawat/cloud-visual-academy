@@ -20,14 +20,17 @@
     "Restores range from a single file to a whole VM, in place or as a new VM, or in another region."
   ],
   "engineer": [
-    "Standard policy: one backup a day. Instant restore snapshots kept 1 to 5 days (default 2).",
-    "Enhanced policy: a backup every 4, 6, 8, 12 or 24 hours. Instant restore snapshots kept 1 to 30 days (default 7). The portal requires it for Trusted Launch VMs, and it's needed for some disk types such as Premium SSD v2 and Ultra.",
+    "Standard policy: one backup a day or once a week. Instant restore snapshots kept 1 to 5 days (default 2). With weekly backups, snapshots are always kept 5 days.",
+    "Enhanced policy: a backup every 4, 6, 8, 12 or 24 hours (daily and weekly also work). Instant restore snapshots kept 1 to 30 days (default 7). More backups a day means a lower maximum. Snapshots can be zone-redundant.",
+    "When Enhanced is needed: Premium SSD v2 and Ultra disks, and more than one backup a day. For Trusted Launch VMs the portal offers only Enhanced. Standard works for them only with newer CLI (2.73.0+), PowerShell (Az 14.0.0+) or REST API (2025-01-01+).",
+    "No way back: once a VM is backed up with an Enhanced policy, you can't move it to a Standard policy.",
     "Retention: daily, weekly, monthly and yearly points. Daily points can be kept 7 to 9999 days.",
     "How a VM backup works: the VM agent takes a snapshot. Where possible it's application-consistent (VSS on Windows, pre and post scripts on Linux). The snapshot is kept first as an instant restore snapshot, then copied to the vault.",
     "Backup now: makes an extra recovery point straight away, with its own retention.",
-    "Restore options: Create new VM; Restore disks, to a staging storage account and resource group, then attach them or use the template Azure creates; Replace existing, which swaps the disks in place (the VM must still exist); Cross Region Restore, from a GRS vault with CRR turned on; File Recovery, which mounts a recovery point with a script so you can copy single files.",
+    "Restore options: Create new VM, in the same region as the source VM; Restore disks, to a staging storage account and resource group, then attach them or use the template Azure creates; Replace existing, which swaps the disks in place (the VM must still exist, and Azure first saves a snapshot of the current disks); Cross Region Restore, from a GRS vault with CRR turned on; File Recovery, which mounts a recovery point with a script so you can copy single files.",
+    "More restore targets: Cross Subscription Restore (same tenant, if turned on) and Cross Zonal Restore (for VMs pinned to a zone).",
     "Azure Files backup: snapshot-based or vaulted, and restore a whole share or single files.",
-    "SQL Server in a VM: log backups every 15 minutes, so you can restore to a point in time."
+    "SQL Server in a VM: log backups as often as every 15 minutes (kept up to 35 days), so you can restore to a point in time. This is a separate workload backup, not the VM backup."
   ],
   "animation": {
     "id": "backup-dr-sim",
@@ -89,7 +92,7 @@
   "example": {
     "title": "Different policies for different VMs",
     "body": [
-      "Production SQL VMs (Trusted Launch) use an Enhanced policy: a backup every 4 hours, snapshots kept 7 days, and 30 daily, 12 monthly and 7 yearly points. A developer deletes a config file. In minutes, the admin gets it back with File Recovery from this morning's point."
+      "Production SQL VMs (Trusted Launch) use an Enhanced policy: a backup every 12 hours, snapshots kept 7 days, and 30 daily, 12 monthly and 7 yearly points. A developer deletes a config file. In minutes, the admin gets it back with File Recovery from this morning's point."
     ]
   },
   "configuration": {
@@ -100,7 +103,7 @@
       "Backup Contributor to manage vaults and policies (Monitoring Contributor for alerts and diagnostic settings)"
     ],
     "limits": [
-      "Standard policy: 1 backup a day, instant restore 1 to 5 days",
+      "Standard policy: 1 backup a day (or a week), instant restore 1 to 5 days",
       "Enhanced policy: every 4, 6, 8, 12 or 24 hours, instant restore 1 to 30 days"
     ],
     "portal": [
@@ -188,11 +191,15 @@
   "misconceptions": [
     {
       "myth": "Backups survive a region outage by default.",
-      "reality": "No. Only with a GRS vault and Cross Region Restore."
+      "reality": "No. You need a GRS vault with Cross Region Restore turned on, so you can restore in the paired region yourself."
     },
     {
       "myth": "File Recovery restores the whole VM.",
       "reality": "No. It mounts a recovery point so you can copy the files you need."
+    },
+    {
+      "myth": "You can switch a VM from Enhanced back to Standard later.",
+      "reality": "No. Once a VM uses an Enhanced policy, it can't go back to Standard."
     }
   ],
   "architectureDecisions": [
@@ -578,7 +585,7 @@
     ],
     "cleanup": [
       "Stop protection: vm-lab > Backup > Stop backup > Delete backup data (type the name). Soft delete keeps it for 14 days; that is expected.",
-      "To delete the vault afterwards, the soft-deleted item must be undeleted and deleted again, or wait 14 days. Delete the VM's resources now: delete vm-lab, its disk and NIC."
+      "Soft-deleted backup data is kept for the soft-delete period (14 days by default) before it is removed for good. Delete the VM's resources now: delete vm-lab, its disk and NIC."
     ],
     "screens": [
       {

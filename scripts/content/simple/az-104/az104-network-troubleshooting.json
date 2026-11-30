@@ -1,14 +1,14 @@
 {
   "learningObjective": "Find why two Azure resources can't connect, using effective routes, effective security rules and Network Watcher tools.",
   "engineer": [
-    "IP flow verify: tests one 5-tuple against the VM's NSGs (subnet and network card, NIC). Answers Allow or Deny, and names the rule.",
-    "NSG diagnostics: like IP flow verify, but shows the result at the subnet level and the network card level separately.",
-    "Next hop: for a destination, shows where a VM sends the traffic: the next hop type, its IP, and which route table decided.",
+    "IP flow verify: tests one flow (direction, protocol, local and remote IP and port) against the NSGs on a VM's network card, from the subnet and the NIC. It answers Access allowed or Access denied, and names the rule. It tests TCP and UDP only.",
+    "NSG diagnostics: like IP flow verify, but it can also test ICMP. It also works for scale set network cards and Application Gateway v2.",
+    "Next hop: for a destination, shows where a VM sends the traffic: the next hop type, its IP, and the route table that decided. If no route table decided, it says System Route.",
     "Effective security rules and effective routes (on the network card): what Azure really applies, with everything merged.",
-    "Connection troubleshoot: a real TCP or ICMP test from a VM (or Bastion, or Application Gateway) to a destination. It shows each hop, the delay, and what failed, including when the destination simply doesn't answer (for example a stopped service).",
+    "Connection troubleshoot: a real TCP or ICMP test from a VM, a scale set, Bastion or Application Gateway v2 to a VM, a name (FQDN), a URI or an IP. It shows each hop, the delay, and what failed, including when the destination simply doesn't answer (for example a stopped service).",
     "Packet capture: records the traffic on a VM.",
-    "VNet flow logs: record IP flows for later analysis. NSG flow logs are being retired: you can't create new ones after 30 June 2025.",
-    "Agent needed: Connection troubleshoot and packet capture need the Network Watcher agent extension on the VM.",
+    "VNet flow logs: record IP flows for a whole VNet, for later analysis. They go to a Standard storage account in the same region. NSG flow logs retire on 30 September 2027, and you can't create new ones any more.",
+    "Agent needed: packet capture needs the Network Watcher agent extension on the VM. Connection troubleshoot no longer needs it (agentless).",
     "Check in this order: NSG outbound; route; NSG inbound; the OS firewall; the app."
   ],
   "example": {
@@ -19,7 +19,7 @@
   },
   "architectureDecisions": [
     "Check one hop at a time: NSG out, route, NSG in, OS, app.",
-    "Turn on VNet flow logs early: on important networks, before anything goes wrong."
+    "Turn on VNet flow logs early: on important networks, before anything goes wrong. Move old NSG flow logs to VNet flow logs."
   ],
   "misconceptions": [
     {
@@ -48,9 +48,9 @@
       "fix": "Use Next hop and Connection troubleshoot."
     },
     {
-      "symptom": "Connection troubleshoot won't start.",
-      "cause": "The Network Watcher agent extension is missing.",
-      "fix": "Install the extension (Azure installs it automatically when it can)."
+      "symptom": "Packet capture won't start.",
+      "cause": "The Network Watcher agent extension is missing on the VM.",
+      "fix": "Install the Network Watcher agent extension, then try again."
     }
   ],
   "configuration.permissions": [
@@ -65,5 +65,16 @@
     "comparisons": "5fc1fb8cf7bf",
     "troubleshooting": "4a3ed246d661",
     "configuration.permissions": "0a375676e445"
+  },
+  "previous": {
+    "engineer": [
+      "218cb37a3201"
+    ],
+    "architectureDecisions": [
+      "a39fd2464cb2"
+    ],
+    "troubleshooting": [
+      "462cf8c9f675"
+    ]
   }
 }

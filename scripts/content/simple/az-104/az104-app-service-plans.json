@@ -1,7 +1,7 @@
 {
   "learningObjective": "Pick an App Service plan tier. Scale up and out, by hand and with autoscale. Create web apps with the right runtime and settings.",
   "engineer": [
-    "Tiers, smallest to biggest: Free, shared servers, no custom domains; Shared, shared servers, custom domains but no TLS certificates; Basic, your own servers, custom domains and TLS, up to 3 instances (scale by hand only); Standard, autoscale up to 10 instances, 5 deployment slots, backups; Premium v3, up to 30 instances, 20 slots, faster hardware, zone redundancy; Isolated v2 (App Service Environment), up to 100 instances, in your own network.",
+    "Tiers, smallest to biggest: Free, shared servers, no custom domains; Shared, shared servers, custom domains but no TLS certificates; Basic, your own servers, custom domains and TLS, up to 3 instances (scale by hand only); Standard, autoscale up to 10 instances, 5 deployment slots, backups; Premium v3 and Premium v4, up to 30 instances, 20 slots, faster hardware, zone redundancy; Isolated v2 (App Service Environment), up to 100 instances, in your own network.",
     "A plan is a set of servers: it's in one region and one OS (Windows or Linux). Every app on the plan runs on every instance. One busy app slows down the others, so give heavy apps their own plan.",
     "Scale up vs scale out: scale up means a bigger tier. Scale out means more instances.",
     "Ways to scale out: by hand (set the instance count); rule-based autoscale, Standard and above, using the same Azure Monitor autoscale as scale sets (VMSS), with metrics such as CPU, memory or HTTP queue length, and schedules; automatic scaling, Premium only, where Azure decides for you.",
@@ -85,5 +85,10 @@
     "configuration.limits": "7c1321a59cb8",
     "configuration.permissions": "e8ba7711f2be",
     "configuration.prerequisites": "48491335ade5"
+  },
+  "previous": {
+    "engineer": [
+      "4c70c4eb4df9"
+    ]
   }
 }
