@@ -99,7 +99,7 @@
     "permissions": [
       "Website Contributor on the app",
       "DNS Zone Contributor (Azure DNS) or access at your domain registrar",
-      "Key Vault Secrets User for the app's identity (for Key Vault certificates)"
+      "Key Vault Certificate User on the key vault for the App Service resource provider (Microsoft.Azure.WebSites), not the app's own identity (for Key Vault certificates)"
     ],
     "limits": [
       "Free tier: no custom domains",

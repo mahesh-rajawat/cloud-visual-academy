@@ -200,9 +200,39 @@ secure-by-default article (the lessons follow the newer one).
 After batches 4–6: all 47 lessons expert-reviewed (AI), and the audit finds **0 questions** with unexplained wrong
 answers or short explanations (was 328 of 394). 86 evidence claims, 7 marked needs-human-review.
 
-## 10. What this audit does not show
+## 10. Stage 7 (30 November 2026): question bank, case studies, mock exams
 
-- The expert review is AI-performed against fetched documentation; question counts per objective (67 objectives under 6)
-  and case studies / mock exams are still open (stage 7).
+New content is authored as JSON in `scripts/content/data/az104_s7_d<domain>.json` and loaded by
+`scripts/content/az104_stage7.py`, which rejects a question if a wrong answer isn't explained, the explanation is short,
+the memory rule is missing or a doc link isn't on learn.microsoft.com.
+
+| | Before | After |
+|---|---|---|
+| Practice questions | 394 | 537 |
+| Objectives with fewer than 6 practice questions | 67 | 0 |
+| Case studies (4 questions each) | 0 | 22 |
+| Reserved mock-exam questions | 0 | 250 (5 exams × 50) |
+| Total questions | 394 | 787 |
+
+- **Mock exams**: 50 questions and 100 minutes each, weighted like the outline (identity 12, storage 9, compute 12,
+  networking 10, monitoring 7). Every objective appears in at least one mock exam. Mock questions never appear in
+  lessons, practice, search or review (tested). Results show a score per domain.
+- **Case studies**: 4–5 per domain, each with an overview, current environment, requirements and constraints, shown above
+  every linked question. New practice mode "Case studies".
+- **Formats added**: Yes/No "does this meet the goal" items, PowerShell, Bicep/ARM, KQL, matching and ordering.
+- **Difficulty** (whole bank): 115 easy, 528 medium, 144 hard.
+- **Lesson correction found while writing**: app-service-domains said to give Key Vault Secrets User to the app's
+  identity for Key Vault certificates. Microsoft's docs (configure-ssl-certificate) give **Key Vault Certificate User to
+  the App Service resource provider** (Microsoft.Azure.WebSites). Fixed.
+- **Needs human review** (written from memory, not checked against a fetched page): exact parameter names in some wrong
+  CLI/PowerShell options (`az network lb`, `az monitor metrics alert create`, `Test-AzNetworkWatcherIPFlow`,
+  `az ad group create --mail-nickname`, `Get-AzVMUsage`); the stored access policy limits (5 per container, up to 30
+  seconds to apply); the "backend IP address" dimension of the Health Probe Status metric; group-based licensing
+  details (that article moved out of the entra-docs repository).
+
+## 11. What this audit does not show
+
+- The expert review and all new questions are AI-written against fetched documentation. No human expert has checked
+  them, and mock-exam scores are a rough guide, not a prediction of the official result.
 - Real-Azure lab steps have not been executed by us in a subscription.
 - No human subject-matter expert has reviewed any of this.

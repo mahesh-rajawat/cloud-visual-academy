@@ -69,7 +69,7 @@
   "configuration.permissions": [
     "Website Contributor on the app",
     "DNS Zone Contributor (Azure DNS) or access at your domain registrar",
-    "Key Vault Secrets User for the app's identity (for Key Vault certificates)"
+    "Key Vault Certificate User on the key vault for the App Service resource provider (Microsoft.Azure.WebSites), not the app's own identity (for Key Vault certificates)"
   ],
   "configuration.prerequisites": [
     "Access to the DNS zone",
@@ -90,6 +90,9 @@
   "previous": {
     "engineer": [
       "0eaa2d5eb0ad"
+    ],
+    "configuration.permissions": [
+      "f5e4c406a676"
     ]
   }
 }

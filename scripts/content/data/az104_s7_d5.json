@@ -1,0 +1,2859 @@
+{
+  "caseStudies": [
+    {
+      "id": "az104-cs-d5-tailwind-monitoring",
+      "title": "Tailwind Traders: one monitoring view for production",
+      "objectiveIds": [
+        "AZ104-5.1.1",
+        "AZ104-5.1.2",
+        "AZ104-5.1.3",
+        "AZ104-5.1.5"
+      ],
+      "overview": "Tailwind Traders runs an online shop on Azure. The operations team wants one place to see metrics and logs for production. Today they look at each resource one by one, and problems are found late.",
+      "existing": [
+        "One subscription named sub-prod. All resources are in West Europe.",
+        "Resource group rg-prod has 12 Windows Server VMs: vm-web01 to vm-web08 and vm-app01 to vm-app04.",
+        "No monitoring agent or extension is installed on any VM.",
+        "Storage account stprodweb01 (StorageV2) keeps product images in blob containers.",
+        "Log Analytics workspace law-ops is in resource group rg-ops, West Europe.",
+        "No diagnostic settings exist on any resource."
+      ],
+      "requirements": [
+        "R1: The team must query every read, write and delete on the blobs in stprodweb01 with KQL in law-ops.",
+        "R2: The team must see CPU, memory and disk trends for all 12 VMs together in a ready-made view.",
+        "R3: A weekly query must list the 5 VMs with the highest average CPU in the last 7 days.",
+        "R4: Managers want a chart of the storage Transactions metric with one line for each response type, pinned to a dashboard."
+      ],
+      "constraints": [
+        "Use built-in Azure Monitor features only. No third-party tools.",
+        "Keep administrative effort as low as possible.",
+        "Monitoring data must stay in West Europe."
+      ]
+    },
+    {
+      "id": "az104-cs-d5-northwind-network",
+      "title": "Northwind Traders: tools for the network team",
+      "objectiveIds": [
+        "AZ104-5.1.5",
+        "AZ104-5.1.6"
+      ],
+      "overview": "Northwind Traders uses a hub-spoke network in Azure. The head office connects with a site-to-site VPN. Users often say 'the app is slow' or 'I can't connect', and the network team has no tools to check.",
+      "existing": [
+        "Region: North Europe. Network Watcher is enabled in North Europe.",
+        "Hub VNet vnet-hub (10.0.0.0/16) has VPN gateway vpngw-hub and Azure Firewall afw-hub (private IP 10.0.1.4).",
+        "Spoke VNets vnet-app (10.1.0.0/16) and vnet-data (10.2.0.0/16) are peered only with vnet-hub.",
+        "Route table rt-spokes is on all spoke subnets. It sends 0.0.0.0/0 to virtual appliance 10.0.1.4.",
+        "vm-app01 (10.1.1.4) is in vnet-app. vm-sql01 (10.2.1.5) is in vnet-data. NSG nsg-data is on the subnet of vm-sql01.",
+        "Head office server srv-erp (192.168.10.20) runs Windows Server. It is Azure Arc-enabled and has the Azure Monitor Agent.",
+        "Log Analytics workspace law-net and storage account stnetlogs01 are in North Europe."
+      ],
+      "requirements": [
+        "R1: Measure latency and failed checks from vm-app01 to srv-erp on TCP 443 all the time, and alert when round-trip time is over 150 ms.",
+        "R2: Find out why vm-app01 cannot connect to vm-sql01 on TCP 1433.",
+        "R3: Record all IP traffic in vnet-app and vnet-data, and show top talkers and blocked flows in ready-made dashboards.",
+        "R4: Give the team one view of the health and topology of all network resources in the subscription."
+      ],
+      "constraints": [
+        "Use Microsoft tools only. No third-party appliances.",
+        "Keep administrative effort as low as possible.",
+        "Do not change production routes or NSG rules while you investigate."
+      ]
+    },
+    {
+      "id": "az104-cs-d5-litware-backup",
+      "title": "Litware: closing the backup gaps",
+      "objectiveIds": [
+        "AZ104-5.2.1",
+        "AZ104-5.2.2",
+        "AZ104-5.2.3",
+        "AZ104-5.2.7"
+      ],
+      "overview": "Litware runs finance applications on Azure. An auditor found gaps in how backups are done and reported. You must redesign the protection without wasting money.",
+      "existing": [
+        "Subscription sub-fin. Primary region West Europe. Paired region North Europe.",
+        "Resource group rg-fin-weu (West Europe) has 20 VMs. vm-fin01 to vm-fin18 use Premium SSD disks. vm-fin19 and vm-fin20 have Premium SSD v2 data disks.",
+        "Managed disk disk-scan01 is attached to vm-scan01. A scanning app writes images to it all day.",
+        "Storage account stfinblob01 (StorageV2, West Europe) has the container invoices.",
+        "Recovery Services vault rsv-fin-weu (West Europe) was created last year with locally redundant storage (LRS). It protects vm-fin01 to vm-fin18 with DefaultPolicy.",
+        "There is no Backup vault.",
+        "Log Analytics workspace law-backup is in North Europe."
+      ],
+      "requirements": [
+        "R1: vm-fin19 and vm-fin20 must be backed up as whole VMs every 4 hours.",
+        "R2: disk-scan01 must be backed up every 4 hours without any agent and without slowing the app.",
+        "R3: Blobs in invoices must be restorable to any point in time in the last 30 days after an accidental delete or overwrite.",
+        "R4: VM backups must be restorable in North Europe if West Europe is unavailable.",
+        "R5: The finance manager wants one report of backup jobs, protected items and storage use for all vaults."
+      ],
+      "constraints": [
+        "Do not create more vaults than needed.",
+        "Keep administrative effort as low as possible."
+      ]
+    },
+    {
+      "id": "az104-cs-d5-adatum-dr",
+      "title": "Adatum: disaster recovery for the order system",
+      "objectiveIds": [
+        "AZ104-5.2.5",
+        "AZ104-5.2.6"
+      ],
+      "overview": "Adatum runs its order system on Azure VMs in West Europe. Management wants disaster recovery to North Europe with Azure Site Recovery, and a tested plan to come back home after an outage.",
+      "existing": [
+        "Resource group rg-orders-weu (West Europe): vm-web01, vm-web02, vm-app01 and vm-sql01. All use managed disks.",
+        "VNet vnet-orders-weu (10.10.0.0/16) has subnets snet-web, snet-app and snet-data.",
+        "An NSG on every subnet denies all outbound traffic to the internet. Outbound rules allow only the VirtualNetwork service tag.",
+        "North Europe has resource group rg-orders-neu, VNet vnet-orders-neu (10.10.0.0/16, same subnets) and an isolated VNet vnet-test-neu (10.10.0.0/16, no peering, no VPN).",
+        "Recovery Services vault rsv-dr-neu exists in North Europe."
+      ],
+      "requirements": [
+        "R1: Replicate all four VMs to North Europe.",
+        "R2: On failover, start vm-sql01 first, then vm-app01, then the two web VMs. After the web VMs start, a script must update the public DNS record.",
+        "R3: Run a DR drill every quarter. The drill must not affect production, replication or the DR network vnet-orders-neu.",
+        "R4: After a real failover, the company must be able to move back to West Europe when it is healthy."
+      ],
+      "constraints": [
+        "Keep administrative effort as low as possible.",
+        "Do not open outbound traffic to the whole internet."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "az104-q-s7-d5-001",
+      "objectiveId": "AZ104-5.1.2",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Refer to the Tailwind Traders case study. You must meet requirement R1 for stprodweb01. What should you configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Classic Storage Analytics logging",
+          "explanation": "Classic logging writes files to the $logs container. The data does not go to law-ops, so you can't query it with KQL there."
+        },
+        {
+          "id": "b",
+          "text": "A diagnostic setting on the blob service of stprodweb01 that sends StorageRead, StorageWrite and StorageDelete to law-ops",
+          "explanation": "Correct. Storage resource logs are set per service (blob, file, queue, table). The blob service setting sends the logs to law-ops, where you query them with KQL."
+        },
+        {
+          "id": "c",
+          "text": "A diagnostic setting on the stprodweb01 storage account resource itself",
+          "explanation": "The storage account level only offers metrics. Read, write and delete logs are set on the blob service."
+        },
+        {
+          "id": "d",
+          "text": "A data collection rule with the Azure Monitor Agent",
+          "explanation": "Data collection rules and the agent collect data from inside machines. A storage account has no guest OS and no agent."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Storage logs are not collected by default. Create a diagnostic setting on the blob service (not the account) and choose the read, write and delete categories. Send them to law-ops. Rows land in the StorageBlobLogs table.",
+      "memory": "Storage logs live on the service: blob, file, queue, table.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/monitor-blob-storage",
+        "https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings"
+      ],
+      "caseStudy": "az104-cs-d5-tailwind-monitoring"
+    },
+    {
+      "id": "az104-q-s7-d5-002",
+      "objectiveId": "AZ104-5.1.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Refer to the Tailwind Traders case study. You must meet requirement R2 with the least effort. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable boot diagnostics on each VM",
+          "explanation": "Boot diagnostics shows a screenshot and serial log of the boot. It gives no performance trends."
+        },
+        {
+          "id": "b",
+          "text": "Open Network insights",
+          "explanation": "Network insights shows network resources such as gateways and load balancers, not VM guest memory."
+        },
+        {
+          "id": "c",
+          "text": "Enable VM insights on the 12 VMs and use law-ops",
+          "explanation": "Correct. VM insights installs the Azure Monitor Agent, creates a data collection rule and gives ready-made performance views for many VMs."
+        },
+        {
+          "id": "d",
+          "text": "Open Storage insights for stprodweb01",
+          "explanation": "Storage insights shows storage accounts. It does not show VM memory or disk trends."
+        }
+      ],
+      "correct": [
+        "c"
+      ],
+      "explanation": "The VMs have no agent yet. Enabling VM insights adds the Azure Monitor Agent and a data collection rule. It sends guest performance data (CPU, memory, disk) to law-ops and gives a ready-made view across all VMs.",
+      "memory": "Many VMs, one view: VM insights.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-monitor/vm/monitor-vm",
+        "https://learn.microsoft.com/azure/azure-monitor/vm/data-collection"
+      ],
+      "caseStudy": "az104-cs-d5-tailwind-monitoring"
+    },
+    {
+      "id": "az104-q-s7-d5-003",
+      "objectiveId": "AZ104-5.1.3",
+      "difficulty": 3,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "Refer to the Tailwind Traders case study. VM insights now sends data to law-ops. Which query meets requirement R3?",
+      "options": [
+        {
+          "id": "a",
+          "text": "InsightsMetrics | where TimeGenerated > ago(7d) | where Namespace == \"Processor\" and Name == \"UtilizationPercentage\" | take 5",
+          "explanation": "take returns any 5 rows. It does not average or rank anything."
+        },
+        {
+          "id": "b",
+          "text": "InsightsMetrics | where TimeGenerated > ago(7d) | where Namespace == \"Processor\" and Name == \"UtilizationPercentage\" | top 5 by Val desc | summarize AvgCPU = avg(Val) by Computer",
+          "explanation": "This keeps the 5 highest single samples first. The 5 rows may come from one VM, so it is not the top 5 VMs by average."
+        },
+        {
+          "id": "c",
+          "text": "InsightsMetrics | where TimeGenerated > ago(7d) | where Namespace == \"Processor\" and Name == \"UtilizationPercentage\" | summarize AvgCPU = avg(Val) by bin(TimeGenerated, 1d)",
+          "explanation": "This makes one average per day for all VMs together. It does not group by computer."
+        },
+        {
+          "id": "d",
+          "text": "InsightsMetrics | where TimeGenerated > ago(7d) | where Namespace == \"Processor\" and Name == \"UtilizationPercentage\" | summarize AvgCPU = avg(Val) by Computer | top 5 by AvgCPU desc",
+          "explanation": "Correct. It filters 7 days of CPU rows, makes one average per computer, then keeps the 5 highest."
+        }
+      ],
+      "correct": [
+        "d"
+      ],
+      "explanation": "Steps: 1) filter the time and the CPU counter, 2) summarize avg() by Computer to get one row per VM, 3) top 5 by the average, descending. Order matters: rank after you aggregate.",
+      "memory": "Aggregate first, then rank.",
+      "docs": [
+        "https://learn.microsoft.com/kusto/query/summarize-operator",
+        "https://learn.microsoft.com/kusto/query/top-operator",
+        "https://learn.microsoft.com/azure/azure-monitor/logs/get-started-queries"
+      ],
+      "caseStudy": "az104-cs-d5-tailwind-monitoring"
+    },
+    {
+      "id": "az104-q-s7-d5-004",
+      "objectiveId": "AZ104-5.1.1",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Refer to the Tailwind Traders case study. In Metrics explorer you add the Transactions metric for stprodweb01. What should you use to meet requirement R4?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Apply splitting on the ResponseType dimension, then pin the chart to a dashboard",
+          "explanation": "Correct. Splitting draws one line for each value of a dimension. Pinning keeps the chart on the dashboard."
+        },
+        {
+          "id": "b",
+          "text": "Add a filter on ResponseType",
+          "explanation": "A filter only keeps the values you pick. It does not draw a separate line for each response type."
+        },
+        {
+          "id": "c",
+          "text": "Change the aggregation to Count",
+          "explanation": "Count shows how many samples were taken, not how many transactions happened. It also gives one line only."
+        },
+        {
+          "id": "d",
+          "text": "Create a diagnostic setting for the storage account",
+          "explanation": "The Transactions metric is already collected. A diagnostic setting is not needed to chart it."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Platform metrics such as Transactions have dimensions. Splitting by a dimension (ResponseType) gives one line per value. Then select Pin to dashboard.",
+      "memory": "Split = one line per value. Filter = keep some values.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-monitor/metrics/analyze-metrics",
+        "https://learn.microsoft.com/azure/azure-monitor/metrics/data-platform-metrics"
+      ],
+      "caseStudy": "az104-cs-d5-tailwind-monitoring"
+    },
+    {
+      "id": "az104-q-s7-d5-005",
+      "objectiveId": "AZ104-5.1.6",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Refer to the Northwind Traders case study. You create a connection monitor for requirement R1. Which setup is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run IP flow verify on vm-app01 every hour with a runbook",
+          "explanation": "IP flow verify only checks NSG rules once. It does not measure latency or packet loss."
+        },
+        {
+          "id": "b",
+          "text": "Source vm-app01 with the Network Watcher extension, destination 192.168.10.20, a TCP test on port 443, and a metric alert on round-trip time above 150 ms",
+          "explanation": "Correct. The Azure VM is the source, the on-premises server is the destination, and the alert uses the connection monitor's round-trip time metric."
+        },
+        {
+          "id": "c",
+          "text": "Source vm-app01, destination 192.168.10.20, an ICMP test, and a log alert on the AzureActivity table",
+          "explanation": "R1 asks for TCP 443, not ICMP. The activity log does not hold connection test results."
+        },
+        {
+          "id": "d",
+          "text": "Source srv-erp only, because the destination must run the Network Watcher extension",
+          "explanation": "Destinations don't need any extension. R1 measures from vm-app01 to srv-erp, so vm-app01 is the source."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Connection Monitor runs tests all the time. An Azure VM source needs the Network Watcher extension. The destination can be any address, such as the on-premises server. Use a TCP 443 test configuration. Create an alert on the round-trip time metric.",
+      "memory": "Ongoing latency checks = Connection Monitor.",
+      "docs": [
+        "https://learn.microsoft.com/azure/network-watcher/connection-monitor-overview",
+        "https://learn.microsoft.com/azure/network-watcher/connection-monitor-create-using-portal"
+      ],
+      "caseStudy": "az104-cs-d5-northwind-network"
+    },
+    {
+      "id": "az104-q-s7-d5-006",
+      "objectiveId": "AZ104-5.1.6",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "Refer to the Northwind Traders case study. For requirement R2, IP flow verify on vm-sql01 says that inbound TCP 1433 from 10.1.1.4 is allowed. What should you check next?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Peer vnet-app directly with vnet-data",
+          "explanation": "This changes production routing, which the constraints forbid. It also skips the firewall design."
+        },
+        {
+          "id": "b",
+          "text": "Start a packet capture on vm-sql01 first",
+          "explanation": "Packet capture needs more setup and shows only what reaches vm-sql01. Next hop finds the routing problem faster."
+        },
+        {
+          "id": "c",
+          "text": "Run next hop from vm-app01 to 10.2.1.5. It shows VirtualAppliance 10.0.1.4 from rt-spokes, so check the rules on afw-hub",
+          "explanation": "Correct. The NSG allows the traffic, so look at the path. The route table sends the traffic to the firewall, which may block it."
+        },
+        {
+          "id": "d",
+          "text": "Run IP flow verify again for outbound TCP 1433 on vm-sql01",
+          "explanation": "The reply traffic is allowed automatically because NSGs are stateful. This test adds nothing new."
+        }
+      ],
+      "correct": [
+        "c"
+      ],
+      "explanation": "Step 1: IP flow verify cleared the NSG. Step 2: next hop shows where traffic goes. Here the UDR sends it to the firewall at 10.0.1.4. Step 3: check the firewall rules for TCP 1433 from vnet-app to vnet-data.",
+      "memory": "NSG OK? Check the path with next hop.",
+      "docs": [
+        "https://learn.microsoft.com/azure/network-watcher/next-hop-overview",
+        "https://learn.microsoft.com/azure/network-watcher/ip-flow-verify-overview"
+      ],
+      "caseStudy": "az104-cs-d5-northwind-network"
+    },
+    {
+      "id": "az104-q-s7-d5-007",
+      "objectiveId": "AZ104-5.1.6",
+      "difficulty": 2,
+      "type": "multiple",
+      "answerMode": "multiple",
+      "stem": "Refer to the Northwind Traders case study. Which TWO actions meet requirement R3?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable traffic analytics on the flow logs and use law-net",
+          "explanation": "Correct. Traffic analytics processes the flow logs in a Log Analytics workspace and shows top talkers and blocked flows."
+        },
+        {
+          "id": "b",
+          "text": "Create NSG flow logs on nsg-data",
+          "explanation": "NSG flow logs are retiring and can't be created anymore. They also cover only one NSG."
+        },
+        {
+          "id": "c",
+          "text": "Create diagnostic settings on the two VNets",
+          "explanation": "VNet diagnostic settings send metrics and some events. They do not record each IP flow."
+        },
+        {
+          "id": "d",
+          "text": "Install the Azure Monitor Agent on every VM",
+          "explanation": "The agent collects guest data. It does not record network flows for the VNet."
+        },
+        {
+          "id": "e",
+          "text": "Create virtual network flow logs for vnet-app and vnet-data that write to stnetlogs01",
+          "explanation": "Correct. VNet flow logs record IP traffic for the whole VNet and store it in a storage account."
+        }
+      ],
+      "correct": [
+        "e",
+        "a"
+      ],
+      "explanation": "Flow logs record the traffic. Virtual network flow logs replace NSG flow logs. Traffic analytics reads those logs into a Log Analytics workspace and builds dashboards of top talkers, blocked flows and more.",
+      "memory": "Flow logs record. Traffic analytics explains.",
+      "docs": [
+        "https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-overview",
+        "https://learn.microsoft.com/azure/network-watcher/traffic-analytics"
+      ],
+      "caseStudy": "az104-cs-d5-northwind-network"
+    },
+    {
+      "id": "az104-q-s7-d5-008",
+      "objectiveId": "AZ104-5.1.5",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Refer to the Northwind Traders case study. What should you use to meet requirement R4 with the least effort?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Network insights in Azure Monitor",
+          "explanation": "Correct. It shows the health, metrics and topology of network resources across subscriptions with no setup."
+        },
+        {
+          "id": "b",
+          "text": "Connection Monitor",
+          "explanation": "Connection Monitor tests chosen endpoints. It does not show all network resources."
+        },
+        {
+          "id": "c",
+          "text": "VM insights",
+          "explanation": "VM insights is for VM performance, not for gateways, firewalls and VNets."
+        },
+        {
+          "id": "d",
+          "text": "A custom workbook built from KQL queries",
+          "explanation": "A custom workbook is possible but needs much more work than the ready-made view."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Network insights is ready to use. It lists network resources, their health and alerts, and shows topology. It also links to Network Watcher tools and Connection Monitor.",
+      "memory": "All network resources at a glance: Network insights.",
+      "docs": [
+        "https://learn.microsoft.com/azure/network-watcher/network-insights-overview"
+      ],
+      "caseStudy": "az104-cs-d5-northwind-network"
+    },
+    {
+      "id": "az104-q-s7-d5-009",
+      "objectiveId": "AZ104-5.2.1",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Refer to the Litware case study. You must meet requirement R4 for the VMs. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable Azure Site Recovery to North Europe",
+          "explanation": "Site Recovery replicates for failover. R4 asks to restore backups, which is Cross Region Restore."
+        },
+        {
+          "id": "b",
+          "text": "Create a new Recovery Services vault in West Europe with geo-redundant storage and Cross Region Restore. Move VM protection to it",
+          "explanation": "Correct. Cross Region Restore needs a GRS vault. rsv-fin-weu already protects items, so its redundancy can't be changed."
+        },
+        {
+          "id": "c",
+          "text": "Change rsv-fin-weu to geo-redundant storage and enable Cross Region Restore",
+          "explanation": "The storage replication type can't be changed after backups are configured in the vault."
+        },
+        {
+          "id": "d",
+          "text": "Create a new Recovery Services vault in North Europe and back up the VMs to it",
+          "explanation": "A VM can only be backed up to a vault in the same region as the VM. The North Europe vault would not see these VMs."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Plan: 1) R4 needs Cross Region Restore. 2) That needs a GRS vault. 3) rsv-fin-weu is LRS and already protects VMs, so the option is locked. 4) Create a GRS vault in West Europe (same region as the VMs), enable Cross Region Restore, and protect the VMs there.",
+      "memory": "CRR = GRS vault, chosen before the first backup.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-create-recovery-services-vault",
+        "https://learn.microsoft.com/azure/backup/backup-azure-recovery-services-vault-overview"
+      ],
+      "caseStudy": "az104-cs-d5-litware-backup"
+    },
+    {
+      "id": "az104-q-s7-d5-010",
+      "objectiveId": "AZ104-5.2.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Refer to the Litware case study. You must meet requirements R2 and R3. What is the minimum you must create?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nothing. Use rsv-fin-weu",
+          "explanation": "A Recovery Services vault does not support Azure Disk Backup or blob backup."
+        },
+        {
+          "id": "b",
+          "text": "A Backup vault for the disk and a new Recovery Services vault for the blobs",
+          "explanation": "Blob backup is a Backup vault workload, not a Recovery Services vault workload."
+        },
+        {
+          "id": "c",
+          "text": "One Backup vault for both disk-scan01 and the invoices container",
+          "explanation": "Correct. Azure Disk Backup and blob backup both use a Backup vault, and one vault can hold both."
+        },
+        {
+          "id": "d",
+          "text": "Two Backup vaults, one for disks and one for blobs",
+          "explanation": "One Backup vault supports both workloads. A second vault breaks the 'no extra vaults' constraint."
+        }
+      ],
+      "correct": [
+        "c"
+      ],
+      "explanation": "Disk backup (agentless incremental snapshots, many times a day) and blob backup are Backup vault workloads. One Backup vault in West Europe can protect both, so you create one vault.",
+      "memory": "Disks and blobs go to a Backup vault.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-vault-overview",
+        "https://learn.microsoft.com/azure/backup/disk-backup-overview",
+        "https://learn.microsoft.com/azure/backup/blob-backup-overview"
+      ],
+      "caseStudy": "az104-cs-d5-litware-backup"
+    },
+    {
+      "id": "az104-q-s7-d5-011",
+      "objectiveId": "AZ104-5.2.3",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Refer to the Litware case study. You must meet requirement R1 for vm-fin19 and vm-fin20. Which backup policy should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DefaultPolicy, changed to back up every 4 hours",
+          "explanation": "DefaultPolicy is a Standard policy. Standard policies back up once a day at most."
+        },
+        {
+          "id": "b",
+          "text": "A Standard policy plus an Automation runbook that runs Back up now every 4 hours",
+          "explanation": "Standard policy doesn't support Premium SSD v2 disks. A runbook also adds admin effort."
+        },
+        {
+          "id": "c",
+          "text": "A Backup vault disk backup policy for each disk",
+          "explanation": "Disk backup protects single disks. R1 asks for the whole VM."
+        },
+        {
+          "id": "d",
+          "text": "An Enhanced policy with an hourly schedule every 4 hours",
+          "explanation": "Correct. Enhanced policies support hourly schedules and Premium SSD v2 disks."
+        }
+      ],
+      "correct": [
+        "d"
+      ],
+      "explanation": "Two facts point to Enhanced: the 4-hour schedule (Standard is daily or weekly) and the Premium SSD v2 disks (Standard does not support them). Create an Enhanced policy with Hourly, every 4 hours.",
+      "memory": "Hourly or new disk types: Enhanced policy.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-azure-vms-enhanced-policy"
+      ],
+      "caseStudy": "az104-cs-d5-litware-backup"
+    },
+    {
+      "id": "az104-q-s7-d5-012",
+      "objectiveId": "AZ104-5.2.7",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Refer to the Litware case study. For R5, you add a diagnostic setting to every Recovery Services vault and Backup vault. Each setting sends the backup categories to law-backup in resource-specific mode. Then you open Backup reports. Does this meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Correct. Backup reports read vault data from Log Analytics. The workspace can be in another region, such as North Europe."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "The solution works. The Log Analytics workspace for reports can be in any region and subscription."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Backup reports need vault diagnostic data in a Log Analytics workspace. Resource-specific mode is the recommended table mode. The workspace can be in a different region from the vaults, so law-backup in North Europe is fine. First data can take up to 24 hours.",
+      "memory": "Reports = vault diagnostics to a workspace in any region.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/configure-reports",
+        "https://learn.microsoft.com/azure/backup/backup-azure-diagnostic-events"
+      ],
+      "caseStudy": "az104-cs-d5-litware-backup"
+    },
+    {
+      "id": "az104-q-s7-d5-013",
+      "objectiveId": "AZ104-5.2.5",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "Refer to the Adatum case study. Enabling replication for the four VMs fails with a connectivity error. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Install the Mobility service manually on each VM",
+          "explanation": "For Azure VMs the Mobility service extension is installed automatically. The problem is the blocked outbound traffic."
+        },
+        {
+          "id": "b",
+          "text": "Add outbound NSG rules that allow the Site Recovery, Storage (source region), Microsoft Entra ID and Event Hubs (target region) service tags",
+          "explanation": "Correct. The Mobility service on each VM must reach these services. Service tags allow them without opening the whole internet."
+        },
+        {
+          "id": "c",
+          "text": "Move rsv-dr-neu to West Europe",
+          "explanation": "For Azure-to-Azure the vault must not be in the source region. North Europe is correct."
+        },
+        {
+          "id": "d",
+          "text": "Allow inbound TCP 443 from the internet to every VM",
+          "explanation": "Replication traffic goes outbound from the VMs. Inbound rules don't help and add risk."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "The NSG blocks all outbound internet traffic. Site Recovery needs outbound access to its service, the source-region storage (cache), Microsoft Entra ID and Event Hubs in the target region. Allow these with service tags. This keeps the rest of the internet closed.",
+      "memory": "ASR needs outbound: allow service tags, not the internet.",
+      "docs": [
+        "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-about-networking"
+      ],
+      "caseStudy": "az104-cs-d5-adatum-dr"
+    },
+    {
+      "id": "az104-q-s7-d5-014",
+      "objectiveId": "AZ104-5.2.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Refer to the Adatum case study. What should you configure to meet requirement R2?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Multi-VM consistency for all four VMs",
+          "explanation": "Multi-VM consistency gives shared recovery points. It does not control start order."
+        },
+        {
+          "id": "b",
+          "text": "An availability set for the four VMs in North Europe",
+          "explanation": "An availability set spreads VMs over fault domains. It does not order a failover."
+        },
+        {
+          "id": "c",
+          "text": "A recovery plan with three groups (vm-sql01, vm-app01, the web VMs) and an Azure Automation runbook as a post-action of the last group",
+          "explanation": "Correct. Groups set the start order. A runbook post-action runs the DNS script after the web VMs start."
+        },
+        {
+          "id": "d",
+          "text": "A replication policy with app-consistent snapshots every hour",
+          "explanation": "A replication policy controls recovery points, not start order or scripts."
+        }
+      ],
+      "correct": [
+        "c"
+      ],
+      "explanation": "Recovery plans group VMs. Groups fail over in order: Group 1 first, then Group 2, and so on. You can add scripts (Automation runbooks) and manual actions before or after a group.",
+      "memory": "Order + scripts = recovery plan.",
+      "docs": [
+        "https://learn.microsoft.com/azure/site-recovery/recovery-plan-overview",
+        "https://learn.microsoft.com/azure/site-recovery/site-recovery-runbook-automation"
+      ],
+      "caseStudy": "az104-cs-d5-adatum-dr"
+    },
+    {
+      "id": "az104-q-s7-d5-015",
+      "objectiveId": "AZ104-5.2.6",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Refer to the Adatum case study. You run the quarterly drill for requirement R3. Which target network should the test failover use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "vnet-orders-neu",
+          "explanation": "This is the DR network. R3 says the drill must not affect it."
+        },
+        {
+          "id": "b",
+          "text": "vnet-orders-weu",
+          "explanation": "This is the production network in the source region. Test VMs there could clash with production."
+        },
+        {
+          "id": "c",
+          "text": "No network. Test failover works without a VNet",
+          "explanation": "Every failed-over VM needs a NIC in a VNet. You must pick a target network."
+        },
+        {
+          "id": "d",
+          "text": "vnet-test-neu",
+          "explanation": "Correct. It is isolated, so the test VMs can use the same IP addresses without any conflict."
+        }
+      ],
+      "correct": [
+        "d"
+      ],
+      "explanation": "A test failover creates test VMs from a recovery point while replication keeps running. Use an isolated VNet so nothing clashes with production or the DR network. After the drill, run Cleanup test failover.",
+      "memory": "Drill in an isolated VNet, then clean up.",
+      "docs": [
+        "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-tutorial-dr-drill",
+        "https://learn.microsoft.com/azure/site-recovery/site-recovery-test-failover-to-azure"
+      ],
+      "caseStudy": "az104-cs-d5-adatum-dr"
+    },
+    {
+      "id": "az104-q-s7-d5-016",
+      "objectiveId": "AZ104-5.2.6",
+      "difficulty": 3,
+      "type": "ordering",
+      "answerMode": "ordering",
+      "stem": "Refer to the Adatum case study. A real failover to North Europe was done. West Europe is healthy again. Put the steps for requirement R4 in order.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Commit the failover in West Europe",
+          "explanation": "Part of the correct order."
+        },
+        {
+          "id": "b",
+          "text": "Commit the failover in North Europe",
+          "explanation": "Part of the correct order."
+        },
+        {
+          "id": "c",
+          "text": "Re-protect the VMs so they replicate from West Europe to North Europe again",
+          "explanation": "Part of the correct order."
+        },
+        {
+          "id": "d",
+          "text": "Fail over from North Europe to West Europe",
+          "explanation": "Part of the correct order."
+        },
+        {
+          "id": "e",
+          "text": "Re-protect the VMs so they replicate from North Europe to West Europe",
+          "explanation": "Part of the correct order."
+        }
+      ],
+      "correct": [
+        "b",
+        "e",
+        "d",
+        "a",
+        "c"
+      ],
+      "explanation": "Steps: 1) Commit the failover to finish it. 2) Re-protect to start reverse replication to West Europe. 3) When synced, fail over back to West Europe. 4) Commit that failover. 5) Re-protect again so West Europe is protected by North Europe.",
+      "memory": "Commit, re-protect, fail back, commit, re-protect.",
+      "docs": [
+        "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-how-to-reprotect",
+        "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-tutorial-failover-failback"
+      ],
+      "caseStudy": "az104-cs-d5-adatum-dr"
+    },
+    {
+      "id": "az104-q-s7-d5-017",
+      "objectiveId": "AZ104-5.1.1",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You want one Metrics explorer chart with Percentage CPU for 10 VMs. Six VMs are in West Europe and four are in North Europe, all in sub-prod. You can't select all 10 VMs in the scope. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The chart time range is longer than 30 days",
+          "explanation": "The time range does not decide which resources you can select."
+        },
+        {
+          "id": "b",
+          "text": "A multi-resource chart needs resources of the same type, in the same region and subscription",
+          "explanation": "Correct. You can show the VMs of one region together, but not both regions in one scope."
+        },
+        {
+          "id": "c",
+          "text": "Metrics explorer can show only one VM at a time",
+          "explanation": "Metrics explorer supports many resources in one scope if they share type, region and subscription."
+        },
+        {
+          "id": "d",
+          "text": "The VMs need the Azure Monitor Agent first",
+          "explanation": "Percentage CPU is a host platform metric. It needs no agent."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Multi-resource scope works only for resources of the same type, location and subscription. Make one chart per region, or query the data in Log Analytics if you need all VMs together.",
+      "memory": "Multi-resource chart: same type, region, subscription.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-monitor/metrics/analyze-metrics"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d5-018",
+      "objectiveId": "AZ104-5.1.2",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You must send the audit logs of Key Vault kv-prod to Log Analytics workspace law-ops. Which Azure CLI command should you run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "az keyvault update --name kv-prod --enable-purge-protection true",
+          "explanation": "Purge protection protects deleted vaults and secrets. It has nothing to do with logs."
+        },
+        {
+          "id": "b",
+          "text": "az monitor activity-log alert create --name kv-audit --resource-group rg-ops",
+          "explanation": "This creates an alert on control-plane events. It does not collect the data-plane audit logs."
+        },
+        {
+          "id": "c",
+          "text": "az monitor diagnostic-settings create --name ds-kv --resource <kv-prod id> --workspace <law-ops id> --logs '[{\"categoryGroup\":\"audit\",\"enabled\":true}]'",
+          "explanation": "Correct. A diagnostic setting on the key vault with the audit category group sends the logs to the workspace."
+        },
+        {
+          "id": "d",
+          "text": "az monitor log-analytics workspace create --name law-ops --resource-group rg-ops",
+          "explanation": "This creates a workspace. It does not send any logs from the key vault."
+        }
+      ],
+      "correct": [
+        "c"
+      ],
+      "explanation": "Resource logs are sent with a diagnostic setting on the resource. You can pick single categories or a category group such as audit or allLogs, and a destination such as a Log Analytics workspace.",
+      "memory": "Resource logs need a diagnostic setting.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings",
+        "https://learn.microsoft.com/azure/azure-monitor/logs/resource-logs"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d5-019",
+      "objectiveId": "AZ104-5.1.3",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You need one row per computer with the most recent heartbeat record, including all its columns. Which query should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Heartbeat | summarize max(TimeGenerated) by Computer",
+          "explanation": "This returns only the time and the computer name, not the other columns."
+        },
+        {
+          "id": "b",
+          "text": "Heartbeat | top 1 by TimeGenerated desc",
+          "explanation": "This returns one row for the whole table, not one per computer."
+        },
+        {
+          "id": "c",
+          "text": "Heartbeat | distinct Computer",
+          "explanation": "This lists the names only. It shows no heartbeat details."
+        },
+        {
+          "id": "d",
+          "text": "Heartbeat | summarize arg_max(TimeGenerated, *) by Computer",
+          "explanation": "Correct. arg_max returns the whole row with the highest TimeGenerated for each computer."
+        }
+      ],
+      "correct": [
+        "d"
+      ],
+      "explanation": "arg_max(TimeGenerated, *) finds the row with the latest time in each group and keeps all columns. Use it to get the latest state of each machine.",
+      "memory": "Latest full row per group: arg_max(time, *).",
+      "docs": [
+        "https://learn.microsoft.com/kusto/query/arg-max-aggregation-function",
+        "https://learn.microsoft.com/kusto/query/summarize-operator"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d5-020",
+      "objectiveId": "AZ104-5.1.5",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "VM insights shows data for 39 of 40 VMs. vm-db07 shows no performance data. The other VMs use the same data collection rule. What is the most likely cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "vm-db07 has no Azure Monitor Agent, or the data collection rule is not associated with it",
+          "explanation": "Correct. VM insights needs the agent on the VM and the rule linked to that VM."
+        },
+        {
+          "id": "b",
+          "text": "The Log Analytics workspace is full",
+          "explanation": "The other 39 VMs still send data, so the workspace is working."
+        },
+        {
+          "id": "c",
+          "text": "Boot diagnostics is disabled on vm-db07",
+          "explanation": "Boot diagnostics is not used by VM insights."
+        },
+        {
+          "id": "d",
+          "text": "vm-db07 is in a different resource group",
+          "explanation": "VM insights works across resource groups. The agent and rule link matter, not the group."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Check vm-db07 for the Azure Monitor Agent extension and check that the VM insights data collection rule has vm-db07 as a resource. Then check the Heartbeat table for that computer.",
+      "memory": "No data from one VM: check agent and DCR link.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-monitor/vm/data-collection",
+        "https://learn.microsoft.com/azure/azure-monitor/agents/azure-monitor-agent-overview"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d5-021",
+      "objectiveId": "AZ104-5.1.5",
+      "difficulty": 2,
+      "type": "matching",
+      "answerMode": "matching",
+      "stem": "Match each need to the Azure Monitor insight that answers it with the least effort.",
+      "options": [
+        {
+          "id": "a",
+          "text": "VM insights",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "b",
+          "text": "Storage insights",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "c",
+          "text": "Network insights",
+          "explanation": "One of the items to match."
+        }
+      ],
+      "correct": [],
+      "pairs": [
+        {
+          "left": "Find which storage accounts have the lowest availability this week",
+          "answer": "b"
+        },
+        {
+          "left": "See the health of all VPN gateways and load balancers in a subscription",
+          "answer": "c"
+        },
+        {
+          "left": "Compare available memory across 50 VMs",
+          "answer": "a"
+        }
+      ],
+      "explanation": "VM insights covers guest performance of VMs. Storage insights covers capacity, transactions, availability and latency of storage accounts. Network insights covers health and topology of network resources.",
+      "memory": "VM, Storage, Network: each has its own insight.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-monitor/vm/monitor-vm",
+        "https://learn.microsoft.com/azure/storage/common/storage-insights-overview",
+        "https://learn.microsoft.com/azure/network-watcher/network-insights-overview"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d5-022",
+      "objectiveId": "AZ104-5.1.6",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Users report errors with vm-web01 that last only a few minutes. You must capture the network packets on vm-web01 during the next incident and save them for analysis. What must vm-web01 have?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A public IP address",
+          "explanation": "Packet capture runs inside Azure and saves to storage or a local file. No public IP is needed."
+        },
+        {
+          "id": "b",
+          "text": "An NSG flow log on its NIC",
+          "explanation": "Flow logs record flow details, not full packets. They are not needed for a packet capture."
+        },
+        {
+          "id": "c",
+          "text": "The Network Watcher Agent VM extension",
+          "explanation": "Correct. Packet capture still needs the Network Watcher extension on the VM."
+        },
+        {
+          "id": "d",
+          "text": "The Azure Monitor Agent",
+          "explanation": "The Azure Monitor Agent collects logs and metrics. Packet capture uses the Network Watcher extension."
+        }
+      ],
+      "correct": [
+        "c"
+      ],
+      "explanation": "Packet capture records packets to and from a VM. It needs the Network Watcher Agent extension. Set limits for time and size, add filters, and save the file to a storage account or the VM disk.",
+      "memory": "Packets need the Network Watcher extension.",
+      "docs": [
+        "https://learn.microsoft.com/azure/network-watcher/packet-capture-overview"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d5-023",
+      "objectiveId": "AZ104-5.1.6",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You must check if inbound RDP (TCP 3389) from 203.0.113.10 to vm01 (10.0.0.4) is allowed, and which NSG rule decides it. $nw is the Network Watcher of the region and $vm is vm01. Which PowerShell command should you run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Get-AzNetworkWatcherNextHop -NetworkWatcher $nw -TargetVirtualMachineId $vm.Id -SourceIPAddress 10.0.0.4 -DestinationIPAddress 203.0.113.10",
+          "explanation": "Next hop shows routing, not NSG decisions."
+        },
+        {
+          "id": "b",
+          "text": "Get-AzEffectiveNetworkSecurityGroup -NetworkInterfaceName vm01-nic -ResourceGroupName rg-prod",
+          "explanation": "This lists all effective rules. It does not test one flow or tell you which rule matches."
+        },
+        {
+          "id": "c",
+          "text": "New-AzNetworkWatcherPacketCapture -NetworkWatcher $nw -TargetVirtualMachineId $vm.Id -PacketCaptureName cap1 -StorageAccountId $st.Id",
+          "explanation": "Packet capture records traffic. It does not evaluate NSG rules."
+        },
+        {
+          "id": "d",
+          "text": "Test-AzNetworkWatcherIPFlow -NetworkWatcher $nw -TargetVirtualMachineId $vm.Id -Direction Inbound -Protocol TCP -LocalIPAddress 10.0.0.4 -LocalPort 3389 -RemoteIPAddress 203.0.113.10 -RemotePort 60000",
+          "explanation": "Correct. IP flow verify tests one flow against the NSG rules and returns Allow or Deny with the rule name."
+        }
+      ],
+      "correct": [
+        "d"
+      ],
+      "explanation": "IP flow verify takes direction, protocol, local IP and port, and remote IP and port. It returns Access allowed or denied and the NSG rule that matched. In Azure CLI the same test is az network watcher test-ip-flow.",
+      "memory": "Allowed or denied, and by which rule: IP flow verify.",
+      "docs": [
+        "https://learn.microsoft.com/azure/network-watcher/ip-flow-verify-overview"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d5-024",
+      "objectiveId": "AZ104-5.2.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Backup admins manage rsv-prod. The security team says: no one may disable soft delete or reduce backup retention unless the security team approves it first. What should you configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Multi-user authorization with a Resource Guard owned by the security team",
+          "explanation": "Correct. Protected operations on the vault then need permission on the Resource Guard, which only the security team controls."
+        },
+        {
+          "id": "b",
+          "text": "An immutable vault in the locked state",
+          "explanation": "Locked immutability blocks some actions for everyone forever. It has no approval step."
+        },
+        {
+          "id": "c",
+          "text": "A Delete lock on the vault",
+          "explanation": "A lock blocks deleting the vault. It does not control soft delete or retention changes."
+        },
+        {
+          "id": "d",
+          "text": "Assign the Backup Operator role to the admins",
+          "explanation": "This blocks policy changes for everyone in that role. It is not an approval process."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Multi-user authorization (MUA) links the vault to a Resource Guard. Critical operations, such as disabling soft delete or reducing retention, then need access on the Resource Guard. The security team grants that only when they approve.",
+      "memory": "Need a second person to approve? MUA + Resource Guard.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/multi-user-authorization-concept"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d5-025",
+      "objectiveId": "AZ104-5.2.2",
+      "difficulty": 1,
+      "type": "multiple",
+      "answerMode": "multiple",
+      "stem": "Which TWO workloads do you protect with a Backup vault?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Blob containers with vaulted backup",
+          "explanation": "Correct. Operational and vaulted blob backups use a Backup vault."
+        },
+        {
+          "id": "b",
+          "text": "Azure Database for PostgreSQL flexible server long-term backups",
+          "explanation": "Correct. Long-term backup of PostgreSQL flexible server uses a Backup vault."
+        },
+        {
+          "id": "c",
+          "text": "Azure Files shares",
+          "explanation": "Azure Files backup uses a Recovery Services vault."
+        },
+        {
+          "id": "d",
+          "text": "SQL Server running in an Azure VM",
+          "explanation": "SQL Server in a VM uses a Recovery Services vault."
+        },
+        {
+          "id": "e",
+          "text": "Whole Azure VMs",
+          "explanation": "Azure VM backup uses a Recovery Services vault."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "Recovery Services vaults hold the older workloads: VMs, SQL or SAP HANA in VMs, Azure Files and on-premises agents. Backup vaults hold newer ones: disks, blobs, PostgreSQL and AKS.",
+      "memory": "Newer workloads (disks, blobs, PostgreSQL, AKS): Backup vault.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-vault-overview",
+        "https://learn.microsoft.com/azure/backup/blob-backup-overview",
+        "https://learn.microsoft.com/azure/backup/backup-azure-database-postgresql-flex-overview"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d5-026",
+      "objectiveId": "AZ104-5.2.2",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You restore a disk backup from Backup vault bv-prod to resource group rg-restore. The restore fails with an authorization error. Backups of the disk work fine. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable Cross Region Restore on bv-prod",
+          "explanation": "The restore is in the same region. Cross Region Restore is not related to this error."
+        },
+        {
+          "id": "b",
+          "text": "Stop the VM that uses the source disk",
+          "explanation": "Restore creates a new disk. The source VM can keep running."
+        },
+        {
+          "id": "c",
+          "text": "Assign the Disk Restore Operator role to the managed identity of bv-prod on rg-restore",
+          "explanation": "Correct. The vault's managed identity needs this role on the target resource group to create the new disk."
+        },
+        {
+          "id": "d",
+          "text": "Assign the Disk Backup Reader role to your user account on the source disk",
+          "explanation": "Disk Backup Reader is for the vault identity on the source disk. It is used for backup, not restore."
+        }
+      ],
+      "correct": [
+        "c"
+      ],
+      "explanation": "Backup vault uses its managed identity. Backup needs Disk Backup Reader on the disk and Disk Snapshot Contributor on the snapshot resource group. Restore needs Disk Restore Operator on the target resource group. Remove the role after the restore if you want.",
+      "memory": "Backup vault restore: Disk Restore Operator on the target RG.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/restore-managed-disks"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d5-027",
+      "objectiveId": "AZ104-5.2.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Policy pol-daily protects 30 VMs with 30-day daily retention. Only vm-hr01 must now keep daily recovery points for 90 days. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change pol-daily to 90 days",
+          "explanation": "This changes all 30 VMs and raises storage cost for all of them."
+        },
+        {
+          "id": "b",
+          "text": "Add a second policy to vm-hr01 next to pol-daily",
+          "explanation": "A VM can have only one backup policy at a time."
+        },
+        {
+          "id": "c",
+          "text": "Run Back up now on vm-hr01 every day with 90-day retention",
+          "explanation": "This works only by hand every day. It adds admin effort and is easy to forget."
+        },
+        {
+          "id": "d",
+          "text": "Create a new policy with 90-day retention and assign it to vm-hr01",
+          "explanation": "Correct. A VM uses one policy. A new policy changes only vm-hr01."
+        }
+      ],
+      "correct": [
+        "d"
+      ],
+      "explanation": "Changing a policy affects every item that uses it. When one item needs different settings, create a new policy and switch that item to it.",
+      "memory": "One VM, one policy. Different needs, different policy.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-azure-manage-vms"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d5-028",
+      "objectiveId": "AZ104-5.2.4",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A folder in the Azure file share finance was deleted 3 days ago. The share is backed up daily to a Recovery Services vault. You must get the folder back without changing other files. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run an item-level restore of the folder to the original location",
+          "explanation": "Correct. Item-level restore brings back only the selected folder."
+        },
+        {
+          "id": "b",
+          "text": "Run a full share restore to the original location and overwrite",
+          "explanation": "This rolls back the whole share and loses newer changes in other files."
+        },
+        {
+          "id": "c",
+          "text": "Restore the VM that maps the share",
+          "explanation": "The data is in the file share, not in the VM. VM backup does not contain it."
+        },
+        {
+          "id": "d",
+          "text": "Use storage account point-in-time restore",
+          "explanation": "Point-in-time restore is for block blobs, not for Azure Files."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Files backup supports full share restore and item-level restore. For one folder, pick a recovery point from before the delete, choose item level, select the folder and restore to the original location.",
+      "memory": "Lost a few files? Item-level restore.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/restore-afs"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d5-029",
+      "objectiveId": "AZ104-5.2.5",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "vm-sql02 replicates to another region with Site Recovery. The DBA needs app-consistent recovery points every hour. The default replication policy is used. What should you change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Increase the size of the cache storage account",
+          "explanation": "The cache account size does not control the type of recovery points."
+        },
+        {
+          "id": "b",
+          "text": "Edit the replication policy and set app-consistent snapshot frequency to 1 hour",
+          "explanation": "Correct. App-consistent snapshots are set in the replication policy."
+        },
+        {
+          "id": "c",
+          "text": "Change the VM backup policy to hourly",
+          "explanation": "Backup policies control Azure Backup, not Site Recovery replication."
+        },
+        {
+          "id": "d",
+          "text": "Enable multi-VM consistency",
+          "explanation": "Multi-VM consistency shares recovery points across VMs. It does not set the app-consistent frequency."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "In the default replication policy, app-consistent snapshots are off. Crash-consistent points are made every 5 minutes. Set the app-consistent snapshot frequency in the policy, for example 1 hour.",
+      "memory": "App-consistent points: set in the replication policy.",
+      "docs": [
+        "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-tutorial-enable-replication",
+        "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-common-questions"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d5-030",
+      "objectiveId": "AZ104-5.2.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Data rules say all VMs must stay in one Azure region. vm-app05 runs in zone 1 of that region. You must replicate it so it can fail over if zone 1 fails. What should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An availability set",
+          "explanation": "An availability set can't hold a zonal VM and does not replicate data."
+        },
+        {
+          "id": "b",
+          "text": "Site Recovery to the paired region",
+          "explanation": "This moves data to another region, which the rules forbid."
+        },
+        {
+          "id": "c",
+          "text": "Site Recovery zone-to-zone disaster recovery to zone 2 in the same region",
+          "explanation": "Correct. Site Recovery can replicate a zonal VM to another zone in the same region."
+        },
+        {
+          "id": "d",
+          "text": "Cross Region Restore in a GRS vault",
+          "explanation": "Cross Region Restore uses the paired region. That breaks the one-region rule."
+        }
+      ],
+      "correct": [
+        "c"
+      ],
+      "explanation": "Zone-to-zone disaster recovery replicates a zonal VM to a different zone in the same region. It helps when data must stay in one region.",
+      "memory": "One region only? Zone-to-zone DR.",
+      "docs": [
+        "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-how-to-enable-zone-to-zone-disaster-recovery"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d5-031",
+      "objectiveId": "AZ104-5.2.6",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Ransomware encrypted vm-files01 two hours ago. The VM replicates with Site Recovery. You must fail over only vm-files01 to a recovery point from before the attack. Which recovery point option should you choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Latest",
+          "explanation": "Latest includes the newest data, so it includes the encrypted files."
+        },
+        {
+          "id": "b",
+          "text": "Latest processed",
+          "explanation": "Latest processed is still very recent and likely after the attack."
+        },
+        {
+          "id": "c",
+          "text": "Latest app-consistent",
+          "explanation": "The latest app-consistent point may also be after the attack."
+        },
+        {
+          "id": "d",
+          "text": "Custom, and pick a point from before the attack",
+          "explanation": "Correct. Custom lets you pick a specific point for a single VM."
+        }
+      ],
+      "correct": [
+        "d"
+      ],
+      "explanation": "Latest options give the newest data, which here is bad data. Custom lets you choose an older point. It works for a single VM, not for a recovery plan.",
+      "memory": "Bad recent data? Custom recovery point.",
+      "docs": [
+        "https://learn.microsoft.com/azure/site-recovery/site-recovery-failover"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d5-032",
+      "objectiveId": "AZ104-5.2.7",
+      "difficulty": 1,
+      "type": "single",
+      "answerMode": "single",
+      "stem": "Which built-in Azure Monitor alerts for Azure Backup can't be turned off?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Security alerts, such as deletion of backup data",
+          "explanation": "Correct. Security alerts are always on to protect against destructive actions."
+        },
+        {
+          "id": "b",
+          "text": "Job failure alerts",
+          "explanation": "Job failure alerts are on by default but you can turn them off."
+        },
+        {
+          "id": "c",
+          "text": "Alerts from your own log search alert rules",
+          "explanation": "These are rules you create, so you can disable them."
+        },
+        {
+          "id": "d",
+          "text": "Classic backup alerts",
+          "explanation": "Classic alerts are deprecated and replaced by Azure Monitor alerts."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Built-in Azure Backup alerts come in two kinds. Security alerts (for example, deletion of backup data) are always on. Job failure alerts are on by default and can be turned off. To get emails, add an alert processing rule with an action group.",
+      "memory": "Security alerts: always on.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-azure-monitoring-alerts"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d5-033",
+      "objectiveId": "AZ104-5.2.7",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "Vaults send diagnostic data to law-backup in resource-specific mode. You need the failed backup jobs of the last 24 hours. Which query should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AddonAzureBackupPolicy | where JobStatus == \"Failed\"",
+          "explanation": "The policy table holds policy details, not jobs."
+        },
+        {
+          "id": "b",
+          "text": "AddonAzureBackupJobs | where TimeGenerated > ago(24h) | where JobOperation == \"Backup\" and JobStatus == \"Failed\"",
+          "explanation": "Correct. Job data is in AddonAzureBackupJobs, with JobOperation and JobStatus columns."
+        },
+        {
+          "id": "c",
+          "text": "AzureActivity | where OperationNameValue contains \"backup\" and ActivityStatusValue == \"Failed\"",
+          "explanation": "The activity log shows control-plane operations, not the result of each backup job."
+        },
+        {
+          "id": "d",
+          "text": "Heartbeat | where Category == \"Backup\"",
+          "explanation": "Heartbeat shows agents reporting in. It has no backup jobs."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "In resource-specific mode, backup data goes to tables such as CoreAzureBackup, AddonAzureBackupJobs and AddonAzureBackupPolicy. Jobs are in AddonAzureBackupJobs. Filter JobOperation and JobStatus.",
+      "memory": "Backup jobs live in AddonAzureBackupJobs.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-azure-reports-data-model",
+        "https://learn.microsoft.com/azure/backup/backup-azure-diagnostic-events"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d5-034",
+      "objectiveId": "AZ104-5.1.1",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You chart the Transactions metric of st01 with the Count aggregation and 1-hour granularity. The chart shows about 60 each hour, but logs show thousands of transactions each hour. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The chart needs splitting by API name",
+          "explanation": "Splitting divides the lines but keeps the wrong aggregation."
+        },
+        {
+          "id": "b",
+          "text": "The storage account needs a diagnostic setting for metrics",
+          "explanation": "Platform metrics are collected without any diagnostic setting."
+        },
+        {
+          "id": "c",
+          "text": "Count shows how many metric samples were taken, not how many transactions happened. Use Sum",
+          "explanation": "Correct. Count counts measurements. Sum adds up the values."
+        },
+        {
+          "id": "d",
+          "text": "Platform metrics are sampled only once a minute and lose data",
+          "explanation": "The values are complete. The problem is that Count counts records, not the values."
+        }
+      ],
+      "correct": [
+        "c"
+      ],
+      "explanation": "Metric values are collected about once per minute. Count = the number of measurements in the interval, so about 60 per hour. Sum = the total of the values. For a total number of transactions, use Sum.",
+      "memory": "Count counts samples. Sum counts the work.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-monitor/metrics/metrics-aggregation-explained"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d5-035",
+      "objectiveId": "AZ104-5.1.4",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You must be told when Microsoft plans maintenance or has an incident that affects Virtual Machines in West Europe in your subscription. What should you create?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A metric alert on Percentage CPU",
+          "explanation": "CPU alerts tell you about load, not about Microsoft incidents or maintenance."
+        },
+        {
+          "id": "b",
+          "text": "A log search alert on the Heartbeat table",
+          "explanation": "Heartbeat shows agent check-ins. It does not tell you about planned maintenance."
+        },
+        {
+          "id": "c",
+          "text": "An alert processing rule with suppression",
+          "explanation": "Suppression stops notifications. It does not create alerts."
+        },
+        {
+          "id": "d",
+          "text": "A Service Health alert with an action group",
+          "explanation": "Correct. Service Health alerts cover service issues, planned maintenance and advisories for your services and regions."
+        }
+      ],
+      "correct": [
+        "d"
+      ],
+      "explanation": "Service Health alerts are activity log alerts for Service Health events. Pick the services (Virtual Machines), the regions and event types, then add an action group.",
+      "memory": "Microsoft's problems: Service Health alert.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-types",
+        "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d5-036",
+      "objectiveId": "AZ104-5.1.6",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "vm-api01 can't reach the internet. You run next hop from vm-api01 to 8.8.8.8. The result is Next hop type: None, with route table rt-api. What is the cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "rt-api has a route for that traffic with next hop type None, so the traffic is dropped",
+          "explanation": "Correct. A None next hop means Azure drops the traffic."
+        },
+        {
+          "id": "b",
+          "text": "An NSG blocks outbound traffic",
+          "explanation": "Next hop checks routing only. An NSG problem would not show as next hop None."
+        },
+        {
+          "id": "c",
+          "text": "The VM has no public IP address",
+          "explanation": "VMs can reach the internet without a public IP. A missing IP does not make next hop None."
+        },
+        {
+          "id": "d",
+          "text": "Network Watcher is not enabled in the region",
+          "explanation": "If Network Watcher was not enabled, next hop would not run at all."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Next hop shows the next hop type and the route table that decides. None means the traffic is dropped. Fix or remove the route in rt-api.",
+      "memory": "Next hop None = traffic dropped.",
+      "docs": [
+        "https://learn.microsoft.com/azure/network-watcher/next-hop-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d5-037",
+      "objectiveId": "AZ104-5.2.3",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Daily VM backups run at 01:00. Admins want to restore from snapshots (the fast instant restore) for any day in the last 10 days. Which policy should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A Backup vault disk policy",
+          "explanation": "Disk backup protects single disks, not whole VMs."
+        },
+        {
+          "id": "b",
+          "text": "An Enhanced policy with instant restore retention of 10 days",
+          "explanation": "Correct. Enhanced policies keep instant restore snapshots for up to 30 days."
+        },
+        {
+          "id": "c",
+          "text": "A Standard policy with instant restore retention of 10 days",
+          "explanation": "Standard policies keep snapshots for 1 to 5 days only."
+        },
+        {
+          "id": "d",
+          "text": "A Standard policy with daily retention of 10 days",
+          "explanation": "This keeps vault recovery points, but restores from the vault are slower than from snapshots."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Instant restore uses snapshots kept near the disk. Standard: 1 to 5 days. Enhanced: 1 to 30 days. For 10 days, use Enhanced.",
+      "memory": "Snapshots over 5 days: Enhanced.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-azure-vms-enhanced-policy"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d5-038",
+      "objectiveId": "AZ104-5.2.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Someone stopped backup of vm-acc01 with Delete backup data 5 days ago. Now the finance team needs data from last month. What should you do first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run Back up now on vm-acc01",
+          "explanation": "A new backup has today's data, not last month's data."
+        },
+        {
+          "id": "b",
+          "text": "Open a support case to restore the storage account",
+          "explanation": "The vault data is not in your storage account. Undelete is self-service."
+        },
+        {
+          "id": "c",
+          "text": "Undelete the backup item in the vault, then restore",
+          "explanation": "Correct. Soft delete keeps the deleted backup data for at least 14 days, so you can undelete it."
+        },
+        {
+          "id": "d",
+          "text": "Nothing can be done, the data is gone",
+          "explanation": "Soft delete is enforced and keeps the data for at least 14 days."
+        }
+      ],
+      "correct": [
+        "c"
+      ],
+      "explanation": "With soft delete, deleted backup data stays in a soft-deleted state. Undelete the item, then restore from the old recovery point. Resume backup later if you need it.",
+      "memory": "Deleted backups? Undelete first.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/secure-by-default"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d5-039",
+      "objectiveId": "AZ104-5.2.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "vm-etl01 has a 2 TB data disk with temporary files. The disk does not need DR. You will enable Site Recovery for the VM. How can you lower replication cost?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change the replication policy retention to 1 hour",
+          "explanation": "Retention changes the number of recovery points. The disk would still replicate."
+        },
+        {
+          "id": "b",
+          "text": "Move the disk to Standard HDD",
+          "explanation": "The disk would still replicate and cost money in the target."
+        },
+        {
+          "id": "c",
+          "text": "Disable app-consistent snapshots",
+          "explanation": "This does not stop the disk from replicating."
+        },
+        {
+          "id": "d",
+          "text": "Exclude the 2 TB disk when you enable replication",
+          "explanation": "Correct. Site Recovery lets you exclude data disks from replication."
+        }
+      ],
+      "correct": [
+        "d"
+      ],
+      "explanation": "When you enable replication, you choose the disks to replicate. Exclude disks with temporary data to save storage and bandwidth.",
+      "memory": "Temp data? Exclude the disk.",
+      "docs": [
+        "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-exclude-disks"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d5-040",
+      "objectiveId": "AZ104-5.2.7",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Finance wants Backup reports that show the cloud storage used by each backup item over the last 6 months. Vault diagnostics already go to law-backup, which uses the default settings. What else should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set the retention of law-backup (or the backup tables) to at least 6 months, then use the Usage tab",
+          "explanation": "Correct. The default retention is 30 days, so older data would be gone."
+        },
+        {
+          "id": "b",
+          "text": "Nothing. Backup reports always keep 12 months of data",
+          "explanation": "Reports only show what the workspace still keeps. The default retention is 30 days."
+        },
+        {
+          "id": "c",
+          "text": "Send the diagnostics to a storage account instead",
+          "explanation": "Backup reports read from Log Analytics, not storage accounts."
+        },
+        {
+          "id": "d",
+          "text": "Turn on Cross Region Restore",
+          "explanation": "Cross Region Restore is for restores. It does not change report history."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Steps: 1) Backup reports query the Log Analytics workspace. 2) The workspace keeps data for 30 days by default. 3) Increase retention to cover 6 months. 4) Open Backup reports and use the Usage tab.",
+      "memory": "Reports remember only what the workspace keeps.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/configure-reports",
+        "https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d5-041",
+      "objectiveId": "AZ104-5.1.2",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You must query AzureActivity data from three subscriptions in one Log Analytics workspace, law-central. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nothing. The activity log is in every workspace by default",
+          "explanation": "Activity log entries are kept for 90 days in Azure, but they are not sent to a workspace without a setting."
+        },
+        {
+          "id": "b",
+          "text": "Create a diagnostic setting for the activity log in each subscription that sends to law-central",
+          "explanation": "Correct. Each subscription's activity log needs its own diagnostic setting."
+        },
+        {
+          "id": "c",
+          "text": "Create one diagnostic setting on law-central",
+          "explanation": "A diagnostic setting on the workspace sends the workspace's own logs. It does not collect activity logs."
+        },
+        {
+          "id": "d",
+          "text": "Install the Azure Monitor Agent in each subscription",
+          "explanation": "The agent runs in machines. The activity log is a platform log."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "The activity log is a subscription-level platform log. Create a diagnostic setting in each subscription. Choose law-central as the destination. Data goes to the AzureActivity table.",
+      "memory": "Activity log to a workspace: one setting per subscription.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-monitor/fundamentals/activity-log",
+        "https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d5-042",
+      "objectiveId": "AZ104-5.1.3",
+      "difficulty": 3,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You need a list of computers that sent a Heartbeat in the last day but have no rows in the Perf table in the same time. Which query should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Heartbeat | union Perf | where TimeGenerated > ago(1d) | distinct Computer",
+          "explanation": "union adds both tables together. It lists computers in either table, not the missing ones."
+        },
+        {
+          "id": "b",
+          "text": "Perf | where TimeGenerated > ago(1d) | where isempty(Computer)",
+          "explanation": "This finds Perf rows with no computer name. It does not compare with Heartbeat."
+        },
+        {
+          "id": "c",
+          "text": "Heartbeat | where TimeGenerated > ago(1d) | distinct Computer | join kind=leftanti (Perf | where TimeGenerated > ago(1d) | distinct Computer) on Computer",
+          "explanation": "Correct. leftanti keeps rows from the left table that have no match on the right."
+        },
+        {
+          "id": "d",
+          "text": "Heartbeat | where TimeGenerated > ago(1d) | distinct Computer | join kind=inner (Perf | where TimeGenerated > ago(1d) | distinct Computer) on Computer",
+          "explanation": "inner keeps only computers that are in both tables. This is the opposite of the request."
+        }
+      ],
+      "correct": [
+        "c"
+      ],
+      "explanation": "Steps: 1) list computers with heartbeats, 2) list computers with Perf data, 3) join kind=leftanti keeps the left rows that have no match. These computers are alive but don't send performance data.",
+      "memory": "In A but not in B: leftanti join.",
+      "docs": [
+        "https://learn.microsoft.com/kusto/query/join-operator"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d5-043",
+      "objectiveId": "AZ104-5.1.4",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You must alert when free disk space on any of 50 VMs falls below 10%. Each VM must get its own alert, so you can see which VM has the problem. The data is in a Log Analytics workspace. Use as few rules as possible. What should you create?",
+      "options": [
+        {
+          "id": "a",
+          "text": "50 log search alert rules, one per VM",
+          "explanation": "This works but needs far more rules and effort."
+        },
+        {
+          "id": "b",
+          "text": "One log search alert rule without dimensions",
+          "explanation": "One alert would fire for all VMs together. You would not see which VM has the problem."
+        },
+        {
+          "id": "c",
+          "text": "An activity log alert on disk write operations",
+          "explanation": "The activity log does not hold free disk space data."
+        },
+        {
+          "id": "d",
+          "text": "One log search alert rule that splits by the Computer dimension",
+          "explanation": "Correct. Splitting by dimension creates a separate alert for each computer from one rule."
+        }
+      ],
+      "correct": [
+        "d"
+      ],
+      "explanation": "Log search alert rules can split by dimensions such as Computer. One rule then checks every VM and fires a separate alert for each VM that breaks the threshold.",
+      "memory": "One rule, many resources: split by dimension.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-log-alert-rule",
+        "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-types"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d5-044",
+      "objectiveId": "AZ104-5.2.1",
+      "difficulty": 2,
+      "type": "ordering",
+      "answerMode": "ordering",
+      "stem": "You must create a Recovery Services vault with locally redundant storage and back up vm01 with PowerShell. Put the steps in order.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Get the backup policy with Get-AzRecoveryServicesBackupProtectionPolicy",
+          "explanation": "Part of the correct order."
+        },
+        {
+          "id": "b",
+          "text": "Run New-AzRecoveryServicesVault",
+          "explanation": "Part of the correct order."
+        },
+        {
+          "id": "c",
+          "text": "Run Enable-AzRecoveryServicesBackupProtection for vm01",
+          "explanation": "Part of the correct order."
+        },
+        {
+          "id": "d",
+          "text": "Run Set-AzRecoveryServicesBackupProperty -BackupStorageRedundancy LocallyRedundant",
+          "explanation": "Part of the correct order."
+        }
+      ],
+      "correct": [
+        "b",
+        "d",
+        "a",
+        "c"
+      ],
+      "explanation": "Create the vault first. Set the storage redundancy before any item is protected, because it can't be changed later. Then get a policy and enable protection for the VM.",
+      "memory": "Vault, redundancy, policy, protect.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-azure-vms-automation",
+        "https://learn.microsoft.com/azure/backup/backup-create-recovery-services-vault"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d5-045",
+      "objectiveId": "AZ104-5.2.2",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You must create the vault needed to back up managed disks, with a system-assigned managed identity. Which Azure CLI command should you run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "az disk-access create --name bv-disks --resource-group rg-bk",
+          "explanation": "Disk access is for private links to disks. It is not a backup vault."
+        },
+        {
+          "id": "b",
+          "text": "az dataprotection backup-vault create -g rg-bk --vault-name bv-disks -l westeurope --type SystemAssigned --storage-settings datastore-type=\"VaultStore\" type=\"LocallyRedundant\"",
+          "explanation": "Correct. Disk backup uses a Backup vault, created with az dataprotection backup-vault create."
+        },
+        {
+          "id": "c",
+          "text": "az backup vault create --name bv-disks --resource-group rg-bk --location westeurope",
+          "explanation": "az backup vault create makes a Recovery Services vault. It does not support disk backup."
+        },
+        {
+          "id": "d",
+          "text": "az snapshot create --name snap-disk01 --resource-group rg-bk --source disk01",
+          "explanation": "This makes one manual snapshot. There is no policy, schedule or vault."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Backup vaults are managed with the az dataprotection commands. Recovery Services vaults use az backup. The Backup vault's managed identity is then given roles on the disk and the snapshot resource group.",
+      "memory": "az dataprotection = Backup vault. az backup = Recovery Services vault.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-managed-disks-cli",
+        "https://learn.microsoft.com/azure/backup/create-manage-backup-vault"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d5-046",
+      "objectiveId": "AZ104-5.2.4",
+      "difficulty": 3,
+      "type": "ordering",
+      "answerMode": "ordering",
+      "stem": "The original VM was deleted. You must restore its disks with PowerShell and then build a new VM. Put the steps in order.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run Restore-AzRecoveryServicesBackupItem with a staging storage account",
+          "explanation": "Part of the correct order."
+        },
+        {
+          "id": "b",
+          "text": "Get the vault with Get-AzRecoveryServicesVault",
+          "explanation": "Part of the correct order."
+        },
+        {
+          "id": "c",
+          "text": "Create the VM from the restored disks",
+          "explanation": "Part of the correct order."
+        },
+        {
+          "id": "d",
+          "text": "Get a recovery point with Get-AzRecoveryServicesBackupRecoveryPoint",
+          "explanation": "Part of the correct order."
+        },
+        {
+          "id": "e",
+          "text": "Get the backup item with Get-AzRecoveryServicesBackupItem",
+          "explanation": "Part of the correct order."
+        }
+      ],
+      "correct": [
+        "b",
+        "e",
+        "d",
+        "a",
+        "c"
+      ],
+      "explanation": "Steps: find the vault, find the backup item, choose a recovery point, restore the disks (a staging storage account is used), then create a VM from the restored disks or the template that the job creates.",
+      "memory": "Vault, item, point, restore, build.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-azure-vms-automation"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d5-047",
+      "objectiveId": "AZ104-5.2.6",
+      "difficulty": 2,
+      "type": "matching",
+      "answerMode": "matching",
+      "stem": "You fail over VMs with Site Recovery. Match each situation to the recovery point option you should choose.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Latest",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "b",
+          "text": "Latest processed",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "c",
+          "text": "Latest app-consistent",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "d",
+          "text": "Custom",
+          "explanation": "One of the items to match."
+        }
+      ],
+      "correct": [],
+      "pairs": [
+        {
+          "left": "The source region is down and you want the VMs running as fast as possible",
+          "answer": "b"
+        },
+        {
+          "left": "The database needs a point taken with app-consistent snapshots",
+          "answer": "c"
+        },
+        {
+          "left": "One VM must go back to a known good point from yesterday",
+          "answer": "d"
+        },
+        {
+          "left": "The source region is still running and you want the least data loss",
+          "answer": "a"
+        }
+      ],
+      "explanation": "Latest processes all data first, so it gives the lowest RPO but needs the source region to be up. Latest processed starts at once, so it gives a low RTO. Latest app-consistent gives application-consistent data. Custom picks an older point, for a single VM only.",
+      "memory": "Latest = least data loss. Latest processed = fastest.",
+      "docs": [
+        "https://learn.microsoft.com/azure/site-recovery/site-recovery-failover"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d5-048",
+      "objectiveId": "AZ104-5.1.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A Standard load balancer has 4 backend VMs. Users sometimes get errors. You want to find which backend VM fails health probes. What should you do in Metrics explorer?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Show the Health Probe Status metric and split it by backend IP address",
+          "explanation": "Correct. Splitting shows one line per backend IP, so you see which VM fails."
+        },
+        {
+          "id": "b",
+          "text": "Show Data Path Availability without splitting",
+          "explanation": "This shows the front-end path health as one line. It does not show each backend."
+        },
+        {
+          "id": "c",
+          "text": "Show the Byte Count metric with Sum",
+          "explanation": "Bytes show traffic, not probe health."
+        },
+        {
+          "id": "d",
+          "text": "Show the VM Percentage CPU metric",
+          "explanation": "High CPU may be a cause, but it does not show probe results."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Health Probe Status shows the share of good probes. Split by backend IP address to see each VM. A low line points to the failing VM.",
+      "memory": "Which backend fails? Split probe status by backend IP.",
+      "docs": [
+        "https://learn.microsoft.com/azure/load-balancer/load-balancer-standard-diagnostics",
+        "https://learn.microsoft.com/azure/azure-monitor/metrics/analyze-metrics"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d5-049",
+      "objectiveId": "AZ104-5.1.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You are creating a diagnostic setting for a Key Vault to Log Analytics. You want separate tables for each category with their own columns, for simpler and faster queries. Which option should you choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Stream to an event hub",
+          "explanation": "Event Hubs is for external tools, not for queries in Log Analytics."
+        },
+        {
+          "id": "b",
+          "text": "Resource-specific destination tables",
+          "explanation": "Correct. Each category gets its own table with its own schema."
+        },
+        {
+          "id": "c",
+          "text": "Azure diagnostics mode",
+          "explanation": "This writes all categories into the shared AzureDiagnostics table."
+        },
+        {
+          "id": "d",
+          "text": "Archive to a storage account",
+          "explanation": "Storage holds files. You can't query them with KQL in the workspace."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Resource-specific mode writes each category to its own table. AzureDiagnostics mode puts everything in one wide table. Microsoft recommends resource-specific mode.",
+      "memory": "Own table per category: resource-specific.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-monitor/logs/resource-logs",
+        "https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d5-050",
+      "objectiveId": "AZ104-5.1.5",
+      "difficulty": 1,
+      "type": "single",
+      "answerMode": "single",
+      "stem": "Storage insights is open in Azure Monitor. You want to see which storage accounts use the most blob capacity. Which part of Storage insights should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Performance view",
+          "explanation": "The Performance view shows latency, not capacity."
+        },
+        {
+          "id": "b",
+          "text": "Network Watcher topology",
+          "explanation": "Topology shows network resources, not storage use."
+        },
+        {
+          "id": "c",
+          "text": "The Capacity view",
+          "explanation": "Correct. The Capacity view shows used capacity per account and per service."
+        },
+        {
+          "id": "d",
+          "text": "The Failures view",
+          "explanation": "The Failures view shows errors, not capacity."
+        }
+      ],
+      "correct": [
+        "c"
+      ],
+      "explanation": "Storage insights uses platform metrics and needs no setup. Its views include Overview, Failures, Performance, Availability and Capacity.",
+      "memory": "How much space? Capacity view.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-insights-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d5-051",
+      "objectiveId": "AZ104-5.1.6",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You must check once if vm-web01 can reach sqlsrv01.contoso.com on TCP 1433. You want to see the hops and the latency. You don't want to install anything on the VM. What should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Connection Monitor",
+          "explanation": "Connection Monitor is for ongoing tests. It needs the Network Watcher extension on Azure VM sources."
+        },
+        {
+          "id": "b",
+          "text": "Packet capture",
+          "explanation": "Packet capture needs the Network Watcher extension and does not show hops."
+        },
+        {
+          "id": "c",
+          "text": "IP flow verify",
+          "explanation": "IP flow verify checks NSG rules only. It does not test the full path to a name."
+        },
+        {
+          "id": "d",
+          "text": "Connection troubleshoot in Network Watcher",
+          "explanation": "Correct. It tests one connection now, shows hops and latency, and no longer needs an agent."
+        }
+      ],
+      "correct": [
+        "d"
+      ],
+      "explanation": "Connection troubleshoot checks a single connection from a source (such as a VM) to a destination name, IP or URL. It shows reachability, hops and latency. It is agentless now.",
+      "memory": "One-time path test: connection troubleshoot.",
+      "docs": [
+        "https://learn.microsoft.com/azure/network-watcher/connection-troubleshoot-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d5-052",
+      "objectiveId": "AZ104-5.2.3",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You create a backup policy for a SQL Server database in an Azure VM. You set Full backup to Daily. The Differential backup option is not available. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Differential backups are allowed only when full backups are weekly",
+          "explanation": "Correct. With daily full backups, you can't add differential backups."
+        },
+        {
+          "id": "b",
+          "text": "Differential backups need the database in the simple recovery model",
+          "explanation": "The recovery model controls log backups. It does not unlock differential backups."
+        },
+        {
+          "id": "c",
+          "text": "Differential backups need an Enhanced VM policy",
+          "explanation": "Enhanced is a VM backup policy type. SQL in VM uses its own workload policy."
+        },
+        {
+          "id": "d",
+          "text": "Log backups must be disabled first",
+          "explanation": "Log backups and differential backups can be used together."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "SQL in VM policies have full, differential and log backups. A differential backup is only possible when the full backup is weekly. Logs can run as often as every 15 minutes.",
+      "memory": "Differential needs a weekly full.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-sql-server-database-azure-vms"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d5-053",
+      "objectiveId": "AZ104-5.2.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "vm-app07 and vm-db07 replicate with Site Recovery. After failover, the application needs both VMs to use recovery points from the same moment. Solution: you add both VMs to one group of a recovery plan. Does this meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "A recovery plan controls the order and the scripts of a failover. Each VM still uses its own recovery points."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. You need multi-VM consistency, which puts the VMs in one replication group with shared recovery points."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "A recovery plan does not make recovery points match. Multi-VM consistency puts VMs in a replication group. When you fail over, all VMs in the group use shared recovery points from the same time.",
+      "memory": "Same moment for many VMs: multi-VM consistency.",
+      "docs": [
+        "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-common-questions"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d5-054",
+      "objectiveId": "AZ104-5.2.7",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You add a diagnostic setting to vault rsv-weu (West Europe) to archive backup data to a storage account. Storage account stlogs01 in North Europe is not shown in the list. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "stlogs01 must be a premium block blob account",
+          "explanation": "A Standard general-purpose v2 account works. The region is the problem."
+        },
+        {
+          "id": "b",
+          "text": "The vault needs Cross Region Restore first",
+          "explanation": "Cross Region Restore is for restores. It does not affect diagnostic destinations."
+        },
+        {
+          "id": "c",
+          "text": "For backup diagnostics, the storage account must be in the same region as the vault",
+          "explanation": "Correct. Use a storage account in West Europe, or send to Log Analytics, which can be in any region."
+        },
+        {
+          "id": "d",
+          "text": "Storage accounts are not supported destinations for vault diagnostics",
+          "explanation": "Storage accounts are supported, if they are in the vault's region."
+        }
+      ],
+      "correct": [
+        "c"
+      ],
+      "explanation": "Vault diagnostic data can go to a storage account, a Log Analytics workspace or an event hub. The storage account must be in the vault's region. The Log Analytics workspace can be in another region.",
+      "memory": "Storage destination: same region. Workspace: any region.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-azure-diagnostic-events"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d5-055",
+      "objectiveId": "AZ104-5.1.3",
+      "difficulty": 1,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You want a chart of the number of Windows error events per hour over the last day. Which query should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Event | where EventLevelName == \"Error\" | project TimeGenerated, Computer | render timechart",
+          "explanation": "project only picks columns. There is no count per hour."
+        },
+        {
+          "id": "b",
+          "text": "Event | where EventLevelName == \"Error\" | count",
+          "explanation": "count returns one total number, not a value per hour."
+        },
+        {
+          "id": "c",
+          "text": "Event | summarize count() by Computer | render piechart",
+          "explanation": "This counts all events per computer, not errors per hour."
+        },
+        {
+          "id": "d",
+          "text": "Event | where TimeGenerated > ago(1d) and EventLevelName == \"Error\" | summarize count() by bin(TimeGenerated, 1h) | render timechart",
+          "explanation": "Correct. It filters errors, counts them in 1-hour buckets and draws a time chart."
+        }
+      ],
+      "correct": [
+        "d"
+      ],
+      "explanation": "For a trend: filter, then summarize count() by bin(TimeGenerated, 1h), then render timechart. bin() puts the times into equal buckets.",
+      "memory": "Trend = summarize by bin + timechart.",
+      "docs": [
+        "https://learn.microsoft.com/kusto/query/summarize-operator",
+        "https://learn.microsoft.com/kusto/query/render-operator"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d5-056",
+      "objectiveId": "AZ104-5.1.4",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You must alert when average Percentage CPU of vm01 is above 85% for 5 minutes, checked every minute, and notify action group ag-ops. Which Azure CLI command type should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "az monitor metrics alert create --name cpu85 -g rg-prod --scopes <vm01 id> --condition \"avg Percentage CPU > 85\" --window-size 5m --evaluation-frequency 1m --action <ag-ops id>",
+          "explanation": "Correct. A metric alert reads the platform metric directly with the given window and frequency."
+        },
+        {
+          "id": "b",
+          "text": "az monitor activity-log alert create --name cpu85 -g rg-prod --scope <vm01 id>",
+          "explanation": "Activity log alerts react to control-plane events, not CPU values."
+        },
+        {
+          "id": "c",
+          "text": "az monitor action-group create --name cpu85 -g rg-prod --short-name cpu85",
+          "explanation": "This creates an action group. It does not create the alert rule."
+        },
+        {
+          "id": "d",
+          "text": "az monitor diagnostic-settings create --name cpu85 --resource <vm01 id> --metrics '[{\"category\":\"AllMetrics\",\"enabled\":true}]'",
+          "explanation": "This exports metrics to a destination. It does not alert."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Percentage CPU is a platform metric, so use a metric alert rule. --window-size is the period to average (5 minutes). --evaluation-frequency is how often it checks (1 minute). --action adds the action group.",
+      "memory": "Platform metric = metric alert.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-create-metric-alert-rule",
+        "https://learn.microsoft.com/azure/azure-monitor/alerts/action-groups"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d5-057",
+      "objectiveId": "AZ104-5.1.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Network insights shows a VPN gateway with a red health status. You want to start finding the cause without leaving the tool. What can you open from Network insights?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Backup reports",
+          "explanation": "Backup reports are for backup data, not network health."
+        },
+        {
+          "id": "b",
+          "text": "The diagnostic tools of Network Watcher, such as VPN troubleshoot",
+          "explanation": "Correct. Network insights links to Network Watcher tools for the selected resource."
+        },
+        {
+          "id": "c",
+          "text": "VM insights Map",
+          "explanation": "The Map shows VM dependencies. It is not for gateways and is being retired."
+        },
+        {
+          "id": "d",
+          "text": "Storage insights Failures view",
+          "explanation": "This is for storage accounts, not VPN gateways."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Network insights gives health, metrics and topology, and a diagnostic toolkit that opens Network Watcher tools. For a VPN gateway, run VPN troubleshoot. It saves its logs to a storage account.",
+      "memory": "Network insights: see it, then fix it with Network Watcher.",
+      "docs": [
+        "https://learn.microsoft.com/azure/network-watcher/network-insights-overview",
+        "https://learn.microsoft.com/azure/network-watcher/network-watcher-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d5-058",
+      "objectiveId": "AZ104-5.2.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A junior admin must run on-demand backups and watch backup jobs in vault rsv-prod. The admin must not delete backup data or change backup policies. You want least privilege. Which role should you assign on the vault?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Backup Reader",
+          "explanation": "Backup Reader can only view. The admin can't start a backup."
+        },
+        {
+          "id": "b",
+          "text": "Contributor",
+          "explanation": "Contributor can do almost anything on the vault, including deleting data."
+        },
+        {
+          "id": "c",
+          "text": "Backup Operator",
+          "explanation": "Correct. Backup Operator can run backups but can't remove backups or manage policies."
+        },
+        {
+          "id": "d",
+          "text": "Backup Contributor",
+          "explanation": "Backup Contributor can also manage policies and stop protection, which is more than needed."
+        }
+      ],
+      "correct": [
+        "c"
+      ],
+      "explanation": "Backup Reader: view only. Backup Operator: run backups and restores, but not delete backups or manage policies. Backup Contributor: everything except delete the vault and grant access.",
+      "memory": "Run backups, no deleting: Backup Operator.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-rbac-rs-vault"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d5-059",
+      "objectiveId": "AZ104-5.2.2",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Blobs in st-legal must be recoverable even if someone deletes the whole storage account. Which protection should you configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Operational backup for blobs",
+          "explanation": "Operational backup keeps data inside the storage account. If the account is lost, so is the data."
+        },
+        {
+          "id": "b",
+          "text": "Blob soft delete",
+          "explanation": "Soft delete protects deleted blobs, not a deleted storage account."
+        },
+        {
+          "id": "c",
+          "text": "A Recovery Services vault with Azure Files backup",
+          "explanation": "Azure Files backup protects file shares, not blobs."
+        },
+        {
+          "id": "d",
+          "text": "Vaulted backup for blobs in a Backup vault",
+          "explanation": "Correct. Vaulted backup copies the data to the Backup vault, outside the storage account."
+        }
+      ],
+      "correct": [
+        "d"
+      ],
+      "explanation": "Operational backup is local and continuous, for accidental deletes and overwrites. Vaulted backup copies data to the Backup vault on a schedule. It protects against loss of the whole account.",
+      "memory": "Account may be lost? Vaulted backup.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/blob-backup-overview",
+        "https://learn.microsoft.com/azure/backup/blob-backup-configure-manage"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d5-060",
+      "objectiveId": "AZ104-5.2.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "vm-web03 is protected with an Enhanced policy. To save cost, an admin assigns a Standard policy to it. Does this work?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "This is not supported. A VM protected by an Enhanced policy can't be moved back to a Standard policy."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. You can't switch a VM from an Enhanced policy to a Standard policy."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "You can move a VM from Standard to Enhanced, but not back. To lower cost, change the Enhanced policy (for example fewer backups per day or shorter retention).",
+      "memory": "Enhanced is a one-way door.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-azure-vms-enhanced-policy"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d5-061",
+      "objectiveId": "AZ104-5.2.6",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "vm-app01 (10.10.2.4) fails over with Site Recovery to vnet-dr, which has the same address space as the source VNet. Which IP address does the failed-over VM get?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Always the last IP in the subnet",
+          "explanation": "The last free IP is used only when the original IP is taken."
+        },
+        {
+          "id": "b",
+          "text": "10.10.2.4, if it is free in the target subnet",
+          "explanation": "Correct. Site Recovery keeps the source IP when the address space matches and the IP is free."
+        },
+        {
+          "id": "c",
+          "text": "Always a random IP from DHCP",
+          "explanation": "Site Recovery tries to keep the same IP when it can."
+        },
+        {
+          "id": "d",
+          "text": "A public IP only",
+          "explanation": "Failed-over VMs get private IPs in the target VNet. Public IPs are optional."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "If the target VNet has the same address space, Site Recovery gives the VM the source IP. If that IP is in use, it takes the next free IP from the end of the subnet.",
+      "memory": "Same address space = same IP if free.",
+      "docs": [
+        "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-network-mapping"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d5-062",
+      "objectiveId": "AZ104-5.1.1",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A 30-day CPU chart of vm05 uses Average with 1-day granularity and shows about 20%. Users say there are short peaks. You want to see the peaks. What should you change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Make the time range 90 days",
+          "explanation": "A longer range with large buckets hides peaks even more."
+        },
+        {
+          "id": "b",
+          "text": "Use Count",
+          "explanation": "Count shows the number of samples, not CPU values."
+        },
+        {
+          "id": "c",
+          "text": "Use the Max aggregation and a smaller time granularity",
+          "explanation": "Correct. Max keeps the peaks, and a smaller grain shows when they happen."
+        },
+        {
+          "id": "d",
+          "text": "Use the Min aggregation",
+          "explanation": "Min shows the lowest values, which hides peaks."
+        }
+      ],
+      "correct": [
+        "c"
+      ],
+      "explanation": "Averages over long periods smooth out short peaks. Use Max to keep the highest value in each bucket. Use a smaller granularity, such as 5 minutes, to see the timing.",
+      "memory": "Hunting peaks? Max and small grains.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-monitor/metrics/metrics-aggregation-explained",
+        "https://learn.microsoft.com/azure/azure-monitor/metrics/analyze-metrics"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d5-063",
+      "objectiveId": "AZ104-5.1.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You must collect only auth messages with level Warning or higher from the syslog of 30 Linux VMs and 10 Azure Arc-enabled servers, into law-ops. What should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A diagnostic setting on each VM",
+          "explanation": "VM diagnostic settings don't collect guest syslog."
+        },
+        {
+          "id": "b",
+          "text": "The activity log",
+          "explanation": "The activity log has Azure control-plane events, not guest syslog."
+        },
+        {
+          "id": "c",
+          "text": "VNet flow logs",
+          "explanation": "Flow logs record network traffic, not syslog messages."
+        },
+        {
+          "id": "d",
+          "text": "A data collection rule with a Linux syslog data source (auth facility, minimum level Warning) and the Azure Monitor Agent",
+          "explanation": "Correct. One rule filters facility and level and applies to Azure and Arc machines."
+        }
+      ],
+      "correct": [
+        "d"
+      ],
+      "explanation": "Guest OS logs come in through the Azure Monitor Agent. A data collection rule says what to collect (for syslog: facility and minimum level) and where to send it. The same rule can target Azure VMs and Arc-enabled servers.",
+      "memory": "Inside the OS: agent + DCR.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-monitor/data-collection/data-collection-rule-overview",
+        "https://learn.microsoft.com/azure/azure-monitor/agents/azure-monitor-agent-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d5-064",
+      "objectiveId": "AZ104-5.1.3",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You must find who deleted a VM in rg-prod last week. The activity log already flows to law-ops. Which query should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "AzureActivity | where TimeGenerated > ago(7d) | where OperationNameValue =~ \"Microsoft.Compute/virtualMachines/delete\" | project TimeGenerated, Caller, ResourceGroup, _ResourceId",
+          "explanation": "Correct. Delete operations are in AzureActivity, and Caller shows who did it."
+        },
+        {
+          "id": "b",
+          "text": "Heartbeat | where TimeGenerated > ago(7d) | summarize max(TimeGenerated) by Computer",
+          "explanation": "This shows when a VM stopped reporting, not who deleted it."
+        },
+        {
+          "id": "c",
+          "text": "Perf | where TimeGenerated > ago(7d) | where CounterName == \"delete\"",
+          "explanation": "Perf holds performance counters. There is no delete counter or caller."
+        },
+        {
+          "id": "d",
+          "text": "Event | where TimeGenerated > ago(7d) | where EventID == 4660",
+          "explanation": "This is a guest OS event. Deleting an Azure VM happens outside the guest OS."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Control-plane actions (create, update, delete) are in the activity log, which lands in the AzureActivity table. Filter on the operation and project Caller to see who did it.",
+      "memory": "Who did it in Azure? AzureActivity, Caller.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-monitor/fundamentals/activity-log",
+        "https://learn.microsoft.com/azure/azure-monitor/logs/get-started-queries"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d5-065",
+      "objectiveId": "AZ104-5.1.4",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You must be alerted when vm-sql01 becomes Unavailable because of an Azure platform problem. What should you create?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An alert processing rule",
+          "explanation": "Alert processing rules change how alerts are handled. They don't create alerts."
+        },
+        {
+          "id": "b",
+          "text": "A Resource Health alert for vm-sql01",
+          "explanation": "Correct. Resource Health alerts fire when a resource's health state changes, such as Unavailable."
+        },
+        {
+          "id": "c",
+          "text": "A Service Health alert for the region",
+          "explanation": "Service Health covers wide service issues. It does not tell you the state of one VM."
+        },
+        {
+          "id": "d",
+          "text": "A metric alert on Percentage CPU below 1%",
+          "explanation": "Low CPU can have many causes. It does not show platform health."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Resource Health tracks the health of single resources. A Resource Health alert (an activity log alert type) fires when the state changes to Unavailable or Degraded.",
+      "memory": "One resource's health: Resource Health alert.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-monitor/alerts/alerts-types"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d5-066",
+      "objectiveId": "AZ104-5.1.6",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You must check if ICMP (ping) from 10.1.0.4 is allowed to an instance of the scale set vmss-web. Which Network Watcher tool should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Next hop",
+          "explanation": "Next hop shows routing, not NSG decisions."
+        },
+        {
+          "id": "b",
+          "text": "Packet capture",
+          "explanation": "Packet capture records traffic. It does not evaluate NSG rules."
+        },
+        {
+          "id": "c",
+          "text": "NSG diagnostics",
+          "explanation": "Correct. NSG diagnostics supports ICMP and scale set network interfaces."
+        },
+        {
+          "id": "d",
+          "text": "IP flow verify",
+          "explanation": "IP flow verify tests only TCP and UDP on a VM network interface."
+        }
+      ],
+      "correct": [
+        "c"
+      ],
+      "explanation": "IP flow verify: TCP or UDP, VM network interfaces. NSG diagnostics: also ICMP and other protocols, and covers scale set NICs and Application Gateway v2. It shows the rules that allow or deny.",
+      "memory": "ICMP or scale set: NSG diagnostics.",
+      "docs": [
+        "https://learn.microsoft.com/azure/network-watcher/nsg-diagnostics-overview",
+        "https://learn.microsoft.com/azure/network-watcher/ip-flow-verify-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d5-067",
+      "objectiveId": "AZ104-5.2.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "West Europe is down. vault rsv-weu is GRS and Cross Region Restore was enabled months ago. You must restore vm-hr01 in North Europe. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a new vault in North Europe and register vm-hr01",
+          "explanation": "The backups are in rsv-weu's secondary copy. A new vault has no recovery points."
+        },
+        {
+          "id": "b",
+          "text": "Fail over with Site Recovery",
+          "explanation": "vm-hr01 is protected by Azure Backup, not Site Recovery."
+        },
+        {
+          "id": "c",
+          "text": "Wait for Microsoft to fail over the vault",
+          "explanation": "Cross Region Restore lets you restore yourself. You don't need to wait."
+        },
+        {
+          "id": "d",
+          "text": "In the vault, open the backup item in the secondary region and restore it to North Europe",
+          "explanation": "Correct. With Cross Region Restore, recovery points in the paired region can be restored there."
+        }
+      ],
+      "correct": [
+        "d"
+      ],
+      "explanation": "Cross Region Restore needs a GRS vault with the feature enabled. Then you can choose the secondary region in Backup items, pick a recovery point, and restore in the paired region.",
+      "memory": "Primary down + CRR: restore from the secondary region.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-create-recovery-services-vault",
+        "https://learn.microsoft.com/azure/backup/backup-azure-arm-restore-vms"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d5-068",
+      "objectiveId": "AZ104-5.2.5",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Twenty VMs replicate with Site Recovery. You want the Mobility service extension on them to update automatically with the least effort. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Let Site Recovery manage extension updates in the vault settings",
+          "explanation": "Correct. Site Recovery then uses an Automation account to update the extension."
+        },
+        {
+          "id": "b",
+          "text": "Update the extension by hand on each VM every month",
+          "explanation": "This works but takes much more effort."
+        },
+        {
+          "id": "c",
+          "text": "Reinstall the VMs from a new image",
+          "explanation": "This is not needed and would disrupt the VMs."
+        },
+        {
+          "id": "d",
+          "text": "Disable and enable replication each month",
+          "explanation": "This would cause full replication again and leave the VMs unprotected for a while."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "For Azure-to-Azure, the Mobility service extension can be updated automatically. Turn on 'Allow Site Recovery to manage' in the extension update settings. It uses an Azure Automation account.",
+      "memory": "Auto-update the Mobility agent: let ASR manage it.",
+      "docs": [
+        "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-autoupdate"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    }
+  ]
+}

@@ -1,0 +1,662 @@
+[
+  {
+    "id": "az104-cs-d1-dunecrest",
+    "title": "Dunecrest Retail: identities for stores and partners",
+    "objectiveIds": [
+      "AZ104-1.1.1",
+      "AZ104-1.1.2",
+      "AZ104-1.1.4",
+      "AZ104-1.1.5"
+    ],
+    "overview": "Dunecrest Retail runs 60 stores in the UAE and Oman. Its staff sign in with Microsoft Entra ID. The company wants fewer help-desk calls and safer access for a delivery partner.",
+    "existing": [
+      "Tenant: dunecrest.ae. Every employee has a Microsoft Entra ID P1 licence.",
+      "1,050 office and store staff are synced from on-premises Active Directory with Microsoft Entra Connect Sync (password hash sync). Password writeback is not turned on.",
+      "150 seasonal store workers are cloud-only users created in Microsoft Entra ID. Their jobTitle property is empty.",
+      "30 of the synced store staff are also seasonal workers.",
+      "Store PCs are joined to the on-premises Active Directory domain.",
+      "SSPR is set to Selected for the group SSPR-Pilot (30 IT staff).",
+      "Group GRP-Stores (Assigned membership) has 40 store managers.",
+      "External collaboration settings are at their defaults.",
+      "Delivery partner Fabrikam Logistics uses its own Microsoft Entra tenant (fabrikam.com)."
+    ],
+    "requirements": [
+      "All staff, synced and cloud-only, must be able to reset a forgotten password themselves. The new password must work on store PCs.",
+      "A group GRP-Seasonal must always contain exactly the users whose jobTitle is Seasonal, with no manual updates.",
+      "Only the 5 users of the HR Ops team, plus administrators, may invite guest users. Other employees must not invite guests.",
+      "Fabrikam users must sign in with their own fabrikam.com accounts."
+    ],
+    "constraints": [
+      "Do not buy new licences.",
+      "Use the least privilege and the least administrative effort."
+    ]
+  },
+  {
+    "id": "az104-cs-d1-meridian",
+    "title": "Meridian Health Labs: least-privilege access",
+    "objectiveIds": [
+      "AZ104-1.2.1",
+      "AZ104-1.2.2",
+      "AZ104-1.2.3"
+    ],
+    "overview": "Meridian Health Labs runs a lab-results web app in Azure. An audit found too many Owner assignments. The company wants every team to have only the access it needs.",
+    "existing": [
+      "Management group MG-Meridian contains two subscriptions: sub-prod and sub-dev.",
+      "sub-prod contains rg-lab-apps (an App Service app and an Azure SQL database), rg-lab-data (storage account stlabdata01 with lab results in blob containers) and rg-network (vnet-hub).",
+      "Groups: GRP-AppDevs, GRP-DataAnalysts, GRP-NetOps, GRP-Auditors, GRP-TeamLeads.",
+      "GRP-AppDevs has Contributor on sub-dev.",
+      "GRP-NetOps has Network Contributor on rg-network.",
+      "GRP-Auditors has Reader on MG-Meridian.",
+      "Lina is a member of both GRP-AppDevs and GRP-Auditors."
+    ],
+    "requirements": [
+      "Data analysts must read the blobs in stlabdata01 with their Microsoft Entra accounts. They must not use access keys and must not manage the account.",
+      "App developers must deploy and manage all resources in rg-lab-apps in production. They must not give access to anyone.",
+      "Team leads must be able to give access in rg-lab-apps, but only the Reader and Website Contributor roles, and only to GRP-AppDevs."
+    ],
+    "constraints": [
+      "Assign roles to groups, not to single users.",
+      "Use built-in roles where possible and follow least privilege.",
+      "Keep the number of role assignments small."
+    ]
+  },
+  {
+    "id": "az104-cs-d1-oasis",
+    "title": "Oasis Travel Group: governance and cost control",
+    "objectiveIds": [
+      "AZ104-1.3.2",
+      "AZ104-1.3.5",
+      "AZ104-1.3.6",
+      "AZ104-1.3.7"
+    ],
+    "overview": "Oasis Travel Group runs its booking platform in Azure. Teams create new subscriptions often, and development costs went over the forecast twice this year. The cloud team wants a clean hierarchy and cost alerts.",
+    "existing": [
+      "Management groups: Tenant Root Group > MG-Oasis > MG-Prod and MG-NonProd.",
+      "sub-booking-prod is in MG-Prod. sub-booking-dev is in MG-NonProd.",
+      "sub-legacy is still directly under the Tenant Root Group.",
+      "New subscriptions currently land under the Tenant Root Group.",
+      "Rami is directly assigned Owner on sub-legacy. He has no role on any management group.",
+      "rg-booking-prod contains SQL server sql-booking-prod and storage account stbooking01.",
+      "GRP-Ops has Contributor on MG-Prod.",
+      "An Azure Automation runbook, rb-stop-dev-vms, stops all VMs in sub-booking-dev."
+    ],
+    "requirements": [
+      "New subscriptions must land in MG-NonProd automatically.",
+      "Rami must move sub-legacy into MG-Prod so that it gets the MG-Prod policies.",
+      "Finance must get an email when sub-booking-dev is forecast to spend more than 2,000 USD in a month. When actual spend reaches 2,000 USD, rb-stop-dev-vms must run.",
+      "Nobody, including GRP-Ops, may delete sql-booking-prod. GRP-Ops must still change its firewall rules and scale it.",
+      "GRP-Ops must still be able to delete other resources in rg-booking-prod, such as old test storage accounts."
+    ],
+    "constraints": [
+      "Use the least privilege and the least administrative effort.",
+      "Do not remove existing role assignments."
+    ]
+  },
+  {
+    "id": "az104-cs-d1-saffron",
+    "title": "Saffron Engineering: licences, partners and project costs",
+    "objectiveIds": [
+      "AZ104-1.1.3",
+      "AZ104-1.1.4",
+      "AZ104-1.2.2",
+      "AZ104-1.3.3"
+    ],
+    "overview": "Saffron Engineering designs industrial plants. It has just started a six-month project with Qamar Design, a partner company. Finance wants to see Azure costs per project.",
+    "existing": [
+      "Tenant saffron.com with 600 users. 600 Microsoft 365 E3 licences are bought.",
+      "Group GRP-M365-E3 uses group-based licensing. 590 licences are already assigned through it.",
+      "Qamar Design uses its own Microsoft Entra tenant (qamar.ae). 25 Qamar designers are invited as B2B guests and are in group GRP-Qamar-CAD.",
+      "Subscription sub-eng contains rg-cad (Windows CAD VMs) and rg-shared (storage and a key vault).",
+      "Two projects use Azure: Falcon and Dhow.",
+      "rg-cad has the tag Project=Falcon. The resources inside rg-cad have no tags."
+    ],
+    "requirements": [
+      "20 new engineers who join next week must get Microsoft 365 E3 through GRP-M365-E3.",
+      "Qamar designers must sign in to the CAD VMs in rg-cad with their qamar.ae accounts, as standard users (no admin rights).",
+      "Guests must keep their group memberships if their sign-in details change.",
+      "Cost analysis must show the cost of every resource in rg-cad under Project=Falcon."
+    ],
+    "constraints": [
+      "Use the least privilege.",
+      "There is no tenant-wide sync between saffron.com and qamar.ae, and none will be set up.",
+      "Keep administrative effort low."
+    ]
+  },
+  {
+    "id": "az104-cs-d2-contoso-research",
+    "title": "Contoso Pharma: protect research data",
+    "objectiveIds": [
+      "AZ104-2.1.1",
+      "AZ104-2.1.3",
+      "AZ104-2.1.4",
+      "AZ104-2.2.4"
+    ],
+    "overview": "Contoso Pharma runs drug research. Scientists upload lab results to Azure Blob Storage, and partner companies download data exports. The security team wants tighter network access, partner control and key control.",
+    "existing": [
+      "Subscription sub-research, resource group rg-research, region West Europe.",
+      "Storage account stresearch01: Standard general-purpose v2, RA-GRS, created in 2022.",
+      "Container labresults holds internal data. Container exports holds files for partners.",
+      "Virtual network vnet-research (10.20.0.0/16) has subnet snet-analytics (10.20.1.0/24) with six analysis VMs.",
+      "The lab office connects to the internet from the public range 198.51.100.0/24.",
+      "Twelve partner companies download from container exports. Each partner has its own service SAS, signed with key1, created by hand with a 6-month expiry.",
+      "A legacy reporting app reads labresults with a connection string that contains key2.",
+      "Key vault kv-research (West Europe) uses the Azure RBAC permission model. Soft delete is enabled. Purge protection is enabled."
+    ],
+    "requirements": [
+      "Only the VMs in snet-analytics and the lab office may reach stresearch01. All other internet traffic must be blocked.",
+      "The security team must be able to cut off any single partner within minutes, without affecting the other partners.",
+      "Data in stresearch01 must be encrypted with a key that Contoso creates and can disable.",
+      "Access keys must be rotated every 90 days."
+    ],
+    "constraints": [
+      "No private endpoints this year (cost).",
+      "Partners' download tools accept only a SAS URL.",
+      "Minimize administrative effort."
+    ]
+  },
+  {
+    "id": "az104-cs-d2-fabrikam-media",
+    "title": "Fabrikam Media: video archive and DR copy",
+    "objectiveIds": [
+      "AZ104-2.2.2",
+      "AZ104-2.2.3",
+      "AZ104-2.3.3",
+      "AZ104-2.3.5"
+    ],
+    "overview": "Fabrikam Media produces online video. Raw footage and finished videos are stored in Azure Blob Storage. The company wants lower storage cost, better resilience for published videos and a copy for its disaster recovery (DR) team.",
+    "existing": [
+      "Storage account stmediaprod: Standard general-purpose v2, LRS, East US, resource group rg-media. Default access tier: Hot.",
+      "Container raw-footage: 400 TB of video, about 2 TB new each week. Editors open new footage often for 30 days and rarely after 90 days.",
+      "Container published: finished videos that the public website streams to customers.",
+      "A lifecycle rule already moves raw-footage blobs to archive 180 days after last modification.",
+      "Storage account stmediadr: Standard general-purpose v2, LRS, West US, owned by the DR team.",
+      "Hierarchical namespace is not enabled on either account. Blob versioning and change feed are off."
+    ],
+    "requirements": [
+      "Published videos must stay readable and writable if one availability zone in East US fails.",
+      "Raw footage must keep using the archive tier after 180 days.",
+      "Every published video, including videos published before today, must be copied automatically to stmediadr.",
+      "Editors sometimes need an archived clip back. The archived copy must be kept for the yearly audit."
+    ],
+    "constraints": [
+      "Minimize storage and transaction cost.",
+      "Use built-in Azure Storage features instead of scripts where possible."
+    ]
+  },
+  {
+    "id": "az104-cs-d2-northwind-files",
+    "title": "Northwind Traders: move file servers to Azure Files",
+    "objectiveIds": [
+      "AZ104-2.1.5",
+      "AZ104-2.2.5",
+      "AZ104-2.3.1",
+      "AZ104-2.3.4"
+    ],
+    "overview": "Northwind Traders will retire its on-premises file server FS01 and move the shares to Azure Files. Users must keep their current sign-in and folder permissions.",
+    "existing": [
+      "On-premises AD DS domain northwind.local, synced to Microsoft Entra ID with Microsoft Entra Connect Sync.",
+      "FS01 in the Helsinki office has shares Finance (2 TB) and Projects (9 TB). NTFS permissions are set per department group.",
+      "Group NW-FileAdmins manages NTFS permissions on all shares.",
+      "A site-to-site VPN connects the office to vnet-hub in North Europe. Port 445 is open over the VPN.",
+      "Storage account stnwfiles01: Standard general-purpose v2, ZRS, North Europe. Large file shares is enabled.",
+      "Office PCs run Windows 11 and are joined to northwind.local."
+    ],
+    "requirements": [
+      "Users access shares with their domain credentials. Existing NTFS permissions must keep working.",
+      "Create share projects with a quota of 12 TiB to allow growth.",
+      "Copy Projects to Azure once, then copy only new and changed files every night until cutover. Keep NTFS permissions.",
+      "Users must restore their own deleted or overwritten files from the last 14 days with Previous Versions in File Explorer.",
+      "If an admin deletes a whole share, it must be recoverable for 30 days."
+    ],
+    "constraints": [
+      "No new file server VMs in Azure.",
+      "Minimize administrative effort."
+    ]
+  },
+  {
+    "id": "az104-cs-d2-tailwind-invoices",
+    "title": "Tailwind Traders: invoice storage",
+    "objectiveIds": [
+      "AZ104-2.1.2",
+      "AZ104-2.3.2",
+      "AZ104-2.3.6",
+      "AZ104-2.3.7"
+    ],
+    "overview": "Tailwind Traders creates PDF invoices in a web app and stores them in Blob Storage. Customers download invoices from a link in an email. Finance and auditors have new data protection rules.",
+    "existing": [
+      "Web app app-invoices has a system-assigned managed identity.",
+      "Storage account stinvoices01: Standard general-purpose v2, GRS. Allow storage account key access (Shared Key) is disabled.",
+      "Container invoices holds current invoices. The app overwrites an invoice up to three times when finance corrects it.",
+      "The app updates the blob metadata field 'status' each time payment status changes, about ten times per invoice.",
+      "Container archive-final holds final invoices.",
+      "Blob soft delete, container soft delete and blob versioning are all off."
+    ],
+    "requirements": [
+      "R1: Restore any invoice blob that is deleted by mistake, for 30 days.",
+      "R2: Get back the earlier content of an invoice after a wrong correction.",
+      "R3: Restore the invoices container if someone deletes it, for 14 days.",
+      "R4: Customer download links must work for 48 hours.",
+      "R5: Blobs in archive-final must not be changed or deleted for 10 years. The rule must meet SEC 17a-4(f) and nobody may remove it."
+    ],
+    "constraints": [
+      "Do not enable Shared Key access again.",
+      "Grant least privilege.",
+      "Keep storage cost growth low."
+    ]
+  },
+  {
+    "id": "az104-cs-d3-adatum-portal",
+    "title": "Adatum Insurance: securing and scaling the customer portal",
+    "objectiveIds": [
+      "AZ104-3.1.2",
+      "AZ104-3.4.2",
+      "AZ104-3.4.6",
+      "AZ104-3.4.7"
+    ],
+    "overview": "Adatum Insurance runs its customer portal on Azure App Service in UAE North. All infrastructure is deployed from an ARM template in Git. The company must lock down networking, fix backups and handle traffic bursts.",
+    "existing": [
+      "App Service plan asp-portal (Windows, Premium v3 P1v3, 2 instances) hosts web app app-adatum-portal. Both are deployed from the ARM template portal.json.",
+      "VNet vnet-portal (10.40.0.0/16). Subnet snet-pe (10.40.1.0/24) holds the private endpoint of the Azure SQL database. The range 10.40.2.0/24 is free.",
+      "The app has no VNet integration today.",
+      "Partners reach the portal through an Azure Front Door Premium profile.",
+      "App content is about 6 GB. The folder site/wwwroot/logs is 3 GB and grows every day.",
+      "Storage account stadatumbak is in the same subscription.",
+      "Marketing campaigns cause sudden, unpredictable HTTP bursts."
+    ],
+    "requirements": [
+      "The app must reach the SQL private endpoint. All outbound traffic must pass through an NSG and leave from one static public IP (a NAT gateway), because partners allowlist that IP.",
+      "Only the Adatum Front Door profile may reach the app.",
+      "Run a custom backup every day to stadatumbak and keep it 14 days. Backups must not fail as the logs folder grows.",
+      "Handle HTTP bursts without writing scale rules. Keep at least 2 warm instances. The app must never run more than 10 instances, because the database can't handle more.",
+      "The app must accept HTTPS only and TLS 1.2 or later. This must be set in portal.json, not by hand."
+    ],
+    "constraints": [
+      "All infrastructure changes must be made through portal.json where possible.",
+      "Minimize cost and administrative effort."
+    ]
+  },
+  {
+    "id": "az104-cs-d3-contoso-pharmacy",
+    "title": "Contoso Pharmacy: moving the online shop to App Service",
+    "objectiveIds": [
+      "AZ104-3.4.1",
+      "AZ104-3.4.4",
+      "AZ104-3.4.5",
+      "AZ104-3.4.8"
+    ],
+    "overview": "Contoso Pharmacy is moving its online shop from an on-premises server to Azure App Service. The shop must keep its live domain name and use HTTPS everywhere. Releases must be safe and repeatable.",
+    "existing": [
+      "App Service plan asp-shop (Linux, Basic B2, 2 instances, West Europe) hosts web app app-contoso-shop.",
+      "DNS zone contoso-pharma.com is hosted in Azure DNS (resource group rg-dns).",
+      "www.contoso-pharma.com is a live CNAME record that points to the old on-premises server.",
+      "Key vault kv-certs (Azure RBAC permission model) stores a wildcard certificate for *.contoso-pharma.com bought from a public CA.",
+      "Releases are built by a GitHub Actions workflow."
+    ],
+    "requirements": [
+      "Move www.contoso-pharma.com to app-contoso-shop with no downtime for customers.",
+      "Use HTTPS for www, shop and any future subdomain. Certificate renewals must be managed in one place.",
+      "Deploy every release to a staging slot first, then swap it into production with no downtime.",
+      "Send 10% of production traffic to staging before each swap.",
+      "Each push to staging should reach production automatically after it warms up.",
+      "Scale out automatically between 2 and 6 instances based on CPU."
+    ],
+    "constraints": [
+      "Use the cheapest App Service tier that meets all requirements.",
+      "Minimize administrative effort."
+    ]
+  },
+  {
+    "id": "az104-cs-d3-fabrikam-vms",
+    "title": "Fabrikam Logistics: VM moves and secure new VMs",
+    "objectiveIds": [
+      "AZ104-3.2.1",
+      "AZ104-3.2.2",
+      "AZ104-3.2.3",
+      "AZ104-3.2.6"
+    ],
+    "overview": "Fabrikam Logistics runs its warehouse management system (WMS) on Azure virtual machines in West Europe. The company is opening a Dubai office and will run new application VMs in UAE North. Security wants stronger disk encryption on all new VMs.",
+    "existing": [
+      "One Microsoft Entra tenant: fabrikam.com. Two subscriptions in it: sub-prod and sub-dev.",
+      "rg-wms-prod (sub-prod, West Europe): vm-wms-app1 and vm-wms-app2, Windows Server 2022, Standard_D4s_v5, in availability set avset-wms (2 fault domains, 5 update domains).",
+      "vm-wms-db1 (sub-prod): Standard_E8ds_v5 with Premium SSD data disks. It has used Azure Disk Encryption (ADE) since 2023.",
+      "vm-wms-report1 (sub-prod): Ubuntu VM created from a third-party Azure Marketplace image that has a plan attached.",
+      "VNet vnet-weu-prod (10.10.0.0/16) with subnet snet-app. Admins connect through Azure Bastion.",
+      "The EncryptionAtHost feature is registered in sub-prod. Nobody has registered it in sub-dev.",
+      "In UAE North there is a new resource group rg-wms-uae and VNet vnet-uae-prod with subnet snet-app."
+    ],
+    "requirements": [
+      "Move vm-wms-report1 to sub-dev so the test team can use it.",
+      "New application VMs in UAE North must keep running if one datacenter in the region fails, with a 99.99% VM SLA.",
+      "Every new VM must encrypt its temporary disk and disk caches, without encryption software inside the guest OS.",
+      "Create a test VM in sub-dev that uses encryption at host."
+    ],
+    "constraints": [
+      "No public IP addresses on any VM. Admins use Azure Bastion only.",
+      "Minimize administrative effort."
+    ]
+  },
+  {
+    "id": "az104-cs-d3-litware-render",
+    "title": "Litware Media: render farm and SQL Server VM",
+    "objectiveIds": [
+      "AZ104-3.2.4",
+      "AZ104-3.2.5",
+      "AZ104-3.2.7"
+    ],
+    "overview": "Litware Media renders videos for customers. Render nodes run in a virtual machine scale set. A SQL Server VM stores job data. The company wants better performance without downtime surprises.",
+    "existing": [
+      "vmss-render: Flexible orchestration, Standard_F8s_v2, zones 1, 2 and 3. It runs 4 instances now.",
+      "vmss-render autoscale: minimum 2, maximum 20. Scale out: average CPU > 70% over 10 minutes, add 2. Scale in: average CPU < 60% over 10 minutes, remove 1.",
+      "vm-sql1: Windows Server 2022 with SQL Server, size Standard_E4ds_v5 (it has a local temp disk).",
+      "vm-sql1 disks: OS disk Premium SSD 128 GiB; datadisk1 Premium SSD 512 GiB (SQL data files); logdisk1 Premium SSD 256 GiB (SQL log files).",
+      "All disks on vm-sql1 currently use ReadWrite host caching."
+    ],
+    "requirements": [
+      "vm-sql1 needs double the memory.",
+      "datadisk1 must grow to 1,024 GiB. SQL Server must stay online during this change.",
+      "Set host caching on vm-sql1 disks to follow SQL Server best practice.",
+      "Understand why vmss-render sometimes stays at 4 instances when the average CPU is about 55%."
+    ],
+    "constraints": [
+      "Plan any VM restart in advance. Avoid unplanned downtime for vm-sql1.",
+      "Do not rebuild vm-sql1."
+    ]
+  },
+  {
+    "id": "az104-cs-d3-tailwind-containers",
+    "title": "Tailwind Traders: containers for orders and invoicing",
+    "objectiveIds": [
+      "AZ104-3.3.1",
+      "AZ104-3.3.2",
+      "AZ104-3.3.3",
+      "AZ104-3.3.4"
+    ],
+    "overview": "Tailwind Traders runs its order system in containers. Images are stored in Azure Container Registry. The orders API runs in Azure Container Apps. The company wants faster image pulls, a scheduled invoice job and a one-time data migration.",
+    "existing": [
+      "Registry crtailwind (Standard SKU) in East US with repositories orders-api, invoice-batch and data-migrator.",
+      "A development team in West Europe pulls images from crtailwind over the internet. Pulls are slow.",
+      "Container Apps environment cae-prod (East US, Consumption) with app ca-orders-api: external ingress on port 8080, min replicas 0, max replicas 10, single revision mode.",
+      "invoice-batch runs today as a cron job on VM vm-batch1. It takes about 20 minutes each night.",
+      "VNet vnet-data (East US) contains an Azure SQL private endpoint. Subnet snet-aci in vnet-data is empty and delegated to Microsoft.ContainerInstance/containerGroups."
+    ],
+    "requirements": [
+      "The West Europe team must pull from a copy of the registry in West Europe, using the same login server name.",
+      "invoice-batch must run every night at 01:00, stop when it finishes, and cost nothing between runs. vm-batch1 will be deleted.",
+      "data-migrator must run once in Azure Container Instances. It must reach the SQL private endpoint, retry only if it fails, and stop when it succeeds.",
+      "ca-orders-api must answer fast at all times, including the first request in the morning.",
+      "At peak, ca-orders-api receives 1,500 concurrent HTTP requests. Each replica can handle 50 concurrent requests."
+    ],
+    "constraints": [
+      "Do not manage Kubernetes clusters.",
+      "Do not use the registry admin user.",
+      "Minimize cost."
+    ]
+  },
+  {
+    "id": "az104-cs-d4-contoso-health-paas",
+    "title": "Contoso Health: private access to PaaS",
+    "objectiveIds": [
+      "AZ104-4.2.4",
+      "AZ104-4.2.5",
+      "AZ104-4.3.1"
+    ],
+    "overview": "Contoso Health stores patient images and records in Azure PaaS services in UK South. A new security policy says that patient data must not travel over public endpoints. The hospital data center connects to Azure through ExpressRoute.",
+    "existing": [
+      "vnet-hub-uk: 10.40.0.0/16 with an ExpressRoute gateway to the data center (172.16.0.0/16).",
+      "vnet-app: 10.50.0.0/16, peered with vnet-hub-uk. Subnets: snet-app 10.50.1.0/24 (VMs app01, app02), snet-batch 10.50.2.0/24 (VM batch01), snet-pe 10.50.9.0/24 (empty).",
+      "Both VNets use Azure-provided DNS.",
+      "Data center clients use two Windows DNS servers: 172.16.0.10 and 172.16.0.11.",
+      "Storage account sthealthrecords has blob containers and an Azure Files share named scans.",
+      "Key Vault kv-health-prod holds app secrets.",
+      "batch01 copies files to storage account stbatchin01 through a Microsoft.Storage service endpoint on snet-batch."
+    ],
+    "requirements": [
+      "app01 and app02 must use private IP addresses to reach both the blob and the file service of sthealthrecords. Public network access to sthealthrecords must be disabled.",
+      "Radiologists in the data center must open the scans share over ExpressRoute with the normal name sthealthrecords.file.core.windows.net.",
+      "app01 and app02 must reach kv-health-prod over the Microsoft backbone. The Key Vault firewall must accept only snet-app.",
+      "batch01 must not be able to copy data to any storage account other than stbatchin01."
+    ],
+    "constraints": [
+      "Keep cost low. Use free features when they meet a requirement.",
+      "Do not run DNS server software on Azure VMs."
+    ]
+  },
+  {
+    "id": "az104-cs-d4-fabrikam-hubspoke",
+    "title": "Fabrikam Logistics: hub-and-spoke network",
+    "objectiveIds": [
+      "AZ104-4.1.1",
+      "AZ104-4.1.2",
+      "AZ104-4.1.4",
+      "AZ104-4.1.5"
+    ],
+    "overview": "Fabrikam Logistics runs its shipping apps in Azure in West Europe. Today the VNets are mostly separate. The network team is moving to a hub-and-spoke design with a central firewall VM and one VPN connection to the head office.",
+    "existing": [
+      "All network resources are in resource group rg-net-weu (West Europe). App VMs are in rg-app-weu.",
+      "vnet-hub: 10.0.0.0/22. Subnets: GatewaySubnet 10.0.0.0/27, snet-nva 10.0.1.0/26, AzureBastionSubnet 10.0.2.0/26.",
+      "fw-nva01 is a third-party firewall VM in snet-nva with private IP 10.0.1.4. IP forwarding is turned on inside its operating system.",
+      "vpngw-hub is a route-based VPN gateway in vnet-hub. It connects to the head office network 192.168.0.0/16.",
+      "vnet-spoke-app: 10.1.0.0/16 with snet-web 10.1.1.0/24 and snet-api 10.1.2.0/24. VM web01 (10.1.1.4) is in snet-web.",
+      "vnet-spoke-data: 10.2.0.0/16 with snet-sql 10.2.1.0/24. VM sql01 has IP 10.2.1.10.",
+      "vnet-legacy: 10.1.128.0/20. It holds an old reporting VM, rpt01.",
+      "Peerings vnet-hub <-> vnet-spoke-app and vnet-hub <-> vnet-spoke-data exist. They were created with default settings."
+    ],
+    "requirements": [
+      "Both spokes must reach the head office through vpngw-hub.",
+      "All traffic between vnet-spoke-app and vnet-spoke-data must pass through fw-nva01.",
+      "Internet traffic from the spokes must pass through fw-nva01.",
+      "rpt01 must be reachable from snet-api.",
+      "Admins must be able to prove which next hop web01 uses to reach sql01."
+    ],
+    "constraints": [
+      "Do not deploy extra virtual network gateways.",
+      "Keep the number of peerings and route tables small.",
+      "Use built-in Azure tools for troubleshooting. Do not install third-party agents."
+    ]
+  },
+  {
+    "id": "az104-cs-d4-litware-dns",
+    "title": "Litware Inc: public and private DNS",
+    "objectiveIds": [
+      "AZ104-4.1.3",
+      "AZ104-4.3.1"
+    ],
+    "overview": "Litware Inc runs a public web site and internal tools in Australia East, a region with availability zones. It wants to move its public domain to Azure DNS and clean up internal name resolution.",
+    "existing": [
+      "The domain litware.com is registered with an external registrar. The registrar also hosts its DNS today.",
+      "Resource group rg-dns-prod holds DNS resources.",
+      "The web site runs on a scale set behind lb-web, a Standard public load balancer. Its frontend uses pip-lb-web, a Standard static public IP.",
+      "vnet-core (10.70.0.0/16) and vnet-dev (10.71.0.0/16) are peered.",
+      "Private DNS zone litware.internal is linked to vnet-core with autoregistration enabled.",
+      "A partner team, in another subscription, manages the Azure DNS zone partners.litware.com."
+    ],
+    "requirements": [
+      "Host litware.com in Azure DNS.",
+      "litware.com (the apex) must point to the web site. It must keep working if pip-lb-web is replaced by another public IP resource.",
+      "Names under partners.litware.com must be answered by the partner team's zone.",
+      "VMs in vnet-dev must resolve names in litware.internal.",
+      "VMs in vnet-dev must register automatically in a new zone, dev.litware.internal.",
+      "lb-web needs a second zone-redundant frontend IP for a new API."
+    ],
+    "constraints": [
+      "Make as few changes at the registrar as possible.",
+      "Avoid manual updates of IP addresses in DNS records."
+    ]
+  },
+  {
+    "id": "az104-cs-d4-northwind-admin",
+    "title": "Northwind Traders: secure admin access",
+    "objectiveIds": [
+      "AZ104-4.2.1",
+      "AZ104-4.2.2",
+      "AZ104-4.2.3"
+    ],
+    "overview": "Northwind Traders runs its ERP and HR systems on VMs in North Europe. Admins now connect to public IPs on each VM. The security team wants to remove all VM public IPs and control admin access centrally.",
+    "existing": [
+      "vnet-mgmt: 10.60.0.0/20, peered with vnet-erp (10.61.0.0/16) and vnet-hr (10.62.0.0/16). vnet-erp and vnet-hr are also peered with each other. All are in one subscription.",
+      "Free ranges in vnet-mgmt: 10.60.0.0/26 and 10.60.1.0/27.",
+      "vnet-erp: snet-erp-app 10.61.1.0/24 (Windows VMs erp-app1, erp-app2) and snet-erp-db 10.61.2.0/24 (Linux VMs erp-db1, erp-db2).",
+      "ASGs asg-erp-app (NICs of erp-app1, erp-app2) and asg-erp-db (NICs of erp-db1, erp-db2) exist in vnet-erp.",
+      "nsg-erp-db on snet-erp-db has these inbound rules: 100 Allow-App-Postgres (source asg-erp-app, destination asg-erp-db, TCP 5432, Allow); 200 Deny-Vnet-SSH (source VirtualNetwork, TCP 22, Deny); 300 Allow-Bastion-SSH (source 10.60.0.0/26, TCP 22, Allow).",
+      "The NICs of erp-db1 and erp-db2 have no NSG.",
+      "Admins use Windows and Linux laptops."
+    ],
+    "requirements": [
+      "Deploy one Azure Bastion host in vnet-mgmt. Admins must reach VMs in all three VNets through it.",
+      "Admins must use their own native SSH and RDP clients.",
+      "Auditors must be able to replay recordings of admin sessions.",
+      "Every subnet, including the Bastion subnet, must have an NSG.",
+      "HR reporting VM hr-rpt1 in vnet-hr must reach the ERP databases on TCP 5432."
+    ],
+    "constraints": [
+      "Use the lowest-cost Bastion SKU that meets all requirements.",
+      "Use ASGs instead of IP addresses in NSG rules where possible."
+    ]
+  },
+  {
+    "id": "az104-cs-d4-tailwind-web",
+    "title": "Tailwind Traders: load-balanced web shop",
+    "objectiveIds": [
+      "AZ104-4.1.3",
+      "AZ104-4.3.2",
+      "AZ104-4.3.3"
+    ],
+    "overview": "Tailwind Traders sells outdoor goods online. The shop runs on Windows VMs in East US 2, a region with availability zones. The team is replacing a single web VM with a load-balanced web tier and a clustered SQL tier.",
+    "existing": [
+      "Resource group rg-shop-prod in East US 2.",
+      "vnet-shop: 10.20.0.0/16 with snet-web 10.20.1.0/24 and snet-sql 10.20.2.0/24.",
+      "Web VMs web1, web2 and web3 are in snet-web, one in each of zones 1, 2 and 3.",
+      "IIS on each web VM serves the shop on TCP 80. A small health service on each web VM answers HTTP on port 8080 at /healthz.",
+      "sql1 and sql2 are in snet-sql. They run a SQL Server Always On availability group. The listener uses TCP 1433.",
+      "nsg-web is on snet-web. It has a custom rule DenyAll-Custom at priority 4000 (inbound, any source, any port, Deny) and a rule Allow-HTTP at priority 200 (TCP 80 from Internet, Allow).",
+      "The old web VM web0 uses pip-web0, a Standard public IP created in zone 1."
+    ],
+    "requirements": [
+      "A public load balancer, lb-shop-pub, must spread HTTP traffic over web1-web3 and keep working if one zone fails.",
+      "The shopping cart is kept in the memory of each web VM. A customer must keep using the same VM.",
+      "lb-shop-pub must use the health service on port 8080 as its health probe.",
+      "An internal load balancer, lb-sql, must give the availability group listener one private frontend IP on TCP 1433."
+    ],
+    "constraints": [
+      "Use Standard SKU resources only.",
+      "Keep nsg-web as strict as possible.",
+      "Keep admin effort low."
+    ]
+  },
+  {
+    "id": "az104-cs-d5-adatum-dr",
+    "title": "Adatum: disaster recovery for the order system",
+    "objectiveIds": [
+      "AZ104-5.2.5",
+      "AZ104-5.2.6"
+    ],
+    "overview": "Adatum runs its order system on Azure VMs in West Europe. Management wants disaster recovery to North Europe with Azure Site Recovery, and a tested plan to come back home after an outage.",
+    "existing": [
+      "Resource group rg-orders-weu (West Europe): vm-web01, vm-web02, vm-app01 and vm-sql01. All use managed disks.",
+      "VNet vnet-orders-weu (10.10.0.0/16) has subnets snet-web, snet-app and snet-data.",
+      "An NSG on every subnet denies all outbound traffic to the internet. Outbound rules allow only the VirtualNetwork service tag.",
+      "North Europe has resource group rg-orders-neu, VNet vnet-orders-neu (10.10.0.0/16, same subnets) and an isolated VNet vnet-test-neu (10.10.0.0/16, no peering, no VPN).",
+      "Recovery Services vault rsv-dr-neu exists in North Europe."
+    ],
+    "requirements": [
+      "R1: Replicate all four VMs to North Europe.",
+      "R2: On failover, start vm-sql01 first, then vm-app01, then the two web VMs. After the web VMs start, a script must update the public DNS record.",
+      "R3: Run a DR drill every quarter. The drill must not affect production, replication or the DR network vnet-orders-neu.",
+      "R4: After a real failover, the company must be able to move back to West Europe when it is healthy."
+    ],
+    "constraints": [
+      "Keep administrative effort as low as possible.",
+      "Do not open outbound traffic to the whole internet."
+    ]
+  },
+  {
+    "id": "az104-cs-d5-litware-backup",
+    "title": "Litware: closing the backup gaps",
+    "objectiveIds": [
+      "AZ104-5.2.1",
+      "AZ104-5.2.2",
+      "AZ104-5.2.3",
+      "AZ104-5.2.7"
+    ],
+    "overview": "Litware runs finance applications on Azure. An auditor found gaps in how backups are done and reported. You must redesign the protection without wasting money.",
+    "existing": [
+      "Subscription sub-fin. Primary region West Europe. Paired region North Europe.",
+      "Resource group rg-fin-weu (West Europe) has 20 VMs. vm-fin01 to vm-fin18 use Premium SSD disks. vm-fin19 and vm-fin20 have Premium SSD v2 data disks.",
+      "Managed disk disk-scan01 is attached to vm-scan01. A scanning app writes images to it all day.",
+      "Storage account stfinblob01 (StorageV2, West Europe) has the container invoices.",
+      "Recovery Services vault rsv-fin-weu (West Europe) was created last year with locally redundant storage (LRS). It protects vm-fin01 to vm-fin18 with DefaultPolicy.",
+      "There is no Backup vault.",
+      "Log Analytics workspace law-backup is in North Europe."
+    ],
+    "requirements": [
+      "R1: vm-fin19 and vm-fin20 must be backed up as whole VMs every 4 hours.",
+      "R2: disk-scan01 must be backed up every 4 hours without any agent and without slowing the app.",
+      "R3: Blobs in invoices must be restorable to any point in time in the last 30 days after an accidental delete or overwrite.",
+      "R4: VM backups must be restorable in North Europe if West Europe is unavailable.",
+      "R5: The finance manager wants one report of backup jobs, protected items and storage use for all vaults."
+    ],
+    "constraints": [
+      "Do not create more vaults than needed.",
+      "Keep administrative effort as low as possible."
+    ]
+  },
+  {
+    "id": "az104-cs-d5-northwind-network",
+    "title": "Northwind Traders: tools for the network team",
+    "objectiveIds": [
+      "AZ104-5.1.5",
+      "AZ104-5.1.6"
+    ],
+    "overview": "Northwind Traders uses a hub-spoke network in Azure. The head office connects with a site-to-site VPN. Users often say 'the app is slow' or 'I can't connect', and the network team has no tools to check.",
+    "existing": [
+      "Region: North Europe. Network Watcher is enabled in North Europe.",
+      "Hub VNet vnet-hub (10.0.0.0/16) has VPN gateway vpngw-hub and Azure Firewall afw-hub (private IP 10.0.1.4).",
+      "Spoke VNets vnet-app (10.1.0.0/16) and vnet-data (10.2.0.0/16) are peered only with vnet-hub.",
+      "Route table rt-spokes is on all spoke subnets. It sends 0.0.0.0/0 to virtual appliance 10.0.1.4.",
+      "vm-app01 (10.1.1.4) is in vnet-app. vm-sql01 (10.2.1.5) is in vnet-data. NSG nsg-data is on the subnet of vm-sql01.",
+      "Head office server srv-erp (192.168.10.20) runs Windows Server. It is Azure Arc-enabled and has the Azure Monitor Agent.",
+      "Log Analytics workspace law-net and storage account stnetlogs01 are in North Europe."
+    ],
+    "requirements": [
+      "R1: Measure latency and failed checks from vm-app01 to srv-erp on TCP 443 all the time, and alert when round-trip time is over 150 ms.",
+      "R2: Find out why vm-app01 cannot connect to vm-sql01 on TCP 1433.",
+      "R3: Record all IP traffic in vnet-app and vnet-data, and show top talkers and blocked flows in ready-made dashboards.",
+      "R4: Give the team one view of the health and topology of all network resources in the subscription."
+    ],
+    "constraints": [
+      "Use Microsoft tools only. No third-party appliances.",
+      "Keep administrative effort as low as possible.",
+      "Do not change production routes or NSG rules while you investigate."
+    ]
+  },
+  {
+    "id": "az104-cs-d5-tailwind-monitoring",
+    "title": "Tailwind Traders: one monitoring view for production",
+    "objectiveIds": [
+      "AZ104-5.1.1",
+      "AZ104-5.1.2",
+      "AZ104-5.1.3",
+      "AZ104-5.1.5"
+    ],
+    "overview": "Tailwind Traders runs an online shop on Azure. The operations team wants one place to see metrics and logs for production. Today they look at each resource one by one, and problems are found late.",
+    "existing": [
+      "One subscription named sub-prod. All resources are in West Europe.",
+      "Resource group rg-prod has 12 Windows Server VMs: vm-web01 to vm-web08 and vm-app01 to vm-app04.",
+      "No monitoring agent or extension is installed on any VM.",
+      "Storage account stprodweb01 (StorageV2) keeps product images in blob containers.",
+      "Log Analytics workspace law-ops is in resource group rg-ops, West Europe.",
+      "No diagnostic settings exist on any resource."
+    ],
+    "requirements": [
+      "R1: The team must query every read, write and delete on the blobs in stprodweb01 with KQL in law-ops.",
+      "R2: The team must see CPU, memory and disk trends for all 12 VMs together in a ready-made view.",
+      "R3: A weekly query must list the 5 VMs with the highest average CPU in the last 7 days.",
+      "R4: Managers want a chart of the storage Transactions metric with one line for each response type, pinned to a dashboard."
+    ],
+    "constraints": [
+      "Use built-in Azure Monitor features only. No third-party tools.",
+      "Keep administrative effort as low as possible.",
+      "Monitoring data must stay in West Europe."
+    ]
+  }
+]

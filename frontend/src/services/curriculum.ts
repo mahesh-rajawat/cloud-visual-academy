@@ -1,5 +1,6 @@
 import type { LabDefinition } from '../sandbox/labs/schema'
-import type { AnimationMeta, CoverageReport, ExamSlug, Lesson, Objective, Question, Registry } from './types'
+import { shuffle } from './exam'
+import type { AnimationMeta, CaseStudy, CoverageReport, ExamSlug, Lesson, Objective, Question, Registry } from './types'
 import az900 from '@curriculum/az-900/objectives.json'
 import az104 from '@curriculum/az-104/objectives.json'
 import ai901 from '@curriculum/ai-901/objectives.json'
@@ -52,6 +53,22 @@ const enabledQuestions: Question[] = Object.values(questionModules).flat().filte
 export const questions: Question[] = enabledQuestions.filter((q) => q.pool !== 'mock')
 /** The reserved mock-exam pool: unseen questions, used only by full mock exams. */
 export const mockQuestions: Question[] = enabledQuestions.filter((q) => q.pool === 'mock')
+
+/** Fixed mock exams numbered 1-5, built only from the reserved pool. */
+export function mockExamNumbers(exam: ExamSlug): number[] {
+  return [...new Set(mockQuestions.filter((q) => q.exam === exam && q.mockExam).map((q) => q.mockExam!))].sort((a, b) => a - b)
+}
+export function mockExam(exam: ExamSlug, n: number): Question[] {
+  return shuffle(mockQuestions.filter((q) => q.exam === exam && q.mockExam === n), 7919 * n)
+}
+
+const caseModules = import.meta.glob<Omit<CaseStudy, 'exam'>[]>('../../../curriculum/*/case-studies.json', { eager: true, import: 'default' })
+export const caseStudies: CaseStudy[] = Object.entries(caseModules)
+  .flatMap(([path, list]) => list.map((c) => ({ ...c, exam: path.split('/').at(-2) as ExamSlug })))
+  .filter((c) => examEnabled(c.exam))
+export const findCaseStudy = (id: string) => caseStudies.find((c) => c.id === id)
+export const caseStudiesFor = (exam: ExamSlug) => caseStudies.filter((c) => c.exam === exam)
+export const caseStudyQuestions = (id: string) => questions.filter((q) => q.caseStudy === id)
 
 /** Sandbox labs live with the rest of the content (curriculum/<exam>/labs/*.json); the engine in src/sandbox reads them. */
 export type Lab = LabDefinition & { exam: ExamSlug }

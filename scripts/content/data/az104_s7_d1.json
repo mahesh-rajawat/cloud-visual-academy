@@ -1,0 +1,3324 @@
+{
+  "caseStudies": [
+    {
+      "id": "az104-cs-d1-dunecrest",
+      "title": "Dunecrest Retail: identities for stores and partners",
+      "objectiveIds": [
+        "AZ104-1.1.1",
+        "AZ104-1.1.2",
+        "AZ104-1.1.4",
+        "AZ104-1.1.5"
+      ],
+      "overview": "Dunecrest Retail runs 60 stores in the UAE and Oman. Its staff sign in with Microsoft Entra ID. The company wants fewer help-desk calls and safer access for a delivery partner.",
+      "existing": [
+        "Tenant: dunecrest.ae. Every employee has a Microsoft Entra ID P1 licence.",
+        "1,050 office and store staff are synced from on-premises Active Directory with Microsoft Entra Connect Sync (password hash sync). Password writeback is not turned on.",
+        "150 seasonal store workers are cloud-only users created in Microsoft Entra ID. Their jobTitle property is empty.",
+        "30 of the synced store staff are also seasonal workers.",
+        "Store PCs are joined to the on-premises Active Directory domain.",
+        "SSPR is set to Selected for the group SSPR-Pilot (30 IT staff).",
+        "Group GRP-Stores (Assigned membership) has 40 store managers.",
+        "External collaboration settings are at their defaults.",
+        "Delivery partner Fabrikam Logistics uses its own Microsoft Entra tenant (fabrikam.com)."
+      ],
+      "requirements": [
+        "All staff, synced and cloud-only, must be able to reset a forgotten password themselves. The new password must work on store PCs.",
+        "A group GRP-Seasonal must always contain exactly the users whose jobTitle is Seasonal, with no manual updates.",
+        "Only the 5 users of the HR Ops team, plus administrators, may invite guest users. Other employees must not invite guests.",
+        "Fabrikam users must sign in with their own fabrikam.com accounts."
+      ],
+      "constraints": [
+        "Do not buy new licences.",
+        "Use the least privilege and the least administrative effort."
+      ]
+    },
+    {
+      "id": "az104-cs-d1-meridian",
+      "title": "Meridian Health Labs: least-privilege access",
+      "objectiveIds": [
+        "AZ104-1.2.1",
+        "AZ104-1.2.2",
+        "AZ104-1.2.3"
+      ],
+      "overview": "Meridian Health Labs runs a lab-results web app in Azure. An audit found too many Owner assignments. The company wants every team to have only the access it needs.",
+      "existing": [
+        "Management group MG-Meridian contains two subscriptions: sub-prod and sub-dev.",
+        "sub-prod contains rg-lab-apps (an App Service app and an Azure SQL database), rg-lab-data (storage account stlabdata01 with lab results in blob containers) and rg-network (vnet-hub).",
+        "Groups: GRP-AppDevs, GRP-DataAnalysts, GRP-NetOps, GRP-Auditors, GRP-TeamLeads.",
+        "GRP-AppDevs has Contributor on sub-dev.",
+        "GRP-NetOps has Network Contributor on rg-network.",
+        "GRP-Auditors has Reader on MG-Meridian.",
+        "Lina is a member of both GRP-AppDevs and GRP-Auditors."
+      ],
+      "requirements": [
+        "Data analysts must read the blobs in stlabdata01 with their Microsoft Entra accounts. They must not use access keys and must not manage the account.",
+        "App developers must deploy and manage all resources in rg-lab-apps in production. They must not give access to anyone.",
+        "Team leads must be able to give access in rg-lab-apps, but only the Reader and Website Contributor roles, and only to GRP-AppDevs."
+      ],
+      "constraints": [
+        "Assign roles to groups, not to single users.",
+        "Use built-in roles where possible and follow least privilege.",
+        "Keep the number of role assignments small."
+      ]
+    },
+    {
+      "id": "az104-cs-d1-oasis",
+      "title": "Oasis Travel Group: governance and cost control",
+      "objectiveIds": [
+        "AZ104-1.3.2",
+        "AZ104-1.3.5",
+        "AZ104-1.3.6",
+        "AZ104-1.3.7"
+      ],
+      "overview": "Oasis Travel Group runs its booking platform in Azure. Teams create new subscriptions often, and development costs went over the forecast twice this year. The cloud team wants a clean hierarchy and cost alerts.",
+      "existing": [
+        "Management groups: Tenant Root Group > MG-Oasis > MG-Prod and MG-NonProd.",
+        "sub-booking-prod is in MG-Prod. sub-booking-dev is in MG-NonProd.",
+        "sub-legacy is still directly under the Tenant Root Group.",
+        "New subscriptions currently land under the Tenant Root Group.",
+        "Rami is directly assigned Owner on sub-legacy. He has no role on any management group.",
+        "rg-booking-prod contains SQL server sql-booking-prod and storage account stbooking01.",
+        "GRP-Ops has Contributor on MG-Prod.",
+        "An Azure Automation runbook, rb-stop-dev-vms, stops all VMs in sub-booking-dev."
+      ],
+      "requirements": [
+        "New subscriptions must land in MG-NonProd automatically.",
+        "Rami must move sub-legacy into MG-Prod so that it gets the MG-Prod policies.",
+        "Finance must get an email when sub-booking-dev is forecast to spend more than 2,000 USD in a month. When actual spend reaches 2,000 USD, rb-stop-dev-vms must run.",
+        "Nobody, including GRP-Ops, may delete sql-booking-prod. GRP-Ops must still change its firewall rules and scale it.",
+        "GRP-Ops must still be able to delete other resources in rg-booking-prod, such as old test storage accounts."
+      ],
+      "constraints": [
+        "Use the least privilege and the least administrative effort.",
+        "Do not remove existing role assignments."
+      ]
+    },
+    {
+      "id": "az104-cs-d1-saffron",
+      "title": "Saffron Engineering: licences, partners and project costs",
+      "objectiveIds": [
+        "AZ104-1.1.3",
+        "AZ104-1.1.4",
+        "AZ104-1.2.2",
+        "AZ104-1.3.3"
+      ],
+      "overview": "Saffron Engineering designs industrial plants. It has just started a six-month project with Qamar Design, a partner company. Finance wants to see Azure costs per project.",
+      "existing": [
+        "Tenant saffron.com with 600 users. 600 Microsoft 365 E3 licences are bought.",
+        "Group GRP-M365-E3 uses group-based licensing. 590 licences are already assigned through it.",
+        "Qamar Design uses its own Microsoft Entra tenant (qamar.ae). 25 Qamar designers are invited as B2B guests and are in group GRP-Qamar-CAD.",
+        "Subscription sub-eng contains rg-cad (Windows CAD VMs) and rg-shared (storage and a key vault).",
+        "Two projects use Azure: Falcon and Dhow.",
+        "rg-cad has the tag Project=Falcon. The resources inside rg-cad have no tags."
+      ],
+      "requirements": [
+        "20 new engineers who join next week must get Microsoft 365 E3 through GRP-M365-E3.",
+        "Qamar designers must sign in to the CAD VMs in rg-cad with their qamar.ae accounts, as standard users (no admin rights).",
+        "Guests must keep their group memberships if their sign-in details change.",
+        "Cost analysis must show the cost of every resource in rg-cad under Project=Falcon."
+      ],
+      "constraints": [
+        "Use the least privilege.",
+        "There is no tenant-wide sync between saffron.com and qamar.ae, and none will be set up.",
+        "Keep administrative effort low."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "az104-q-s7-d1-001",
+      "objectiveId": "AZ104-1.1.5",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "multiple",
+      "stem": "Refer to the Dunecrest Retail case study. You must meet the password reset requirement for all staff. Which TWO actions should you perform?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Turn on password writeback in Microsoft Entra Connect Sync.",
+          "explanation": "Correct. Synced users need writeback, or the new password is saved only in the cloud and the store PCs (joined to on-premises AD) still use the old one."
+        },
+        {
+          "id": "b",
+          "text": "Change the SSPR setting from Selected (SSPR-Pilot) to All.",
+          "explanation": "Correct. Today only SSPR-Pilot can reset. All staff must be covered, so set SSPR to All."
+        },
+        {
+          "id": "c",
+          "text": "Buy Microsoft Entra ID P2 licences for the synced users.",
+          "explanation": "Not needed. Entra ID P1 already covers SSPR with password writeback, and the case says not to buy licences."
+        },
+        {
+          "id": "d",
+          "text": "Add every store user to GRP-Stores and select GRP-Stores for SSPR.",
+          "explanation": "GRP-Stores has only the 40 store managers and uses Assigned membership. Adding 1,200 users by hand is high effort, and SSPR would still not cover office staff."
+        },
+        {
+          "id": "e",
+          "text": "Turn on password hash sync.",
+          "explanation": "Password hash sync is already on. It copies hashes from on-premises to the cloud, not new passwords back to on-premises."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "Step 1: SSPR is limited to SSPR-Pilot, so set it to All to cover every user. Step 2: synced users' passwords live in on-premises AD. Without password writeback, a cloud reset doesn't reach the store PCs. Entra ID P1 already includes writeback, so no new licence is needed.",
+      "memory": "Synced users + SSPR = turn on writeback.",
+      "docs": [
+        "https://learn.microsoft.com/entra/identity/authentication/tutorial-enable-sspr-writeback",
+        "https://learn.microsoft.com/entra/identity/authentication/tutorial-enable-sspr",
+        "https://learn.microsoft.com/entra/identity/authentication/concept-sspr-licensing"
+      ],
+      "caseStudy": "az104-cs-d1-dunecrest"
+    },
+    {
+      "id": "az104-q-s7-d1-002",
+      "objectiveId": "AZ104-1.1.1",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Refer to the Dunecrest Retail case study. You create GRP-Seasonal. How should you configure the group?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Security group, membership type Dynamic User, rule: user.jobTitle -eq \"Seasonal\"",
+          "explanation": "Correct. A dynamic user group adds and removes users when jobTitle changes. The P1 licences cover dynamic groups."
+        },
+        {
+          "id": "b",
+          "text": "Security group, membership type Assigned, and add users with a bulk import each month",
+          "explanation": "Assigned membership needs manual updates. The requirement says no manual updates."
+        },
+        {
+          "id": "c",
+          "text": "Change GRP-Stores to Dynamic User with the rule user.jobTitle -eq \"Seasonal\"",
+          "explanation": "This would remove the 40 store managers from GRP-Stores. GRP-Stores has a different purpose."
+        },
+        {
+          "id": "d",
+          "text": "Microsoft 365 group, membership type Dynamic Device, rule: device.displayName -contains \"Seasonal\"",
+          "explanation": "A device rule adds devices, not users. The requirement is about users with a job title."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The rule must follow a user property (jobTitle), so use a Dynamic User group. Dynamic groups need Entra ID P1, which every Dunecrest employee has. Membership then changes on its own when jobTitle changes.",
+      "memory": "Group follows a user property = Dynamic User rule.",
+      "docs": [
+        "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+        "https://learn.microsoft.com/entra/fundamentals/concept-learn-about-groups"
+      ],
+      "caseStudy": "az104-cs-d1-dunecrest"
+    },
+    {
+      "id": "az104-q-s7-d1-003",
+      "objectiveId": "AZ104-1.1.4",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Refer to the Dunecrest Retail case study. You must meet the guest invitation requirement with the least privilege. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set Guest invite settings to 'Only users assigned to specific admin roles can invite guest users', and assign the Guest Inviter role to the 5 HR Ops users.",
+          "explanation": "Correct. Normal members lose the right to invite. Guest Inviter lets the HR Ops users invite, and it gives no other admin rights."
+        },
+        {
+          "id": "b",
+          "text": "Set Guest invite settings to 'Member users and users assigned to specific admin roles can invite guest users including guests with member permissions'.",
+          "explanation": "With this setting every member user can still invite guests, so other employees could invite."
+        },
+        {
+          "id": "c",
+          "text": "Keep the default settings and assign the User Administrator role to the 5 HR Ops users.",
+          "explanation": "The default lets everyone, even guests, invite. User Administrator also gives far more rights than needed."
+        },
+        {
+          "id": "d",
+          "text": "Add fabrikam.com to the allow list in Collaboration restrictions.",
+          "explanation": "The allow list controls which domains can be invited. It doesn't control who in Dunecrest may send invitations."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Step 1: limit invitations to admin roles, so ordinary members can't invite. Step 2: give the HR Ops users the Guest Inviter role. It works even with the 'specific admin roles' setting and only allows inviting guests.",
+      "memory": "Few people may invite = admin-roles-only setting + Guest Inviter.",
+      "docs": [
+        "https://learn.microsoft.com/entra/external-id/external-collaboration-settings-configure",
+        "https://learn.microsoft.com/entra/identity/role-based-access-control/permissions-reference"
+      ],
+      "caseStudy": "az104-cs-d1-dunecrest"
+    },
+    {
+      "id": "az104-q-s7-d1-004",
+      "objectiveId": "AZ104-1.1.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Refer to the Dunecrest Retail case study. GRP-Seasonal uses the rule user.jobTitle -eq \"Seasonal\". You must set jobTitle for all seasonal workers. Where should you change the property?",
+      "options": [
+        {
+          "id": "a",
+          "text": "For the 150 cloud-only workers, in Microsoft Entra ID. For the 30 synced workers, in on-premises Active Directory.",
+          "explanation": "Correct. Cloud-only users are managed in Entra ID. For synced users, on-premises AD is the source of authority, and sync copies the change to the cloud."
+        },
+        {
+          "id": "b",
+          "text": "For all 180 workers, in Microsoft Entra ID.",
+          "explanation": "For synced users, profile fields such as jobTitle come from on-premises AD. A cloud edit is blocked or overwritten by the next sync."
+        },
+        {
+          "id": "c",
+          "text": "For all 180 workers, in on-premises Active Directory.",
+          "explanation": "The 150 cloud-only users don't exist in on-premises AD, so you can't edit them there."
+        },
+        {
+          "id": "d",
+          "text": "Add the 180 workers to GRP-Seasonal as members, and skip jobTitle.",
+          "explanation": "You can't add members by hand to a dynamic group. The rule decides membership."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Change a property where the user is mastered. Cloud-only users: edit in Microsoft Entra ID. Synced users: edit in on-premises AD and wait for the next sync cycle. Then the dynamic rule adds them all.",
+      "memory": "Edit a user where it is born: cloud in Entra, synced on-premises.",
+      "docs": [
+        "https://learn.microsoft.com/entra/fundamentals/how-to-manage-user-profile-info",
+        "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership"
+      ],
+      "caseStudy": "az104-cs-d1-dunecrest"
+    },
+    {
+      "id": "az104-q-s7-d1-005",
+      "objectiveId": "AZ104-1.2.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Refer to the Meridian Health Labs case study. Which role should you assign to GRP-DataAnalysts on stlabdata01?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Storage Blob Data Reader",
+          "explanation": "Correct. It gives read access to blob data with Microsoft Entra ID and no right to manage the account or list keys."
+        },
+        {
+          "id": "b",
+          "text": "Reader",
+          "explanation": "Reader is a control-plane role. It shows the account but doesn't allow reading blob data with Entra ID."
+        },
+        {
+          "id": "c",
+          "text": "Storage Account Contributor",
+          "explanation": "This role manages the account and can list access keys. The analysts must not manage the account or use keys."
+        },
+        {
+          "id": "d",
+          "text": "Storage Blob Data Contributor",
+          "explanation": "This role can also write and delete blobs. The analysts only need to read."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Reading blob content with an Entra account needs a data-plane role (one with DataActions). Storage Blob Data Reader is the smallest one that reads blobs. Reader and Storage Account Contributor work on the control plane only.",
+      "memory": "Read blobs with Entra = Storage Blob Data Reader.",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/storage",
+        "https://learn.microsoft.com/azure/role-based-access-control/role-definitions"
+      ],
+      "caseStudy": "az104-cs-d1-meridian"
+    },
+    {
+      "id": "az104-q-s7-d1-006",
+      "objectiveId": "AZ104-1.2.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Refer to the Meridian Health Labs case study. You must meet the requirement for app developers in production. What should you assign to GRP-AppDevs?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Contributor on rg-lab-apps",
+          "explanation": "Correct. Contributor manages all resources in the group but can't grant access. The scope is only the group they need."
+        },
+        {
+          "id": "b",
+          "text": "Contributor on sub-prod",
+          "explanation": "This scope is too wide. It also gives access to rg-lab-data and rg-network."
+        },
+        {
+          "id": "c",
+          "text": "Owner on rg-lab-apps",
+          "explanation": "Owner can assign roles to others. The developers must not give access to anyone."
+        },
+        {
+          "id": "d",
+          "text": "Website Contributor on sub-prod",
+          "explanation": "Website Contributor doesn't cover the Azure SQL database, and the subscription scope is too wide."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Pick the role first: manage everything but no access control = Contributor. Then pick the smallest scope that covers the need: rg-lab-apps. Roles at a scope flow down to all resources inside.",
+      "memory": "Smallest scope that covers the job, Contributor when no access control.",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles",
+        "https://learn.microsoft.com/azure/role-based-access-control/scope-overview"
+      ],
+      "caseStudy": "az104-cs-d1-meridian"
+    },
+    {
+      "id": "az104-q-s7-d1-007",
+      "objectiveId": "AZ104-1.2.1",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Refer to the Meridian Health Labs case study. You must meet the requirement for team leads. What should you assign to GRP-TeamLeads on rg-lab-apps?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Role Based Access Control Administrator, with a condition that allows only the Reader and Website Contributor roles and only the GRP-AppDevs principal",
+          "explanation": "Correct. This role can manage role assignments, and the condition limits which roles and which principals the team leads can use."
+        },
+        {
+          "id": "b",
+          "text": "User Access Administrator",
+          "explanation": "User Access Administrator can assign any role, Owner included, to anyone. It breaks least privilege."
+        },
+        {
+          "id": "c",
+          "text": "Owner",
+          "explanation": "Owner manages all resources and can assign any role. Far more than needed."
+        },
+        {
+          "id": "d",
+          "text": "A custom role with Microsoft.Authorization/roleAssignments/write",
+          "explanation": "This action alone allows any role to be assigned to any principal. Without a condition it can't limit roles or principals."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Delegating access is safer with conditions. Role Based Access Control Administrator can create role assignments, and an ABAC condition can limit them to chosen roles and chosen principals. Owner and User Access Administrator can't be limited this way.",
+      "memory": "Delegate access with limits = RBAC Administrator + condition.",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/delegate-role-assignments-overview",
+        "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles"
+      ],
+      "caseStudy": "az104-cs-d1-meridian"
+    },
+    {
+      "id": "az104-q-s7-d1-008",
+      "objectiveId": "AZ104-1.2.3",
+      "difficulty": 2,
+      "type": "multiple",
+      "answerMode": "multiple",
+      "stem": "Refer to the Meridian Health Labs case study. Before any changes are made, which TWO actions can Lina perform?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a virtual machine in sub-dev",
+          "explanation": "Correct. GRP-AppDevs has Contributor on sub-dev, and Lina is a member."
+        },
+        {
+          "id": "b",
+          "text": "View the settings of vnet-hub in rg-network",
+          "explanation": "Correct. GRP-Auditors has Reader on MG-Meridian. It flows down to sub-prod and rg-network."
+        },
+        {
+          "id": "c",
+          "text": "Delete stlabdata01",
+          "explanation": "In sub-prod Lina has only Reader (from GRP-Auditors). Reader can't delete anything."
+        },
+        {
+          "id": "d",
+          "text": "Assign the Reader role to a colleague in sub-dev",
+          "explanation": "Contributor can't create role assignments. That needs Owner, User Access Administrator or RBAC Administrator."
+        },
+        {
+          "id": "e",
+          "text": "Read lab-result blobs in stlabdata01 with her Entra account",
+          "explanation": "Reader has no data actions. Reading blob data needs a role such as Storage Blob Data Reader."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "Add up Lina's roles per scope. sub-dev: Contributor (GRP-AppDevs) plus Reader (GRP-Auditors through MG-Meridian) = Contributor. sub-prod: only Reader. Contributor can't assign roles, and Reader can't change anything or read blob data.",
+      "memory": "Effective access = union of all roles at that scope and above.",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/overview",
+        "https://learn.microsoft.com/azure/role-based-access-control/scope-overview"
+      ],
+      "caseStudy": "az104-cs-d1-meridian"
+    },
+    {
+      "id": "az104-q-s7-d1-009",
+      "objectiveId": "AZ104-1.3.7",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Refer to the Oasis Travel Group case study. You must meet the requirement for new subscriptions. What should you configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "In the hierarchy settings of the Tenant Root Group, set the default management group to MG-NonProd.",
+          "explanation": "Correct. The default management group decides where new subscriptions land."
+        },
+        {
+          "id": "b",
+          "text": "Assign an Azure Policy at the Tenant Root Group that moves new subscriptions to MG-NonProd.",
+          "explanation": "Azure Policy evaluates resources. It can't move subscriptions between management groups."
+        },
+        {
+          "id": "c",
+          "text": "Move sub-booking-dev under the Tenant Root Group.",
+          "explanation": "This changes one existing subscription. It doesn't decide where new ones land."
+        },
+        {
+          "id": "d",
+          "text": "Ask each team to move its new subscriptions by hand.",
+          "explanation": "This works, but it isn't automatic and adds admin effort."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "By default, new subscriptions land under the root management group. Change the default management group in hierarchy settings to MG-NonProd, and every new subscription gets MG-NonProd's policies and roles from day one.",
+      "memory": "Where new subscriptions land = default management group setting.",
+      "docs": [
+        "https://learn.microsoft.com/azure/governance/management-groups/how-to/protect-resource-hierarchy",
+        "https://learn.microsoft.com/azure/governance/management-groups/overview"
+      ],
+      "caseStudy": "az104-cs-d1-oasis"
+    },
+    {
+      "id": "az104-q-s7-d1-010",
+      "objectiveId": "AZ104-1.3.5",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "Refer to the Oasis Travel Group case study. Rami tries to move sub-legacy into MG-Prod, and the move fails with an authorization error. What is the least-privilege fix?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assign Rami the Management Group Contributor role on MG-Prod.",
+          "explanation": "Correct. The move needs write permission on the target management group. Rami already owns the subscription, and the current parent is the root group, which needs no permission."
+        },
+        {
+          "id": "b",
+          "text": "Assign Rami the Owner role on the Tenant Root Group.",
+          "explanation": "This works, but it gives Rami control of the whole hierarchy. Far more than needed."
+        },
+        {
+          "id": "c",
+          "text": "Assign Rami the Management Group Contributor role on the Tenant Root Group.",
+          "explanation": "This works only because the role flows down to MG-Prod. It gives write access to the whole hierarchy, so it isn't least privilege."
+        },
+        {
+          "id": "d",
+          "text": "Assign Rami the Owner role on sub-booking-prod.",
+          "explanation": "Permissions on another subscription don't help to move sub-legacy into MG-Prod."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A subscription move checks three places. Child (sub-legacy): Rami is Owner, so this is fine. Current parent: it is the root group, which is an exception, so no permission is needed. Target (MG-Prod): management group write is needed, so grant Management Group Contributor there.",
+      "memory": "Moving a subscription needs Owner on it plus write on the target group.",
+      "docs": [
+        "https://learn.microsoft.com/azure/governance/management-groups/manage",
+        "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/management-and-governance"
+      ],
+      "caseStudy": "az104-cs-d1-oasis"
+    },
+    {
+      "id": "az104-q-s7-d1-011",
+      "objectiveId": "AZ104-1.3.6",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Refer to the Oasis Travel Group case study. You must meet the cost requirement for sub-booking-dev. What should you create?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A monthly budget of 2,000 USD on sub-booking-dev with a Forecasted 100% alert that emails Finance, and an Actual 100% alert that uses an action group to run rb-stop-dev-vms",
+          "explanation": "Correct. One budget can hold both alert types, and subscription budgets support action groups."
+        },
+        {
+          "id": "b",
+          "text": "A monthly budget of 2,000 USD on MG-NonProd with an Actual 100% alert that uses an action group",
+          "explanation": "Action groups are supported only for subscription and resource group budgets, and this gives no forecast email."
+        },
+        {
+          "id": "c",
+          "text": "A cost anomaly alert on sub-booking-dev",
+          "explanation": "Anomaly alerts find unusual changes in daily cost. They don't use a fixed 2,000 USD threshold and don't run runbooks."
+        },
+        {
+          "id": "d",
+          "text": "A budget of 2,000 USD with an Actual 100% email alert only, because budgets stop resources at 100%",
+          "explanation": "Budgets never stop resources. Without an action group, nothing runs the runbook."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Use one budget on the subscription. Alert 1: type Forecasted, 100%, email Finance. Alert 2: type Actual, 100%, with an action group that starts the runbook. Budgets alone only notify. The action group does the work.",
+      "memory": "Budget warns; an action group acts.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets",
+        "https://learn.microsoft.com/azure/cost-management-billing/manage/cost-management-budget-scenario"
+      ],
+      "caseStudy": "az104-cs-d1-oasis"
+    },
+    {
+      "id": "az104-q-s7-d1-012",
+      "objectiveId": "AZ104-1.3.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Refer to the Oasis Travel Group case study. How should you protect sql-booking-prod?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a CanNotDelete lock on sql-booking-prod.",
+          "explanation": "Correct. Nobody can delete the server, but authorized users can still change firewall rules and scale it."
+        },
+        {
+          "id": "b",
+          "text": "Add a ReadOnly lock on sql-booking-prod.",
+          "explanation": "ReadOnly also blocks updates, so GRP-Ops couldn't change firewall rules or scale."
+        },
+        {
+          "id": "c",
+          "text": "Add a CanNotDelete lock on rg-booking-prod.",
+          "explanation": "A lock on the group is inherited by all resources in it. GRP-Ops could no longer delete old test storage accounts."
+        },
+        {
+          "id": "d",
+          "text": "Remove Contributor from GRP-Ops and assign Reader.",
+          "explanation": "The case says not to remove existing role assignments, and Reader can't change firewall rules."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Locks apply to everyone, even Owners. CanNotDelete stops deletion but allows changes. Put it on the single resource so other resources in the group stay deletable.",
+      "memory": "Stop delete, allow change = CanNotDelete, on the smallest scope.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources"
+      ],
+      "caseStudy": "az104-cs-d1-oasis"
+    },
+    {
+      "id": "az104-q-s7-d1-013",
+      "objectiveId": "AZ104-1.1.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Refer to the Saffron Engineering case study. You add the 20 new engineers to GRP-M365-E3 before buying more licences. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "text": "10 engineers get the licence. The other 10 are shown in an error state for the group's licence, and nothing changes for existing users.",
+          "explanation": "Correct. Only 10 licences are free (600 - 590). Group-based licensing reports the rest as errors and doesn't take licences from other users."
+        },
+        {
+          "id": "b",
+          "text": "All 20 engineers get the licence, and the tenant goes 10 licences over its limit.",
+          "explanation": "Group-based licensing can't assign more licences than you have. Extra members get an error."
+        },
+        {
+          "id": "c",
+          "text": "None of the 20 engineers get the licence until enough licences exist for all of them.",
+          "explanation": "Licences are assigned per user while they are available. The first 10 can be licensed."
+        },
+        {
+          "id": "d",
+          "text": "Licences are removed from the 10 longest-inactive users and given to new members.",
+          "explanation": "Group-based licensing never takes licences away from other users to fill a gap."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Count first: 600 bought - 590 assigned = 10 free. The first 10 new members get E3. The other 10 show a 'not enough licences' error in the group's licence view. After you buy more licences, the errors can be fixed.",
+      "memory": "Group licensing never over-assigns; extra members show errors.",
+      "docs": [
+        "https://learn.microsoft.com/entra/identity/users/licensing-groups-resolve-problems",
+        "https://learn.microsoft.com/entra/identity/users/licensing-groups-assign"
+      ],
+      "caseStudy": "az104-cs-d1-saffron"
+    },
+    {
+      "id": "az104-q-s7-d1-014",
+      "objectiveId": "AZ104-1.2.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Refer to the Saffron Engineering case study. Which role assignment should you create for GRP-Qamar-CAD?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Virtual Machine User Login on rg-cad",
+          "explanation": "Correct. It allows Entra ID sign-in to the VMs as a standard user, and only for VMs in rg-cad."
+        },
+        {
+          "id": "b",
+          "text": "Virtual Machine Administrator Login on rg-cad",
+          "explanation": "This gives administrator rights on the VMs. The designers must be standard users."
+        },
+        {
+          "id": "c",
+          "text": "Virtual Machine User Login on sub-eng",
+          "explanation": "The subscription scope also covers any VMs outside rg-cad. Too wide."
+        },
+        {
+          "id": "d",
+          "text": "Virtual Machine Contributor on rg-cad",
+          "explanation": "This manages the VMs in Azure but doesn't allow signing in to them."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Signing in to a VM with Entra ID needs a login role: User Login for normal users, Administrator Login for admins. Scope it to rg-cad, the group that holds the CAD VMs. Management roles like VM Contributor don't give sign-in.",
+      "memory": "Sign in to a VM with Entra = a Login role, not Contributor.",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/compute",
+        "https://learn.microsoft.com/azure/role-based-access-control/scope-overview"
+      ],
+      "caseStudy": "az104-cs-d1-saffron"
+    },
+    {
+      "id": "az104-q-s7-d1-015",
+      "objectiveId": "AZ104-1.1.4",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "Refer to the Saffron Engineering case study. Qamar designer Omar redeemed his invitation with his personal Outlook.com account by mistake. He must now sign in with his qamar.ae account and keep his GRP-Qamar-CAD membership. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Reset Omar's redemption status, with his qamar.ae email as the invitation address.",
+          "explanation": "Correct. The reset keeps the same user object, group memberships and app access. Omar redeems the new invitation with his qamar.ae account."
+        },
+        {
+          "id": "b",
+          "text": "Delete Omar's guest account and invite him again.",
+          "explanation": "A new guest object has no group memberships. You must add them all again, which breaks the requirement."
+        },
+        {
+          "id": "c",
+          "text": "Change Omar's UserType from Guest to Member.",
+          "explanation": "UserType shows the user's relation to Saffron. It doesn't change the account he signs in with."
+        },
+        {
+          "id": "d",
+          "text": "Set up cross-tenant synchronization with qamar.ae.",
+          "explanation": "The case says no tenant-wide sync will be set up. It is also far more than needed for one user."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Reset redemption status lets a guest redeem again with a different account. The object ID, group memberships and app assignments stay the same, so access isn't lost.",
+      "memory": "Guest used the wrong account = reset redemption status.",
+      "docs": [
+        "https://learn.microsoft.com/entra/external-id/reset-redemption-status",
+        "https://learn.microsoft.com/entra/external-id/user-properties"
+      ],
+      "caseStudy": "az104-cs-d1-saffron"
+    },
+    {
+      "id": "az104-q-s7-d1-016",
+      "objectiveId": "AZ104-1.3.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Refer to the Saffron Engineering case study. Cost analysis grouped by the Project tag shows the rg-cad VMs as untagged. What should you do to meet the requirement with the least effort?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assign the built-in policy 'Inherit a tag from the resource group if missing' for Project on rg-cad, and run a remediation task.",
+          "explanation": "Correct. The policy copies Project=Falcon from rg-cad to each resource. Remediation fixes the resources that already exist."
+        },
+        {
+          "id": "b",
+          "text": "Wait 24 hours, because resources inherit tags from their resource group.",
+          "explanation": "Resources never inherit tags from their resource group on their own."
+        },
+        {
+          "id": "c",
+          "text": "Add the tag Project=Falcon to sub-eng.",
+          "explanation": "Resources don't inherit tags from the subscription either, and rg-shared may hold Dhow resources."
+        },
+        {
+          "id": "d",
+          "text": "Add a CanNotDelete lock on rg-cad.",
+          "explanation": "A lock protects resources from deletion. It doesn't add tags."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Tags don't flow down. Cost Management uses the tags that sit on each resource. A Modify policy that copies the tag from the resource group, plus a remediation task for existing resources, tags them all with little effort.",
+      "memory": "Tags don't flow down; use a Modify policy to copy them.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/tag-policies",
+        "https://learn.microsoft.com/azure/cost-management-billing/costs/understand-cost-mgt-data"
+      ],
+      "caseStudy": "az104-cs-d1-saffron"
+    },
+    {
+      "id": "az104-q-s7-d1-017",
+      "objectiveId": "AZ104-1.1.2",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "Ali has left the company. His account must stay in the directory for 30 days for an audit, but he must not be able to sign in. Which Microsoft Graph PowerShell command should you run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Update-MgUser -UserId ali@contoso.com -AccountEnabled:$false",
+          "explanation": "Correct. It sets accountEnabled to false (Block sign in). The account and its data stay."
+        },
+        {
+          "id": "b",
+          "text": "Remove-MgUser -UserId ali@contoso.com",
+          "explanation": "This deletes the user. The audit needs the account to stay in the directory."
+        },
+        {
+          "id": "c",
+          "text": "Revoke-MgUserSignInSession -UserId ali@contoso.com",
+          "explanation": "This signs Ali out of current sessions, but he can sign in again with his password."
+        },
+        {
+          "id": "d",
+          "text": "Set-MgUserLicense -UserId ali@contoso.com -AddLicenses @() -RemoveLicenses @($skuId)",
+          "explanation": "Removing a licence doesn't block sign-in to Microsoft Entra ID."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Blocking sign-in is a user property: accountEnabled. Set it to false with Update-MgUser (or 'Block sign in' in the admin center). Deleting the user would start the 30-day soft-delete clock and remove the active account.",
+      "memory": "Stop sign-in but keep the user = AccountEnabled false.",
+      "docs": [
+        "https://learn.microsoft.com/entra/fundamentals/how-to-manage-user-profile-info",
+        "https://learn.microsoft.com/entra/fundamentals/how-to-create-delete-users"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d1-018",
+      "objectiveId": "AZ104-1.2.3",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "User Dana can manage VMs in rg-app. You run the command below, and it returns an empty list. What is the most likely reason?",
+      "code": "az role assignment list --assignee dana@contoso.com --all --output table",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dana gets her access through a group or from a parent scope. Add --include-groups and --include-inherited to see it.",
+          "explanation": "Correct. By default the command lists only direct assignments in the current subscription and below."
+        },
+        {
+          "id": "b",
+          "text": "The command lists only Microsoft Entra roles, not Azure roles.",
+          "explanation": "az role assignment list shows Azure role assignments. Entra roles are managed elsewhere."
+        },
+        {
+          "id": "c",
+          "text": "Dana's access comes from a resource lock.",
+          "explanation": "Locks only block actions. They never give access."
+        },
+        {
+          "id": "d",
+          "text": "Role assignments are hidden from the CLI for 24 hours after creation.",
+          "explanation": "There is no 24-hour hiding. Changes can take up to about 10 minutes to apply."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "--all shows the current subscription and the scopes below it. Assignments made to a group Dana is in, or at a management group above, are missed. Add --include-groups and --include-inherited to see her full access, or use Check access in the portal.",
+      "memory": "Empty list? Check groups and parent scopes.",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/role-assignments-list-cli",
+        "https://learn.microsoft.com/azure/role-based-access-control/check-access"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d1-019",
+      "objectiveId": "AZ104-1.3.4",
+      "difficulty": 3,
+      "type": "ordering",
+      "answerMode": "ordering",
+      "stem": "You must move VM1 (with its disk and NIC) from rg-app in Sub1 to rg-app2 in Sub2. Both subscriptions are in the same tenant. Sub2 has never hosted VMs. Put the steps in the correct order.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Move the resources",
+          "explanation": "Third: run the move after validation passes."
+        },
+        {
+          "id": "b",
+          "text": "Register the Microsoft.Compute and Microsoft.Network resource providers in Sub2",
+          "explanation": "First: the destination subscription must be registered for the moved resource types."
+        },
+        {
+          "id": "c",
+          "text": "Re-create the needed role assignments on the moved resources",
+          "explanation": "Last: role assignments on moved resources don't move with them."
+        },
+        {
+          "id": "d",
+          "text": "Validate the move of VM1, its disk and NIC together",
+          "explanation": "Second: validation checks that all dependent resources are included and supported."
+        }
+      ],
+      "correct": [
+        "b",
+        "d",
+        "a",
+        "c"
+      ],
+      "explanation": "1) Register the providers in the target subscription, or the move fails with a 'not registered' error. 2) Validate the move with all dependent resources. 3) Move. Both groups are locked during the move, but the VM keeps running. 4) Role assignments set directly on the moved resources don't move, so add them again.",
+      "memory": "Register, validate, move, then fix access.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/move-resource-group-and-subscription",
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/resource-providers-and-types"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d1-020",
+      "objectiveId": "AZ104-1.1.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You plan to give 12 help-desk users the Helpdesk Administrator role through a new group, G-HD. What must you do when you create G-HD?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set 'Microsoft Entra roles can be assigned to the group' to Yes, and use Assigned membership.",
+          "explanation": "Correct. The role-assignable option can only be set when the group is created, and role-assignable groups can't be dynamic."
+        },
+        {
+          "id": "b",
+          "text": "Create a Microsoft 365 group, because security groups can't hold Entra roles.",
+          "explanation": "Both security groups and Microsoft 365 groups can be role-assignable."
+        },
+        {
+          "id": "c",
+          "text": "Use Dynamic User membership so new help-desk staff get the role automatically.",
+          "explanation": "Role-assignable groups must use Assigned membership. Dynamic rules could add the wrong users to an admin role."
+        },
+        {
+          "id": "d",
+          "text": "Create the group now and turn on role assignment later from its properties.",
+          "explanation": "The role-assignable property can't be changed after the group is created."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Only groups created with 'Microsoft Entra roles can be assigned to the group' = Yes can hold Entra roles. The setting can't be changed later, and the membership must be Assigned.",
+      "memory": "Role-assignable: decide at creation, Assigned members only.",
+      "docs": [
+        "https://learn.microsoft.com/entra/identity/role-based-access-control/groups-concept"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d1-021",
+      "objectiveId": "AZ104-1.1.1",
+      "difficulty": 1,
+      "type": "matching",
+      "answerMode": "matching",
+      "stem": "Match each requirement to the group membership type you should use.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assigned",
+          "explanation": "Members are added and removed by people."
+        },
+        {
+          "id": "b",
+          "text": "Dynamic User",
+          "explanation": "A rule on user properties decides who is a member."
+        },
+        {
+          "id": "c",
+          "text": "Dynamic Device",
+          "explanation": "A rule on device properties decides which devices are members."
+        }
+      ],
+      "correct": [],
+      "pairs": [
+        {
+          "left": "The project owner adds and removes members by hand",
+          "answer": "a"
+        },
+        {
+          "left": "All users whose country is UAE",
+          "answer": "b"
+        },
+        {
+          "left": "All Windows devices, for an Intune policy",
+          "answer": "c"
+        },
+        {
+          "left": "A group that will be assigned the Global Reader role",
+          "answer": "a"
+        }
+      ],
+      "explanation": "Assigned = people pick members. Dynamic User = a rule on user properties. Dynamic Device = a rule on device properties. Groups that hold Entra roles must be Assigned.",
+      "memory": "Hand-picked = Assigned; rule on users or devices = Dynamic.",
+      "docs": [
+        "https://learn.microsoft.com/entra/fundamentals/concept-learn-about-groups",
+        "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+        "https://learn.microsoft.com/entra/identity/role-based-access-control/groups-concept"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d1-022",
+      "objectiveId": "AZ104-1.1.1",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You must create a security group named GRP-Finance with the Azure CLI. Which command should you run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "az ad group create --display-name GRP-Finance --mail-nickname grp-finance",
+          "explanation": "Correct. az ad group creates Microsoft Entra groups. A display name and mail nickname are required."
+        },
+        {
+          "id": "b",
+          "text": "az group create --name GRP-Finance --location uaenorth",
+          "explanation": "az group create makes an Azure resource group, not a Microsoft Entra group."
+        },
+        {
+          "id": "c",
+          "text": "az ad user create --display-name GRP-Finance --user-principal-name grp-finance@contoso.com",
+          "explanation": "This creates a user account, not a group."
+        },
+        {
+          "id": "d",
+          "text": "az ad group member add --group GRP-Finance --member-id <id>",
+          "explanation": "This adds a member to a group that already exists. It doesn't create the group."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "'az ad ...' commands work on Microsoft Entra objects. 'az group' works on resource groups. Watch for this trap: a resource group is not a security group.",
+      "memory": "az ad group = Entra group; az group = resource group.",
+      "docs": [
+        "https://learn.microsoft.com/entra/fundamentals/concept-learn-about-groups",
+        "https://learn.microsoft.com/entra/fundamentals/how-to-create-delete-users"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d1-023",
+      "objectiveId": "AZ104-1.1.1",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "Group G-Eng uses the rule user.jobTitle -eq \"Engineer\". Contractor Sara (jobTitle: Consultant) must also be in G-Eng. You must not change her jobTitle. The 'Add members' option is not available. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change the rule to (user.jobTitle -eq \"Engineer\") -or (user.userPrincipalName -eq \"sara@contoso.com\").",
+          "explanation": "Correct. In a dynamic group only the rule decides membership, so you widen the rule."
+        },
+        {
+          "id": "b",
+          "text": "Make Sara an owner of G-Eng.",
+          "explanation": "Owners manage the group. They aren't members because of that."
+        },
+        {
+          "id": "c",
+          "text": "Create an assigned group with Sara in it and add that group as a member of G-Eng.",
+          "explanation": "You can't add members, including groups, to a dynamic group by hand."
+        },
+        {
+          "id": "d",
+          "text": "Ask Sara to request to join G-Eng in My Groups.",
+          "explanation": "Join requests add members by hand, which a dynamic group doesn't allow."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Dynamic groups have no manual members. To include one more user, extend the rule, for example with an -or condition on a unique property such as userPrincipalName.",
+      "memory": "Dynamic group: change the rule, not the member list.",
+      "docs": [
+        "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d1-024",
+      "objectiveId": "AZ104-1.1.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "300 existing cloud-only users in Sales must have the Department property set to Sales.\n\nSolution: In the Microsoft Entra admin center, you use Bulk operations > Bulk create with a CSV file of the 300 users.\n\nDoes the solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Bulk create makes new accounts from a CSV. It doesn't change properties of users who already exist."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. Bulk create only adds new users. To change Department on 300 existing users, use a script such as Microsoft Graph PowerShell (Update-MgUser) or edit them in the admin center."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Bulk create adds new accounts. It doesn't edit existing ones, and the CSV rows would clash with users that already exist. Use a script (Update-MgUser in a loop) to change a property on many existing users.",
+      "memory": "Bulk create = new users only.",
+      "docs": [
+        "https://learn.microsoft.com/entra/fundamentals/how-to-manage-user-profile-info",
+        "https://learn.microsoft.com/entra/fundamentals/how-to-create-delete-users"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d1-025",
+      "objectiveId": "AZ104-1.1.2",
+      "difficulty": 1,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Only administrators may create security groups. Today, any user can create them in the Azure portal. Which setting should you change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Groups > General: set 'Users can create security groups in Azure portals, API or PowerShell' to No.",
+          "explanation": "Correct. This tenant-wide setting controls whether non-admin users can create security groups."
+        },
+        {
+          "id": "b",
+          "text": "User settings: set 'Restrict access to Microsoft Entra admin center' to Yes.",
+          "explanation": "This hides the admin center from non-admins, but they can still create groups through the API or PowerShell."
+        },
+        {
+          "id": "c",
+          "text": "External collaboration settings: set guest invite settings to the most restrictive option.",
+          "explanation": "This controls guest invitations, not group creation."
+        },
+        {
+          "id": "d",
+          "text": "Assign every user the Directory Readers role.",
+          "explanation": "Directory Readers gives read access. It doesn't remove the right to create groups."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Group creation by users is controlled in Groups > General settings. There are separate switches for security groups and Microsoft 365 groups.",
+      "memory": "Who can create groups = Groups > General settings.",
+      "docs": [
+        "https://learn.microsoft.com/entra/identity/users/groups-self-service-management"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d1-026",
+      "objectiveId": "AZ104-1.1.2",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "User Karim is synced from on-premises Active Directory. An admin deletes Karim in Microsoft Entra ID by mistake. Karim's account still exists and is enabled in on-premises AD. What is the most likely result?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The next sync cycle can bring Karim's account back, because on-premises AD is the source of authority.",
+          "explanation": "Correct. Entra ID isn't the source of authority for synced users. The sync engine can restore the user."
+        },
+        {
+          "id": "b",
+          "text": "Karim stays deleted until an admin restores him within 30 days.",
+          "explanation": "Restore is possible, but the sync engine may restore him first because he still exists on-premises."
+        },
+        {
+          "id": "c",
+          "text": "Karim is deleted for good at once, because synced users skip the 30-day soft-delete.",
+          "explanation": "Synced users are soft-deleted like cloud users. Nothing is permanently deleted at once."
+        },
+        {
+          "id": "d",
+          "text": "Karim's on-premises account is also deleted by sync.",
+          "explanation": "Sync goes from on-premises AD to Entra ID for user objects. A cloud delete doesn't delete the on-premises account."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "For synced users, the truth lives in on-premises AD. A delete done only in the cloud can be undone by the next sync cycle. To remove a synced user for real, delete or unsync them on-premises.",
+      "memory": "Synced user: on-premises wins.",
+      "docs": [
+        "https://learn.microsoft.com/entra/fundamentals/users-restore",
+        "https://learn.microsoft.com/entra/fundamentals/how-to-manage-user-profile-info"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d1-027",
+      "objectiveId": "AZ104-1.1.3",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Group GRP-Office has Microsoft 365 E3 through group-based licensing. Members must not use Viva Engage, but must keep all other E3 services. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Edit the licence assignment on GRP-Office and turn off the Viva Engage service plan.",
+          "explanation": "Correct. Licence options let you turn off single service plans inside a product for the whole group."
+        },
+        {
+          "id": "b",
+          "text": "Remove the E3 licence from GRP-Office.",
+          "explanation": "This removes all E3 services, not only Viva Engage."
+        },
+        {
+          "id": "c",
+          "text": "Assign E3 to each user directly with Viva Engage off, and keep the group assignment.",
+          "explanation": "The group assignment still gives Viva Engage, and per-user work is high effort."
+        },
+        {
+          "id": "d",
+          "text": "Create a dynamic group that excludes Viva Engage users.",
+          "explanation": "Group rules choose members. They don't turn off service plans in a licence."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A licence (product) holds several service plans. When you assign the product to a group, you can turn off the service plans you don't want for every member.",
+      "memory": "Turn off one app = disable its service plan in the assignment.",
+      "docs": [
+        "https://learn.microsoft.com/entra/identity/users/licensing-groups-assign",
+        "https://learn.microsoft.com/entra/fundamentals/license-users-groups"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d1-028",
+      "objectiveId": "AZ104-1.1.3",
+      "difficulty": 1,
+      "type": "single",
+      "answerMode": "single",
+      "stem": "A team member must assign and remove licences for users and groups. They need no other admin rights. Which Microsoft Entra role should you assign?",
+      "options": [
+        {
+          "id": "a",
+          "text": "License Administrator",
+          "explanation": "Correct. It manages licence assignments on users and groups, and nothing else."
+        },
+        {
+          "id": "b",
+          "text": "Billing Administrator",
+          "explanation": "Billing Administrator buys subscriptions and manages billing. It isn't the role for assigning licences to users."
+        },
+        {
+          "id": "c",
+          "text": "Global Reader",
+          "explanation": "Global Reader can only read. It can't assign licences."
+        },
+        {
+          "id": "d",
+          "text": "Helpdesk Administrator",
+          "explanation": "Helpdesk Administrator resets passwords for non-admins. It doesn't manage licences."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Least privilege for licence work is License Administrator. Billing Administrator buys; License Administrator assigns.",
+      "memory": "Buy = Billing Admin; assign = License Admin.",
+      "docs": [
+        "https://learn.microsoft.com/entra/identity/role-based-access-control/permissions-reference",
+        "https://learn.microsoft.com/entra/fundamentals/license-users-groups"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d1-029",
+      "objectiveId": "AZ104-1.1.3",
+      "difficulty": 3,
+      "type": "multiple",
+      "answerMode": "multiple",
+      "stem": "User1 has Microsoft 365 E3 assigned directly. User1 is also in group G1, which assigns Microsoft 365 E3. Which TWO statements are true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "User1 uses only one E3 licence.",
+          "explanation": "Correct. The same product from several sources uses one licence."
+        },
+        {
+          "id": "b",
+          "text": "If you remove User1 from G1, User1 keeps E3 through the direct assignment.",
+          "explanation": "Correct. Each assignment source is separate. The direct one stays."
+        },
+        {
+          "id": "c",
+          "text": "User1 uses two E3 licences until one assignment is removed.",
+          "explanation": "A user never uses two licences of the same product."
+        },
+        {
+          "id": "d",
+          "text": "You can't remove the direct assignment while the group assignment exists.",
+          "explanation": "You can remove the direct assignment. The user then keeps E3 through G1."
+        },
+        {
+          "id": "e",
+          "text": "Removing the direct assignment also removes User1 from G1.",
+          "explanation": "Licence assignments don't change group membership."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "A user can get the same product directly and from groups. Only one licence is used. Removing one source leaves the others in place. This is how you move users from direct to group licensing without a gap.",
+      "memory": "Same product, many sources = one licence.",
+      "docs": [
+        "https://learn.microsoft.com/entra/identity/users/licensing-groups-assign",
+        "https://learn.microsoft.com/entra/fundamentals/license-users-groups"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d1-030",
+      "objectiveId": "AZ104-1.1.4",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Guest users must see only their own profile. They must not see other users, groups or group members in the directory. Which setting should you choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Guest user access is restricted to properties and memberships of their own directory objects (most restrictive)",
+          "explanation": "Correct. Guests can then see only their own profile."
+        },
+        {
+          "id": "b",
+          "text": "Guest users have limited access to properties and memberships of directory objects",
+          "explanation": "This is the default. Guests can still see some details of other users and groups."
+        },
+        {
+          "id": "c",
+          "text": "Guest users have the same access as members (most inclusive)",
+          "explanation": "This gives guests the same directory access as employees."
+        },
+        {
+          "id": "d",
+          "text": "Only users assigned to specific admin roles can invite guest users",
+          "explanation": "This setting controls who can invite guests, not what guests can see."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Guest user access in external collaboration settings has three levels: same as members, limited (default), and restricted to their own objects. The last one is the most restrictive.",
+      "memory": "Guests see only themselves = most restrictive access level.",
+      "docs": [
+        "https://learn.microsoft.com/entra/external-id/external-collaboration-settings-configure"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d1-031",
+      "objectiveId": "AZ104-1.1.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Guest user Huda works for a partner that is merging into your company. She must get the same default directory permissions as employees, and she must keep signing in with her partner account. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change Huda's UserType from Guest to Member.",
+          "explanation": "Correct. UserType controls default permissions. She still signs in with her own home account."
+        },
+        {
+          "id": "b",
+          "text": "Reset Huda's redemption status.",
+          "explanation": "Reset redemption status changes the sign-in account. It doesn't change her permissions."
+        },
+        {
+          "id": "c",
+          "text": "Create a new internal user account for Huda.",
+          "explanation": "She would have to use a new password and account. The requirement says she keeps her partner account."
+        },
+        {
+          "id": "d",
+          "text": "Assign Huda the Global Reader role.",
+          "explanation": "Global Reader gives read access to admin settings, which is much more than member defaults."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "UserType (Member or Guest) sets default directory permissions. How a user signs in is a separate property. Change UserType only when the relationship with the user changes, as in a merger.",
+      "memory": "UserType = permissions; identity = how they sign in.",
+      "docs": [
+        "https://learn.microsoft.com/entra/external-id/user-properties"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d1-032",
+      "objectiveId": "AZ104-1.1.4",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You must stop users from inviting guests from gmail.com. Invitations to every other domain must still work.\n\nSolution: In Collaboration restrictions, you choose 'Deny invitations to the specified domains' and add gmail.com.\n\nDoes the solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Correct. A deny list blocks invitations to the listed domains and allows all others."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "A deny list is the right tool. It blocks only the domains you list."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Collaboration restrictions can either allow only listed domains or deny listed domains, not both. To block one domain and allow the rest, use the deny list.",
+      "memory": "Block a few domains = deny list; allow a few = allow list.",
+      "docs": [
+        "https://learn.microsoft.com/entra/external-id/allow-deny-list"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d1-033",
+      "objectiveId": "AZ104-1.1.4",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Guests from fabrikam.com have UserType Guest. They must not be able to invite other guests. Employees must still invite partners.\n\nSolution: You set Guest invite settings to 'Member users and users assigned to specific admin roles can invite guest users including guests with member permissions'.\n\nDoes the solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Correct. With this setting, members and admin roles can invite. Users with UserType Guest can't, unless they have member permissions."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "This setting does stop normal guests from inviting. Only members, guests with member permissions and admin roles can invite."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The default lets everyone, guests included, invite. The second option removes the right from users with UserType Guest but keeps it for members. The Fabrikam guests have UserType Guest, so they can't invite.",
+      "memory": "Second invite option: members yes, guests no.",
+      "docs": [
+        "https://learn.microsoft.com/entra/external-id/external-collaboration-settings-configure"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d1-034",
+      "objectiveId": "AZ104-1.1.5",
+      "difficulty": 1,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Users must confirm their registered SSPR methods every 90 days instead of the default. Where should you change this?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Password reset > Registration: set 'Number of days before users are asked to reconfirm their authentication information' to 90.",
+          "explanation": "Correct. The default is 180 days. You can change it here."
+        },
+        {
+          "id": "b",
+          "text": "Password reset > Properties: set Self service password reset enabled to All.",
+          "explanation": "This chooses who can use SSPR, not how often they reconfirm."
+        },
+        {
+          "id": "c",
+          "text": "Password reset > Notifications: notify users on password resets.",
+          "explanation": "This sends an email after a reset. It doesn't control reconfirmation."
+        },
+        {
+          "id": "d",
+          "text": "Password reset > Authentication methods: set the number of methods required to 2.",
+          "explanation": "This sets how many methods are needed to reset, not the reconfirm period."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Registration settings control two things: whether users must register at sign-in, and how many days pass before they must reconfirm their info (default 180).",
+      "memory": "Reconfirm period lives under Registration.",
+      "docs": [
+        "https://learn.microsoft.com/entra/identity/authentication/concept-sspr-howitworks",
+        "https://learn.microsoft.com/entra/identity/authentication/tutorial-enable-sspr"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d1-035",
+      "objectiveId": "AZ104-1.1.5",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "The security team wants an email to every Global Administrator when any administrator resets their own password with SSPR. Which setting should you turn on?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Notifications: 'Notify all admins when other admins reset their password'",
+          "explanation": "Correct. All Global Administrators get an email when another admin resets their password."
+        },
+        {
+          "id": "b",
+          "text": "Notifications: 'Notify users on password resets'",
+          "explanation": "This emails the user whose password was reset, not the admins."
+        },
+        {
+          "id": "c",
+          "text": "Customization: 'Customize helpdesk link'",
+          "explanation": "This adds a help-desk link or email to the reset page. It sends no alerts."
+        },
+        {
+          "id": "d",
+          "text": "Registration: 'Require users to register when signing in'",
+          "explanation": "This makes users register their methods. It doesn't notify admins."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "SSPR has two notification switches: one tells the user about their reset, the other tells all Global Administrators when another admin resets.",
+      "memory": "Admin reset alert = 'Notify all admins'.",
+      "docs": [
+        "https://learn.microsoft.com/entra/identity/authentication/concept-sspr-howitworks"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d1-036",
+      "objectiveId": "AZ104-1.1.5",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "SSPR is set to All. The user policy needs one method from: mobile phone, email, security questions. Noor is a Global Administrator. She registered only an email address and security questions. She forgets her password. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "text": "She can't reset it. Admins need two methods, and security questions aren't allowed for admins.",
+          "explanation": "Correct. Admins get the two-gate policy. Noor has only one usable method (email)."
+        },
+        {
+          "id": "b",
+          "text": "She can reset it with email only, because the user policy needs one method.",
+          "explanation": "The user policy doesn't apply to admins. The stronger admin policy does."
+        },
+        {
+          "id": "c",
+          "text": "She can reset it with email and security questions.",
+          "explanation": "Security questions are never allowed for administrators."
+        },
+        {
+          "id": "d",
+          "text": "She can't use SSPR at all, because SSPR is never available to administrators.",
+          "explanation": "SSPR is on for admins by default, but with the stricter two-gate policy."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Step 1: Noor has an admin role, so the two-gate admin policy applies, not your user settings. Step 2: it needs two methods such as email, phone or Authenticator, and forbids security questions. Step 3: Noor has only email, so the reset fails. She must register a second method.",
+      "memory": "Admins: two methods, no security questions.",
+      "docs": [
+        "https://learn.microsoft.com/entra/identity/authentication/concept-sspr-policy"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d1-037",
+      "objectiveId": "AZ104-1.1.5",
+      "difficulty": 2,
+      "type": "ordering",
+      "answerMode": "ordering",
+      "stem": "You are rolling out SSPR to a pilot team. Put the steps in the correct order.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Turn on 'Require users to register when signing in'",
+          "explanation": "Fourth: pilot users are asked to register their methods."
+        },
+        {
+          "id": "b",
+          "text": "Set Self service password reset enabled to Selected, and pick SSPR-Pilot",
+          "explanation": "Second: turn SSPR on for the pilot group only."
+        },
+        {
+          "id": "c",
+          "text": "Test a reset as a pilot user who has no admin role",
+          "explanation": "Last: test with a normal user, because admins use a different policy."
+        },
+        {
+          "id": "d",
+          "text": "Create the group SSPR-Pilot and add the pilot users",
+          "explanation": "First: the group must exist before you can select it."
+        },
+        {
+          "id": "e",
+          "text": "Choose the allowed methods and the number of methods required",
+          "explanation": "Third: decide how users prove who they are."
+        }
+      ],
+      "correct": [
+        "d",
+        "b",
+        "e",
+        "a",
+        "c"
+      ],
+      "explanation": "Group first, then scope SSPR to it, then methods, then registration, then a test. Test with a non-admin user, because admin accounts always get the stricter two-gate policy.",
+      "memory": "Group, scope, methods, register, test.",
+      "docs": [
+        "https://learn.microsoft.com/entra/identity/authentication/tutorial-enable-sspr",
+        "https://learn.microsoft.com/entra/identity/authentication/concept-sspr-policy"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d1-038",
+      "objectiveId": "AZ104-1.2.1",
+      "difficulty": 1,
+      "type": "single",
+      "answerMode": "single",
+      "stem": "The network team must create and manage virtual networks, NSGs and load balancers in rg-net. They must not manage VMs or storage. Which built-in role should you assign on rg-net?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Network Contributor",
+          "explanation": "Correct. It manages networks but not other resource types, and it can't grant access."
+        },
+        {
+          "id": "b",
+          "text": "Contributor",
+          "explanation": "Contributor manages every resource type, VMs and storage included."
+        },
+        {
+          "id": "c",
+          "text": "Virtual Machine Contributor",
+          "explanation": "This manages VMs, not virtual networks or NSGs."
+        },
+        {
+          "id": "d",
+          "text": "Reader",
+          "explanation": "Reader can only view. It can't create or change anything."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure has job-specific built-in roles. Network Contributor covers network resources only. Prefer it over Contributor for least privilege.",
+      "memory": "Network jobs = Network Contributor.",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d1-039",
+      "objectiveId": "AZ104-1.2.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Operators must start on-demand backups and restore VMs from a Recovery Services vault. They must not stop backups with delete data, and must not change backup policies. Which role should you assign on the vault?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Backup Operator",
+          "explanation": "Correct. It can back up and restore, but can't remove backups or manage backup policies."
+        },
+        {
+          "id": "b",
+          "text": "Backup Contributor",
+          "explanation": "Backup Contributor can also stop backups and change policies."
+        },
+        {
+          "id": "c",
+          "text": "Backup Reader",
+          "explanation": "Backup Reader can only view backup data. It can't start backups or restore."
+        },
+        {
+          "id": "d",
+          "text": "Contributor",
+          "explanation": "Contributor can delete the vault and much more."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Backup roles from most to least power: Backup Contributor (all backup work except deleting the vault and giving access), Backup Operator (no destructive work, no policy changes), Backup Reader (view only).",
+      "memory": "Back up and restore, nothing destructive = Backup Operator.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-rbac-rs-vault",
+        "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d1-040",
+      "objectiveId": "AZ104-1.2.1",
+      "difficulty": 2,
+      "type": "single",
+      "answerMode": "single",
+      "stem": "Finance analysts must view cost analysis and budgets for Sub1. They must not create or change budgets. Which role follows least privilege?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cost Management Reader",
+          "explanation": "Correct. It can view cost data and budgets, but can't change them."
+        },
+        {
+          "id": "b",
+          "text": "Cost Management Contributor",
+          "explanation": "This role can also create and edit budgets and exports."
+        },
+        {
+          "id": "c",
+          "text": "Contributor",
+          "explanation": "Contributor can change every resource. Much more than needed."
+        },
+        {
+          "id": "d",
+          "text": "User Access Administrator",
+          "explanation": "This role manages access. It isn't for cost reports."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Cost Management roles: Reader to view, Contributor to also manage budgets and exports. Choose Reader when they only need to look.",
+      "memory": "Look at costs = Cost Management Reader.",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/management-and-governance",
+        "https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d1-041",
+      "objectiveId": "AZ104-1.2.1",
+      "difficulty": 3,
+      "type": "multiple",
+      "answerMode": "multiple",
+      "stem": "User1 has only the custom role below, assigned on rg-app. Which TWO actions can User1 perform on VMs in rg-app?",
+      "code": "{\n  \"Name\": \"VM Operator Plus\",\n  \"Actions\": [ \"Microsoft.Compute/virtualMachines/*\" ],\n  \"NotActions\": [ \"Microsoft.Compute/virtualMachines/delete\" ],\n  \"AssignableScopes\": [ \"/subscriptions/<sub-id>\" ]\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Restart a VM",
+          "explanation": "Correct. Restart is Microsoft.Compute/virtualMachines/restart/action, which the wildcard includes."
+        },
+        {
+          "id": "b",
+          "text": "Change the size of a VM",
+          "explanation": "Correct. Resizing is a write on the VM, which the wildcard includes."
+        },
+        {
+          "id": "c",
+          "text": "Delete a VM",
+          "explanation": "Delete is removed by NotActions, and User1 has no other role that gives it back."
+        },
+        {
+          "id": "d",
+          "text": "Create a new network interface for a VM",
+          "explanation": "Network interfaces are Microsoft.Network resources. The role covers only Microsoft.Compute/virtualMachines."
+        },
+        {
+          "id": "e",
+          "text": "Create a new managed disk",
+          "explanation": "Disks are Microsoft.Compute/disks, a different resource type from virtualMachines."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "Allowed actions = Actions minus NotActions. 'virtualMachines/*' covers read, write, start, restart and so on. NotActions removes delete. Other resource types (disks, NICs) aren't covered. NotActions isn't a deny: another role could still give delete back.",
+      "memory": "Allowed = Actions minus NotActions (not a deny).",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/custom-roles",
+        "https://learn.microsoft.com/azure/role-based-access-control/role-definitions"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d1-042",
+      "objectiveId": "AZ104-1.2.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Engineers sign in to Linux VMs in rg-linux with their Microsoft Entra accounts. They need root (sudo) rights on the VMs. They must not manage the VMs in Azure. Which role should you assign?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Virtual Machine Administrator Login",
+          "explanation": "Correct. It allows Entra sign-in to the VM with administrator (sudo) rights."
+        },
+        {
+          "id": "b",
+          "text": "Virtual Machine User Login",
+          "explanation": "This allows sign-in as a normal user, without sudo."
+        },
+        {
+          "id": "c",
+          "text": "Virtual Machine Contributor",
+          "explanation": "This manages VMs in Azure but doesn't allow signing in to them."
+        },
+        {
+          "id": "d",
+          "text": "Owner",
+          "explanation": "Owner manages everything and grants access. Too much."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "VM sign-in with Entra ID uses two data roles: Administrator Login (admin or sudo) and User Login (standard user). VM Contributor manages the Azure resource, not the operating system.",
+      "memory": "Admin inside the VM = Administrator Login.",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/compute"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d1-043",
+      "objectiveId": "AZ104-1.2.2",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "Group GRP-Readers (object ID in $gid) must read blobs only in storage account stdata01 in rg-data. Which PowerShell command should you run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "New-AzRoleAssignment -ObjectId $gid -RoleDefinitionName \"Storage Blob Data Reader\" -Scope \"/subscriptions/<sub-id>/resourceGroups/rg-data/providers/Microsoft.Storage/storageAccounts/stdata01\"",
+          "explanation": "Correct. Right role and the scope of one storage account."
+        },
+        {
+          "id": "b",
+          "text": "New-AzRoleAssignment -ObjectId $gid -RoleDefinitionName \"Storage Blob Data Reader\" -ResourceGroupName rg-data",
+          "explanation": "This scope covers every storage account in rg-data, not only stdata01."
+        },
+        {
+          "id": "c",
+          "text": "New-AzRoleAssignment -ObjectId $gid -RoleDefinitionName \"Reader\" -Scope \"/subscriptions/<sub-id>/resourceGroups/rg-data/providers/Microsoft.Storage/storageAccounts/stdata01\"",
+          "explanation": "Reader is a control-plane role. It can't read blob data with Entra ID."
+        },
+        {
+          "id": "d",
+          "text": "Set-AzRoleAssignment -ObjectId $gid -RoleDefinitionName \"Storage Blob Data Reader\" -StorageAccountName stdata01",
+          "explanation": "Set-AzRoleAssignment updates existing assignments and has no -StorageAccountName parameter."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A role assignment has three parts: who (ObjectId), what (role) and where (scope). For a single resource, pass its full resource ID as -Scope.",
+      "memory": "Who + what + where; one resource = full resource ID.",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/role-assignments-powershell",
+        "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/storage"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d1-044",
+      "objectiveId": "AZ104-1.2.2",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "The security team must have Reader on every subscription under management group MG-Prod. Which Azure CLI command should you run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "az role assignment create --assignee-object-id <group-id> --assignee-principal-type Group --role Reader --scope /providers/Microsoft.Management/managementGroups/MG-Prod",
+          "explanation": "Correct. This is the scope format for a management group."
+        },
+        {
+          "id": "b",
+          "text": "az role assignment create --assignee-object-id <group-id> --role Reader --scope /managementGroups/MG-Prod",
+          "explanation": "This scope string is incomplete. It needs /providers/Microsoft.Management/ before managementGroups."
+        },
+        {
+          "id": "c",
+          "text": "az role assignment create --assignee-object-id <group-id> --role Reader --resource-group MG-Prod",
+          "explanation": "This looks for a resource group named MG-Prod. A management group isn't a resource group."
+        },
+        {
+          "id": "d",
+          "text": "az role assignment create --assignee-object-id <group-id> --role Reader --scope /subscriptions/MG-Prod",
+          "explanation": "A subscription scope needs a subscription ID, and MG-Prod is a management group."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Scope formats: management group /providers/Microsoft.Management/managementGroups/<name>; subscription /subscriptions/<id>; resource group /subscriptions/<id>/resourceGroups/<name>. A role at a management group flows down to all subscriptions under it, now and later.",
+      "memory": "MG scope starts with /providers/Microsoft.Management.",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/role-assignments-cli",
+        "https://learn.microsoft.com/azure/role-based-access-control/scope-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d1-045",
+      "objectiveId": "AZ104-1.2.2",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You create a custom role with DataActions to read queue messages. Its AssignableScopes contains management group MG-Data. Assigning the role at MG-Data fails. Every subscription under MG-Data needs the role. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assign the custom role at each subscription under MG-Data.",
+          "explanation": "Correct. Custom roles with DataActions can't be assigned at management group scope, but they can be assigned at the subscriptions under it."
+        },
+        {
+          "id": "b",
+          "text": "Add a second management group to AssignableScopes.",
+          "explanation": "A custom role can list only one management group, and the problem is the DataActions limit."
+        },
+        {
+          "id": "c",
+          "text": "Move the DataActions into Actions.",
+          "explanation": "Data operations must be in DataActions. In Actions they would not work."
+        },
+        {
+          "id": "d",
+          "text": "Assign the role at the Tenant Root Group.",
+          "explanation": "The root is also a management group, so the same limit applies."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A custom role with DataActions can list one management group in AssignableScopes, but you can't assign it at that management group. Assign it at the subscriptions (or lower) inside the group instead.",
+      "memory": "DataActions custom role: not at MG scope.",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/custom-roles"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d1-046",
+      "objectiveId": "AZ104-1.2.2",
+      "difficulty": 1,
+      "type": "multiple",
+      "answerMode": "multiple",
+      "stem": "Which TWO of these are valid scopes for an Azure role assignment?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A management group",
+          "explanation": "Correct. Management groups are the highest Azure RBAC scope."
+        },
+        {
+          "id": "b",
+          "text": "A single virtual machine",
+          "explanation": "Correct. You can assign roles on a single resource."
+        },
+        {
+          "id": "c",
+          "text": "A Microsoft Entra administrative unit",
+          "explanation": "Administrative units scope Microsoft Entra roles, not Azure roles."
+        },
+        {
+          "id": "d",
+          "text": "A tag such as env=prod",
+          "explanation": "Tags organize resources. You can't assign a role to a tag."
+        },
+        {
+          "id": "e",
+          "text": "A Microsoft 365 group",
+          "explanation": "A group can receive a role. It isn't a scope."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "Azure RBAC has four scope levels: management group, subscription, resource group and resource. Roles flow down from parent to child.",
+      "memory": "MG > subscription > RG > resource.",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/scope-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d1-047",
+      "objectiveId": "AZ104-1.2.2",
+      "difficulty": 3,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You deploy the Bicep file below with: az deployment group create --resource-group rg-app --template-file ra.bicep. At which scope is the role assigned?",
+      "code": "param principalId string\nparam roleId string\n\nresource ra 'Microsoft.Authorization/roleAssignments@2022-04-01' = {\n  name: guid(resourceGroup().id, principalId, roleId)\n  properties: {\n    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', roleId)\n    principalId: principalId\n    principalType: 'Group'\n  }\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Resource group rg-app",
+          "explanation": "Correct. The roleAssignments resource has no scope property, so it is created at the deployment scope, rg-app."
+        },
+        {
+          "id": "b",
+          "text": "The whole subscription",
+          "explanation": "subscriptionResourceId only builds the role definition ID. It doesn't set the assignment scope."
+        },
+        {
+          "id": "c",
+          "text": "Every resource in rg-app separately",
+          "explanation": "One assignment is created at the resource group. Resources inherit it; no extra assignments are made."
+        },
+        {
+          "id": "d",
+          "text": "The management group above the subscription",
+          "explanation": "Nothing in the file or the command targets a management group."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Role definitions are found by ID (often with subscriptionResourceId), but that ID doesn't decide where the role is assigned. Without a scope property, the assignment is created at the deployment scope: here the resource group.",
+      "memory": "Definition ID ≠ assignment scope.",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/role-assignments-template"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d1-048",
+      "objectiveId": "AZ104-1.2.3",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You run the KQL query below in a Log Analytics workspace that collects the Activity log. What does it show?",
+      "code": "AzureActivity\n| where OperationNameValue =~ \"Microsoft.Authorization/roleAssignments/write\"\n| where ActivityStatusValue == \"Success\"\n| project TimeGenerated, Caller, ResourceGroup",
+      "options": [
+        {
+          "id": "a",
+          "text": "Who created Azure role assignments, when, and in which resource group",
+          "explanation": "Correct. The write operation on roleAssignments is logged in the Activity log with the caller."
+        },
+        {
+          "id": "b",
+          "text": "Which users signed in to the Azure portal",
+          "explanation": "Sign-ins are in Microsoft Entra sign-in logs, not AzureActivity."
+        },
+        {
+          "id": "c",
+          "text": "All role assignments that exist now",
+          "explanation": "The Activity log shows changes (events), not a full list of current assignments."
+        },
+        {
+          "id": "d",
+          "text": "Who was assigned Microsoft Entra roles",
+          "explanation": "Entra role changes are in the Entra audit logs, not in the Azure Activity log."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Every Azure role assignment change is a control-plane write logged in the Activity log. The Caller column shows who did it. Use Access control (IAM) to see what exists now.",
+      "memory": "Who changed access = Activity log, roleAssignments/write.",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/change-history-report"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d1-049",
+      "objectiveId": "AZ104-1.2.3",
+      "difficulty": 1,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You assigned Contributor on rg-web to user Tariq two minutes ago. Tariq still gets 'not authorized' when he creates a web app. What should you do first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Wait a few minutes, then ask Tariq to refresh or sign out and in again.",
+          "explanation": "Correct. Role assignment changes can take up to about 10 minutes to apply."
+        },
+        {
+          "id": "b",
+          "text": "Assign Owner instead of Contributor.",
+          "explanation": "Contributor is enough to create a web app. The change just hasn't applied yet."
+        },
+        {
+          "id": "c",
+          "text": "Add a CanNotDelete lock on rg-web.",
+          "explanation": "Locks never give access."
+        },
+        {
+          "id": "d",
+          "text": "Remove the assignment and create it at the subscription scope.",
+          "explanation": "A wider scope doesn't make the change apply faster."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure caches role assignments. New or removed assignments can take up to about 10 minutes to apply. Refreshing the portal or signing in again helps.",
+      "memory": "New role? Give it a few minutes.",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/troubleshooting"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d1-050",
+      "objectiveId": "AZ104-1.2.3",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "Mona is Owner on Sub1. She can't delete resources in a resource group that was created by a managed application from the Marketplace. Check access shows a deny assignment. What is true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The deny assignment blocks Mona even though she is Owner. It is managed by the managed application, so she can't remove it herself.",
+          "explanation": "Correct. Deny assignments take priority over role assignments, and Azure creates them for features like managed applications."
+        },
+        {
+          "id": "b",
+          "text": "Mona can delete the deny assignment from Access control (IAM).",
+          "explanation": "You can't create or remove deny assignments yourself. Azure manages them."
+        },
+        {
+          "id": "c",
+          "text": "Assigning User Access Administrator to Mona overrides the deny assignment.",
+          "explanation": "Deny assignments win over any role assignment, including User Access Administrator."
+        },
+        {
+          "id": "d",
+          "text": "A CanNotDelete lock is the cause, because deny assignments only block reads.",
+          "explanation": "The case shows a deny assignment. Deny assignments can block write and delete actions."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure checks deny assignments before role assignments. If a deny matches, access is blocked, even for Owner. Deny assignments are created by Azure (for example, managed applications) and can't be edited directly.",
+      "memory": "Deny assignment beats every role.",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/deny-assignments"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d1-051",
+      "objectiveId": "AZ104-1.2.3",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "On rg-app > Access control (IAM) > Role assignments, a Reader assignment for Ahmed shows the scope 'Management group (Inherited)'. You try to remove it from rg-app, but you can't. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The assignment exists at a management group. You must remove it at that management group.",
+          "explanation": "Correct. Inherited assignments can only be removed at the scope where they were created."
+        },
+        {
+          "id": "b",
+          "text": "Reader assignments can't be removed.",
+          "explanation": "Any role assignment can be removed by someone with permission at its scope."
+        },
+        {
+          "id": "c",
+          "text": "rg-app has a ReadOnly lock.",
+          "explanation": "A lock on rg-app wouldn't change where the assignment lives. It is still at the management group."
+        },
+        {
+          "id": "d",
+          "text": "You must wait 24 hours after the assignment was created.",
+          "explanation": "There is no waiting period before you can remove an assignment."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "IAM shows assignments from parent scopes as Inherited. They belong to the parent. To remove one, go to that parent scope (here a management group) and remove it there, if you have permission.",
+      "memory": "Inherited? Remove it where it was made.",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/scope-overview",
+        "https://learn.microsoft.com/azure/role-based-access-control/check-access"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d1-052",
+      "objectiveId": "AZ104-1.2.3",
+      "difficulty": 3,
+      "type": "matching",
+      "answerMode": "matching",
+      "stem": "User1 is in group G1 (Reader on Sub1) and group G2 (Contributor on rg-a). rg-a and rg-b are in Sub1. There are no other assignments. Match each action to the result.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Allowed",
+          "explanation": "User1 has a role at this scope or above that includes the action."
+        },
+        {
+          "id": "b",
+          "text": "Denied",
+          "explanation": "No role at this scope or above includes the action."
+        }
+      ],
+      "correct": [],
+      "pairs": [
+        {
+          "left": "Create a VM in rg-a",
+          "answer": "a"
+        },
+        {
+          "left": "Create a VM in rg-b",
+          "answer": "b"
+        },
+        {
+          "left": "View a storage account in rg-b",
+          "answer": "a"
+        },
+        {
+          "left": "Assign Reader to a colleague on rg-a",
+          "answer": "b"
+        }
+      ],
+      "explanation": "rg-a: Reader + Contributor = Contributor, so User1 can create VMs but not assign roles. rg-b: only Reader from Sub1, so User1 can view but not create. Contributor never gives role assignment rights.",
+      "memory": "Add roles per scope; Contributor can't grant access.",
+      "docs": [
+        "https://learn.microsoft.com/azure/role-based-access-control/overview",
+        "https://learn.microsoft.com/azure/role-based-access-control/scope-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d1-053",
+      "objectiveId": "AZ104-1.3.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You must apply 8 related security policies to three subscriptions and see one compliance result for all of them. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Put the 8 policies in an initiative and assign the initiative.",
+          "explanation": "Correct. An initiative groups policies so you assign and track them as one."
+        },
+        {
+          "id": "b",
+          "text": "Assign each policy separately to each subscription.",
+          "explanation": "This makes 24 assignments and no single compliance result."
+        },
+        {
+          "id": "c",
+          "text": "Create a custom RBAC role that includes the 8 policies.",
+          "explanation": "RBAC roles control actions by people. They don't contain policies."
+        },
+        {
+          "id": "d",
+          "text": "Add the 8 policies as tags on the subscriptions.",
+          "explanation": "Tags are labels. They don't enforce anything."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "An initiative (policy set) groups several policy definitions. You assign it once per scope and get one compliance view. Assign it at a management group to cover several subscriptions with one assignment.",
+      "memory": "Many policies, one goal = initiative.",
+      "docs": [
+        "https://learn.microsoft.com/azure/governance/policy/concepts/initiative-definition-structure",
+        "https://learn.microsoft.com/azure/governance/policy/overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d1-054",
+      "objectiveId": "AZ104-1.3.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A Deny policy blocks public network access on storage accounts. Storage account stlegacy01 needs a 30-day exception while the team fixes an old app. What should you create?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A policy exemption for stlegacy01, category Waiver, with an expiration date 30 days ahead",
+          "explanation": "Correct. A waiver accepts non-compliance for a time, and the expiry ends it on its own."
+        },
+        {
+          "id": "b",
+          "text": "A policy exemption for stlegacy01, category Mitigated",
+          "explanation": "Mitigated means the policy goal is met another way. Here the risk is accepted, which is a waiver."
+        },
+        {
+          "id": "c",
+          "text": "Add stlegacy01 to the assignment's excluded scopes",
+          "explanation": "Exclusions don't expire, so you must remember to remove them later."
+        },
+        {
+          "id": "d",
+          "text": "Set the assignment's enforcement mode to DoNotEnforce",
+          "explanation": "This stops the policy for every resource in the scope, not just one."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Exemptions have two categories: Waiver (risk accepted for now) and Mitigated (goal met another way). Set expiresOn, and the exemption stops working on that date.",
+      "memory": "Temporary exception = Waiver exemption with expiry.",
+      "docs": [
+        "https://learn.microsoft.com/azure/governance/policy/concepts/exemption-structure"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d1-055",
+      "objectiveId": "AZ104-1.3.1",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You create a custom policy with the Modify effect to add a tag, and assign it with the Azure SDK. The remediation task fails with an authorization error. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Give the assignment's managed identity the role listed in the policy's roleDefinitionIds (for example, Tag Contributor) on the assignment scope.",
+          "explanation": "Correct. Remediation runs as the assignment's managed identity. With the SDK, you must grant its roles yourself."
+        },
+        {
+          "id": "b",
+          "text": "Give yourself the Owner role and run the remediation again.",
+          "explanation": "Remediation doesn't run as you. It uses the assignment's managed identity."
+        },
+        {
+          "id": "c",
+          "text": "Change the effect to Audit.",
+          "explanation": "Audit only reports. It can't add tags."
+        },
+        {
+          "id": "d",
+          "text": "Wait for the next 24-hour compliance scan.",
+          "explanation": "A new scan doesn't give the identity the permissions it lacks."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Modify and DeployIfNotExists change resources with the assignment's managed identity. The portal grants its roles automatically. The SDK, CLI or templates don't, so grant the roles listed in roleDefinitionIds yourself.",
+      "memory": "Remediation fails? Check the managed identity's roles.",
+      "docs": [
+        "https://learn.microsoft.com/azure/governance/policy/how-to/remediate-resources"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d1-056",
+      "objectiveId": "AZ104-1.3.1",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You fixed 40 non-compliant resources in rg-prod. You want new compliance results now, without waiting for the next standard scan. Which Azure CLI command should you run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "az policy state trigger-scan --resource-group rg-prod",
+          "explanation": "Correct. It starts an on-demand compliance scan for the resource group."
+        },
+        {
+          "id": "b",
+          "text": "az policy assignment create --scope <rg-prod-id> --policy <def-id>",
+          "explanation": "This creates a new assignment. It doesn't rescan existing ones."
+        },
+        {
+          "id": "c",
+          "text": "az policy remediation create --resource-group rg-prod --policy-assignment <id>",
+          "explanation": "Remediation changes resources. You already fixed them; you only need a new scan."
+        },
+        {
+          "id": "d",
+          "text": "az policy definition update --name <def-name>",
+          "explanation": "Updating a definition doesn't start a compliance scan."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Standard compliance scans run every 24 hours. Use 'az policy state trigger-scan' (or Start-AzPolicyComplianceScan) to evaluate now.",
+      "memory": "Need results now = trigger-scan.",
+      "docs": [
+        "https://learn.microsoft.com/azure/governance/policy/how-to/get-compliance-data"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d1-057",
+      "objectiveId": "AZ104-1.3.1",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Users have Contributor on Sub1. They must not create VMs larger than the sizes your team approves. What should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assign the built-in policy 'Allowed virtual machine size SKUs' to Sub1.",
+          "explanation": "Correct. Policy can check resource properties such as the VM size and deny others."
+        },
+        {
+          "id": "b",
+          "text": "Create a custom RBAC role without the VM size action.",
+          "explanation": "RBAC controls which actions people can do. It can't filter by a property value such as size."
+        },
+        {
+          "id": "c",
+          "text": "Add a ReadOnly lock on Sub1.",
+          "explanation": "This would block all changes, not only large VMs."
+        },
+        {
+          "id": "d",
+          "text": "Create a budget on Sub1.",
+          "explanation": "Budgets only send alerts. They don't block deployments."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "RBAC answers 'who can do what'. Policy answers 'what is allowed to exist'. Rules about property values (sizes, regions, SKUs) need Azure Policy.",
+      "memory": "Rules about settings = Policy; rules about people = RBAC.",
+      "docs": [
+        "https://learn.microsoft.com/azure/governance/policy/samples/built-in-policies",
+        "https://learn.microsoft.com/azure/governance/policy/overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d1-058",
+      "objectiveId": "AZ104-1.3.1",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Every storage account must automatically get a diagnostic setting that sends logs to workspace law-central.\n\nSolution: You assign a policy that uses the Audit effect when the diagnostic setting is missing.\n\nDoes the solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Audit only reports resources without the setting. It doesn't create diagnostic settings."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. Audit only reports. To create the diagnostic settings automatically, use a DeployIfNotExists policy and a remediation task for existing accounts."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "The goal says 'automatically get', so something must deploy the setting. Audit and AuditIfNotExists only report. DeployIfNotExists deploys the missing setting for new resources, and a remediation task fixes existing ones.",
+      "memory": "Create missing things = DeployIfNotExists.",
+      "docs": [
+        "https://learn.microsoft.com/azure/governance/policy/concepts/effect-deploy-if-not-exists",
+        "https://learn.microsoft.com/azure/governance/policy/how-to/remediate-resources"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d1-059",
+      "objectiveId": "AZ104-1.3.2",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "On Monday, operators can't start the VMs in rg-batch. Last week someone added a ReadOnly lock to rg-batch to stop accidental changes. What should you do so that VMs can start but nobody can delete them?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Replace the ReadOnly lock with a CanNotDelete lock.",
+          "explanation": "Correct. CanNotDelete still stops deletion but allows start, stop and other changes."
+        },
+        {
+          "id": "b",
+          "text": "Give the operators the Owner role.",
+          "explanation": "Locks apply to everyone, Owners included. The VMs still won't start."
+        },
+        {
+          "id": "c",
+          "text": "Keep the ReadOnly lock and add a CanNotDelete lock on each VM.",
+          "explanation": "The ReadOnly lock on the group still applies to the VMs, and the most restrictive lock wins."
+        },
+        {
+          "id": "d",
+          "text": "Add the operators to a deny assignment exception.",
+          "explanation": "You can't create deny assignments or exceptions yourself, and the lock is the cause."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Starting a VM is a POST operation, and ReadOnly blocks POST operations. CanNotDelete blocks only deletion. When locks stack, the most restrictive one applies.",
+      "memory": "ReadOnly stops VM start; CanNotDelete doesn't.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d1-060",
+      "objectiveId": "AZ104-1.3.2",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You must stop anyone from deleting resource group rg-prod and its resources, while still allowing changes. Which PowerShell command should you run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "New-AzResourceLock -LockName lk-prod -LockLevel CanNotDelete -ResourceGroupName rg-prod",
+          "explanation": "Correct. A CanNotDelete lock on the group protects the group and every resource in it."
+        },
+        {
+          "id": "b",
+          "text": "New-AzResourceLock -LockName lk-prod -LockLevel ReadOnly -ResourceGroupName rg-prod",
+          "explanation": "ReadOnly also blocks changes. The requirement allows changes."
+        },
+        {
+          "id": "c",
+          "text": "New-AzResourceLock -LockName lk-prod -LockLevel DoNotDelete -ResourceGroupName rg-prod",
+          "explanation": "DoNotDelete isn't a valid lock level. The levels are CanNotDelete and ReadOnly."
+        },
+        {
+          "id": "d",
+          "text": "Set-AzResourceGroup -Name rg-prod -Tag @{lock=\"CanNotDelete\"}",
+          "explanation": "A tag is only a label. It doesn't lock anything."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "There are two lock levels: CanNotDelete (called Delete in the portal) and ReadOnly. A lock on a resource group is inherited by all resources in it, now and in the future.",
+      "memory": "Two lock levels: CanNotDelete and ReadOnly.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d1-061",
+      "objectiveId": "AZ104-1.3.2",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "VM-old in rg-app has a CanNotDelete lock. Karim has Contributor on rg-app. He must delete VM-old. When he tries to remove the lock, he gets an authorization error. What must happen?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Someone with Microsoft.Authorization/locks/* permissions, such as an Owner or User Access Administrator, removes the lock. Then Karim deletes the VM.",
+          "explanation": "Correct. Contributor can't manage locks. Lock management needs Microsoft.Authorization/locks/* actions."
+        },
+        {
+          "id": "b",
+          "text": "Karim deletes VM-old with the --force option.",
+          "explanation": "No force option skips a lock. The lock blocks every delete request."
+        },
+        {
+          "id": "c",
+          "text": "Karim waits for the lock to expire.",
+          "explanation": "Locks have no expiry. They stay until someone removes them."
+        },
+        {
+          "id": "d",
+          "text": "Karim stops and deallocates VM-old first, then deletes it.",
+          "explanation": "The lock blocks deletion whatever the VM's power state."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Contributor excludes Microsoft.Authorization/* actions, so it can't create or remove locks. Owner and User Access Administrator can, or a custom role with Microsoft.Authorization/locks/*. Remove the lock, then delete.",
+      "memory": "Contributor can't touch locks.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d1-062",
+      "objectiveId": "AZ104-1.3.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Nobody may delete storage account stlogs01 or the log blobs inside it.\n\nSolution: You add a CanNotDelete lock on stlogs01.\n\nDoes the solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Locks protect the Azure resource (control plane). They don't stop blobs from being deleted through the data plane."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. A CanNotDelete lock stops the account from being deleted, but blob data can still be deleted. Use data protection features such as soft delete or immutability for the data."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Locks block requests to Azure Resource Manager (control plane). Deleting a blob is a data-plane request, so the lock doesn't stop it. The account is protected; the data is not.",
+      "memory": "Locks guard the resource, not the data inside.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d1-063",
+      "objectiveId": "AZ104-1.3.3",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "VM1 has the tags owner=ana, env=dev and cost=42. You run the command below. Which tags does VM1 have afterwards?",
+      "code": "$vm = Get-AzVM -ResourceGroupName rg-app -Name VM1\nUpdate-AzTag -ResourceId $vm.Id -Tag @{owner=\"ana\"} -Operation Delete",
+      "options": [
+        {
+          "id": "a",
+          "text": "env=dev and cost=42",
+          "explanation": "Correct. The Delete operation removes only the tags you list."
+        },
+        {
+          "id": "b",
+          "text": "owner=ana only",
+          "explanation": "Delete removes the listed tag. It doesn't keep only that tag."
+        },
+        {
+          "id": "c",
+          "text": "No tags",
+          "explanation": "Only owner is in the command, so only owner is removed."
+        },
+        {
+          "id": "d",
+          "text": "owner=ana, env=dev and cost=42",
+          "explanation": "The command does change the tags: it removes owner."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Update-AzTag has three operations. Merge adds or updates the listed tags. Replace makes the listed tags the only tags. Delete removes the listed tags.",
+      "memory": "Merge adds, Replace swaps all, Delete removes listed.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/tag-resources"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d1-064",
+      "objectiveId": "AZ104-1.3.3",
+      "difficulty": 1,
+      "type": "single",
+      "answerMode": "single",
+      "stem": "Which statement about Azure tags is true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A resource, resource group or subscription can have up to 50 tag name/value pairs.",
+          "explanation": "Correct. 50 is the limit per resource, resource group and subscription."
+        },
+        {
+          "id": "b",
+          "text": "Resources inherit the tags of their resource group automatically.",
+          "explanation": "Tags don't flow down. You need Azure Policy or a script to copy them."
+        },
+        {
+          "id": "c",
+          "text": "Every Azure resource type supports tags.",
+          "explanation": "Some resource types don't support tags."
+        },
+        {
+          "id": "d",
+          "text": "A tag on a subscription applies the same tag to all its resources.",
+          "explanation": "Subscription tags don't flow down either."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Remember three facts: up to 50 tags per resource, resource group and subscription; tags are not inherited; not all resource types support tags.",
+      "memory": "50 tags, no inheritance.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/tag-resources"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d1-065",
+      "objectiveId": "AZ104-1.3.3",
+      "difficulty": 3,
+      "type": "multiple",
+      "answerMode": "multiple",
+      "stem": "rg-web has the tags env=prod and cost=42. You deploy the Bicep below to rg-web. Later, you change the rg-web tag cost to 77. Which TWO statements are true?",
+      "code": "resource st 'Microsoft.Storage/storageAccounts@2023-05-01' = {\n  name: 'stweb01'\n  location: resourceGroup().location\n  sku: { name: 'Standard_LRS' }\n  kind: 'StorageV2'\n  tags: union(resourceGroup().tags, { app: 'web' })\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "After the deployment, stweb01 has the tags env=prod, cost=42 and app=web.",
+          "explanation": "Correct. union() joins the resource group's tags with the app tag at deployment time."
+        },
+        {
+          "id": "b",
+          "text": "After you change cost to 77, stweb01 still has cost=42 until you deploy again.",
+          "explanation": "Correct. The tags were copied once. Changes to the group's tags don't flow down by themselves."
+        },
+        {
+          "id": "c",
+          "text": "After the deployment, stweb01 has only app=web.",
+          "explanation": "union() keeps the resource group's tags and adds app=web."
+        },
+        {
+          "id": "d",
+          "text": "stweb01 updates to cost=77 automatically, because Bicep links the tags.",
+          "explanation": "Bicep copies the values at deployment time. There is no live link."
+        },
+        {
+          "id": "e",
+          "text": "The deployment fails, because resources can't read resource group tags.",
+          "explanation": "resourceGroup().tags is a valid Bicep expression."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "Bicep reads resourceGroup().tags when it deploys and union() merges in app=web. That is a one-time copy. To keep tags in sync, deploy again or use a Modify policy that inherits the tag.",
+      "memory": "Template copy = one time; policy = ongoing.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/tag-resources",
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/tag-policies"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d1-066",
+      "objectiveId": "AZ104-1.3.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "On 15 March you add the tag Project=Falcon to VM1. VM1 has run since 1 January. Finance groups cost analysis by Project for January to March. Which result do they see for VM1?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Only VM1 costs from about 15 March onward show under Project=Falcon. Earlier costs show as untagged.",
+          "explanation": "Correct. Tags are added to usage records only while the tag is on the resource."
+        },
+        {
+          "id": "b",
+          "text": "All VM1 costs since 1 January show under Project=Falcon.",
+          "explanation": "Tags aren't applied to historical usage."
+        },
+        {
+          "id": "c",
+          "text": "No VM1 costs show under Project=Falcon until next month.",
+          "explanation": "Tagged usage appears after the cost data is refreshed, usually within a day, not next month."
+        },
+        {
+          "id": "d",
+          "text": "VM1 costs show under Project=Falcon only if the resource group has the same tag.",
+          "explanation": "Cost Management reads tags on each resource. The group's tags don't matter here."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Cost Management gets tags with each usage record. A new tag affects usage from the time it is added. Older records keep no tag. Tag resources early, ideally at creation.",
+      "memory": "Tags don't go back in time.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cost-management-billing/costs/understand-cost-mgt-data",
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/tag-resources"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d1-067",
+      "objectiveId": "AZ104-1.3.4",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You must move VM1, its disk Disk1 and its network interface NIC1 from rg-old to rg-new in the same subscription. Which Azure CLI command should you run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "az resource move --destination-group rg-new --ids <vm1-id> <disk1-id> <nic1-id>",
+          "explanation": "Correct. az resource move takes the resource IDs and the target resource group."
+        },
+        {
+          "id": "b",
+          "text": "az group move --name rg-old --destination rg-new",
+          "explanation": "There is no az group move command."
+        },
+        {
+          "id": "c",
+          "text": "az vm move --name VM1 --resource-group rg-old --target rg-new",
+          "explanation": "There is no az vm move command."
+        },
+        {
+          "id": "d",
+          "text": "az resource move --destination-group rg-new --ids <vm1-id>",
+          "explanation": "The disk and NIC must move with the VM, or validation fails."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Use az resource move (or Move-AzResource) with all resource IDs that belong together. The VM keeps running during the move, but both groups are locked for changes until it ends.",
+      "memory": "Move VM + disk + NIC together.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/move-resource-group-and-subscription"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d1-068",
+      "objectiveId": "AZ104-1.3.4",
+      "difficulty": 1,
+      "type": "single",
+      "answerMode": "single",
+      "stem": "Resource group rg-app was created in UAE North. Can you deploy a storage account in West Europe into rg-app?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes. The resource group location only sets where its metadata is stored.",
+          "explanation": "Correct. Resources in a group can be in different regions."
+        },
+        {
+          "id": "b",
+          "text": "No. All resources must be in the resource group's region.",
+          "explanation": "Resources can be in any region, whatever the group's location."
+        },
+        {
+          "id": "c",
+          "text": "Only if you change the location of rg-app first.",
+          "explanation": "You can't change a resource group's location, and you don't need to."
+        },
+        {
+          "id": "d",
+          "text": "Only for global resources such as Azure DNS zones.",
+          "explanation": "Regional resources can also be in a different region from their group."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A resource group is a logical container. Its location tells Azure where to keep the metadata about the resources. The resources themselves can be in other regions.",
+      "memory": "RG location = where metadata lives.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/overview",
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/manage-resource-groups-portal"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d1-069",
+      "objectiveId": "AZ104-1.3.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You start moving 30 resources from rg-a to rg-b. During the move, a user tries to resize VM5 in rg-a and to create a new disk in rg-b. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Both actions fail until the move ends. VM5 keeps running.",
+          "explanation": "Correct. Both resource groups are locked for create, update and delete during the move, for up to four hours."
+        },
+        {
+          "id": "b",
+          "text": "Both actions succeed. Only the moving resources are locked.",
+          "explanation": "The whole source and target groups are locked, not only the moving resources."
+        },
+        {
+          "id": "c",
+          "text": "VM5 stops, and the actions run after the move.",
+          "explanation": "Resources keep running during a move. Only changes are blocked."
+        },
+        {
+          "id": "d",
+          "text": "The move is cancelled so the user's changes can run.",
+          "explanation": "User actions don't cancel a move. They fail while the lock is in place."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "During a move, Azure locks both groups so nothing changes. Running resources keep working. The lock can last up to four hours, but most moves end sooner.",
+      "memory": "Move = both groups frozen, apps still run.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/move-resource-group-and-subscription"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d1-070",
+      "objectiveId": "AZ104-1.3.5",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "Before you deploy 40 VMs in UAE North, you must see how many vCPUs of each VM family are used and what the limits are in that region. Which PowerShell command should you run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Get-AzVMUsage -Location \"UAE North\"",
+          "explanation": "Correct. It lists current usage and limits for compute quotas in a region."
+        },
+        {
+          "id": "b",
+          "text": "Get-AzSubscription",
+          "explanation": "This lists subscriptions. It doesn't show quotas."
+        },
+        {
+          "id": "c",
+          "text": "Get-AzConsumptionUsageDetail",
+          "explanation": "This shows cost and usage records for billing, not quota limits."
+        },
+        {
+          "id": "d",
+          "text": "Get-AzResourceProvider -ProviderNamespace Microsoft.Compute",
+          "explanation": "This shows the provider's registration and resource types, not quota usage."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Compute quotas are per subscription, per region and per VM family. Get-AzVMUsage (or az vm list-usage --location) shows used vs limit. Request an increase before a big deployment.",
+      "memory": "Quota check = Get-AzVMUsage per region.",
+      "docs": [
+        "https://learn.microsoft.com/azure/quotas/per-vm-quota-requests",
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d1-071",
+      "objectiveId": "AZ104-1.3.5",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "A new team asks for its own place in Azure. Which need can be met only with a separate subscription, not with a separate resource group?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Its own quota limits and its own invoice section, apart from other teams",
+          "explanation": "Correct. Quotas and billing are per subscription. Resource groups share the subscription's quotas and bill."
+        },
+        {
+          "id": "b",
+          "text": "Its own role assignments",
+          "explanation": "You can assign roles at the resource group scope."
+        },
+        {
+          "id": "c",
+          "text": "Its own Azure Policy assignments",
+          "explanation": "Policies can be assigned at the resource group scope."
+        },
+        {
+          "id": "d",
+          "text": "Its own tags for cost reports",
+          "explanation": "Tags work at any level, including resource groups and resources."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Resource groups give access, policy and tag boundaries. A subscription adds a billing boundary and its own service limits and quotas.",
+      "memory": "Need own bill or quotas = new subscription.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/azure-subscription-service-limits",
+        "https://learn.microsoft.com/azure/governance/management-groups/overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d1-072",
+      "objectiveId": "AZ104-1.3.5",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "Lina has Owner on management group MG-A, which flows down to subscription Sub1. She has Contributor on MG-B. She tries to move Sub1 from MG-A to MG-B, and the move fails. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Her Owner role on Sub1 is inherited from MG-A. After the move she would lose ownership, so she can move Sub1 only to a group where she is Owner.",
+          "explanation": "Correct. With inherited Owner, the target must also give her Owner."
+        },
+        {
+          "id": "b",
+          "text": "Contributor on MG-B is never enough to move a subscription into it.",
+          "explanation": "Contributor is enough on the target when the user is directly assigned Owner on the subscription."
+        },
+        {
+          "id": "c",
+          "text": "Subscriptions can't be moved between management groups once they have resources.",
+          "explanation": "Subscriptions with resources can be moved between management groups."
+        },
+        {
+          "id": "d",
+          "text": "Only Global Administrators can move subscriptions.",
+          "explanation": "Azure RBAC permissions control the move. No Entra role is needed."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "If your Owner role on a subscription comes from its current management group, moving it would remove that Owner role. So Azure only allows targets where you are also Owner. A direct Owner assignment on the subscription avoids this.",
+      "memory": "Inherited Owner? Target must make you Owner too.",
+      "docs": [
+        "https://learn.microsoft.com/azure/governance/management-groups/manage"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d1-073",
+      "objectiveId": "AZ104-1.3.6",
+      "difficulty": 1,
+      "type": "single",
+      "answerMode": "single",
+      "stem": "You want recommendations to shut down or resize underused VMs and to buy reservations. Which Azure Advisor category should you check?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cost",
+          "explanation": "Correct. Cost recommendations cover idle or underused resources and reservations."
+        },
+        {
+          "id": "b",
+          "text": "Reliability",
+          "explanation": "Reliability helps keep apps available, for example with backups and zones."
+        },
+        {
+          "id": "c",
+          "text": "Operational excellence",
+          "explanation": "This covers process and deployment best practices, not saving money."
+        },
+        {
+          "id": "d",
+          "text": "Performance",
+          "explanation": "Performance helps apps run faster. It doesn't target lower spend."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Advisor has five categories: Cost, Security, Reliability, Operational excellence and Performance. Money-saving tips are under Cost.",
+      "memory": "Save money = Advisor Cost.",
+      "docs": [
+        "https://learn.microsoft.com/azure/advisor/advisor-cost-recommendations"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d1-074",
+      "objectiveId": "AZ104-1.3.6",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Daily costs of Sub1 normally stay stable. You want an email when daily cost changes in an unusual way, without picking a fixed amount. What should you create?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A cost anomaly alert",
+          "explanation": "Correct. Anomaly alerts use detected unusual changes in cost, not a fixed threshold."
+        },
+        {
+          "id": "b",
+          "text": "A budget with a 100% actual cost alert",
+          "explanation": "A budget needs a fixed amount and threshold."
+        },
+        {
+          "id": "c",
+          "text": "A credit alert",
+          "explanation": "Credit alerts are for Enterprise Agreement prepayment use."
+        },
+        {
+          "id": "d",
+          "text": "An Azure Advisor alert for cost recommendations",
+          "explanation": "Advisor alerts tell you about new recommendations, not unusual spending."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Budgets compare spend to a number you choose. Anomaly alerts let Cost Management detect unusual changes and email you, with no number needed.",
+      "memory": "Unexpected spike, no fixed number = anomaly alert.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cost-management-billing/understand/analyze-unexpected-charges",
+        "https://learn.microsoft.com/azure/cost-management-billing/costs/cost-mgt-alerts-monitor-usage-spending"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d1-075",
+      "objectiveId": "AZ104-1.3.6",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You create a budget on management group MG-Dev. You want it to run a runbook through an action group at 90%, but the option to choose an action group isn't available. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create budgets on the subscriptions under MG-Dev and add the action group to those budgets.",
+          "explanation": "Correct. Budget action groups are supported only at the subscription and resource group scopes."
+        },
+        {
+          "id": "b",
+          "text": "Assign yourself Owner on MG-Dev.",
+          "explanation": "The option is missing because of the scope, not because of permissions."
+        },
+        {
+          "id": "c",
+          "text": "Change the threshold from 90% to 100%.",
+          "explanation": "The threshold value doesn't make action groups available."
+        },
+        {
+          "id": "d",
+          "text": "Switch the alert type from Actual to Forecasted.",
+          "explanation": "The alert type doesn't change which scopes support action groups."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Budgets can be set at many scopes, but only subscription and resource group budgets can call an action group. Use those scopes when you need automation.",
+      "memory": "Budget + action group = subscription or RG scope.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets",
+        "https://learn.microsoft.com/azure/cost-management-billing/manage/cost-management-budget-scenario"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d1-076",
+      "objectiveId": "AZ104-1.3.6",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You need an email when monthly costs of resource group rg-dev in Sub1 go over 500 USD.\n\nSolution: You create a monthly budget of 500 USD at the Sub1 scope, add a filter for resource group rg-dev, and add an Actual 100% alert with your email.\n\nDoes the solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Correct. Budgets support filters, so a subscription budget filtered to rg-dev tracks only that group's costs."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "The solution works. A subscription budget can use a resource group filter."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Budget filters let you limit a budget to part of its scope, such as one resource group or one service. You could also create the budget directly on rg-dev. Both send the email at 100% of 500 USD.",
+      "memory": "Budget filters narrow the scope.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d1-077",
+      "objectiveId": "AZ104-1.3.7",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Today any user in the tenant can create management groups. Only users with write permission on the root management group should be able to create them. What should you configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "In hierarchy settings, turn on 'Require write permissions for creating new management groups'.",
+          "explanation": "Correct. This hierarchy protection setting stops users without root write permission from creating management groups."
+        },
+        {
+          "id": "b",
+          "text": "Assign an Azure Policy that denies Microsoft.Management/managementGroups at the root.",
+          "explanation": "Policy isn't the tool for this. The hierarchy setting controls who can create management groups."
+        },
+        {
+          "id": "c",
+          "text": "Add a CanNotDelete lock on the Tenant Root Group.",
+          "explanation": "Locks can't be applied to management groups, and they don't control creation."
+        },
+        {
+          "id": "d",
+          "text": "Remove the Reader role from all users on the root management group.",
+          "explanation": "Users don't need a role to create management groups by default, so this changes nothing."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "By default, any Entra user can create management groups. The 'Require write permissions' hierarchy setting limits creation to users with write permission at the root.",
+      "memory": "Who can create MGs = hierarchy settings.",
+      "docs": [
+        "https://learn.microsoft.com/azure/governance/management-groups/how-to/protect-resource-hierarchy"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d1-078",
+      "objectiveId": "AZ104-1.3.7",
+      "difficulty": 1,
+      "type": "single",
+      "answerMode": "single",
+      "stem": "Which statement about the root management group is true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Its ID is the Microsoft Entra tenant ID, and it can't be moved or deleted.",
+          "explanation": "Correct. Each tenant has one root management group with the tenant ID."
+        },
+        {
+          "id": "b",
+          "text": "You can create several root management groups in one tenant.",
+          "explanation": "There is exactly one root management group per tenant."
+        },
+        {
+          "id": "c",
+          "text": "It holds only management groups, never subscriptions.",
+          "explanation": "Subscriptions can sit directly under the root."
+        },
+        {
+          "id": "d",
+          "text": "You can rename its ID to match your company name.",
+          "explanation": "The display name can change, but the ID is always the tenant ID."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Each tenant has one root management group. Its ID is the tenant ID. It can't be moved or deleted. All management groups and subscriptions sit under it, up to six levels deep (not counting the root and subscriptions).",
+      "memory": "One root per tenant, ID = tenant ID.",
+      "docs": [
+        "https://learn.microsoft.com/azure/governance/management-groups/overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d1-079",
+      "objectiveId": "AZ104-1.3.7",
+      "difficulty": 3,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "Subscription Sub-Web (ID in $sub) must move from MG-Sandbox to MG-Prod. You have the needed permissions. Which Azure CLI command should you run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "az account management-group subscription add --name MG-Prod --subscription $sub",
+          "explanation": "Correct. Adding a subscription to a management group moves it from its current parent."
+        },
+        {
+          "id": "b",
+          "text": "az account management-group create --name MG-Prod --parent MG-Sandbox",
+          "explanation": "This creates a management group. It doesn't move a subscription."
+        },
+        {
+          "id": "c",
+          "text": "az account management-group update --name MG-Sandbox --parent MG-Prod",
+          "explanation": "This moves MG-Sandbox under MG-Prod, with all its subscriptions, not just Sub-Web."
+        },
+        {
+          "id": "d",
+          "text": "az account set --subscription $sub --management-group MG-Prod",
+          "explanation": "az account set only changes your active subscription in the CLI. It has no management group option."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A subscription has one parent management group. 'az account management-group subscription add' sets the new parent, which moves the subscription. Its policies and roles from the new parent apply right away.",
+      "memory": "Move a subscription = management-group subscription add.",
+      "docs": [
+        "https://learn.microsoft.com/azure/governance/management-groups/manage"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    }
+  ]
+}

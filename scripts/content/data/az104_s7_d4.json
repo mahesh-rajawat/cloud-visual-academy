@@ -1,0 +1,3214 @@
+{
+  "caseStudies": [
+    {
+      "id": "az104-cs-d4-fabrikam-hubspoke",
+      "title": "Fabrikam Logistics: hub-and-spoke network",
+      "objectiveIds": [
+        "AZ104-4.1.1",
+        "AZ104-4.1.2",
+        "AZ104-4.1.4",
+        "AZ104-4.1.5"
+      ],
+      "overview": "Fabrikam Logistics runs its shipping apps in Azure in West Europe. Today the VNets are mostly separate. The network team is moving to a hub-and-spoke design with a central firewall VM and one VPN connection to the head office.",
+      "existing": [
+        "All network resources are in resource group rg-net-weu (West Europe). App VMs are in rg-app-weu.",
+        "vnet-hub: 10.0.0.0/22. Subnets: GatewaySubnet 10.0.0.0/27, snet-nva 10.0.1.0/26, AzureBastionSubnet 10.0.2.0/26.",
+        "fw-nva01 is a third-party firewall VM in snet-nva with private IP 10.0.1.4. IP forwarding is turned on inside its operating system.",
+        "vpngw-hub is a route-based VPN gateway in vnet-hub. It connects to the head office network 192.168.0.0/16.",
+        "vnet-spoke-app: 10.1.0.0/16 with snet-web 10.1.1.0/24 and snet-api 10.1.2.0/24. VM web01 (10.1.1.4) is in snet-web.",
+        "vnet-spoke-data: 10.2.0.0/16 with snet-sql 10.2.1.0/24. VM sql01 has IP 10.2.1.10.",
+        "vnet-legacy: 10.1.128.0/20. It holds an old reporting VM, rpt01.",
+        "Peerings vnet-hub <-> vnet-spoke-app and vnet-hub <-> vnet-spoke-data exist. They were created with default settings."
+      ],
+      "requirements": [
+        "Both spokes must reach the head office through vpngw-hub.",
+        "All traffic between vnet-spoke-app and vnet-spoke-data must pass through fw-nva01.",
+        "Internet traffic from the spokes must pass through fw-nva01.",
+        "rpt01 must be reachable from snet-api.",
+        "Admins must be able to prove which next hop web01 uses to reach sql01."
+      ],
+      "constraints": [
+        "Do not deploy extra virtual network gateways.",
+        "Keep the number of peerings and route tables small.",
+        "Use built-in Azure tools for troubleshooting. Do not install third-party agents."
+      ]
+    },
+    {
+      "id": "az104-cs-d4-tailwind-web",
+      "title": "Tailwind Traders: load-balanced web shop",
+      "objectiveIds": [
+        "AZ104-4.1.3",
+        "AZ104-4.3.2",
+        "AZ104-4.3.3"
+      ],
+      "overview": "Tailwind Traders sells outdoor goods online. The shop runs on Windows VMs in East US 2, a region with availability zones. The team is replacing a single web VM with a load-balanced web tier and a clustered SQL tier.",
+      "existing": [
+        "Resource group rg-shop-prod in East US 2.",
+        "vnet-shop: 10.20.0.0/16 with snet-web 10.20.1.0/24 and snet-sql 10.20.2.0/24.",
+        "Web VMs web1, web2 and web3 are in snet-web, one in each of zones 1, 2 and 3.",
+        "IIS on each web VM serves the shop on TCP 80. A small health service on each web VM answers HTTP on port 8080 at /healthz.",
+        "sql1 and sql2 are in snet-sql. They run a SQL Server Always On availability group. The listener uses TCP 1433.",
+        "nsg-web is on snet-web. It has a custom rule DenyAll-Custom at priority 4000 (inbound, any source, any port, Deny) and a rule Allow-HTTP at priority 200 (TCP 80 from Internet, Allow).",
+        "The old web VM web0 uses pip-web0, a Standard public IP created in zone 1."
+      ],
+      "requirements": [
+        "A public load balancer, lb-shop-pub, must spread HTTP traffic over web1-web3 and keep working if one zone fails.",
+        "The shopping cart is kept in the memory of each web VM. A customer must keep using the same VM.",
+        "lb-shop-pub must use the health service on port 8080 as its health probe.",
+        "An internal load balancer, lb-sql, must give the availability group listener one private frontend IP on TCP 1433."
+      ],
+      "constraints": [
+        "Use Standard SKU resources only.",
+        "Keep nsg-web as strict as possible.",
+        "Keep admin effort low."
+      ]
+    },
+    {
+      "id": "az104-cs-d4-contoso-health-paas",
+      "title": "Contoso Health: private access to PaaS",
+      "objectiveIds": [
+        "AZ104-4.2.4",
+        "AZ104-4.2.5",
+        "AZ104-4.3.1"
+      ],
+      "overview": "Contoso Health stores patient images and records in Azure PaaS services in UK South. A new security policy says that patient data must not travel over public endpoints. The hospital data center connects to Azure through ExpressRoute.",
+      "existing": [
+        "vnet-hub-uk: 10.40.0.0/16 with an ExpressRoute gateway to the data center (172.16.0.0/16).",
+        "vnet-app: 10.50.0.0/16, peered with vnet-hub-uk. Subnets: snet-app 10.50.1.0/24 (VMs app01, app02), snet-batch 10.50.2.0/24 (VM batch01), snet-pe 10.50.9.0/24 (empty).",
+        "Both VNets use Azure-provided DNS.",
+        "Data center clients use two Windows DNS servers: 172.16.0.10 and 172.16.0.11.",
+        "Storage account sthealthrecords has blob containers and an Azure Files share named scans.",
+        "Key Vault kv-health-prod holds app secrets.",
+        "batch01 copies files to storage account stbatchin01 through a Microsoft.Storage service endpoint on snet-batch."
+      ],
+      "requirements": [
+        "app01 and app02 must use private IP addresses to reach both the blob and the file service of sthealthrecords. Public network access to sthealthrecords must be disabled.",
+        "Radiologists in the data center must open the scans share over ExpressRoute with the normal name sthealthrecords.file.core.windows.net.",
+        "app01 and app02 must reach kv-health-prod over the Microsoft backbone. The Key Vault firewall must accept only snet-app.",
+        "batch01 must not be able to copy data to any storage account other than stbatchin01."
+      ],
+      "constraints": [
+        "Keep cost low. Use free features when they meet a requirement.",
+        "Do not run DNS server software on Azure VMs."
+      ]
+    },
+    {
+      "id": "az104-cs-d4-northwind-admin",
+      "title": "Northwind Traders: secure admin access",
+      "objectiveIds": [
+        "AZ104-4.2.1",
+        "AZ104-4.2.2",
+        "AZ104-4.2.3"
+      ],
+      "overview": "Northwind Traders runs its ERP and HR systems on VMs in North Europe. Admins now connect to public IPs on each VM. The security team wants to remove all VM public IPs and control admin access centrally.",
+      "existing": [
+        "vnet-mgmt: 10.60.0.0/20, peered with vnet-erp (10.61.0.0/16) and vnet-hr (10.62.0.0/16). vnet-erp and vnet-hr are also peered with each other. All are in one subscription.",
+        "Free ranges in vnet-mgmt: 10.60.0.0/26 and 10.60.1.0/27.",
+        "vnet-erp: snet-erp-app 10.61.1.0/24 (Windows VMs erp-app1, erp-app2) and snet-erp-db 10.61.2.0/24 (Linux VMs erp-db1, erp-db2).",
+        "ASGs asg-erp-app (NICs of erp-app1, erp-app2) and asg-erp-db (NICs of erp-db1, erp-db2) exist in vnet-erp.",
+        "nsg-erp-db on snet-erp-db has these inbound rules: 100 Allow-App-Postgres (source asg-erp-app, destination asg-erp-db, TCP 5432, Allow); 200 Deny-Vnet-SSH (source VirtualNetwork, TCP 22, Deny); 300 Allow-Bastion-SSH (source 10.60.0.0/26, TCP 22, Allow).",
+        "The NICs of erp-db1 and erp-db2 have no NSG.",
+        "Admins use Windows and Linux laptops."
+      ],
+      "requirements": [
+        "Deploy one Azure Bastion host in vnet-mgmt. Admins must reach VMs in all three VNets through it.",
+        "Admins must use their own native SSH and RDP clients.",
+        "Auditors must be able to replay recordings of admin sessions.",
+        "Every subnet, including the Bastion subnet, must have an NSG.",
+        "HR reporting VM hr-rpt1 in vnet-hr must reach the ERP databases on TCP 5432."
+      ],
+      "constraints": [
+        "Use the lowest-cost Bastion SKU that meets all requirements.",
+        "Use ASGs instead of IP addresses in NSG rules where possible."
+      ]
+    },
+    {
+      "id": "az104-cs-d4-litware-dns",
+      "title": "Litware Inc: public and private DNS",
+      "objectiveIds": [
+        "AZ104-4.1.3",
+        "AZ104-4.3.1"
+      ],
+      "overview": "Litware Inc runs a public web site and internal tools in Australia East, a region with availability zones. It wants to move its public domain to Azure DNS and clean up internal name resolution.",
+      "existing": [
+        "The domain litware.com is registered with an external registrar. The registrar also hosts its DNS today.",
+        "Resource group rg-dns-prod holds DNS resources.",
+        "The web site runs on a scale set behind lb-web, a Standard public load balancer. Its frontend uses pip-lb-web, a Standard static public IP.",
+        "vnet-core (10.70.0.0/16) and vnet-dev (10.71.0.0/16) are peered.",
+        "Private DNS zone litware.internal is linked to vnet-core with autoregistration enabled.",
+        "A partner team, in another subscription, manages the Azure DNS zone partners.litware.com."
+      ],
+      "requirements": [
+        "Host litware.com in Azure DNS.",
+        "litware.com (the apex) must point to the web site. It must keep working if pip-lb-web is replaced by another public IP resource.",
+        "Names under partners.litware.com must be answered by the partner team's zone.",
+        "VMs in vnet-dev must resolve names in litware.internal.",
+        "VMs in vnet-dev must register automatically in a new zone, dev.litware.internal.",
+        "lb-web needs a second zone-redundant frontend IP for a new API."
+      ],
+      "constraints": [
+        "Make as few changes at the registrar as possible.",
+        "Avoid manual updates of IP addresses in DNS records."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "az104-q-s7-d4-001",
+      "objectiveId": "AZ104-4.1.5",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "App VMs call an on-premises API over VPN. You must test reachability and latency to the API every few minutes and get an alert when it fails. Which Network Watcher feature do you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Connection monitor",
+          "explanation": "Correct. Connection monitor runs repeated tests from sources to a destination, records latency and loss, and can trigger alerts."
+        },
+        {
+          "id": "b",
+          "text": "Connection troubleshoot",
+          "explanation": "Connection troubleshoot runs a single, on-demand test. It does not keep testing or raise alerts over time."
+        },
+        {
+          "id": "c",
+          "text": "IP flow verify",
+          "explanation": "IP flow verify only checks if NSG rules allow or deny one flow. It does not measure latency or run on a schedule."
+        },
+        {
+          "id": "d",
+          "text": "Virtual network flow logs",
+          "explanation": "Flow logs record traffic that already happened. They do not send test probes to an endpoint."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Connection monitor is the continuous tool: it runs tests on a schedule, tracks round-trip time and failed checks, and sends data to Azure Monitor for alerts. Connection troubleshoot is the one-time version.",
+      "memory": "One test now = connection troubleshoot. Tests all the time = connection monitor.",
+      "docs": [
+        "https://learn.microsoft.com/azure/network-watcher/connection-monitor-overview",
+        "https://learn.microsoft.com/azure/network-watcher/connection-troubleshoot-overview"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d4-002",
+      "objectiveId": "AZ104-4.2.3",
+      "difficulty": 3,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "vnet-hub has Azure Bastion bas-hub (Standard SKU, native client support enabled). An admin uses a Linux laptop. He must open an RDP session to the Windows VM vm-win01 with his own RDP client. Which approach works?",
+      "code": "az network bastion tunnel --name bas-hub --resource-group rg-hub \\\n  --target-resource-id <vm-win01 resource ID> \\\n  --resource-port 3389 --port 55000",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run az network bastion tunnel to vm-win01 on port 3389 with a local port, then point the RDP client at localhost on that port.",
+          "explanation": "Correct. From a Linux client, Windows VMs are reached with the tunnel command; the RDP client then connects to the local port."
+        },
+        {
+          "id": "b",
+          "text": "Run az network bastion rdp from the Linux laptop.",
+          "explanation": "The az network bastion rdp command is only supported from a Windows native client, not from Linux."
+        },
+        {
+          "id": "c",
+          "text": "Run az network bastion ssh with --auth-type password to vm-win01.",
+          "explanation": "The ssh command opens an SSH session. It does not give an RDP session to a Windows desktop."
+        },
+        {
+          "id": "d",
+          "text": "Upgrade bas-hub to the Premium SKU; Standard does not support native clients.",
+          "explanation": "Standard already supports native client connections. Premium is not needed for this."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Native client support needs the Standard or Premium SKU. From Windows you can use az network bastion rdp. From Linux (or with any other client), you use az network bastion tunnel, then connect your own client to the local port.",
+      "memory": "Linux laptop to Windows VM through Bastion: tunnel, then RDP to localhost.",
+      "docs": [
+        "https://learn.microsoft.com/azure/bastion/native-client",
+        "https://learn.microsoft.com/azure/bastion/connect-vm-native-client-linux"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d4-003",
+      "objectiveId": "AZ104-4.2.4",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "Goal: VMs in snet-app (vnet-app) must reach Azure SQL server sql-app01 through a service endpoint, and the server must accept traffic from snet-app. Solution: you run only the command below. Does this solution meet the goal?",
+      "code": "az sql server vnet-rule create --server sql-app01 --resource-group rg-app \\\n  --name allow-snet-app --vnet-name vnet-app --subnet snet-app",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "A virtual network rule alone does not secure or enable the path. The subnet also needs the Microsoft.Sql service endpoint."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. The rule refers to snet-app, but the Microsoft.Sql service endpoint is not turned on for that subnet."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "A SQL virtual network rule works together with a service endpoint. You must turn on the Microsoft.Sql service endpoint on snet-app (az network vnet subnet update --service-endpoints Microsoft.Sql). Without it, the rule is rejected or has no effect.",
+      "memory": "Service endpoint on the subnet + VNet rule on the service. You need both.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/vnet-service-endpoint-rule-overview",
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d4-004",
+      "objectiveId": "AZ104-4.2.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Storage account stshared01 allows only snet-a1 in vnet-a (service endpoint + virtual network rule). vnet-b is peered with vnet-a. VMs in snet-b1 (vnet-b) now also need access to stshared01 through a service endpoint. What must you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable the Microsoft.Storage service endpoint on snet-b1 and add snet-b1 as a virtual network rule on stshared01.",
+          "explanation": "Correct. Service endpoints are set per subnet, also in peered VNets, and the storage firewall must list that subnet."
+        },
+        {
+          "id": "b",
+          "text": "Nothing. Peering shares the service endpoint of snet-a1 with vnet-b.",
+          "explanation": "Peering does not share service endpoints. Each subnet must have its own endpoint."
+        },
+        {
+          "id": "c",
+          "text": "Enable Allow forwarded traffic on the peering.",
+          "explanation": "Forwarded traffic is about NVA routing. It does not give snet-b1 a service endpoint."
+        },
+        {
+          "id": "d",
+          "text": "Create a UDR in snet-b1 that sends Storage traffic to snet-a1.",
+          "explanation": "You cannot route through another subnet to reuse its service endpoint. The endpoint must be on the source subnet."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Service endpoints are a subnet setting. Each subnet that needs one must enable it, even when VNets are peered. Then the storage account needs a virtual network rule for that subnet.",
+      "memory": "Service endpoints do not travel over peering. Enable them on every subnet.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview",
+        "https://learn.microsoft.com/azure/storage/common/storage-network-security"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d4-005",
+      "objectiveId": "AZ104-4.3.2",
+      "difficulty": 2,
+      "type": "matching",
+      "answerMode": "matching",
+      "stem": "Match each requirement to the Standard Load Balancer feature that meets it.",
+      "options": [
+        {
+          "id": "a",
+          "text": "HA ports",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "b",
+          "text": "Floating IP",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "c",
+          "text": "Inbound NAT rule",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "d",
+          "text": "Outbound rule",
+          "explanation": "One of the items to match."
+        }
+      ],
+      "correct": [],
+      "pairs": [
+        {
+          "left": "An internal LB in front of two firewall VMs must forward every port and protocol with one rule.",
+          "answer": "a"
+        },
+        {
+          "left": "A SQL Server Always On listener needs the packet to arrive with the frontend IP as the destination.",
+          "answer": "b"
+        },
+        {
+          "left": "Port 50001 on the frontend must reach RDP (3389) on vm-web1 only.",
+          "answer": "c"
+        },
+        {
+          "left": "Backend VMs must use the LB's public IPs for internet traffic, with set SNAT ports per VM.",
+          "answer": "d"
+        }
+      ],
+      "explanation": "HA ports balance all ports and protocols on an internal LB. Floating IP keeps the frontend IP as the destination (needed by SQL AG listeners). Inbound NAT rules forward one frontend port to one VM. Outbound rules control SNAT for backend VMs.",
+      "memory": "HA ports = all ports. Floating IP = keep the frontend IP. NAT rule = one port to one VM. Outbound rule = SNAT.",
+      "docs": [
+        "https://learn.microsoft.com/azure/load-balancer/load-balancer-ha-ports-overview",
+        "https://learn.microsoft.com/azure/load-balancer/load-balancer-floating-ip",
+        "https://learn.microsoft.com/azure/load-balancer/inbound-nat-rules",
+        "https://learn.microsoft.com/azure/load-balancer/outbound-rules"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d4-006",
+      "objectiveId": "AZ104-4.1.2",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Case study: Fabrikam Logistics. Which peering settings meet the requirement for the head office connection?",
+      "options": [
+        {
+          "id": "a",
+          "text": "On the hub side of each peering, allow gateway transit. On each spoke side, use the remote gateway.",
+          "explanation": "Correct. The hub shares vpngw-hub, and each spoke uses it as its remote gateway."
+        },
+        {
+          "id": "b",
+          "text": "On each spoke side, allow gateway transit. On the hub side, use the remote gateways.",
+          "explanation": "This is reversed. The VNet that owns the gateway allows transit; the VNets without a gateway use the remote gateway."
+        },
+        {
+          "id": "c",
+          "text": "Only allow forwarded traffic on all four peering links.",
+          "explanation": "Forwarded traffic does not let a spoke use the hub's VPN gateway or learn its routes."
+        },
+        {
+          "id": "d",
+          "text": "Deploy a VPN gateway in each spoke and connect each one to the head office.",
+          "explanation": "This breaks the constraint: no extra virtual network gateways."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Gateway transit is set in two places. The hub peering link allows gateway transit, because the hub owns vpngw-hub. Each spoke peering link uses remote gateways. Then the spokes learn the head office routes and send traffic through the hub gateway.",
+      "memory": "Gateway owner allows transit. Spokes use remote gateways.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview",
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-manage-peering"
+      ],
+      "caseStudy": "az104-cs-d4-fabrikam-hubspoke"
+    },
+    {
+      "id": "az104-q-s7-d4-007",
+      "objectiveId": "AZ104-4.1.4",
+      "difficulty": 3,
+      "type": "configuration",
+      "answerMode": "multiple",
+      "stem": "Case study: Fabrikam Logistics. You create route tables in both spokes that send traffic for the other spoke to 10.0.1.4. Spoke-to-spoke traffic still fails. Which TWO more actions are required?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable IP forwarding on the network interface of fw-nva01.",
+          "explanation": "Correct. Azure drops packets that are not addressed to the NIC unless IP forwarding is enabled on the NIC in Azure."
+        },
+        {
+          "id": "b",
+          "text": "On each spoke's peering to vnet-hub, allow traffic forwarded from the remote virtual network.",
+          "explanation": "Correct. The packets come from the NVA but started in the other spoke. Default peering settings block such forwarded traffic."
+        },
+        {
+          "id": "c",
+          "text": "Peer vnet-spoke-app directly with vnet-spoke-data.",
+          "explanation": "A direct peering would add a peering and let traffic skip the firewall. It breaks the requirement."
+        },
+        {
+          "id": "d",
+          "text": "Allow gateway transit on the spoke peering links.",
+          "explanation": "Gateway transit shares a VPN gateway. It has nothing to do with traffic through an NVA."
+        },
+        {
+          "id": "e",
+          "text": "Disable BGP route propagation on GatewaySubnet.",
+          "explanation": "GatewaySubnet is not in the path between the spokes. This does not fix NVA forwarding."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "An NVA path needs three parts. 1) UDRs that point to the NVA (done). 2) IP forwarding on the NVA NIC in Azure; the setting inside the OS is not enough. 3) Allow forwarded traffic on the peering into each spoke, because the packets arrive from the hub but did not start there.",
+      "memory": "NVA path = UDR + IP forwarding on the NIC + allow forwarded traffic.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-network-interface",
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview",
+        "https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview"
+      ],
+      "caseStudy": "az104-cs-d4-fabrikam-hubspoke"
+    },
+    {
+      "id": "az104-q-s7-d4-008",
+      "objectiveId": "AZ104-4.1.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Fabrikam Logistics. You plan to connect vnet-legacy so that rpt01 is reachable from snet-api. What must you do first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change the address space of vnet-legacy so that it does not overlap with vnet-spoke-app.",
+          "explanation": "Correct. 10.1.128.0/20 is inside 10.1.0.0/16. Overlapping VNets cannot be connected and routed correctly."
+        },
+        {
+          "id": "b",
+          "text": "Peer vnet-legacy with vnet-spoke-app and enable Allow forwarded traffic.",
+          "explanation": "The peering fails because the address spaces overlap. A setting cannot fix that."
+        },
+        {
+          "id": "c",
+          "text": "Create a UDR in snet-api for 10.1.128.0/20 with next hop Virtual network.",
+          "explanation": "The range is already part of the spoke's own address space. A UDR cannot reach a separate VNet that uses the same range."
+        },
+        {
+          "id": "d",
+          "text": "Use global VNet peering instead of regional peering.",
+          "explanation": "Global peering has the same rule: address spaces must not overlap."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "vnet-legacy (10.1.128.0/20) sits inside vnet-spoke-app (10.1.0.0/16). Azure cannot peer or route between overlapping ranges. Plan non-overlapping address spaces first: re-address vnet-legacy (for example 10.3.0.0/20), move rpt01, then connect it through the hub.",
+      "memory": "Overlapping address space = no peering. Fix the IP plan first.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview",
+        "https://learn.microsoft.com/azure/virtual-network/virtual-networks-overview"
+      ],
+      "caseStudy": "az104-cs-d4-fabrikam-hubspoke"
+    },
+    {
+      "id": "az104-q-s7-d4-009",
+      "objectiveId": "AZ104-4.1.5",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "Case study: Fabrikam Logistics. Which command meets the requirement to prove the next hop web01 uses to reach sql01?",
+      "options": [
+        {
+          "id": "a",
+          "text": "az network watcher show-next-hop --resource-group rg-app-weu --vm web01 --source-ip 10.1.1.4 --dest-ip 10.2.1.10",
+          "explanation": "Correct. Next hop returns the next hop type, its IP address and the route table that decided it."
+        },
+        {
+          "id": "b",
+          "text": "az network watcher test-ip-flow --resource-group rg-app-weu --vm web01 --direction Outbound --protocol TCP --local 10.1.1.4:50000 --remote 10.2.1.10:1433",
+          "explanation": "IP flow verify checks NSG rules only. It does not show the route or the next hop."
+        },
+        {
+          "id": "c",
+          "text": "az network nic list-effective-nsg --resource-group rg-app-weu --name web01-nic",
+          "explanation": "This shows effective security rules, not routing."
+        },
+        {
+          "id": "d",
+          "text": "az network watcher packet-capture create --resource-group rg-app-weu --vm web01 --name cap1",
+          "explanation": "Packet capture records packets and needs an agent extension. It does not report the routing decision."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Next hop tells you where Azure sends a packet from a VM to a destination IP: for example VirtualAppliance 10.0.1.4, and which route table was used. It is built into Network Watcher and needs no agent.",
+      "memory": "Which way does the packet go? Next hop. Is it allowed? IP flow verify.",
+      "docs": [
+        "https://learn.microsoft.com/azure/network-watcher/next-hop-overview",
+        "https://learn.microsoft.com/azure/network-watcher/network-watcher-overview"
+      ],
+      "caseStudy": "az104-cs-d4-fabrikam-hubspoke"
+    },
+    {
+      "id": "az104-q-s7-d4-010",
+      "objectiveId": "AZ104-4.1.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Tailwind Traders. Which public IP should you use for the frontend of lb-shop-pub?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A new Standard, static public IP created as zone-redundant (zones 1, 2, 3).",
+          "explanation": "Correct. A zone-redundant Standard IP keeps serving traffic if one zone fails."
+        },
+        {
+          "id": "b",
+          "text": "pip-web0, after you detach it from web0.",
+          "explanation": "pip-web0 is zonal in zone 1. You cannot change the zone of a public IP after creation, so a zone 1 failure stops the shop."
+        },
+        {
+          "id": "c",
+          "text": "A new Standard, static public IP in zone 1 only.",
+          "explanation": "A zonal IP depends on one zone. It fails the zone requirement."
+        },
+        {
+          "id": "d",
+          "text": "A new Basic, dynamic public IP.",
+          "explanation": "Basic public IPs are retired and cannot be used with a Standard load balancer. The constraint also asks for Standard SKU."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A Standard load balancer needs a Standard public IP. To survive a zone failure, the frontend IP must be zone-redundant. The zone setting of a public IP is fixed at creation, so the zonal pip-web0 cannot be converted.",
+      "memory": "Survive a zone failure = zone-redundant IP. Zones are fixed at creation.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/ip-services/public-ip-addresses",
+        "https://learn.microsoft.com/azure/load-balancer/skus"
+      ],
+      "caseStudy": "az104-cs-d4-tailwind-web"
+    },
+    {
+      "id": "az104-q-s7-d4-011",
+      "objectiveId": "AZ104-4.3.2",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Case study: Tailwind Traders. Which setting on the lb-shop-pub load-balancing rule meets the shopping cart requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Session persistence: Client IP",
+          "explanation": "Correct. Client IP (two-tuple) sends all requests from one client IP to the same backend VM."
+        },
+        {
+          "id": "b",
+          "text": "Session persistence: None",
+          "explanation": "None uses the five-tuple hash. A new source port can land on a different VM, so the cart is lost."
+        },
+        {
+          "id": "c",
+          "text": "Floating IP: Enabled",
+          "explanation": "Floating IP changes how the destination IP is presented to the VM. It does not keep a client on one VM."
+        },
+        {
+          "id": "d",
+          "text": "Idle timeout: 30 minutes",
+          "explanation": "Idle timeout keeps one idle TCP connection open. New connections can still go to other VMs."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "By default, Azure Load Balancer uses a five-tuple hash (source IP, source port, destination IP, destination port, protocol). Every new connection can go to another VM. Client IP persistence uses only source and destination IP, so one client stays on one VM.",
+      "memory": "Same client, same VM = Client IP session persistence.",
+      "docs": [
+        "https://learn.microsoft.com/azure/load-balancer/load-balancer-distribution-mode"
+      ],
+      "caseStudy": "az104-cs-d4-tailwind-web"
+    },
+    {
+      "id": "az104-q-s7-d4-012",
+      "objectiveId": "AZ104-4.3.3",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "Case study: Tailwind Traders. You deploy lb-shop-pub with an HTTP probe on port 8080 path /healthz. Health Probe Status shows 0% for web1, web2 and web3. The health service works when tested on each VM. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add an inbound rule to nsg-web that allows the AzureLoadBalancer service tag to TCP 8080, with a priority number lower than 4000.",
+          "explanation": "Correct. Probes come from the AzureLoadBalancer tag (168.63.129.16). Right now they hit DenyAll-Custom at 4000 before the default allow rule at 65001."
+        },
+        {
+          "id": "b",
+          "text": "Change Allow-HTTP to allow TCP 80 and 8080 from Internet.",
+          "explanation": "This opens port 8080 to the whole internet, which breaks the strict NSG constraint. Probes come from the AzureLoadBalancer tag, not from internet users."
+        },
+        {
+          "id": "c",
+          "text": "Delete the default rule AllowAzureLoadBalancerInBound and create it again.",
+          "explanation": "Default rules cannot be deleted. They are also not the problem: the custom deny rule is evaluated first."
+        },
+        {
+          "id": "d",
+          "text": "Change the probe to TCP on port 80.",
+          "explanation": "This breaks the requirement to use the health service on 8080. It also checks only that IIS listens, not that the app is healthy."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "NSG rules are checked by priority number, lowest first. The default rule AllowAzureLoadBalancerInBound has priority 65001, so DenyAll-Custom (4000) blocks the probe first. Add a narrow allow rule for source AzureLoadBalancer, port 8080, priority below 4000.",
+      "memory": "Custom deny-all? Allow the AzureLoadBalancer tag above it, or probes fail.",
+      "docs": [
+        "https://learn.microsoft.com/azure/load-balancer/load-balancer-custom-probe-overview",
+        "https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview",
+        "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+      ],
+      "caseStudy": "az104-cs-d4-tailwind-web"
+    },
+    {
+      "id": "az104-q-s7-d4-013",
+      "objectiveId": "AZ104-4.3.2",
+      "difficulty": 3,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Case study: Tailwind Traders. You create lb-sql as an internal Standard load balancer with a rule for TCP 1433 to sql1 and sql2. Clients still cannot connect to the availability group listener. Which rule setting is missing?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable Floating IP (direct server return).",
+          "explanation": "Correct. The AG listener expects the frontend IP as the destination IP. Floating IP keeps it."
+        },
+        {
+          "id": "b",
+          "text": "Enable HA ports.",
+          "explanation": "HA ports forwards all ports. The listener needs only 1433, and HA ports does not keep the frontend IP."
+        },
+        {
+          "id": "c",
+          "text": "Set session persistence to Client IP and protocol.",
+          "explanation": "Persistence controls which VM gets a client. The problem is the destination IP the VM sees."
+        },
+        {
+          "id": "d",
+          "text": "Enable TCP reset on idle.",
+          "explanation": "TCP reset only sends a reset after the idle timeout. It does not make the listener reachable."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Without Floating IP, the load balancer rewrites the destination to the VM's own IP. SQL Server listens for the listener on the frontend IP, so it needs the original destination. Enable Floating IP on the 1433 rule.",
+      "memory": "AG listener behind an LB = Floating IP on.",
+      "docs": [
+        "https://learn.microsoft.com/azure/load-balancer/load-balancer-floating-ip",
+        "https://learn.microsoft.com/azure/load-balancer/components"
+      ],
+      "caseStudy": "az104-cs-d4-tailwind-web"
+    },
+    {
+      "id": "az104-q-s7-d4-014",
+      "objectiveId": "AZ104-4.2.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Contoso Health. How many private endpoints must you create for sthealthrecords to meet the app01 and app02 requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Two: one with target sub-resource blob and one with target sub-resource file.",
+          "explanation": "Correct. Each storage sub-resource needs its own private endpoint."
+        },
+        {
+          "id": "b",
+          "text": "One, because a private endpoint covers the whole storage account.",
+          "explanation": "A private endpoint connects to one sub-resource only. Blob and file need separate endpoints."
+        },
+        {
+          "id": "c",
+          "text": "One per blob container plus one for the scans share.",
+          "explanation": "Private endpoints target a service (sub-resource), not single containers."
+        },
+        {
+          "id": "d",
+          "text": "Four: blob, file, queue and table.",
+          "explanation": "Only blob and file are needed. Extra endpoints add cost with no benefit."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A private endpoint targets one sub-resource (group ID) of a service. For Azure Storage, blob, file, queue, table, web and dfs are separate. The apps need blob and file, so you create two private endpoints, for example in snet-pe.",
+      "memory": "One private endpoint per storage sub-resource.",
+      "docs": [
+        "https://learn.microsoft.com/azure/private-link/private-endpoint-overview",
+        "https://learn.microsoft.com/azure/private-link/private-endpoint-dns"
+      ],
+      "caseStudy": "az104-cs-d4-contoso-health-paas"
+    },
+    {
+      "id": "az104-q-s7-d4-015",
+      "objectiveId": "AZ104-4.3.1",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Case study: Contoso Health. The file private endpoint exists and the zone privatelink.file.core.windows.net is linked to vnet-hub-uk and vnet-app. Data center clients still resolve sthealthrecords.file.core.windows.net to a public IP. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deploy Azure DNS Private Resolver with an inbound endpoint in vnet-hub-uk. On the data center DNS servers, add a conditional forwarder for file.core.windows.net to the inbound endpoint IP.",
+          "explanation": "Correct. On-premises DNS forwards the public zone name to the resolver, which can read the private zone linked to the hub."
+        },
+        {
+          "id": "b",
+          "text": "On the data center DNS servers, add a conditional forwarder for file.core.windows.net to 168.63.129.16.",
+          "explanation": "168.63.129.16 is reachable only from inside Azure VNets. Data center servers cannot query it."
+        },
+        {
+          "id": "c",
+          "text": "Deploy a Windows DNS forwarder VM in vnet-hub-uk and forward to it.",
+          "explanation": "This works technically, but it breaks the constraint: do not run DNS server software on Azure VMs."
+        },
+        {
+          "id": "d",
+          "text": "Enable autoregistration on the link between privatelink.file.core.windows.net and vnet-hub-uk.",
+          "explanation": "Autoregistration creates records for VMs only. It does not help on-premises clients resolve the private endpoint."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "On-premises servers cannot reach Azure DNS (168.63.129.16) directly. Azure DNS Private Resolver gives an inbound endpoint IP in the hub VNet. On-premises DNS forwards the public zone (file.core.windows.net, not privatelink) to that IP, and the resolver answers from the linked private zone.",
+      "memory": "On-prem to private zone = conditional forwarder to Private Resolver inbound endpoint.",
+      "docs": [
+        "https://learn.microsoft.com/azure/dns/dns-private-resolver-overview",
+        "https://learn.microsoft.com/azure/private-link/private-endpoint-dns-integration"
+      ],
+      "caseStudy": "az104-cs-d4-contoso-health-paas"
+    },
+    {
+      "id": "az104-q-s7-d4-016",
+      "objectiveId": "AZ104-4.2.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Contoso Health. Which solution meets the Key Vault requirement at the lowest cost?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable the Microsoft.KeyVault service endpoint on snet-app. In the Key Vault firewall, allow only the snet-app virtual network.",
+          "explanation": "Correct. Service endpoints are free, use the Microsoft backbone, and the firewall rule limits access to snet-app."
+        },
+        {
+          "id": "b",
+          "text": "Create a private endpoint for kv-health-prod in snet-pe.",
+          "explanation": "This works, but private endpoints have a cost. The constraint asks for free features when they meet the need."
+        },
+        {
+          "id": "c",
+          "text": "Add an outbound NSG rule on snet-app that allows only the AzureKeyVault service tag.",
+          "explanation": "This limits where snet-app can go. It does not stop other networks from reaching the Key Vault."
+        },
+        {
+          "id": "d",
+          "text": "Enable the Microsoft.KeyVault service endpoint on the hub GatewaySubnet.",
+          "explanation": "The endpoint must be on the source subnet, snet-app. The gateway subnet is not where the apps run."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A service endpoint sends subnet traffic to the service over the Microsoft backbone, at no extra charge. The Key Vault firewall then allows that subnet. Public access stays enabled, but only for snet-app, which the requirement allows.",
+      "memory": "Backbone path, public endpoint kept, no cost = service endpoint + VNet rule.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview",
+        "https://learn.microsoft.com/azure/key-vault/general/network-security"
+      ],
+      "caseStudy": "az104-cs-d4-contoso-health-paas"
+    },
+    {
+      "id": "az104-q-s7-d4-017",
+      "objectiveId": "AZ104-4.2.4",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Contoso Health. Which solution meets the batch01 requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a service endpoint policy that allows only stbatchin01 and associate it with snet-batch.",
+          "explanation": "Correct. A service endpoint policy limits service endpoint traffic from the subnet to the listed storage accounts."
+        },
+        {
+          "id": "b",
+          "text": "Add an outbound NSG rule on snet-batch that allows only the Storage.UKSouth service tag.",
+          "explanation": "The service tag covers every storage account in the region, not only stbatchin01."
+        },
+        {
+          "id": "c",
+          "text": "Configure the stbatchin01 firewall to allow only snet-batch.",
+          "explanation": "This protects stbatchin01. It does not stop batch01 from writing to other accounts."
+        },
+        {
+          "id": "d",
+          "text": "Create a private endpoint for stbatchin01 in snet-batch.",
+          "explanation": "Other storage accounts are still reachable over their public endpoints, so data can still leave."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Service endpoint policies are made for data exfiltration control. Attach one to snet-batch (which already has the Microsoft.Storage endpoint) and list stbatchin01 by resource ID. Traffic to all other storage accounts is then denied.",
+      "memory": "Allow only one storage account from a subnet = service endpoint policy.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoint-policies-overview"
+      ],
+      "caseStudy": "az104-cs-d4-contoso-health-paas"
+    },
+    {
+      "id": "az104-q-s7-d4-018",
+      "objectiveId": "AZ104-4.2.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Northwind Traders. Which Bastion SKU should you deploy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Premium",
+          "explanation": "Correct. Session recording is available only in Premium. Premium also supports peering and native clients."
+        },
+        {
+          "id": "b",
+          "text": "Standard",
+          "explanation": "Standard supports native clients and peered VNets, but not session recording."
+        },
+        {
+          "id": "c",
+          "text": "Basic",
+          "explanation": "Basic supports peered VNets but not native client connections or session recording."
+        },
+        {
+          "id": "d",
+          "text": "Developer",
+          "explanation": "Developer connects to one VM at a time, has no peering support and no native client support."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Go through the requirements: peered VNets (Basic or higher), native clients (Standard or higher), session recording (Premium only). The lowest SKU that covers all three is Premium.",
+      "memory": "Session recording = Premium. Native client = Standard+. Peering = Basic+.",
+      "docs": [
+        "https://learn.microsoft.com/azure/bastion/bastion-sku-comparison"
+      ],
+      "caseStudy": "az104-cs-d4-northwind-admin"
+    },
+    {
+      "id": "az104-q-s7-d4-019",
+      "objectiveId": "AZ104-4.2.3",
+      "difficulty": 3,
+      "type": "configuration",
+      "answerMode": "multiple",
+      "stem": "Case study: Northwind Traders. You create the NSG for AzureBastionSubnet. Which THREE inbound rules from this list must it contain?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Allow TCP 443 from the Internet service tag.",
+          "explanation": "Correct. Admins reach the Bastion public endpoint on 443."
+        },
+        {
+          "id": "b",
+          "text": "Allow TCP 443 from the GatewayManager service tag.",
+          "explanation": "Correct. The Bastion control plane connects on 443 from GatewayManager."
+        },
+        {
+          "id": "c",
+          "text": "Allow TCP 443 from the AzureLoadBalancer service tag.",
+          "explanation": "Correct. Health probes for Bastion come from AzureLoadBalancer on 443."
+        },
+        {
+          "id": "d",
+          "text": "Allow TCP 3389 and 22 from the Internet service tag.",
+          "explanation": "Bastion never needs RDP or SSH open to the internet. That is what it replaces."
+        },
+        {
+          "id": "e",
+          "text": "Allow TCP 22 and 3389 inbound from the VirtualNetwork service tag.",
+          "explanation": "RDP and SSH to target VMs is an outbound rule from the Bastion subnet, not an inbound one."
+        }
+      ],
+      "correct": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Inbound on AzureBastionSubnet: 443 from Internet, 443 from GatewayManager, 443 from AzureLoadBalancer, and 8080/5701 from VirtualNetwork for host communication. Outbound: 22/3389 to the target VMs, 443 to AzureCloud, 8080/5701 to VirtualNetwork and 80 to Internet.",
+      "memory": "Bastion inbound = 443 from Internet, GatewayManager and AzureLoadBalancer.",
+      "docs": [
+        "https://learn.microsoft.com/azure/bastion/bastion-nsg"
+      ],
+      "caseStudy": "az104-cs-d4-northwind-admin"
+    },
+    {
+      "id": "az104-q-s7-d4-020",
+      "objectiveId": "AZ104-4.2.2",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "Case study: Northwind Traders. Bastion is deployed in 10.60.0.0/26. SSH through Bastion to erp-db1 times out. SSH to erp-app VMs works. What is the cause and fix?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deny-Vnet-SSH (200) matches first because the VirtualNetwork tag includes peered VNets. Give Allow-Bastion-SSH a priority number lower than 200.",
+          "explanation": "Correct. 10.60.0.0/26 is in a peered VNet, so it is part of VirtualNetwork and is denied at 200."
+        },
+        {
+          "id": "b",
+          "text": "The erp-db NICs need their own NSG that allows SSH from Bastion.",
+          "explanation": "No NIC NSG means no extra filtering. Adding one would not undo the deny at the subnet."
+        },
+        {
+          "id": "c",
+          "text": "Bastion cannot connect to VMs in peered VNets. Deploy a second Bastion in vnet-erp.",
+          "explanation": "Basic and higher SKUs support peered VNets. One Bastion in the hub is enough."
+        },
+        {
+          "id": "d",
+          "text": "Rule 300 must use the AzureBastion service tag as source.",
+          "explanation": "There is no need for a service tag here. The IP range is correct; the rule order is the problem."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "NSG rules are checked from the lowest priority number. The VirtualNetwork service tag covers the VNet, peered VNets and connected on-premises ranges. So traffic from Bastion (10.60.0.0/26) matches rule 200 (Deny) and never reaches rule 300. Move the allow rule above the deny rule.",
+      "memory": "VirtualNetwork tag includes peered VNets. Lowest number wins.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/network-security-group-how-it-works",
+        "https://learn.microsoft.com/azure/virtual-network/service-tags-overview",
+        "https://learn.microsoft.com/azure/network-watcher/effective-security-rules-overview"
+      ],
+      "caseStudy": "az104-cs-d4-northwind-admin"
+    },
+    {
+      "id": "az104-q-s7-d4-021",
+      "objectiveId": "AZ104-4.2.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Northwind Traders. To meet the hr-rpt1 requirement, an admin tries to add the NIC of hr-rpt1 to asg-erp-app. What happens, and what should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The change fails because all NICs in an ASG must be in the same VNet. Add a rule to nsg-erp-db that allows TCP 5432 from hr-rpt1's IP address.",
+          "explanation": "Correct. asg-erp-app members are in vnet-erp, so a NIC in vnet-hr cannot join. An IP-based rule is the exception the constraint allows."
+        },
+        {
+          "id": "b",
+          "text": "The change works, because vnet-hr is peered with vnet-erp.",
+          "explanation": "Peering does not change the ASG rule. ASG members must be in one VNet."
+        },
+        {
+          "id": "c",
+          "text": "The change works only if vnet-hr and vnet-erp are in the same subscription.",
+          "explanation": "They are in the same subscription and it still fails. The limit is the VNet, not the subscription."
+        },
+        {
+          "id": "d",
+          "text": "Create a new ASG asg-hr in vnet-hr and use it as the source in nsg-erp-db.",
+          "explanation": "An ASG used in a rule must be in the same VNet as the NICs the rule protects. asg-hr in vnet-hr cannot be used with asg-erp-db."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "All NICs in an application security group must be in the same virtual network. A rule that uses ASGs as source and destination also needs them in the same VNet. For a VM in another VNet, use its IP address (or prefix) as the source. The direct peering between vnet-hr and vnet-erp gives the network path.",
+      "memory": "ASG = one VNet only. Other VNet? Use an IP prefix.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/application-security-groups"
+      ],
+      "caseStudy": "az104-cs-d4-northwind-admin"
+    },
+    {
+      "id": "az104-q-s7-d4-022",
+      "objectiveId": "AZ104-4.3.1",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Case study: Litware Inc. Which record should you create at the apex (@) of litware.com?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An alias A record set that targets pip-lb-web.",
+          "explanation": "Correct. Alias records can sit at the apex and follow the IP of the target Azure resource automatically."
+        },
+        {
+          "id": "b",
+          "text": "A CNAME record set that points to the lb-web DNS name.",
+          "explanation": "A CNAME is not allowed at the zone apex, because the apex already has SOA and NS records."
+        },
+        {
+          "id": "c",
+          "text": "A normal A record with the current IP of pip-lb-web.",
+          "explanation": "A static A record must be updated by hand if the IP changes. This breaks the constraint."
+        },
+        {
+          "id": "d",
+          "text": "An NS record set that points to lb-web.",
+          "explanation": "NS records delegate a zone to name servers. A load balancer is not a name server."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Alias record sets (A, AAAA, CNAME) point to an Azure resource such as a Standard public IP. The record follows the resource, and an alias A record can be used at the apex, where CNAME is not allowed. If the site moves to a new IP resource, you change only the alias target.",
+      "memory": "Apex + Azure resource = alias A record.",
+      "docs": [
+        "https://learn.microsoft.com/azure/dns/dns-alias",
+        "https://learn.microsoft.com/azure/dns/dns-zones-records"
+      ],
+      "caseStudy": "az104-cs-d4-litware-dns"
+    },
+    {
+      "id": "az104-q-s7-d4-023",
+      "objectiveId": "AZ104-4.3.1",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Case study: Litware Inc. How do you meet the partners.litware.com requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "In the litware.com zone, create an NS record set named partners that lists the name servers of the partner team's zone.",
+          "explanation": "Correct. NS records in the parent zone delegate the child zone."
+        },
+        {
+          "id": "b",
+          "text": "Create a CNAME record named partners that points to the partner team's zone name.",
+          "explanation": "A CNAME aliases one name. It does not delegate a whole subdomain to other name servers."
+        },
+        {
+          "id": "c",
+          "text": "Ask the registrar to add NS records for partners.litware.com.",
+          "explanation": "The registrar holds the delegation for litware.com only. Subdomains are delegated from the litware.com zone, which is now in Azure."
+        },
+        {
+          "id": "d",
+          "text": "Create a second zone partners.litware.com in rg-dns-prod.",
+          "explanation": "The partner team already manages that zone. A second copy would not be used unless delegated, and it splits management."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Delegation means the parent zone holds NS records for the child. Read the four name servers from the partner zone, then add an NS record set named partners in litware.com. No change at the registrar is needed.",
+      "memory": "Delegate a subdomain = NS record set in the parent zone.",
+      "docs": [
+        "https://learn.microsoft.com/azure/dns/tutorial-public-dns-zones-child",
+        "https://learn.microsoft.com/azure/dns/dns-domain-delegation"
+      ],
+      "caseStudy": "az104-cs-d4-litware-dns"
+    },
+    {
+      "id": "az104-q-s7-d4-024",
+      "objectiveId": "AZ104-4.3.1",
+      "difficulty": 3,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Case study: Litware Inc. How should you link vnet-dev to the private DNS zones?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Link vnet-dev to litware.internal without autoregistration. Link vnet-dev to dev.litware.internal with autoregistration enabled.",
+          "explanation": "Correct. A VNet can resolve many private zones but can autoregister in only one."
+        },
+        {
+          "id": "b",
+          "text": "Link vnet-dev to both zones with autoregistration enabled.",
+          "explanation": "A virtual network can have autoregistration enabled for only one private DNS zone."
+        },
+        {
+          "id": "c",
+          "text": "Link vnet-dev only to dev.litware.internal. Peering lets it resolve litware.internal through vnet-core.",
+          "explanation": "Private zone links are not shared over peering. vnet-dev needs its own link to litware.internal."
+        },
+        {
+          "id": "d",
+          "text": "Enable autoregistration on the existing vnet-core link to dev.litware.internal.",
+          "explanation": "This changes vnet-core, not vnet-dev. VMs register only through a registration link of their own VNet, and vnet-core already registers in litware.internal."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Each VNet that must resolve a private zone needs a virtual network link to it. Autoregistration can be enabled on only one link per VNet. So vnet-dev gets a resolution-only link to litware.internal and a registration link to dev.litware.internal.",
+      "memory": "Resolve many zones, register in one.",
+      "docs": [
+        "https://learn.microsoft.com/azure/dns/private-dns-autoregistration",
+        "https://learn.microsoft.com/azure/dns/private-dns-virtual-network-links"
+      ],
+      "caseStudy": "az104-cs-d4-litware-dns"
+    },
+    {
+      "id": "az104-q-s7-d4-025",
+      "objectiveId": "AZ104-4.1.3",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "Case study: Litware Inc. Which command creates the public IP for the new lb-web frontend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "az network public-ip create -g rg-web -n pip-lb-api --sku Standard --allocation-method Static --zone 1 2 3",
+          "explanation": "Correct. A Standard static IP in zones 1, 2 and 3 is zone-redundant and works with a Standard load balancer."
+        },
+        {
+          "id": "b",
+          "text": "az network public-ip create -g rg-web -n pip-lb-api --sku Basic --allocation-method Dynamic",
+          "explanation": "Basic public IPs are retired and cannot be used with a Standard load balancer."
+        },
+        {
+          "id": "c",
+          "text": "az network public-ip create -g rg-web -n pip-lb-api --sku Standard --allocation-method Static --zone 1",
+          "explanation": "This IP is zonal. It fails if zone 1 fails, so it is not zone-redundant."
+        },
+        {
+          "id": "d",
+          "text": "az network public-ip create -g rg-web -n pip-lb-api --sku Standard --allocation-method Static --tier Global",
+          "explanation": "The Global tier is for cross-region load balancers. lb-web is a regional load balancer."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A Standard load balancer needs a Standard public IP, which is always static. To be zone-redundant, the IP is created in all zones of the region. The zone choice cannot be changed later.",
+      "memory": "Standard LB frontend = Standard, static, zones 1 2 3.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/ip-services/public-ip-addresses"
+      ],
+      "caseStudy": "az104-cs-d4-litware-dns"
+    },
+    {
+      "id": "az104-q-s7-d4-026",
+      "objectiveId": "AZ104-4.1.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You must create subnet snet-batch for 70 VMs. Each VM has one NIC and one IP. You want the smallest subnet that fits. Which prefix do you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "/25",
+          "explanation": "Correct. A /25 has 128 addresses; minus 5 reserved, 123 are usable."
+        },
+        {
+          "id": "b",
+          "text": "/26",
+          "explanation": "A /26 has 64 addresses; minus 5 reserved, only 59 are usable. That is too few."
+        },
+        {
+          "id": "c",
+          "text": "/27",
+          "explanation": "A /27 has only 27 usable addresses."
+        },
+        {
+          "id": "d",
+          "text": "/24",
+          "explanation": "A /24 works, but it is not the smallest subnet that fits."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure reserves 5 addresses in every subnet: the first four and the last one. Usable = 2^(32-prefix) - 5. /26 gives 59, /25 gives 123. So /25 is the smallest prefix for 70 VMs.",
+      "memory": "Usable IPs = subnet size minus 5.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-networks-faq",
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-manage-subnet"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d4-027",
+      "objectiveId": "AZ104-4.1.1",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "snet-app in vnet-prod (10.0.0.0/16) is 10.0.1.0/26 and has three running VMs. You try to change it to 10.0.1.0/25 in the portal. The change fails. 10.0.1.64/26 is not used by any other subnet. Why does it fail?",
+      "options": [
+        {
+          "id": "a",
+          "text": "You cannot change the address range of a subnet that contains resources. Move or delete the VMs first, or create a new, larger subnet.",
+          "explanation": "Correct. Microsoft documents that the address range can change only when the subnet has no resources."
+        },
+        {
+          "id": "b",
+          "text": "The new range is outside the VNet address space.",
+          "explanation": "10.0.1.0/25 is inside 10.0.0.0/16, so this is not the reason."
+        },
+        {
+          "id": "c",
+          "text": "A subnet can never be larger than /26.",
+          "explanation": "Subnets can be much larger, up to /2 in the address space."
+        },
+        {
+          "id": "d",
+          "text": "You must first stop the VMs; deallocated VMs do not count.",
+          "explanation": "Stopped VMs still have NICs in the subnet. The subnet still contains resources."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The documented rule: you can change a subnet's address range only if no resources are deployed in it. Otherwise move the resources to another subnet or delete them first. Often the easier path is a new, larger subnet.",
+      "memory": "Subnet with resources = range is locked.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-manage-subnet"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d4-028",
+      "objectiveId": "AZ104-4.1.1",
+      "difficulty": 1,
+      "type": "single",
+      "answerMode": "single",
+      "stem": "Subnet snet-web uses 10.0.5.0/24. Which IP address can you NOT assign to a VM in this subnet?",
+      "options": [
+        {
+          "id": "a",
+          "text": "10.0.5.3",
+          "explanation": "Correct. 10.0.5.0 to 10.0.5.3 and 10.0.5.255 are reserved by Azure."
+        },
+        {
+          "id": "b",
+          "text": "10.0.5.4",
+          "explanation": "10.0.5.4 is the first usable address in the subnet."
+        },
+        {
+          "id": "c",
+          "text": "10.0.5.254",
+          "explanation": "10.0.5.254 is usable. Only .255 (broadcast) is reserved at the end."
+        },
+        {
+          "id": "d",
+          "text": "10.0.5.100",
+          "explanation": "10.0.5.100 is a normal usable address."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure reserves five addresses per subnet: .0 (network), .1 (default gateway), .2 and .3 (Azure DNS mapping), and the last address (.255 for a /24). The first address you can assign is .4.",
+      "memory": "Reserved: first four and the last.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-networks-faq"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d4-029",
+      "objectiveId": "AZ104-4.1.1",
+      "difficulty": 3,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You run the PowerShell script below. It finishes with no errors, but snet-data does not appear in vnet-prod. Why?",
+      "code": "$vnet = Get-AzVirtualNetwork -Name vnet-prod -ResourceGroupName rg-net\nAdd-AzVirtualNetworkSubnetConfig -Name snet-data `\n  -AddressPrefix 10.0.4.0/24 -VirtualNetwork $vnet",
+      "options": [
+        {
+          "id": "a",
+          "text": "The script changes only the local object. You must run Set-AzVirtualNetwork -VirtualNetwork $vnet to save it.",
+          "explanation": "Correct. Add-AzVirtualNetworkSubnetConfig edits the object in memory; Set-AzVirtualNetwork writes it to Azure."
+        },
+        {
+          "id": "b",
+          "text": "Add-AzVirtualNetworkSubnetConfig needs -Force to create the subnet.",
+          "explanation": "There is no -Force behavior that saves the change. The VNet object must be written back."
+        },
+        {
+          "id": "c",
+          "text": "You must first create the subnet with New-AzVirtualNetworkSubnetConfig.",
+          "explanation": "New-AzVirtualNetworkSubnetConfig only builds a subnet object for a new VNet. It does not save anything to Azure either."
+        },
+        {
+          "id": "d",
+          "text": "The address prefix must be given in the VNet address space format 10.0.4.0-10.0.4.255.",
+          "explanation": "CIDR notation like 10.0.4.0/24 is the correct format."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Many Az.Network cmdlets work on a local copy. Get-AzVirtualNetwork reads it, Add-AzVirtualNetworkSubnetConfig changes it in memory, and Set-AzVirtualNetwork saves it. Without the last step, Azure does not change.",
+      "memory": "Get, change, Set. No Set = no change.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-manage-subnet"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d4-030",
+      "objectiveId": "AZ104-4.1.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "vnet-a is in subscription Sub-A. vnet-b is in subscription Sub-B, in the same Microsoft Entra tenant. You must create the peering in both directions with the least privilege. Which permission do you need?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Network Contributor (or a custom role with the peering actions) on both virtual networks.",
+          "explanation": "Correct. Each side of the peering needs rights on its own VNet and on the remote VNet."
+        },
+        {
+          "id": "b",
+          "text": "Owner on both subscriptions.",
+          "explanation": "This works but gives far more rights than needed."
+        },
+        {
+          "id": "c",
+          "text": "Network Contributor on vnet-a only.",
+          "explanation": "You also need permission on vnet-b to create the link from that side."
+        },
+        {
+          "id": "d",
+          "text": "Reader on both virtual networks.",
+          "explanation": "Reader cannot create or change peerings."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "To peer VNets in different subscriptions, your account needs permission to create peerings on both VNets. Network Contributor on each VNet is the common choice; a custom role with the peering actions also works.",
+      "memory": "Peering = rights on both VNets.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/create-peering-different-subscriptions",
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-manage-peering"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d4-031",
+      "objectiveId": "AZ104-4.1.2",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Goal: VMs in vnet-eu (West Europe) and vnet-us (East US) must talk over private IPs on the Microsoft backbone, with low latency and no gateways. Solution: you create global VNet peering between vnet-eu and vnet-us. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Correct. Global peering connects VNets in different regions over the Microsoft backbone, with no gateways."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Global peering is designed for exactly this case. It does not need a gateway or the public internet."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "VNet peering works in the same region and across regions (global peering). Traffic stays on the Microsoft backbone and uses private IPs. No VPN gateway is needed, and latency is lower than through a gateway.",
+      "memory": "Different regions, private, no gateway = global peering.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d4-032",
+      "objectiveId": "AZ104-4.1.2",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "vnet-hub has a VPN gateway and allows gateway transit. vnet-spoke3 has its own VPN gateway vgw-spoke3 for a partner link. When you enable Use remote gateways on the spoke3-to-hub peering, the change fails. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A VNet that has its own virtual network gateway cannot use a remote gateway.",
+          "explanation": "Correct. Use remote gateways is allowed only when the VNet has no gateway of its own."
+        },
+        {
+          "id": "b",
+          "text": "Gateway transit works only with ExpressRoute gateways.",
+          "explanation": "Gateway transit works with VPN and ExpressRoute gateways."
+        },
+        {
+          "id": "c",
+          "text": "Use remote gateways must be set on the hub side.",
+          "explanation": "Use remote gateways is set on the spoke side. The hub side allows gateway transit."
+        },
+        {
+          "id": "d",
+          "text": "Gateway transit is not supported over peering in the same region.",
+          "explanation": "Gateway transit is supported for both regional and global peering."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Use remote gateways and a local gateway cannot be combined. If spoke3 must use the hub gateway, you would have to remove vgw-spoke3 and move the partner link to the hub gateway.",
+      "memory": "Own gateway? Then you cannot use remote gateways.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-manage-peering",
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d4-033",
+      "objectiveId": "AZ104-4.1.2",
+      "difficulty": 2,
+      "type": "matching",
+      "answerMode": "matching",
+      "stem": "Match each requirement to the peering setting that meets it.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Allow virtual network access",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "b",
+          "text": "Allow forwarded traffic",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "c",
+          "text": "Allow gateway transit",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "d",
+          "text": "Use remote gateways",
+          "explanation": "One of the items to match."
+        }
+      ],
+      "correct": [],
+      "pairs": [
+        {
+          "left": "VMs in vnet-a and vnet-b must reach each other directly.",
+          "answer": "a"
+        },
+        {
+          "left": "Traffic from a spoke, sent on by an NVA in the hub, must be accepted by another spoke.",
+          "answer": "b"
+        },
+        {
+          "left": "The hub, which owns the VPN gateway, must share it with spokes.",
+          "answer": "c"
+        },
+        {
+          "left": "A spoke without a gateway must reach on-premises through the hub gateway.",
+          "answer": "d"
+        }
+      ],
+      "explanation": "Virtual network access lets VMs in the peered VNets talk directly. Forwarded traffic lets packets that an NVA forwarded enter the VNet. Gateway transit is set where the gateway lives; use remote gateways is set where it does not.",
+      "memory": "Access = direct. Forwarded = via NVA. Transit = gateway owner. Remote = gateway user.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-manage-peering"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d4-034",
+      "objectiveId": "AZ104-4.1.3",
+      "difficulty": 1,
+      "type": "single",
+      "answerMode": "single",
+      "stem": "You set the DNS name label webshop on a public IP in West Europe. Which FQDN do clients use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "webshop.westeurope.cloudapp.azure.com",
+          "explanation": "Correct. The label is combined with the region and cloudapp.azure.com."
+        },
+        {
+          "id": "b",
+          "text": "webshop.azurewebsites.net",
+          "explanation": "azurewebsites.net is used by App Service, not by public IP labels."
+        },
+        {
+          "id": "c",
+          "text": "webshop.westeurope.azure.com",
+          "explanation": "The suffix must include cloudapp."
+        },
+        {
+          "id": "d",
+          "text": "webshop.cloudapp.net",
+          "explanation": "cloudapp.net was used by classic cloud services, not by public IP DNS labels."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A public IP DNS name label creates an A record in an Azure-managed zone: <label>.<region>.cloudapp.azure.com. You can point your own domain to it with a CNAME.",
+      "memory": "Label + region + cloudapp.azure.com.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/ip-services/public-ip-addresses"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d4-035",
+      "objectiveId": "AZ104-4.1.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "pip-app01 is a Standard public IP in East US. You move the app to West US and must keep a public IP for it. What can you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a new public IP in West US and update DNS records to the new address.",
+          "explanation": "Correct. Public IPs are regional resources; their address cannot move to another region."
+        },
+        {
+          "id": "b",
+          "text": "Move pip-app01 to West US with Azure Resource Mover and keep the same address.",
+          "explanation": "A public IP address is tied to its region. Moving the configuration creates a new address."
+        },
+        {
+          "id": "c",
+          "text": "Change the region property of pip-app01.",
+          "explanation": "The region of a public IP cannot be changed."
+        },
+        {
+          "id": "d",
+          "text": "Upgrade pip-app01 to the Global tier so it works in West US.",
+          "explanation": "The Global tier is for cross-region load balancer frontends. It cannot be changed after creation either."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A public IP address is allocated from a region's address pool. You cannot move the address to another region. Create a new public IP in the target region and update DNS (a low TTL before the move helps).",
+      "memory": "Public IPs stay in their region.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/ip-services/public-ip-addresses"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d4-036",
+      "objectiveId": "AZ104-4.1.3",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You run the Azure Resource Graph query below. What does it return?",
+      "code": "Resources\n| where type == \"microsoft.network/publicipaddresses\"\n| where isnull(properties.ipConfiguration)\n| project name, resourceGroup, location",
+      "options": [
+        {
+          "id": "a",
+          "text": "Public IP addresses that are not attached to any IP configuration.",
+          "explanation": "Correct. A public IP with no ipConfiguration property is not attached to a NIC, load balancer or gateway."
+        },
+        {
+          "id": "b",
+          "text": "Public IP addresses that use dynamic allocation.",
+          "explanation": "The query filters on ipConfiguration, not on publicIPAllocationMethod."
+        },
+        {
+          "id": "c",
+          "text": "VMs that have no public IP address.",
+          "explanation": "The query reads publicipaddresses resources, not virtual machines."
+        },
+        {
+          "id": "d",
+          "text": "Public IP addresses that have no DNS name label.",
+          "explanation": "A DNS label is in properties.dnsSettings, which the query does not check."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Resource Graph uses KQL. The Resources table lists all resources; the first filter keeps public IPs, and isnull(properties.ipConfiguration) keeps only IPs with no attachment. This is a common way to find unused public IPs.",
+      "memory": "No ipConfiguration = public IP not in use.",
+      "docs": [
+        "https://learn.microsoft.com/azure/governance/resource-graph/overview",
+        "https://learn.microsoft.com/azure/virtual-network/ip-services/public-ip-addresses"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d4-037",
+      "objectiveId": "AZ104-4.1.3",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "vm-api has a Standard public IP 20.1.1.10. You attach a NAT gateway with public IP 20.2.2.20 to vm-api's subnet. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Outbound internet traffic from vm-api now uses 20.2.2.20. Inbound connections to 20.1.1.10 still work.",
+          "explanation": "Correct. NAT gateway takes precedence for outbound traffic; the instance IP still accepts inbound flows."
+        },
+        {
+          "id": "b",
+          "text": "vm-api keeps using 20.1.1.10 for outbound, because an instance-level IP always wins.",
+          "explanation": "It is the other way round: NAT gateway takes precedence over instance-level public IPs for outbound."
+        },
+        {
+          "id": "c",
+          "text": "The deployment fails because a subnet with NAT gateway cannot contain VMs with public IPs.",
+          "explanation": "This combination is allowed."
+        },
+        {
+          "id": "d",
+          "text": "vm-api loses inbound access on 20.1.1.10.",
+          "explanation": "NAT gateway handles outbound only. Inbound to the instance IP keeps working."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Microsoft documents that NAT gateway takes precedence over other outbound methods, including load balancers and instance-level public IPs. Inbound connections to a VM's own public IP are not affected, and their responses go back the same way.",
+      "memory": "Subnet with NAT gateway: outbound uses the NAT IP.",
+      "docs": [
+        "https://learn.microsoft.com/azure/nat-gateway/nat-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d4-038",
+      "objectiveId": "AZ104-4.1.4",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "Route table rt-app is linked to snet-app. All internet traffic must go to the firewall VM at 10.0.3.4. Which command adds the right route?",
+      "options": [
+        {
+          "id": "a",
+          "text": "az network route-table route create -g rg-net --route-table-name rt-app -n to-fw --address-prefix 0.0.0.0/0 --next-hop-type VirtualAppliance --next-hop-ip-address 10.0.3.4",
+          "explanation": "Correct. A default route with next hop VirtualAppliance and the firewall IP."
+        },
+        {
+          "id": "b",
+          "text": "az network route-table route create -g rg-net --route-table-name rt-app -n to-fw --address-prefix 0.0.0.0/0 --next-hop-type Internet",
+          "explanation": "This sends traffic straight to the internet and skips the firewall."
+        },
+        {
+          "id": "c",
+          "text": "az network route-table route create -g rg-net --route-table-name rt-app -n to-fw --address-prefix 0.0.0.0/0 --next-hop-type VirtualNetworkGateway",
+          "explanation": "This sends traffic to the VPN gateway (forced tunneling), not to the firewall VM."
+        },
+        {
+          "id": "d",
+          "text": "az network route-table route create -g rg-net --route-table-name rt-app -n to-fw --address-prefix 10.0.3.4/32 --next-hop-type VirtualAppliance --next-hop-ip-address 0.0.0.0",
+          "explanation": "The prefix and next hop are swapped. This route only matches traffic to the firewall itself."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A UDR has an address prefix (the destination) and a next hop. For an NVA, the next hop type is VirtualAppliance and you give its private IP. 0.0.0.0/0 matches all traffic that no longer prefix matches.",
+      "memory": "Destination in --address-prefix, firewall IP in --next-hop-ip-address.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/manage-route-table",
+        "https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d4-039",
+      "objectiveId": "AZ104-4.1.4",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "snet-app has a route table with 0.0.0.0/0 to an NVA at 10.0.3.4. The hub VPN gateway learns 192.168.10.0/24 from on-premises through BGP. Traffic from snet-app to 192.168.10.5 skips the NVA and goes straight to the gateway. You must send it through the NVA. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set Propagate gateway routes to No on the route table.",
+          "explanation": "Correct. The BGP route is no longer added to snet-app, so the 0.0.0.0/0 UDR to the NVA is used."
+        },
+        {
+          "id": "b",
+          "text": "Add a UDR for 192.168.0.0/16 with next hop 10.0.3.4.",
+          "explanation": "The BGP route 192.168.10.0/24 is more specific than /16. Longest prefix wins, so traffic still goes to the gateway."
+        },
+        {
+          "id": "c",
+          "text": "Change the 0.0.0.0/0 route to next hop Virtual network gateway.",
+          "explanation": "This sends all traffic to the gateway, which is the opposite of the goal."
+        },
+        {
+          "id": "d",
+          "text": "Enable IP forwarding on the VPN gateway.",
+          "explanation": "The gateway does not need IP forwarding. The issue is which route the subnet uses."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure picks the longest matching prefix first. 192.168.10.0/24 from BGP beats 0.0.0.0/0. If you turn off gateway route propagation on the route table, the subnet does not get BGP routes, and the default route to the NVA applies. (A UDR for 192.168.10.0/24 or longer would also work.)",
+      "memory": "Longest prefix wins. Remove BGP routes with Propagate gateway routes = No.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview",
+        "https://learn.microsoft.com/azure/virtual-network/manage-route-table"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d4-040",
+      "objectiveId": "AZ104-4.1.4",
+      "difficulty": 1,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "rt-fw is in East US. You try to associate it with a subnet of vnet-weu in West Europe. The subnet is not listed. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A route table can be associated only with subnets in VNets in the same region and subscription.",
+          "explanation": "Correct. Create a route table in West Europe for vnet-weu."
+        },
+        {
+          "id": "b",
+          "text": "A route table can be linked to only one subnet.",
+          "explanation": "One route table can be linked to many subnets, as long as they are in the same region and subscription."
+        },
+        {
+          "id": "c",
+          "text": "You must first remove the subnet's NSG.",
+          "explanation": "NSGs and route tables are independent. A subnet can have both."
+        },
+        {
+          "id": "d",
+          "text": "Route tables are global and must be linked from the VNet blade.",
+          "explanation": "Route tables are regional resources."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A route table and the VNets whose subnets use it must be in the same Azure region and the same subscription. One route table can serve many subnets that meet those rules.",
+      "memory": "Route table: same region, same subscription.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/manage-route-table",
+        "https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d4-041",
+      "objectiveId": "AZ104-4.1.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "snet-app sends 0.0.0.0/0 to a firewall VM. Large backup traffic to Azure Storage now overloads the firewall. Storage traffic must go directly out, while all other internet traffic still uses the firewall. What do you add to the route table?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A route with address prefix Storage (service tag) and next hop Internet.",
+          "explanation": "Correct. UDRs accept service tags as the address prefix, and the more specific route wins over 0.0.0.0/0."
+        },
+        {
+          "id": "b",
+          "text": "A route with address prefix 0.0.0.0/0 and next hop Internet.",
+          "explanation": "This conflicts with the firewall route and would send all internet traffic past the firewall."
+        },
+        {
+          "id": "c",
+          "text": "An NSG rule that allows the Storage service tag outbound.",
+          "explanation": "NSGs allow or deny traffic. They do not change the next hop."
+        },
+        {
+          "id": "d",
+          "text": "A route with address prefix Storage and next hop None.",
+          "explanation": "Next hop None drops the traffic, so backups would fail."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "You can use a service tag as the address prefix of a user-defined route. Azure updates the IP ranges behind the tag for you. The tag's ranges are more specific than 0.0.0.0/0, so Storage traffic takes next hop Internet.",
+      "memory": "UDR prefix can be a service tag.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview",
+        "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d4-042",
+      "objectiveId": "AZ104-4.1.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "The security team wants to see which VMs sent the most traffic to the internet over the last 30 days, shown on maps and charts. What do you enable?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Virtual network flow logs with traffic analytics.",
+          "explanation": "Correct. Flow logs record the flows, and traffic analytics turns them into charts and top-talker views."
+        },
+        {
+          "id": "b",
+          "text": "NSG flow logs.",
+          "explanation": "NSG flow logs are being retired and no longer support new creation. Use virtual network flow logs."
+        },
+        {
+          "id": "c",
+          "text": "Connection monitor.",
+          "explanation": "Connection monitor sends test traffic. It does not record real traffic from all VMs."
+        },
+        {
+          "id": "d",
+          "text": "Packet capture on every VM.",
+          "explanation": "Packet capture is short and per VM. It does not give a 30-day overview."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Virtual network flow logs record IP flows through a VNet. Traffic analytics processes these logs in a Log Analytics workspace and shows top talkers, allowed and denied flows, and maps.",
+      "memory": "Who talked to whom, over time = VNet flow logs + traffic analytics.",
+      "docs": [
+        "https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-overview",
+        "https://learn.microsoft.com/azure/network-watcher/traffic-analytics"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d4-043",
+      "objectiveId": "AZ104-4.1.5",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You must check, in one test, whether vm-app1 can open a TCP connection to 10.2.0.5 on port 1433. The test should also report NSG, route and listener problems. Which PowerShell cmdlet do you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Test-AzNetworkWatcherConnectivity",
+          "explanation": "Correct. Connection troubleshoot tests a real connection and shows the hop and reason when it fails."
+        },
+        {
+          "id": "b",
+          "text": "Test-AzNetworkWatcherIPFlow",
+          "explanation": "IP flow verify checks only NSG rules. It does not test the route or whether the port is listening."
+        },
+        {
+          "id": "c",
+          "text": "Get-AzNetworkWatcherNextHop",
+          "explanation": "Next hop shows only the routing decision."
+        },
+        {
+          "id": "d",
+          "text": "Get-AzEffectiveNetworkSecurityGroup",
+          "explanation": "This lists effective rules. It does not test a connection."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Connection troubleshoot (Test-AzNetworkWatcherConnectivity, az network watcher test-connectivity) tries a real TCP connection from the source. It reports hops, latency and the reason for a failure, for example an NSG rule, a route or no listener.",
+      "memory": "End-to-end test in one step = connection troubleshoot.",
+      "docs": [
+        "https://learn.microsoft.com/azure/network-watcher/connection-troubleshoot-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d4-044",
+      "objectiveId": "AZ104-4.1.5",
+      "difficulty": 2,
+      "type": "ordering",
+      "answerMode": "ordering",
+      "stem": "You must capture traffic on vm-db1 for 15 minutes and study it in Wireshark. Put the steps in order.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Make sure the Network Watcher agent VM extension is installed on vm-db1.",
+          "explanation": "Part of the correct order."
+        },
+        {
+          "id": "b",
+          "text": "Start a packet capture in Network Watcher with a time limit, filters and a storage account.",
+          "explanation": "Part of the correct order."
+        },
+        {
+          "id": "c",
+          "text": "Reproduce the problem while the capture runs.",
+          "explanation": "Part of the correct order."
+        },
+        {
+          "id": "d",
+          "text": "Download the .cap file from the storage account and open it in Wireshark.",
+          "explanation": "Part of the correct order."
+        }
+      ],
+      "correct": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Packet capture still needs the Network Watcher agent extension on the VM. You then start a session with filters and a time limit, reproduce the issue, and open the saved .cap file in a tool such as Wireshark.",
+      "memory": "Agent, start, reproduce, download.",
+      "docs": [
+        "https://learn.microsoft.com/azure/network-watcher/packet-capture-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d4-045",
+      "objectiveId": "AZ104-4.1.5",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "VM1 (10.1.0.4 in vnet-a) cannot reach 10.3.0.4 in vnet-c. vnet-a is peered with vnet-b. vnet-b is peered with vnet-c. The effective routes of VM1 are shown below. What is the cause?",
+      "code": "Source   Address prefix    Next hop type\nDefault  10.1.0.0/16       Virtual network\nDefault  10.2.0.0/16       VNet peering\nDefault  0.0.0.0/0         Internet\nDefault  10.0.0.0/8        None\nDefault  172.16.0.0/12     None\nDefault  192.168.0.0/16    None",
+      "options": [
+        {
+          "id": "a",
+          "text": "10.3.0.4 matches 10.0.0.0/8 with next hop None, because vnet-a has no peering to vnet-c. Peering is not transitive.",
+          "explanation": "Correct. No route for 10.3.0.0/16 exists, so the default None route drops the traffic."
+        },
+        {
+          "id": "b",
+          "text": "An NSG blocks the traffic, because next hop None means Deny.",
+          "explanation": "Next hop None is a routing result, not an NSG decision."
+        },
+        {
+          "id": "c",
+          "text": "vnet-b needs Allow gateway transit.",
+          "explanation": "Gateway transit shares a VPN or ExpressRoute gateway. It does not make peering transitive."
+        },
+        {
+          "id": "d",
+          "text": "The Internet route should send 10.3.0.4 to vnet-c.",
+          "explanation": "Private 10.x traffic is not routed to the internet. The more specific 10.0.0.0/8 None route matches first."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure adds default routes with next hop None for private ranges such as 10.0.0.0/8. Peering adds VNetPeering routes only for directly peered VNets. With no route for 10.3.0.0/16, 10.3.0.4 matches 10.0.0.0/8 and is dropped. Fix: peer vnet-a with vnet-c, or route through an NVA in vnet-b.",
+      "memory": "No peering route + next hop None = dropped. Peering is not transitive.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview",
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d4-046",
+      "objectiveId": "AZ104-4.2.1",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "Web VMs are in ASG asg-web and API VMs are in ASG asg-api. Which command adds a rule to nsg-api that allows only web VMs to reach the API VMs on TCP 8443?",
+      "options": [
+        {
+          "id": "a",
+          "text": "az network nsg rule create -g rg-app --nsg-name nsg-api -n allow-web-api --priority 200 --direction Inbound --access Allow --protocol Tcp --source-asgs asg-web --destination-asgs asg-api --destination-port-ranges 8443",
+          "explanation": "Correct. ASGs go in --source-asgs and --destination-asgs."
+        },
+        {
+          "id": "b",
+          "text": "az network nsg rule create -g rg-app --nsg-name nsg-api -n allow-web-api --priority 200 --direction Inbound --access Allow --protocol Tcp --source-address-prefixes asg-web --destination-port-ranges 8443",
+          "explanation": "--source-address-prefixes takes IP ranges or service tags, not ASG names."
+        },
+        {
+          "id": "c",
+          "text": "az network nsg rule create -g rg-app --nsg-name nsg-api -n allow-web-api --priority 200 --direction Outbound --access Allow --protocol Tcp --source-asgs asg-web --destination-asgs asg-api --destination-port-ranges 8443",
+          "explanation": "Traffic into the API VMs is inbound for nsg-api. An outbound rule does not allow it in."
+        },
+        {
+          "id": "d",
+          "text": "az network nsg rule create -g rg-app --nsg-name nsg-api -n allow-web-api --priority 200 --direction Inbound --access Allow --protocol Tcp --source-asgs asg-web --destination-asgs asg-api --source-port-ranges 8443",
+          "explanation": "8443 is the destination port. Source ports are random client ports."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Use --source-asgs and --destination-asgs for ASGs, --destination-port-ranges for the service port, and direction Inbound on the NSG that protects the API VMs.",
+      "memory": "ASG names go in --source-asgs / --destination-asgs.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/application-security-groups",
+        "https://learn.microsoft.com/azure/virtual-network/manage-network-security-group"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d4-047",
+      "objectiveId": "AZ104-4.2.1",
+      "difficulty": 1,
+      "type": "single",
+      "answerMode": "single",
+      "stem": "Which statement about network security group associations is true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One NSG can be associated with many subnets and NICs, but each subnet or NIC can have at most one NSG.",
+          "explanation": "Correct. Reusing one NSG is common; stacking several on one subnet is not possible."
+        },
+        {
+          "id": "b",
+          "text": "Each subnet can have up to two NSGs.",
+          "explanation": "A subnet can have only one NSG."
+        },
+        {
+          "id": "c",
+          "text": "An NSG can be associated with only one subnet.",
+          "explanation": "One NSG can be associated with many subnets."
+        },
+        {
+          "id": "d",
+          "text": "NSGs are associated with VNets, and all subnets inherit them.",
+          "explanation": "NSGs are associated with subnets or NICs, not with whole VNets."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "You associate an NSG with a subnet, a NIC, or both. Each subnet and each NIC can have zero or one NSG. The same NSG can be reused on many subnets and NICs in the same region.",
+      "memory": "One NSG per subnet or NIC. One NSG can be reused many times.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d4-048",
+      "objectiveId": "AZ104-4.2.1",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Goal: VMs in snet-app (West Europe) may reach Azure SQL in West Europe on TCP 1433, and nothing else on the internet. Solution: on the snet-app NSG you add outbound rule 100 Allow, destination service tag Sql.WestEurope, TCP 1433, and outbound rule 200 Deny, destination Internet, any port. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Correct. Rule 100 matches SQL traffic first; rule 200 then denies all other internet traffic before the default allow at 65001."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "The rules are in the right order. Regional service tags such as Sql.WestEurope are supported in NSG rules."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Rules are checked by priority number. SQL traffic to West Europe hits rule 100 (Allow). All other internet traffic hits rule 200 (Deny) before the default AllowInternetOutBound (65001). Traffic inside the VNet still uses AllowVnetOutBound.",
+      "memory": "Allow the exception first, then deny the rest.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview",
+        "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d4-049",
+      "objectiveId": "AZ104-4.2.1",
+      "difficulty": 1,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You created nsg-shared in West Europe. You try to associate it with a subnet in vnet-neu (North Europe). The NSG does not appear in the list. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An NSG must be in the same region as the VNet of the subnet. Create an NSG in North Europe.",
+          "explanation": "Correct. NSGs are regional and can only be associated in their own region."
+        },
+        {
+          "id": "b",
+          "text": "nsg-shared is already associated with another subnet.",
+          "explanation": "One NSG can be associated with many subnets."
+        },
+        {
+          "id": "c",
+          "text": "You must first remove the default rules.",
+          "explanation": "Default rules cannot be removed, and they do not affect associations."
+        },
+        {
+          "id": "d",
+          "text": "NSGs can only be associated with NICs in other regions.",
+          "explanation": "The region rule is the same for NICs and subnets."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A network security group is a regional resource. You can associate it only with subnets and NICs in the same region. For North Europe, create a new NSG there (you can copy the rules with a template or script).",
+      "memory": "NSG and subnet: same region.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview",
+        "https://learn.microsoft.com/azure/virtual-network/manage-network-security-group"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d4-050",
+      "objectiveId": "AZ104-4.2.2",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "vm-app1 must send HTTPS (443) to an internet API. Its NIC NSG has outbound rule 100 Allow, TCP 443, destination Internet. The subnet NSG has outbound rule 300 Deny, any port, destination Internet. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The traffic is blocked. Outbound traffic must be allowed by the NIC NSG and then by the subnet NSG.",
+          "explanation": "Correct. The NIC NSG allows it, but the subnet NSG denies it at rule 300."
+        },
+        {
+          "id": "b",
+          "text": "The traffic is allowed, because the NIC NSG is closer to the VM and wins.",
+          "explanation": "Neither NSG wins. Both must allow the traffic."
+        },
+        {
+          "id": "c",
+          "text": "The traffic is allowed, because rule 100 has a lower number than rule 300.",
+          "explanation": "Priorities are compared only inside one NSG, not between two NSGs."
+        },
+        {
+          "id": "d",
+          "text": "The traffic is allowed, because AllowInternetOutBound is a default rule.",
+          "explanation": "The subnet rule 300 matches before the default rule at 65001."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "For outbound traffic, Azure checks the NIC NSG first, then the subnet NSG. Each NSG decides on its own by priority. If either one denies, the traffic is blocked. Fix: add an allow rule for 443 to the subnet NSG with a number below 300.",
+      "memory": "Two NSGs: both must allow. Priorities never compare across NSGs.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/network-security-group-how-it-works"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d4-051",
+      "objectiveId": "AZ104-4.2.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "vm-a (10.0.1.4) and vm-b (10.0.1.5) are in the same subnet. The subnet NSG has inbound rule 100 Deny, source VirtualNetwork, TCP 22. Neither NIC has an NSG. Can vm-a open SSH to vm-b?",
+      "options": [
+        {
+          "id": "a",
+          "text": "No. Subnet NSG rules also apply to traffic between VMs in the same subnet.",
+          "explanation": "Correct. The NSG filters traffic into each NIC in the subnet, including from neighbors."
+        },
+        {
+          "id": "b",
+          "text": "Yes. Traffic inside one subnet never goes through the NSG.",
+          "explanation": "NSG rules on a subnet also filter traffic between VMs in that subnet."
+        },
+        {
+          "id": "c",
+          "text": "Yes. AllowVnetInBound overrides custom rules.",
+          "explanation": "Default rules have priority 65000 and higher. Custom rule 100 is checked first."
+        },
+        {
+          "id": "d",
+          "text": "Only if vm-b has a public IP.",
+          "explanation": "Public IPs do not change how the NSG treats private traffic."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A subnet NSG applies to all traffic entering each VM in the subnet, from the same subnet too. So a deny for VirtualNetwork on 22 also stops SSH between neighbors.",
+      "memory": "Subnet NSG = also between neighbors in the subnet.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/network-security-group-how-it-works",
+        "https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d4-052",
+      "objectiveId": "AZ104-4.2.2",
+      "difficulty": 1,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You need a list of all security rules that apply to the NIC vm1-nic, combined from the subnet NSG and the NIC NSG. Which Azure CLI command do you run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "az network nic list-effective-nsg -g rg-app -n vm1-nic",
+          "explanation": "Correct. It returns the effective rules from all NSGs that apply to the NIC."
+        },
+        {
+          "id": "b",
+          "text": "az network nsg rule list -g rg-app --nsg-name nsg-app",
+          "explanation": "This lists the rules of one NSG only."
+        },
+        {
+          "id": "c",
+          "text": "az network nic show-effective-route-table -g rg-app -n vm1-nic",
+          "explanation": "This shows effective routes, not security rules."
+        },
+        {
+          "id": "d",
+          "text": "az network watcher test-ip-flow -g rg-app --vm vm1 --direction Inbound --protocol TCP --local 10.0.1.4:22 --remote 10.0.2.4:50000",
+          "explanation": "This tests one flow. It does not list all effective rules."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Effective security rules combine all NSGs on a NIC and its subnet, with service tags and ASGs expanded. In the CLI this is az network nic list-effective-nsg (PowerShell: Get-AzEffectiveNetworkSecurityGroup). The VM must be running.",
+      "memory": "All rules on a NIC = list-effective-nsg.",
+      "docs": [
+        "https://learn.microsoft.com/azure/network-watcher/effective-security-rules-overview",
+        "https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d4-053",
+      "objectiveId": "AZ104-4.2.2",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "The NSG on snet-web allows inbound TCP 443 from Internet. A custom outbound rule at priority 100 denies all traffic to Internet. Can internet users still load the web site on 443?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes. NSGs are stateful, so replies to an allowed inbound connection are allowed out.",
+          "explanation": "Correct. Return traffic for an allowed flow is not checked against outbound rules."
+        },
+        {
+          "id": "b",
+          "text": "No. The outbound deny blocks the responses.",
+          "explanation": "Responses belong to the allowed inbound flow. NSGs track the flow and allow its return traffic."
+        },
+        {
+          "id": "c",
+          "text": "Only if you add an outbound rule for source port 443.",
+          "explanation": "No extra rule is needed for return traffic."
+        },
+        {
+          "id": "d",
+          "text": "Only for users in the same region.",
+          "explanation": "Region does not matter for NSG state tracking."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "NSGs are stateful. When an inbound flow is allowed, the response packets of that flow are allowed automatically. The outbound deny affects only connections that the VMs start themselves.",
+      "memory": "Stateful: allow in = replies go out.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d4-054",
+      "objectiveId": "AZ104-4.2.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "bas-hub uses the Basic SKU. During month-end, 60 admins need RDP sessions at the same time, and many cannot connect. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Upgrade bas-hub to Standard and increase the instance count (host scaling).",
+          "explanation": "Correct. Standard and Premium let you add instances; Basic has a fixed two instances."
+        },
+        {
+          "id": "b",
+          "text": "Increase the instance count on the Basic SKU.",
+          "explanation": "Basic has a fixed two instances. Host scaling needs Standard or Premium."
+        },
+        {
+          "id": "c",
+          "text": "Deploy a second Bastion host in the same VNet.",
+          "explanation": "One Bastion is supported per VNet. Scale the host instead."
+        },
+        {
+          "id": "d",
+          "text": "Make AzureBastionSubnet a /27.",
+          "explanation": "A smaller subnet does not help. Scaling needs /26 or larger."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Each Bastion instance handles a limited number of sessions. Basic always has 2 instances. Standard and Premium support 2 to 50 instances, so you can scale for more users. You can upgrade the SKU in place.",
+      "memory": "More sessions = Standard + more instances.",
+      "docs": [
+        "https://learn.microsoft.com/azure/bastion/configuration-settings",
+        "https://learn.microsoft.com/azure/bastion/bastion-sku-comparison"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d4-055",
+      "objectiveId": "AZ104-4.2.3",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An external contractor must open RDP to vm-build1 through Bastion for one week. He has no Azure account and no access to the Azure portal. Which Bastion feature meets this need?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Shareable link (Standard SKU or higher).",
+          "explanation": "Correct. A shareable link lets a user connect to a VM in a browser without portal access."
+        },
+        {
+          "id": "b",
+          "text": "Native client support.",
+          "explanation": "Native client connections need Azure CLI sign-in with access to the resources."
+        },
+        {
+          "id": "c",
+          "text": "IP-based connection.",
+          "explanation": "IP-based connection still needs access to Bastion through the portal or CLI."
+        },
+        {
+          "id": "d",
+          "text": "Kerberos authentication.",
+          "explanation": "Kerberos is a sign-in method for the VM, not a way to reach Bastion without an Azure account."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Bastion shareable links give a URL for one VM. The user signs in to the VM, not to Azure. The feature needs Standard or Premium, and you can delete the link when the week ends.",
+      "memory": "No Azure account? Shareable link.",
+      "docs": [
+        "https://learn.microsoft.com/azure/bastion/shareable-link",
+        "https://learn.microsoft.com/azure/bastion/bastion-sku-comparison"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d4-056",
+      "objectiveId": "AZ104-4.2.3",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Policy says no admin path may have a public IP, even Bastion. Admins connect from the office through ExpressRoute. They must reach Azure VMs through Bastion with RDP. What do you deploy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bastion Premium as a private-only deployment.",
+          "explanation": "Correct. Private-only Bastion has no public IP and is reached over private connectivity such as ExpressRoute."
+        },
+        {
+          "id": "b",
+          "text": "Bastion Standard with a Basic public IP.",
+          "explanation": "Bastion needs a Standard public IP when it is public, and the policy forbids public IPs."
+        },
+        {
+          "id": "c",
+          "text": "Bastion Developer.",
+          "explanation": "Developer is reached through the portal over a shared public service. It is not reachable privately over ExpressRoute."
+        },
+        {
+          "id": "d",
+          "text": "Bastion Basic with an NSG that allows only the office IP range.",
+          "explanation": "Basic still has a public IP. The NSG limits it but breaks the no-public-IP policy."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Private-only Bastion is a Premium feature. The host has no public IP; users reach it over private paths like ExpressRoute or VPN. Other public SKUs require a Standard public IP.",
+      "memory": "No public IP for Bastion = Premium, private-only.",
+      "docs": [
+        "https://learn.microsoft.com/azure/bastion/private-only-deployment",
+        "https://learn.microsoft.com/azure/bastion/bastion-sku-comparison"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d4-057",
+      "objectiveId": "AZ104-4.2.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Admins must use Bastion to connect to on-premises servers by private IP over a site-to-site VPN. They also want to RDP to vm-legacy, which listens on port 3390. Which SKU is the lowest that meets both needs?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Standard",
+          "explanation": "Correct. IP-based connection and custom ports are Standard features."
+        },
+        {
+          "id": "b",
+          "text": "Basic",
+          "explanation": "Basic supports neither IP-based connection nor custom ports."
+        },
+        {
+          "id": "c",
+          "text": "Developer",
+          "explanation": "Developer has the fewest features and no IP-based connection."
+        },
+        {
+          "id": "d",
+          "text": "Premium",
+          "explanation": "Premium also works, but it costs more and adds nothing needed here."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "IP-based connection lets Bastion reach any private IP it can route to, such as on-premises servers over VPN. Custom ports let you RDP or SSH to non-default ports. Both start at Standard.",
+      "memory": "IP connect + custom port = Standard.",
+      "docs": [
+        "https://learn.microsoft.com/azure/bastion/connect-ip-address",
+        "https://learn.microsoft.com/azure/bastion/bastion-sku-comparison"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d4-058",
+      "objectiveId": "AZ104-4.2.4",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "multiple",
+      "stem": "VMs in snet-data must reach storage account stdata01 through a service endpoint. The account must accept only that subnet. Which TWO actions do you take?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable the Microsoft.Storage service endpoint on snet-data.",
+          "explanation": "Correct. The endpoint is a subnet setting."
+        },
+        {
+          "id": "b",
+          "text": "In stdata01 networking, choose Enabled from selected networks and add snet-data as a virtual network rule.",
+          "explanation": "Correct. The storage firewall must list the subnet."
+        },
+        {
+          "id": "c",
+          "text": "Create the private DNS zone privatelink.blob.core.windows.net.",
+          "explanation": "Private DNS zones are for private endpoints. Service endpoints keep public DNS."
+        },
+        {
+          "id": "d",
+          "text": "Set Public network access to Disabled on stdata01.",
+          "explanation": "Service endpoints use the public endpoint. Disabling it blocks service endpoint traffic too."
+        },
+        {
+          "id": "e",
+          "text": "Add an inbound NSG rule on snet-data for the Storage service tag.",
+          "explanation": "Inbound rules on the VM subnet do not control access to the storage account."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "A service endpoint has two halves. On the network side, enable the endpoint on the subnet. On the service side, add a virtual network rule. The storage account keeps its public endpoint, but only listed networks get in.",
+      "memory": "Service endpoint = subnet setting + VNet rule on the service.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview",
+        "https://learn.microsoft.com/azure/storage/common/storage-network-security"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d4-059",
+      "objectiveId": "AZ104-4.2.4",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "App VMs in snet-app connect to Azure SQL server sql-crm through a NAT gateway IP that is allowed in the SQL firewall. You plan to switch to a service endpoint during business hours. What should you expect and plan for?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Existing connections drop when the source changes to private IPs, and the NAT IP rule stops matching. Add a VNet rule first (it can be added before the endpoint), then enable the endpoint in a maintenance window.",
+          "explanation": "Correct. The source IP changes, so open connections close and IP rules no longer match."
+        },
+        {
+          "id": "b",
+          "text": "No impact. Service endpoints keep the same source IP.",
+          "explanation": "With a service endpoint, the service sees the private IP of the VM instead of the public IP."
+        },
+        {
+          "id": "c",
+          "text": "SQL will refuse the endpoint until you disable its public network access.",
+          "explanation": "Service endpoints use the public endpoint. Disabling it would block the traffic."
+        },
+        {
+          "id": "d",
+          "text": "DNS for sql-crm changes to a private IP, so the app needs a new connection string.",
+          "explanation": "Service endpoints do not change DNS. The name still resolves to the public IP."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "When you enable a service endpoint, traffic from the subnet reaches the service with the VM's private IP. Open TCP connections close and reconnect. Firewall rules based on public IPs stop matching. For SQL you can add the VNet rule early (with the ignore-missing-endpoint option) to reduce downtime.",
+      "memory": "Enabling an endpoint changes the source IP. Plan a window.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview",
+        "https://learn.microsoft.com/azure/azure-sql/database/vnet-service-endpoint-rule-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d4-060",
+      "objectiveId": "AZ104-4.2.4",
+      "difficulty": 1,
+      "type": "single",
+      "answerMode": "single",
+      "stem": "Where do you enable a virtual network service endpoint for Microsoft.KeyVault?",
+      "options": [
+        {
+          "id": "a",
+          "text": "On each subnet whose resources need it.",
+          "explanation": "Correct. Service endpoints are enabled per subnet and per service."
+        },
+        {
+          "id": "b",
+          "text": "On the virtual network peering.",
+          "explanation": "Peerings have no service endpoint settings."
+        },
+        {
+          "id": "c",
+          "text": "On each VM network interface.",
+          "explanation": "NICs have no service endpoint setting. It is a subnet property."
+        },
+        {
+          "id": "d",
+          "text": "Only on the Key Vault resource.",
+          "explanation": "The Key Vault firewall can allow a subnet, but the endpoint itself is enabled on the subnet."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A service endpoint is a property of a subnet. You choose the service (for example Microsoft.KeyVault or Microsoft.Storage) on each subnet that needs it. Then you allow that subnet on the service's firewall.",
+      "memory": "Service endpoints live on subnets.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d4-061",
+      "objectiveId": "AZ104-4.2.5",
+      "difficulty": 1,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You create a private endpoint in your VNet for storage account stpartner01, which another team owns. You have no rights on that account. The connection state shows Pending. What must happen next?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The owner of stpartner01 must approve the private endpoint connection.",
+          "explanation": "Correct. Without approval rights, the request uses the manual approval flow."
+        },
+        {
+          "id": "b",
+          "text": "You must create a private DNS zone for the endpoint.",
+          "explanation": "DNS is needed later for name resolution, but it does not change the Pending state."
+        },
+        {
+          "id": "c",
+          "text": "You must restart the VMs in the VNet.",
+          "explanation": "Restarting VMs does not affect the approval state."
+        },
+        {
+          "id": "d",
+          "text": "You must enable a service endpoint on the subnet.",
+          "explanation": "Service endpoints are a different feature and are not needed for private endpoints."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "If you have the approval permission on the target resource, the connection is approved automatically. If not, it is created as Pending. Only Approved private endpoints can send traffic, so the resource owner must approve it.",
+      "memory": "No rights on the target = Pending until the owner approves.",
+      "docs": [
+        "https://learn.microsoft.com/azure/private-link/private-endpoint-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d4-062",
+      "objectiveId": "AZ104-4.2.5",
+      "difficulty": 2,
+      "type": "matching",
+      "answerMode": "matching",
+      "stem": "Match each target to the sub-resource (group ID) you select when you create its private endpoint.",
+      "options": [
+        {
+          "id": "a",
+          "text": "blob",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "b",
+          "text": "file",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "c",
+          "text": "sqlServer",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "d",
+          "text": "vault",
+          "explanation": "One of the items to match."
+        }
+      ],
+      "correct": [],
+      "pairs": [
+        {
+          "left": "Blob containers in stmedia01",
+          "answer": "a"
+        },
+        {
+          "left": "An Azure Files share in stmedia01",
+          "answer": "b"
+        },
+        {
+          "left": "Databases on Azure SQL logical server sql-crm",
+          "answer": "c"
+        },
+        {
+          "left": "Secrets in Key Vault kv-app",
+          "answer": "d"
+        }
+      ],
+      "explanation": "Each private endpoint targets one sub-resource. Blob containers use blob, Azure Files uses file, Azure SQL Database uses sqlServer and Key Vault uses vault. Each also has its own privatelink DNS zone.",
+      "memory": "Pick the sub-resource you will actually call.",
+      "docs": [
+        "https://learn.microsoft.com/azure/private-link/private-endpoint-dns",
+        "https://learn.microsoft.com/azure/private-link/private-endpoint-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d4-063",
+      "objectiveId": "AZ104-4.2.5",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "A private endpoint for stfin01 is in snet-pe. The NSG on snet-pe has inbound rule 100 Deny from snet-guest. VMs in snet-guest can still reach the private endpoint. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Network policies for private endpoints are disabled by default on the subnet. Enable them for NSGs on snet-pe.",
+          "explanation": "Correct. Until network policies are enabled, NSG rules are not applied to private endpoint traffic."
+        },
+        {
+          "id": "b",
+          "text": "NSGs never apply to private endpoints.",
+          "explanation": "They do apply once private endpoint network policies are enabled on the subnet."
+        },
+        {
+          "id": "c",
+          "text": "The rule needs the source service tag PrivateEndpoint.",
+          "explanation": "There is no such service tag. The source range is fine."
+        },
+        {
+          "id": "d",
+          "text": "Private endpoint traffic always uses the AllowVnetInBound default rule first.",
+          "explanation": "Default rules have the lowest priority. Custom rule 100 would win if policies were enabled."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "By default, private endpoint network policies are disabled on a subnet. That means NSGs and UDRs do not act on private endpoint traffic. You can enable them for NSGs, route tables or both on the subnet.",
+      "memory": "NSG on a private endpoint? Turn on network policies first.",
+      "docs": [
+        "https://learn.microsoft.com/azure/private-link/disable-private-endpoint-network-policy"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d4-064",
+      "objectiveId": "AZ104-4.2.5",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Goal: VMs in vnet-weu (West Europe) must reach storage account stus01 (East US) over a private IP. Solution: you create a private endpoint for stus01 in a subnet of vnet-weu, in West Europe. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Correct. A private endpoint must be in the region of its VNet, but the target resource can be in another region."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Cross-region private endpoints are supported. Only the endpoint itself must match the VNet's region."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A private endpoint must be in the same region and subscription as its virtual network. The private-link resource it connects to can be in a different region. So the endpoint is created in West Europe and points to the East US account.",
+      "memory": "Endpoint follows the VNet. Target can be anywhere.",
+      "docs": [
+        "https://learn.microsoft.com/azure/private-link/private-endpoint-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d4-065",
+      "objectiveId": "AZ104-4.3.1",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "Mail for contoso.com must go to mail.contoso.com with preference 10. The zone is hosted in Azure DNS. Which command do you run?",
+      "options": [
+        {
+          "id": "a",
+          "text": "az network dns record-set mx add-record -g rg-dns -z contoso.com -n @ -e mail.contoso.com -p 10",
+          "explanation": "Correct. An MX record at the apex (@) with exchange and preference."
+        },
+        {
+          "id": "b",
+          "text": "az network dns record-set cname set-record -g rg-dns -z contoso.com -n @ -c mail.contoso.com",
+          "explanation": "A CNAME cannot be at the apex and does not route mail."
+        },
+        {
+          "id": "c",
+          "text": "az network private-dns record-set mx add-record -g rg-dns -z contoso.com -n @ -e mail.contoso.com -p 10",
+          "explanation": "private-dns works on private zones. Internet mail servers cannot see them."
+        },
+        {
+          "id": "d",
+          "text": "az network dns record-set a add-record -g rg-dns -z contoso.com -n mail -a 10",
+          "explanation": "An A record holds an IPv4 address, not a mail server preference."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "MX records tell mail servers where to deliver mail for a domain. For the domain itself, use the apex name @. -e is the mail server name and -p the preference (lower is tried first). The mail server name also needs its own A record.",
+      "memory": "Mail for the domain = MX at @.",
+      "docs": [
+        "https://learn.microsoft.com/azure/dns/dns-operations-recordsets-cli",
+        "https://learn.microsoft.com/azure/dns/dns-zones-records"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d4-066",
+      "objectiveId": "AZ104-4.3.1",
+      "difficulty": 1,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "In contoso.com you try to add a second record to the CNAME record set www, pointing to a backup web site. The change fails. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A CNAME record set can contain only one record.",
+          "explanation": "Correct. DNS allows only one CNAME per name."
+        },
+        {
+          "id": "b",
+          "text": "CNAME records need an alias target.",
+          "explanation": "Normal CNAMEs work without alias; alias is optional."
+        },
+        {
+          "id": "c",
+          "text": "The TTL must be raised first.",
+          "explanation": "TTL has nothing to do with the number of records."
+        },
+        {
+          "id": "d",
+          "text": "CNAME records are not supported in Azure DNS.",
+          "explanation": "Azure DNS supports CNAME records."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "DNS standards allow only one CNAME for a name, and no other record types at that name. Record sets of type A or AAAA can hold many records, but a CNAME set can hold one. Use Traffic Manager or a load balancer for failover.",
+      "memory": "One name, one CNAME.",
+      "docs": [
+        "https://learn.microsoft.com/azure/dns/dns-zones-records"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d4-067",
+      "objectiveId": "AZ104-4.3.1",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You change the DNS servers of vnet-app from Azure-provided DNS to 10.0.0.10 and 10.0.0.11. Running VMs still use Azure-provided DNS. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Renew the DHCP lease on the VMs (or restart them) so they get the new DNS servers.",
+          "explanation": "Correct. VMs get DNS settings through DHCP; running VMs need a lease renewal."
+        },
+        {
+          "id": "b",
+          "text": "Add a private DNS zone link to vnet-app.",
+          "explanation": "A zone link affects Azure-provided DNS. It does not push the new DNS server IPs."
+        },
+        {
+          "id": "c",
+          "text": "Delete and recreate the VMs.",
+          "explanation": "Too drastic. A lease renewal or restart is enough."
+        },
+        {
+          "id": "d",
+          "text": "Set the DNS servers on the subnet instead.",
+          "explanation": "DNS servers are set on the VNet or on NICs, not on subnets."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "VMs learn DNS servers from Azure DHCP. After you change the VNet DNS setting, existing VMs keep the old value until their lease is renewed, for example with ipconfig /renew, or until a restart.",
+      "memory": "Changed VNet DNS? Renew DHCP or restart the VMs.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-networks-name-resolution-for-vms-and-role-instances"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d4-068",
+      "objectiveId": "AZ104-4.3.1",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Next week you will move www.contoso.com to a new IP. The A record has a TTL of 86400 seconds (1 day). You want clients to pick up the new IP quickly. What should you do now?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lower the TTL of the record (for example to 300 seconds) now, before the move.",
+          "explanation": "Correct. Resolvers cache the old answer for at most the TTL, so lower it in advance."
+        },
+        {
+          "id": "b",
+          "text": "Add a second A record with the new IP now.",
+          "explanation": "Clients would get both IPs and some would hit the new site before it is ready."
+        },
+        {
+          "id": "c",
+          "text": "Delete the SOA record.",
+          "explanation": "The SOA record is required and cannot be deleted."
+        },
+        {
+          "id": "d",
+          "text": "Raise the TTL to 604800 seconds.",
+          "explanation": "A longer TTL keeps the old IP in caches even longer."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "TTL tells resolvers how long to cache a record. If you lower it at least one old TTL before the change, caches expire quickly after you update the IP. Raise it again after the move.",
+      "memory": "Lower the TTL before a change.",
+      "docs": [
+        "https://learn.microsoft.com/azure/dns/dns-zones-records"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d4-069",
+      "objectiveId": "AZ104-4.3.2",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "lb-web (Standard, public) has frontend fe-web. Admins must RDP to vm-web1 only, through frontend port 50001. Which command creates the rule? (You will then link it to vm-web1's IP configuration.)",
+      "options": [
+        {
+          "id": "a",
+          "text": "az network lb inbound-nat-rule create -g rg-web --lb-name lb-web -n rdp-web1 --protocol Tcp --frontend-port 50001 --backend-port 3389 --frontend-ip fe-web",
+          "explanation": "Correct. An inbound NAT rule maps one frontend port to one VM's port."
+        },
+        {
+          "id": "b",
+          "text": "az network lb rule create -g rg-web --lb-name lb-web -n rdp-web1 --protocol Tcp --frontend-port 50001 --backend-port 3389 --frontend-ip fe-web --backend-pool-name bp-web",
+          "explanation": "A load-balancing rule spreads traffic over the whole pool, so RDP could land on any VM."
+        },
+        {
+          "id": "c",
+          "text": "az network lb outbound-rule create -g rg-web --lb-name lb-web -n rdp-web1 --protocol Tcp --frontend-ip-configs fe-web --address-pool bp-web",
+          "explanation": "Outbound rules control SNAT for outbound traffic. They do not forward inbound ports."
+        },
+        {
+          "id": "d",
+          "text": "az network lb probe create -g rg-web --lb-name lb-web -n rdp-web1 --protocol Tcp --port 3389",
+          "explanation": "A probe checks health. It does not forward traffic."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "An inbound NAT rule forwards one frontend port to one backend VM and port. This is how you reach a single VM behind a load balancer. A load-balancing rule sends traffic to any healthy VM in the pool.",
+      "memory": "One port to one VM = inbound NAT rule.",
+      "docs": [
+        "https://learn.microsoft.com/azure/load-balancer/inbound-nat-rules"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d4-070",
+      "objectiveId": "AZ104-4.3.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Backend VMs of the public Standard load balancer lb-app must reach the internet through the load balancer's public IPs. You need control over how many SNAT ports each VM gets. What do you configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An outbound rule on lb-app.",
+          "explanation": "Correct. Outbound rules set explicit SNAT with the frontend IPs and let you allocate ports per instance."
+        },
+        {
+          "id": "b",
+          "text": "An inbound NAT rule.",
+          "explanation": "Inbound NAT rules forward traffic into a VM. They do not give outbound SNAT."
+        },
+        {
+          "id": "c",
+          "text": "HA ports.",
+          "explanation": "HA ports exist only on internal load balancers and are about inbound load balancing."
+        },
+        {
+          "id": "d",
+          "text": "Floating IP on the load-balancing rule.",
+          "explanation": "Floating IP changes inbound destination handling, not SNAT."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Outbound rules define outbound SNAT for a backend pool: which frontend IPs to use, how many ports per instance, and the idle timeout. Microsoft recommends explicit outbound rules (or a NAT gateway) instead of the default SNAT on load-balancing rules.",
+      "memory": "Control outbound SNAT on an LB = outbound rule.",
+      "docs": [
+        "https://learn.microsoft.com/azure/load-balancer/outbound-rules",
+        "https://learn.microsoft.com/azure/load-balancer/load-balancer-outbound-connections"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d4-071",
+      "objectiveId": "AZ104-4.3.2",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "lb-int is an internal Standard load balancer in vnet-a. You try to add the NIC of vm-x, which is in vnet-b (peered with vnet-a), to its NIC-based backend pool. vm-x is not offered. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Backend pool members must be in the same virtual network as the load balancer.",
+          "explanation": "Correct. Peering does not change this rule."
+        },
+        {
+          "id": "b",
+          "text": "vm-x must first have a Standard public IP.",
+          "explanation": "Internal load balancer backends do not need public IPs."
+        },
+        {
+          "id": "c",
+          "text": "Only scale sets can be added to a Standard load balancer.",
+          "explanation": "Standard load balancers accept single VMs, availability sets and scale sets."
+        },
+        {
+          "id": "d",
+          "text": "vm-x must be in the same availability zone as the frontend.",
+          "explanation": "Zones do not limit backend pool membership."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A load balancer's backend pool uses resources from one virtual network: the one the load balancer is linked to. To serve VMs in another VNet, deploy a load balancer in that VNet.",
+      "memory": "LB backend = same VNet.",
+      "docs": [
+        "https://learn.microsoft.com/azure/load-balancer/backend-pool-management"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d4-072",
+      "objectiveId": "AZ104-4.3.2",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Inbound traffic to your public Standard load balancer must pass through third-party firewall appliances. You want this without UDRs and without changing the app's frontend IP. What do you deploy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A Gateway Load Balancer in front of the appliances, chained to the frontend of the public Standard load balancer.",
+          "explanation": "Correct. Gateway Load Balancer inserts appliances transparently into the path of a Standard public LB frontend."
+        },
+        {
+          "id": "b",
+          "text": "An internal Standard load balancer with HA ports, and a UDR on the app subnet.",
+          "explanation": "This needs UDRs, which the requirement excludes."
+        },
+        {
+          "id": "c",
+          "text": "A second public load balancer in front of the first one.",
+          "explanation": "Chaining public load balancers this way is not supported and does not insert appliances."
+        },
+        {
+          "id": "d",
+          "text": "Floating IP on the public load-balancing rule.",
+          "explanation": "Floating IP does not send traffic through appliances."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Gateway Load Balancer is made for transparent NVA insertion. You chain it to the frontend IP of a Standard public load balancer (or a VM's Standard public IP). Traffic goes through the appliances and back, with no route changes.",
+      "memory": "Transparent NVAs, no UDRs = Gateway Load Balancer.",
+      "docs": [
+        "https://learn.microsoft.com/azure/load-balancer/gateway-overview",
+        "https://learn.microsoft.com/azure/load-balancer/skus"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d4-073",
+      "objectiveId": "AZ104-4.3.3",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "lb-api is an internal Standard load balancer with backend VMs api1 and api2. A scheduled job on api1 calls the lb-api frontend IP. The call fails about half of the time. Clients in other subnets work fine. What is the cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A backend VM cannot reach its own internal load balancer frontend when the flow is sent back to itself.",
+          "explanation": "Correct. Microsoft does not support a backend VM reaching the ILB frontend in this way."
+        },
+        {
+          "id": "b",
+          "text": "api1 fails its health probe.",
+          "explanation": "Clients in other subnets work, so the pool is healthy."
+        },
+        {
+          "id": "c",
+          "text": "The NSG blocks the AzureLoadBalancer tag.",
+          "explanation": "Then probes would fail for every client, not only for api1."
+        },
+        {
+          "id": "d",
+          "text": "Session persistence is set to Client IP.",
+          "explanation": "Persistence changes which VM gets the flow; it is not why flows from api1 fail."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "When a backend VM sends traffic to the frontend of its own internal load balancer and the hash picks the same VM, the flow fails. Fix: call the service on the VM directly, or move the job to a VM outside the backend pool.",
+      "memory": "Backend VM to its own ILB frontend = not supported.",
+      "docs": [
+        "https://learn.microsoft.com/azure/load-balancer/load-balancer-faqs",
+        "https://learn.microsoft.com/azure/load-balancer/backend-pool-management"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d4-074",
+      "objectiveId": "AZ104-4.3.3",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "Backend VMs of lb-pub (Standard) use the load balancer for outbound connections. During peak hours, some outbound connections to a partner API fail. The SNAT Connection Count metric shows failed connections and Used SNAT Ports is near the limit. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a NAT gateway to the backend subnet, or add frontend IPs to the outbound rule.",
+          "explanation": "Correct. Both give more SNAT ports; NAT gateway also takes over outbound automatically."
+        },
+        {
+          "id": "b",
+          "text": "Increase the health probe interval.",
+          "explanation": "Probes do not use SNAT ports to the partner API."
+        },
+        {
+          "id": "c",
+          "text": "Enable session persistence.",
+          "explanation": "Persistence affects inbound distribution, not outbound SNAT."
+        },
+        {
+          "id": "d",
+          "text": "Add an inbound NAT rule for each VM.",
+          "explanation": "Inbound NAT rules do not add outbound SNAT ports."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "These are signs of SNAT port exhaustion. Each frontend IP gives a limited number of SNAT ports. Fix it with more ports: add public IPs to the outbound rule, or use a NAT gateway, which scales better and takes precedence for outbound traffic.",
+      "memory": "Outbound failures + high used SNAT ports = add IPs or NAT gateway.",
+      "docs": [
+        "https://learn.microsoft.com/azure/load-balancer/load-balancer-standard-diagnostics",
+        "https://learn.microsoft.com/azure/load-balancer/load-balancer-outbound-connections"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d4-075",
+      "objectiveId": "AZ104-4.3.3",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "Users of a reporting tool behind lb-rpt keep a TCP session open with no traffic for about 10 minutes. Then their next request fails and they must reconnect. The rule is shown below. What should you change?",
+      "code": "resource lbRpt 'Microsoft.Network/loadBalancers@2023-09-01' = {\n  // ...\n  properties: {\n    loadBalancingRules: [\n      {\n        name: 'rule-443'\n        properties: {\n          protocol: 'Tcp'\n          frontendPort: 443\n          backendPort: 443\n          idleTimeoutInMinutes: 4\n          enableTcpReset: false\n          loadDistribution: 'Default'\n          // frontend, pool and probe references\n        }\n      }\n    ]\n  }\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Raise idleTimeoutInMinutes to more than 10 (up to 100) and enable TCP reset.",
+          "explanation": "Correct. The flow is dropped after 4 idle minutes; a longer timeout keeps it, and TCP reset tells clients clearly when it ends."
+        },
+        {
+          "id": "b",
+          "text": "Change loadDistribution to SourceIP.",
+          "explanation": "Persistence does not stop idle flows from timing out."
+        },
+        {
+          "id": "c",
+          "text": "Enable Floating IP.",
+          "explanation": "Floating IP does not affect idle timeout."
+        },
+        {
+          "id": "d",
+          "text": "Change the probe to HTTP.",
+          "explanation": "The probe type does not affect idle flows."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Load Balancer drops idle flows after the idle timeout. The default is 4 minutes, and for load-balancing rules you can set 4 to 100 minutes. With enableTcpReset, both sides get a TCP reset when the timeout ends, so apps fail fast instead of hanging. TCP keep-alives in the app also help.",
+      "memory": "Idle sessions dropped? Raise the idle timeout and enable TCP reset.",
+      "docs": [
+        "https://learn.microsoft.com/azure/load-balancer/load-balancer-tcp-reset"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    }
+  ]
+}

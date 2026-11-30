@@ -1,0 +1,3192 @@
+{
+  "caseStudies": [
+    {
+      "id": "az104-cs-d2-contoso-research",
+      "title": "Contoso Pharma: protect research data",
+      "objectiveIds": [
+        "AZ104-2.1.1",
+        "AZ104-2.1.3",
+        "AZ104-2.1.4",
+        "AZ104-2.2.4"
+      ],
+      "overview": "Contoso Pharma runs drug research. Scientists upload lab results to Azure Blob Storage, and partner companies download data exports. The security team wants tighter network access, partner control and key control.",
+      "existing": [
+        "Subscription sub-research, resource group rg-research, region West Europe.",
+        "Storage account stresearch01: Standard general-purpose v2, RA-GRS, created in 2022.",
+        "Container labresults holds internal data. Container exports holds files for partners.",
+        "Virtual network vnet-research (10.20.0.0/16) has subnet snet-analytics (10.20.1.0/24) with six analysis VMs.",
+        "The lab office connects to the internet from the public range 198.51.100.0/24.",
+        "Twelve partner companies download from container exports. Each partner has its own service SAS, signed with key1, created by hand with a 6-month expiry.",
+        "A legacy reporting app reads labresults with a connection string that contains key2.",
+        "Key vault kv-research (West Europe) uses the Azure RBAC permission model. Soft delete is enabled. Purge protection is enabled."
+      ],
+      "requirements": [
+        "Only the VMs in snet-analytics and the lab office may reach stresearch01. All other internet traffic must be blocked.",
+        "The security team must be able to cut off any single partner within minutes, without affecting the other partners.",
+        "Data in stresearch01 must be encrypted with a key that Contoso creates and can disable.",
+        "Access keys must be rotated every 90 days."
+      ],
+      "constraints": [
+        "No private endpoints this year (cost).",
+        "Partners' download tools accept only a SAS URL.",
+        "Minimize administrative effort."
+      ]
+    },
+    {
+      "id": "az104-cs-d2-fabrikam-media",
+      "title": "Fabrikam Media: video archive and DR copy",
+      "objectiveIds": [
+        "AZ104-2.2.2",
+        "AZ104-2.2.3",
+        "AZ104-2.3.3",
+        "AZ104-2.3.5"
+      ],
+      "overview": "Fabrikam Media produces online video. Raw footage and finished videos are stored in Azure Blob Storage. The company wants lower storage cost, better resilience for published videos and a copy for its disaster recovery (DR) team.",
+      "existing": [
+        "Storage account stmediaprod: Standard general-purpose v2, LRS, East US, resource group rg-media. Default access tier: Hot.",
+        "Container raw-footage: 400 TB of video, about 2 TB new each week. Editors open new footage often for 30 days and rarely after 90 days.",
+        "Container published: finished videos that the public website streams to customers.",
+        "A lifecycle rule already moves raw-footage blobs to archive 180 days after last modification.",
+        "Storage account stmediadr: Standard general-purpose v2, LRS, West US, owned by the DR team.",
+        "Hierarchical namespace is not enabled on either account. Blob versioning and change feed are off."
+      ],
+      "requirements": [
+        "Published videos must stay readable and writable if one availability zone in East US fails.",
+        "Raw footage must keep using the archive tier after 180 days.",
+        "Every published video, including videos published before today, must be copied automatically to stmediadr.",
+        "Editors sometimes need an archived clip back. The archived copy must be kept for the yearly audit."
+      ],
+      "constraints": [
+        "Minimize storage and transaction cost.",
+        "Use built-in Azure Storage features instead of scripts where possible."
+      ]
+    },
+    {
+      "id": "az104-cs-d2-northwind-files",
+      "title": "Northwind Traders: move file servers to Azure Files",
+      "objectiveIds": [
+        "AZ104-2.1.5",
+        "AZ104-2.2.5",
+        "AZ104-2.3.1",
+        "AZ104-2.3.4"
+      ],
+      "overview": "Northwind Traders will retire its on-premises file server FS01 and move the shares to Azure Files. Users must keep their current sign-in and folder permissions.",
+      "existing": [
+        "On-premises AD DS domain northwind.local, synced to Microsoft Entra ID with Microsoft Entra Connect Sync.",
+        "FS01 in the Helsinki office has shares Finance (2 TB) and Projects (9 TB). NTFS permissions are set per department group.",
+        "Group NW-FileAdmins manages NTFS permissions on all shares.",
+        "A site-to-site VPN connects the office to vnet-hub in North Europe. Port 445 is open over the VPN.",
+        "Storage account stnwfiles01: Standard general-purpose v2, ZRS, North Europe. Large file shares is enabled.",
+        "Office PCs run Windows 11 and are joined to northwind.local."
+      ],
+      "requirements": [
+        "Users access shares with their domain credentials. Existing NTFS permissions must keep working.",
+        "Create share projects with a quota of 12 TiB to allow growth.",
+        "Copy Projects to Azure once, then copy only new and changed files every night until cutover. Keep NTFS permissions.",
+        "Users must restore their own deleted or overwritten files from the last 14 days with Previous Versions in File Explorer.",
+        "If an admin deletes a whole share, it must be recoverable for 30 days."
+      ],
+      "constraints": [
+        "No new file server VMs in Azure.",
+        "Minimize administrative effort."
+      ]
+    },
+    {
+      "id": "az104-cs-d2-tailwind-invoices",
+      "title": "Tailwind Traders: invoice storage",
+      "objectiveIds": [
+        "AZ104-2.1.2",
+        "AZ104-2.3.2",
+        "AZ104-2.3.6",
+        "AZ104-2.3.7"
+      ],
+      "overview": "Tailwind Traders creates PDF invoices in a web app and stores them in Blob Storage. Customers download invoices from a link in an email. Finance and auditors have new data protection rules.",
+      "existing": [
+        "Web app app-invoices has a system-assigned managed identity.",
+        "Storage account stinvoices01: Standard general-purpose v2, GRS. Allow storage account key access (Shared Key) is disabled.",
+        "Container invoices holds current invoices. The app overwrites an invoice up to three times when finance corrects it.",
+        "The app updates the blob metadata field 'status' each time payment status changes, about ten times per invoice.",
+        "Container archive-final holds final invoices.",
+        "Blob soft delete, container soft delete and blob versioning are all off."
+      ],
+      "requirements": [
+        "R1: Restore any invoice blob that is deleted by mistake, for 30 days.",
+        "R2: Get back the earlier content of an invoice after a wrong correction.",
+        "R3: Restore the invoices container if someone deletes it, for 14 days.",
+        "R4: Customer download links must work for 48 hours.",
+        "R5: Blobs in archive-final must not be changed or deleted for 10 years. The rule must meet SEC 17a-4(f) and nobody may remove it."
+      ],
+      "constraints": [
+        "Do not enable Shared Key access again.",
+        "Grant least privilege.",
+        "Keep storage cost growth low."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "az104-q-s7-d2-001",
+      "objectiveId": "AZ104-2.1.1",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "multiple",
+      "stem": "You must meet the network requirement for stresearch01. Which TWO actions should you perform?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable the Microsoft.Storage service endpoint on snet-analytics and add a virtual network rule for snet-analytics",
+          "explanation": "Correct. The service endpoint plus the virtual network rule lets only that subnet in through the firewall."
+        },
+        {
+          "id": "b",
+          "text": "Set public network access to 'Enabled from selected virtual networks and IP addresses' and add an IP rule for 198.51.100.0/24",
+          "explanation": "Correct. This turns on the firewall (deny by default) and allows the office public range."
+        },
+        {
+          "id": "c",
+          "text": "Create a private endpoint for blob in snet-analytics",
+          "explanation": "A private endpoint would work technically, but the case says no private endpoints this year because of cost."
+        },
+        {
+          "id": "d",
+          "text": "Add an IP rule for 10.20.1.0/24",
+          "explanation": "IP rules accept only public IP ranges. Private ranges such as 10.x cannot be used in IP rules."
+        },
+        {
+          "id": "e",
+          "text": "Set public network access to Disabled",
+          "explanation": "Disabled blocks all public traffic, including the lab office, which still must get in."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "Step 1: switch the account to selected networks, which denies everything else. Step 2: allow the subnet with a service endpoint and a virtual network rule. Step 3: allow the office with an IP rule for its public range. IP rules never take private ranges.",
+      "memory": "Subnet = service endpoint + VNet rule. Office = public IP rule.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-network-security"
+      ],
+      "caseStudy": "az104-cs-d2-contoso-research"
+    },
+    {
+      "id": "az104-q-s7-d2-002",
+      "objectiveId": "AZ104-2.1.3",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "You must meet the partner requirement for all twelve partners. Partners must keep using a SAS URL. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create one stored access policy per partner on container exports and give each partner a new service SAS that references its policy",
+          "explanation": "A container can have at most five stored access policies, so twelve partners cannot each get one policy on the same container."
+        },
+        {
+          "id": "b",
+          "text": "Give each partner its own container, create a stored access policy in each container, and issue each partner a service SAS that references its policy",
+          "explanation": "Correct. Each partner has its own policy. Deleting or changing that one policy revokes only that partner."
+        },
+        {
+          "id": "c",
+          "text": "Regenerate key1 when a partner must be cut off",
+          "explanation": "Regenerating key1 breaks every SAS signed with key1, so all twelve partners lose access, not just one."
+        },
+        {
+          "id": "d",
+          "text": "Issue user delegation SAS tokens and run az storage account revoke-delegation-keys to cut off a partner",
+          "explanation": "Revoking delegation keys revokes all user delegation SAS tokens in the account at once, not one partner."
+        },
+        {
+          "id": "e",
+          "text": "Issue account SAS tokens that reference a stored access policy",
+          "explanation": "Stored access policies work only with a service SAS. An account SAS cannot reference one."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "A stored access policy lets you revoke a service SAS by deleting the policy or moving its expiry to the past. One container, share, queue or table can hold at most five policies. With twelve partners, give each partner its own container and policy. The SAS URL still works with the partners' tools.",
+      "memory": "Five policies per container. One partner, one policy.",
+      "docs": [
+        "https://learn.microsoft.com/rest/api/storageservices/define-stored-access-policy",
+        "https://learn.microsoft.com/azure/storage/common/storage-sas-overview"
+      ],
+      "caseStudy": "az104-cs-d2-contoso-research"
+    },
+    {
+      "id": "az104-q-s7-d2-003",
+      "objectiveId": "AZ104-2.2.4",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "You configure customer-managed keys on stresearch01. The storage account uses its system-assigned managed identity and a key in kv-research. Which role should you assign to the managed identity on the key?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Key Vault Crypto Service Encryption User",
+          "explanation": "Correct. It gives get, wrap key and unwrap key, which storage needs for customer-managed keys."
+        },
+        {
+          "id": "b",
+          "text": "Key Vault Secrets User",
+          "explanation": "This role reads secrets. A customer-managed key is a key object, not a secret."
+        },
+        {
+          "id": "c",
+          "text": "Key Vault Reader",
+          "explanation": "Reader shows metadata only. It cannot wrap or unwrap keys."
+        },
+        {
+          "id": "d",
+          "text": "Storage Account Contributor on kv-research",
+          "explanation": "This is a storage management role. It gives no permissions on Key Vault keys."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "With customer-managed keys, the storage account's managed identity must be able to get, wrap and unwrap the key. With the Azure RBAC model this is the Key Vault Crypto Service Encryption User role. The vault also needs soft delete and purge protection, which kv-research already has. To cut off access later, disable the key.",
+      "memory": "CMK identity needs get + wrap + unwrap.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/customer-managed-keys-overview",
+        "https://learn.microsoft.com/azure/storage/common/customer-managed-keys-configure-existing-account"
+      ],
+      "caseStudy": "az104-cs-d2-contoso-research"
+    },
+    {
+      "id": "az104-q-s7-d2-004",
+      "objectiveId": "AZ104-2.1.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "As part of the rotation requirement, you regenerate key1 on stresearch01. The partner SAS design has not changed yet. What is the effect?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Every partner SAS stops working. The reporting app keeps working.",
+          "explanation": "Correct. The partner SAS tokens are signed with key1. The reporting app uses key2."
+        },
+        {
+          "id": "b",
+          "text": "Nothing stops working, because each SAS has its own expiry date",
+          "explanation": "A SAS signed with a key becomes invalid when that key is regenerated, even before its expiry."
+        },
+        {
+          "id": "c",
+          "text": "The reporting app stops working. The partners keep working.",
+          "explanation": "The reporting app uses key2, which you did not regenerate."
+        },
+        {
+          "id": "d",
+          "text": "Both the partners and the reporting app stop working",
+          "explanation": "Only clients that depend on key1 are affected. key2 is unchanged."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Regenerating a key invalidates that key and every account SAS or service SAS signed with it. Plan the rotation: move clients to the other key first, then regenerate. User delegation SAS tokens are not affected by key rotation.",
+      "memory": "New key = old SAS signed with it dies.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-account-keys-manage"
+      ],
+      "caseStudy": "az104-cs-d2-contoso-research"
+    },
+    {
+      "id": "az104-q-s7-d2-005",
+      "objectiveId": "AZ104-2.2.2",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Fabrikam plans to convert stmediaprod to ZRS to protect published videos from a zone failure. What should you do instead to meet all the requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Convert stmediaprod to ZRS",
+          "explanation": "ZRS does not support the archive tier, so raw footage could no longer be archived in this account."
+        },
+        {
+          "id": "b",
+          "text": "Convert stmediaprod to GZRS",
+          "explanation": "GZRS also does not support the archive tier."
+        },
+        {
+          "id": "c",
+          "text": "Change stmediaprod to GRS",
+          "explanation": "GRS keeps three copies in one datacenter in East US. A zone failure can make the primary unavailable until a failover."
+        },
+        {
+          "id": "d",
+          "text": "Move the published container to a new ZRS account and keep raw-footage in an account that supports archive",
+          "explanation": "Correct. Published videos get zone redundancy, and raw footage keeps using the archive tier."
+        }
+      ],
+      "correct": [
+        "d"
+      ],
+      "explanation": "Archive is supported only with LRS, GRS and RA-GRS. Zone redundancy (ZRS, GZRS, RA-GZRS) does not support archive. Because the two containers need different things, split them: a ZRS account for published videos, and an LRS or GRS account for archived footage.",
+      "memory": "Archive lives only on LRS, GRS, RA-GRS.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-redundancy",
+        "https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview"
+      ],
+      "caseStudy": "az104-cs-d2-fabrikam-media"
+    },
+    {
+      "id": "az104-q-s7-d2-006",
+      "objectiveId": "AZ104-2.2.3",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "You configure object replication from container published in stmediaprod to a container in stmediadr. You have enabled the required features. Which setting meets the requirement for videos published before today?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set the copy scope of the replication rule to copy everything (new and existing blobs)",
+          "explanation": "Correct. By default only new blobs are replicated. You can choose to copy existing blobs too."
+        },
+        {
+          "id": "b",
+          "text": "Keep the default copy scope. Existing blobs are always replicated.",
+          "explanation": "By default, blobs that existed before the rule are ignored. Only new blobs are copied."
+        },
+        {
+          "id": "c",
+          "text": "Enable change feed on stmediadr",
+          "explanation": "Change feed is required on the source account, not the destination. It does not control existing blobs."
+        },
+        {
+          "id": "d",
+          "text": "Run azcopy sync every night from published to stmediadr",
+          "explanation": "This adds a script and admin effort. The replication rule can copy existing blobs itself."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Object replication needs versioning on both accounts and change feed on the source. After you create a rule, only new block blobs are copied by default. Choose 'copy everything' (or a custom start time) to include blobs that already exist.",
+      "memory": "OR copies new blobs by default. Ask for 'everything' to get old ones.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/object-replication-overview",
+        "https://learn.microsoft.com/azure/storage/blobs/object-replication-configure"
+      ],
+      "caseStudy": "az104-cs-d2-fabrikam-media"
+    },
+    {
+      "id": "az104-q-s7-d2-007",
+      "objectiveId": "AZ104-2.3.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An editor needs a raw clip that was moved to archive 60 days ago. She needs it in two days. The archived copy must stay for the yearly audit. What is the cheapest correct action?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Copy the archived blob to a new blob in the Cool tier with Standard priority",
+          "explanation": "Correct. The archived source stays in archive, and a copy does not trigger the archive early deletion fee."
+        },
+        {
+          "id": "b",
+          "text": "Change the blob's tier to Cool with Standard priority",
+          "explanation": "This moves the only copy out of archive. It also charges an early deletion fee, because the blob was in archive for only 60 of 180 days."
+        },
+        {
+          "id": "c",
+          "text": "Copy the archived blob to a new blob in the Hot tier with High priority",
+          "explanation": "High priority costs more and is not needed. The editor has two days."
+        },
+        {
+          "id": "d",
+          "text": "Download the blob directly from the archive tier",
+          "explanation": "Archive is offline. You must rehydrate to an online tier before you can read the data."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "You can rehydrate in two ways: change the tier (Set Blob Tier) or copy the blob to a new online blob (Copy Blob). Copying keeps the archived source unchanged and avoids the archive early deletion fee. Standard priority can take up to 15 hours, which fits a two-day deadline.",
+      "memory": "Need the archive kept? Copy, do not re-tier.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/archive-rehydrate-overview",
+        "https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview"
+      ],
+      "caseStudy": "az104-cs-d2-fabrikam-media"
+    },
+    {
+      "id": "az104-q-s7-d2-008",
+      "objectiveId": "AZ104-2.3.5",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "An editor rehydrated an old clip from archive to Cool with Set Blob Tier. Two days later the clip is back in archive. The lifecycle rule for raw-footage is shown below. What should you change?",
+      "code": "{\n  \"name\": \"archive-raw\",\n  \"enabled\": true,\n  \"type\": \"Lifecycle\",\n  \"definition\": {\n    \"filters\": { \"blobTypes\": [\"blockBlob\"], \"prefixMatch\": [\"raw-footage/\"] },\n    \"actions\": {\n      \"baseBlob\": {\n        \"tierToArchive\": { \"daysAfterModificationGreaterThan\": 180 }\n      }\n    }\n  }\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add the condition daysAfterLastTierChangeGreaterThan to the tierToArchive action",
+          "explanation": "Correct. Rehydration does not change the last modified time, so the rule archives the blob again. This condition keeps it online for a set time after the tier change."
+        },
+        {
+          "id": "b",
+          "text": "Change daysAfterModificationGreaterThan to daysAfterCreationGreaterThan",
+          "explanation": "The blob is still older than 180 days since creation, so it would be archived again."
+        },
+        {
+          "id": "c",
+          "text": "Enable blob versioning on stmediaprod",
+          "explanation": "Versioning does not stop lifecycle rules from moving the current blob."
+        },
+        {
+          "id": "d",
+          "text": "Add a delete action with the same number of days",
+          "explanation": "This would delete the clip, which is worse. Lifecycle applies the cheapest action when several match."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Rehydrating a blob does not update its last modified or last access time. The tierToArchive condition is still true, so the next lifecycle run moves the blob back. Add daysAfterLastTierChangeGreaterThan (for example 30) to the tierToArchive action.",
+      "memory": "Rehydrated blob bounces back? Add daysAfterLastTierChange.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-policy-structure",
+        "https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-overview"
+      ],
+      "caseStudy": "az104-cs-d2-fabrikam-media"
+    },
+    {
+      "id": "az104-q-s7-d2-009",
+      "objectiveId": "AZ104-2.1.5",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "You enabled AD DS authentication on stnwfiles01. Members of NW-FileAdmins must be able to change NTFS permissions on the shares. Users in other groups only read and write files. Which share-level role should NW-FileAdmins get?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Storage File Data SMB Share Elevated Contributor",
+          "explanation": "Correct. It allows read, write, delete and modify ACLs (NTFS permissions)."
+        },
+        {
+          "id": "b",
+          "text": "Storage File Data SMB Share Contributor",
+          "explanation": "This role allows read, write and delete, but not changing NTFS permissions."
+        },
+        {
+          "id": "c",
+          "text": "Storage Account Contributor",
+          "explanation": "This is a management-plane role. It does not give share-level data access over SMB."
+        },
+        {
+          "id": "d",
+          "text": "Storage Blob Data Owner",
+          "explanation": "This is a Blob Storage role. It has no effect on Azure Files over SMB."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Share-level roles decide what a user can do on the share. NTFS permissions then apply on files and folders. To change NTFS permissions, a user needs Storage File Data SMB Share Elevated Contributor (or a privileged role). Normal users get Storage File Data SMB Share Contributor.",
+      "memory": "Change ACLs = Elevated Contributor.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/files/storage-files-identity-assign-share-level-permissions",
+        "https://learn.microsoft.com/azure/storage/files/storage-files-identity-configure-file-level-permissions"
+      ],
+      "caseStudy": "az104-cs-d2-northwind-files"
+    },
+    {
+      "id": "az104-q-s7-d2-010",
+      "objectiveId": "AZ104-2.3.1",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "multiple",
+      "stem": "You must create the projects share on stnwfiles01 as the requirements describe. Which TWO commands meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "az storage share-rm create --resource-group rg-files --storage-account stnwfiles01 --name projects --quota 12288",
+          "explanation": "Correct. --quota is in GiB. 12288 GiB = 12 TiB."
+        },
+        {
+          "id": "b",
+          "text": "New-AzRmStorageShare -ResourceGroupName rg-files -StorageAccountName stnwfiles01 -Name projects -QuotaGiB 12288",
+          "explanation": "Correct. -QuotaGiB 12288 sets 12 TiB."
+        },
+        {
+          "id": "c",
+          "text": "az storage share-rm create --resource-group rg-files --storage-account stnwfiles01 --name projects --quota 12",
+          "explanation": "--quota is in GiB, so 12 means only 12 GiB, not 12 TiB."
+        },
+        {
+          "id": "d",
+          "text": "New-AzStorageContainer -Name projects -Context $ctx",
+          "explanation": "This creates a blob container, not an Azure file share."
+        },
+        {
+          "id": "e",
+          "text": "az storage account update --name stnwfiles01 --quota 12288",
+          "explanation": "Quota is a setting of each share, not of the storage account."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "The share quota is set per share and is measured in GiB. 12 TiB is 12 x 1024 = 12288 GiB. Use az storage share-rm create --quota or New-AzRmStorageShare -QuotaGiB. Large file shares is already enabled, so shares above 5 TiB are allowed.",
+      "memory": "Share quota is in GiB: TiB x 1024.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/files/storage-how-to-create-file-share",
+        "https://learn.microsoft.com/azure/storage/files/storage-files-planning"
+      ],
+      "caseStudy": "az104-cs-d2-northwind-files"
+    },
+    {
+      "id": "az104-q-s7-d2-011",
+      "objectiveId": "AZ104-2.2.5",
+      "difficulty": 3,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "The first copy of Projects is done. Which command meets the nightly copy requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "azcopy sync 'D:\\Projects' 'https://stnwfiles01.file.core.windows.net/projects?<SAS>' --recursive --preserve-permissions=true --preserve-info=true",
+          "explanation": "Correct. sync sends only new and changed files, and the preserve flags keep NTFS ACLs and SMB properties."
+        },
+        {
+          "id": "b",
+          "text": "azcopy sync 'D:\\Projects' 'https://stnwfiles01.file.core.windows.net/projects?<SAS>' --recursive",
+          "explanation": "This copies only changes, but without --preserve-permissions the NTFS ACLs are not kept."
+        },
+        {
+          "id": "c",
+          "text": "azcopy copy 'D:\\Projects' 'https://stnwfiles01.file.core.windows.net/projects?<SAS>' --recursive --preserve-permissions=true",
+          "explanation": "copy with default settings uploads every file again each night, not only changes."
+        },
+        {
+          "id": "d",
+          "text": "azcopy sync 'D:\\Projects' 'https://stnwfiles01.blob.core.windows.net/projects?<SAS>' --recursive --preserve-permissions=true",
+          "explanation": "This targets the blob endpoint. The data must go to the Azure file share on the file endpoint."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "azcopy sync compares source and destination and transfers only new or changed files. For Azure Files, --preserve-permissions=true copies the NTFS ACLs and --preserve-info=true copies SMB properties such as timestamps. The destination is the file endpoint: <account>.file.core.windows.net.",
+      "memory": "Changes only = sync. Keep ACLs = --preserve-permissions.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-use-azcopy-files",
+        "https://learn.microsoft.com/azure/storage/common/storage-use-azcopy-blobs-synchronize"
+      ],
+      "caseStudy": "az104-cs-d2-northwind-files"
+    },
+    {
+      "id": "az104-q-s7-d2-012",
+      "objectiveId": "AZ104-2.3.4",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "multiple",
+      "stem": "Which TWO features should you configure on stnwfiles01 to meet the restore requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Scheduled share snapshots kept for at least 14 days, for example with an Azure Backup policy",
+          "explanation": "Correct. Share snapshots show up in Previous Versions, so users can restore files themselves."
+        },
+        {
+          "id": "b",
+          "text": "File share soft delete with a retention period of 30 days",
+          "explanation": "Correct. Share soft delete lets you undelete a whole deleted share."
+        },
+        {
+          "id": "c",
+          "text": "Blob soft delete with a retention period of 14 days",
+          "explanation": "Blob soft delete protects blobs, not files in Azure file shares."
+        },
+        {
+          "id": "d",
+          "text": "Blob versioning",
+          "explanation": "Versioning works for Blob Storage only, not for Azure Files."
+        },
+        {
+          "id": "e",
+          "text": "File share soft delete alone with a retention period of 14 days",
+          "explanation": "Share soft delete works only at the share level. It cannot restore single deleted or overwritten files."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "Share snapshots are read-only, point-in-time copies of a share. Windows shows them in the Previous Versions tab, so users can restore single files. Share soft delete works only for whole shares; set its retention to 30 days. Both are configured per storage account or share, not on blob features.",
+      "memory": "Single file back = snapshot. Whole share back = soft delete.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/files/storage-snapshots-files",
+        "https://learn.microsoft.com/azure/storage/files/storage-files-prevent-file-share-deletion"
+      ],
+      "caseStudy": "az104-cs-d2-northwind-files"
+    },
+    {
+      "id": "az104-q-s7-d2-013",
+      "objectiveId": "AZ104-2.1.2",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "app-invoices must create the customer download links (R4). How should you configure this with least privilege?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Generate a service SAS signed with key1, valid for 48 hours",
+          "explanation": "Shared Key access is disabled, so any SAS signed with an account key is rejected."
+        },
+        {
+          "id": "b",
+          "text": "Generate a user delegation SAS valid for 48 hours. Assign the app's managed identity Storage Blob Delegator at the storage account scope and Storage Blob Data Reader on container invoices.",
+          "explanation": "Correct. The delegator role must be at account, resource group or subscription scope. The data role limits what the SAS can grant."
+        },
+        {
+          "id": "c",
+          "text": "Generate a user delegation SAS valid for 48 hours. Assign Storage Blob Delegator to the managed identity on container invoices only.",
+          "explanation": "The generateUserDelegationKey action must be assigned at the storage account, resource group or subscription scope. A container scope does not work."
+        },
+        {
+          "id": "d",
+          "text": "Generate an account SAS valid for 48 hours with the managed identity",
+          "explanation": "An account SAS is always signed with an account key, so it fails when Shared Key is disabled."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "A user delegation SAS is signed with a key from Microsoft Entra ID, so it still works when Shared Key is disabled. The identity needs the generateUserDelegationKey action (for example Storage Blob Delegator) at account, resource group or subscription scope. The SAS can only grant what the identity itself can do, so it also needs a data role such as Storage Blob Data Reader. 48 hours is within the 7-day limit.",
+      "memory": "No Shared Key? Use user delegation SAS (max 7 days).",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/storage-blob-user-delegation-sas-create-cli",
+        "https://learn.microsoft.com/azure/storage/common/storage-sas-overview",
+        "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/storage"
+      ],
+      "caseStudy": "az104-cs-d2-tailwind-invoices"
+    },
+    {
+      "id": "az104-q-s7-d2-014",
+      "objectiveId": "AZ104-2.3.7",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "multiple",
+      "stem": "Which TWO settings should you enable on stinvoices01 to meet R1 and R3?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Blob soft delete with 30 days retention",
+          "explanation": "Correct. It keeps deleted blobs for 30 days so you can undelete them (R1)."
+        },
+        {
+          "id": "b",
+          "text": "Container soft delete with 14 days retention",
+          "explanation": "Correct. It keeps a deleted container and its blobs for 14 days (R3)."
+        },
+        {
+          "id": "c",
+          "text": "Point-in-time restore with 14 days retention",
+          "explanation": "Point-in-time restore does not restore a deleted container. It also needs other features first."
+        },
+        {
+          "id": "d",
+          "text": "A CanNotDelete resource lock on stinvoices01",
+          "explanation": "A lock protects the storage account resource. It does not stop deletion of containers or blobs with data operations."
+        },
+        {
+          "id": "e",
+          "text": "File share soft delete with 30 days retention",
+          "explanation": "This protects Azure file shares, not blob containers."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "Blob soft delete keeps deleted blobs, versions and snapshots for a set time (1 to 365 days). Container soft delete keeps whole deleted containers (1 to 365 days). They are separate settings, and both must be on before the deletion happens.",
+      "memory": "Blob back = blob soft delete. Container back = container soft delete.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview",
+        "https://learn.microsoft.com/azure/storage/blobs/soft-delete-container-overview"
+      ],
+      "caseStudy": "az104-cs-d2-tailwind-invoices"
+    },
+    {
+      "id": "az104-q-s7-d2-015",
+      "objectiveId": "AZ104-2.3.6",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You enabled blob versioning on stinvoices01 for R2. A week later each invoice has about 14 versions, not the 3 or 4 you expected. What is the cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Every Set Blob Metadata call creates a new version, and the app updates 'status' about ten times per invoice",
+          "explanation": "Correct. Versioning treats a metadata write as a write operation and keeps the previous state."
+        },
+        {
+          "id": "b",
+          "text": "Blob soft delete creates a version every time the blob is read",
+          "explanation": "Reads never create versions or snapshots."
+        },
+        {
+          "id": "c",
+          "text": "Versioning creates a new version every 24 hours for every blob",
+          "explanation": "Versions are created only by write operations, not on a schedule."
+        },
+        {
+          "id": "d",
+          "text": "Lifecycle management creates versions when it checks blobs",
+          "explanation": "Lifecycle management can delete versions. It does not create them."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "With versioning on, each write creates a new version. Write operations include Put Blob, Put Block List, Copy Blob and Set Blob Metadata. Ten metadata updates plus up to three overwrites give about 14 versions. To control cost, add a lifecycle rule that deletes old versions, or store the status somewhere else (for example blob index tags).",
+      "memory": "Versioning: every write, even metadata, makes a version.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/versioning-overview"
+      ],
+      "caseStudy": "az104-cs-d2-tailwind-invoices"
+    },
+    {
+      "id": "az104-q-s7-d2-016",
+      "objectiveId": "AZ104-2.3.2",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "How should you configure container archive-final to meet R5?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a time-based retention policy of 3,650 days to archive-final, then lock the policy",
+          "explanation": "Correct. A locked time-based retention policy is compliant WORM storage and cannot be deleted."
+        },
+        {
+          "id": "b",
+          "text": "Add a legal hold to archive-final",
+          "explanation": "A legal hold has no end date. It lasts until someone clears it, so it does not express 10 years and can be removed."
+        },
+        {
+          "id": "c",
+          "text": "Add a time-based retention policy of 3,650 days and leave it unlocked",
+          "explanation": "An unlocked policy can be shortened or deleted. It is for testing and is not compliant."
+        },
+        {
+          "id": "d",
+          "text": "Add a ReadOnly resource lock to stinvoices01",
+          "explanation": "Resource locks protect the management plane. They are not WORM storage for blob data."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Immutable storage for Blob Storage gives write once, read many (WORM). A time-based retention policy keeps blobs from being changed or deleted for a set period. Lock the policy to make it compliant with SEC 17a-4(f). A locked policy cannot be deleted or shortened; it can only be extended.",
+      "memory": "Compliance WORM = time-based retention + lock.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/immutable-storage-overview"
+      ],
+      "caseStudy": "az104-cs-d2-tailwind-invoices"
+    },
+    {
+      "id": "az104-q-s7-d2-017",
+      "objectiveId": "AZ104-2.1.3",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "To revoke partner access, you set the expiry of stored access policy 'partner-read' on container exports to a date in the past. For a short time after the change, the partner can still download blobs. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A change to a stored access policy can take up to 30 seconds to take effect",
+          "explanation": "Correct. During this window, a SAS tied to the policy can still work."
+        },
+        {
+          "id": "b",
+          "text": "The partner's SAS also has its own expiry, which overrides the policy",
+          "explanation": "If both the policy and the SAS set an expiry, the request fails. The SAS does not override the policy."
+        },
+        {
+          "id": "c",
+          "text": "Changes to a stored access policy apply only to SAS tokens issued after the change",
+          "explanation": "Policy changes apply to all SAS tokens that reference the policy, old and new."
+        },
+        {
+          "id": "d",
+          "text": "Stored access policies do not control expiry; only permissions",
+          "explanation": "A stored access policy can set start time, expiry and permissions."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A stored access policy groups service SAS tokens. You can change its expiry or permissions, or delete it, to control every SAS that references it. A new or changed policy can take up to 30 seconds to take effect.",
+      "memory": "Policy change: wait up to 30 seconds.",
+      "docs": [
+        "https://learn.microsoft.com/rest/api/storageservices/define-stored-access-policy"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d2-018",
+      "objectiveId": "AZ104-2.1.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "App A uses a user delegation SAS. App B uses an account SAS signed with key1. App C uses a connection string with key2. You regenerate key1 and then key2. Which app keeps working without changes?",
+      "options": [
+        {
+          "id": "a",
+          "text": "App A",
+          "explanation": "Correct. A user delegation SAS is signed with an Entra-based user delegation key, not an account key."
+        },
+        {
+          "id": "b",
+          "text": "App B",
+          "explanation": "An account SAS signed with key1 is invalid once key1 is regenerated."
+        },
+        {
+          "id": "c",
+          "text": "App C",
+          "explanation": "The connection string still contains the old key2 value, so authentication fails."
+        },
+        {
+          "id": "d",
+          "text": "App B and App C, because they will fall back to the other key",
+          "explanation": "Clients never switch keys by themselves. Both old key values are now invalid."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Rotating account keys invalidates the old key values and every account or service SAS signed with them. A user delegation SAS uses Microsoft Entra credentials, so key rotation does not affect it.",
+      "memory": "Key rotation never touches user delegation SAS.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-account-keys-manage",
+        "https://learn.microsoft.com/azure/storage/common/storage-sas-overview"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d2-019",
+      "objectiveId": "AZ104-2.2.1",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You deploy this Bicep file to host premium SMB file shares. The deployment succeeds, but you cannot create a file share in the account. What should you change?",
+      "code": "resource st 'Microsoft.Storage/storageAccounts@2023-05-01' = {\n  name: 'stpremfiles01'\n  location: 'westeurope'\n  kind: 'StorageV2'\n  sku: {\n    name: 'Premium_LRS'\n  }\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set kind to 'FileStorage'",
+          "explanation": "Correct. Premium file shares need a FileStorage account."
+        },
+        {
+          "id": "b",
+          "text": "Set sku name to 'Standard_LRS'",
+          "explanation": "That gives a standard account. The workload needs premium file shares."
+        },
+        {
+          "id": "c",
+          "text": "Set accessTier to 'Premium'",
+          "explanation": "accessTier is a blob access tier setting. It does not change the account kind, and premium file shares need a FileStorage account."
+        },
+        {
+          "id": "d",
+          "text": "Add the property largeFileSharesState: 'Enabled'",
+          "explanation": "This raises the size limit for standard shares. It does not make a premium general-purpose v2 account support file shares."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Premium accounts come in three kinds: BlockBlobStorage (premium block blobs), FileStorage (premium file shares) and StorageV2 with a Premium SKU (premium page blobs only). For premium Azure Files you must deploy kind FileStorage with Premium_LRS or Premium_ZRS.",
+      "memory": "Premium files = kind FileStorage.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-account-overview",
+        "https://learn.microsoft.com/azure/storage/common/storage-account-create"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d2-020",
+      "objectiveId": "AZ104-2.2.3",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You try to set up object replication from stsrc01 in tenant A to stdst01 in tenant B. Both accounts were created in 2025. Versioning and change feed are configured. Creating the policy fails. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set AllowCrossTenantReplication to true on the storage accounts",
+          "explanation": "Correct. Cross-tenant object replication is off by default for accounts created after 15 December 2023."
+        },
+        {
+          "id": "b",
+          "text": "Enable hierarchical namespace on both accounts",
+          "explanation": "Object replication is not supported on accounts with hierarchical namespace."
+        },
+        {
+          "id": "c",
+          "text": "Change both accounts to GRS",
+          "explanation": "Redundancy is not a requirement for object replication."
+        },
+        {
+          "id": "d",
+          "text": "Enable change feed on the destination account",
+          "explanation": "Change feed is needed only on the source. The block here is the tenant setting."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Object replication can work across Microsoft Entra tenants, but for accounts created after 15 December 2023 cross-tenant replication is blocked by default. Set AllowCrossTenantReplication to true. Versioning must be on both accounts and change feed on the source.",
+      "memory": "Other tenant? Allow cross-tenant replication.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/object-replication-overview"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d2-021",
+      "objectiveId": "AZ104-2.2.4",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Container hr already exists in stcorp01. HR data must now use its own customer-managed key, different from the rest of the account. Nobody may upload an HR blob with another key. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create an encryption scope with the HR key, create a new container with this scope as its default and enforce it for all blobs, then move the HR data",
+          "explanation": "Correct. A default encryption scope can only be set when the container is created."
+        },
+        {
+          "id": "b",
+          "text": "Set the HR encryption scope as the default on the existing container hr",
+          "explanation": "A default encryption scope must be chosen when the container is created. You cannot add it to an existing container."
+        },
+        {
+          "id": "c",
+          "text": "Change the account encryption to the HR key",
+          "explanation": "This changes the key for the whole account, not only for HR."
+        },
+        {
+          "id": "d",
+          "text": "Enable infrastructure encryption on the account",
+          "explanation": "Infrastructure encryption adds a second layer with Microsoft-managed keys. It does not give HR a separate key, and it can only be enabled at creation."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "An encryption scope lets one container or blob use a different key. Set a default scope when you create the container, and choose to enforce it so uploads with another scope fail. Existing containers cannot get a default scope, so create a new container and copy the data.",
+      "memory": "Container default encryption scope: only at creation.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/encryption-scope-overview"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d2-022",
+      "objectiveId": "AZ104-2.2.5",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "A data analyst has Storage Blob Data Reader on container reports in stfin01. She has no role on the subscription or account. She signs in to Azure Storage Explorer but does not see stfin01. What should she do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Attach the container by its URL and choose 'Sign in using Microsoft Entra ID'",
+          "explanation": "Correct. This option works when you have data permissions but no management permissions."
+        },
+        {
+          "id": "b",
+          "text": "Ask for the storage account key and connect with it",
+          "explanation": "This gives far more access than needed and breaks least privilege."
+        },
+        {
+          "id": "c",
+          "text": "Use 'Public (anonymous)' to attach the container",
+          "explanation": "The container is private. Anonymous access is not allowed."
+        },
+        {
+          "id": "d",
+          "text": "Ask for the Reader role on the subscription",
+          "explanation": "Reader alone does not give data access. Attaching by URL with Entra ID is the supported way here."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Storage Explorer normally lists accounts through Azure Resource Manager, which needs management-plane permissions. If you only have data-plane roles, attach the resource directly with 'Sign in using Microsoft Entra ID' and the container URL.",
+      "memory": "Only data role? Attach by URL with Entra ID.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/storage-explorer/vs-azure-tools-storage-manage-with-storage-explorer"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d2-023",
+      "objectiveId": "AZ104-2.3.1",
+      "difficulty": 1,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "An admin maps an Azure file share on a Windows server with net use and the storage account key. After every reboot the drive is gone. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Save the credentials with cmdkey /add for <account>.file.core.windows.net, then map the drive with New-PSDrive -Persist",
+          "explanation": "Correct. This is what the portal Connect script does."
+        },
+        {
+          "id": "b",
+          "text": "Open port 445 outbound on the server",
+          "explanation": "The share mounts fine before reboot, so port 445 is open."
+        },
+        {
+          "id": "c",
+          "text": "Enable large file shares on the account",
+          "explanation": "Share size has nothing to do with a drive mapping that disappears."
+        },
+        {
+          "id": "d",
+          "text": "Regenerate the storage account key",
+          "explanation": "A new key would break the mapping. It does not make it persistent."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "To make the mapping survive a reboot, store the account credentials in Windows Credential Manager with cmdkey, then map the drive as persistent (New-PSDrive -Persist or net use /persistent:yes). The portal's Connect button builds this script for you.",
+      "memory": "Persistent mount = cmdkey + -Persist.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/files/storage-how-to-use-files-windows"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d2-024",
+      "objectiveId": "AZ104-2.3.2",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Legal asks you to keep all blobs in container case-4471 unchanged and undeleted until a court case ends. Nobody knows when it will end. What do you configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A legal hold on the container",
+          "explanation": "Correct. A legal hold lasts until it is cleared, so it fits an unknown end date."
+        },
+        {
+          "id": "b",
+          "text": "A locked time-based retention policy of 10 years",
+          "explanation": "This forces a fixed period. The case may end much earlier or later, and a locked policy cannot be shortened."
+        },
+        {
+          "id": "c",
+          "text": "Blob soft delete with 365 days",
+          "explanation": "Soft delete lets blobs be deleted and restored. It does not stop changes or deletion."
+        },
+        {
+          "id": "d",
+          "text": "Private access level on the container",
+          "explanation": "The access level controls anonymous reads, not changes or deletion."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Immutable storage has two policy types. A time-based retention policy keeps data for a fixed period. A legal hold keeps data until the hold is cleared. Use a legal hold when the end date is unknown.",
+      "memory": "Unknown end date = legal hold.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/immutable-storage-overview"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d2-025",
+      "objectiveId": "AZ104-2.3.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Account stlogs01 has default tier Hot. Container logs has 2 million blobs with an inferred tier and 500 blobs that someone set to Hot explicitly. You change the account default tier to Cool. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The 2 million inferred-tier blobs move to Cool. The 500 explicitly set blobs stay Hot.",
+          "explanation": "Correct. The default applies only to blobs without an explicit tier."
+        },
+        {
+          "id": "b",
+          "text": "All blobs move to Cool",
+          "explanation": "Blobs with an explicitly set tier keep that tier."
+        },
+        {
+          "id": "c",
+          "text": "Only new blobs go to Cool. Existing blobs stay Hot.",
+          "explanation": "Existing blobs with an inferred tier also follow the new default."
+        },
+        {
+          "id": "d",
+          "text": "The change fails until all blobs are moved to Cool one by one",
+          "explanation": "You can change the default tier at any time on a general-purpose v2 account."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A blob without an explicit tier infers its tier from the account default (the portal shows 'Hot (inferred)'). Changing the default changes the tier of all those blobs. On general-purpose v2 accounts, moving to a cooler default is billed as write operations for each inferred blob.",
+      "memory": "Default tier changes only inferred blobs.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d2-026",
+      "objectiveId": "AZ104-2.3.7",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "Container reports was deleted yesterday. Container soft delete (7 days) is on. Since then, an app has created a new empty container named reports. You try to restore the deleted container. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The restore fails while a container named reports exists, because a deleted container can be restored only under its original name",
+          "explanation": "Correct. Move any new data out and delete the new container first, then restore."
+        },
+        {
+          "id": "b",
+          "text": "The deleted container is restored under the name reports-restored",
+          "explanation": "A soft-deleted container can only be restored to its original name."
+        },
+        {
+          "id": "c",
+          "text": "The deleted blobs are merged into the new reports container",
+          "explanation": "Container restore never merges content into another container."
+        },
+        {
+          "id": "d",
+          "text": "The restore succeeds and overwrites the new container",
+          "explanation": "Restore does not overwrite an existing container."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Container soft delete restores a whole container with its blobs, versions and snapshots. You must restore it to its original name. If a new container already uses that name, you cannot restore until that container is gone.",
+      "memory": "Restore container = original name only.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/soft-delete-container-overview"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d2-027",
+      "objectiveId": "AZ104-2.3.7",
+      "difficulty": 1,
+      "type": "matching",
+      "answerMode": "matching",
+      "stem": "Match each task to the Azure CLI command that does it.",
+      "options": [
+        {
+          "id": "a",
+          "text": "az storage blob undelete --account-name st01 --container-name docs --name plan.docx",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "b",
+          "text": "az storage container restore --account-name st01 --name docs --deleted-version <version>",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "c",
+          "text": "az storage account blob-service-properties update --account-name st01 --resource-group rg-st --enable-delete-retention true --delete-retention-days 30",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "d",
+          "text": "az storage account blob-service-properties update --account-name st01 --resource-group rg-st --enable-container-delete-retention true --container-delete-retention-days 14",
+          "explanation": "One of the items to match."
+        }
+      ],
+      "correct": [],
+      "pairs": [
+        {
+          "left": "Restore a soft-deleted blob",
+          "answer": "a"
+        },
+        {
+          "left": "Restore a soft-deleted container",
+          "answer": "b"
+        },
+        {
+          "left": "Keep deleted blobs for 30 days",
+          "answer": "c"
+        },
+        {
+          "left": "Keep deleted containers for 14 days",
+          "answer": "d"
+        }
+      ],
+      "explanation": "Blob soft delete and container soft delete are both blob service properties of the account. Undelete restores one soft-deleted blob. Container restore needs the deleted version ID of the container.",
+      "memory": "Undelete = blob. Restore = container.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-enable",
+        "https://learn.microsoft.com/azure/storage/blobs/soft-delete-container-overview"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d2-028",
+      "objectiveId": "AZ104-2.3.7",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "Blob soft delete (14 days) is on and versioning is off. A job overwrote sales.csv with wrong data an hour ago. How do you get the earlier content back?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Undelete the blob to restore its soft-deleted snapshots, then copy the right snapshot over the base blob",
+          "explanation": "Correct. With soft delete, an overwrite creates a soft-deleted snapshot of the old content."
+        },
+        {
+          "id": "b",
+          "text": "It cannot be recovered, because soft delete protects only deletes",
+          "explanation": "Soft delete also protects overwrites by keeping a soft-deleted snapshot."
+        },
+        {
+          "id": "c",
+          "text": "Promote the previous version in the Versions tab",
+          "explanation": "Versioning is off, so there are no previous versions."
+        },
+        {
+          "id": "d",
+          "text": "Turn on versioning now and restore the previous version",
+          "explanation": "Versioning does not create versions for writes that happened before it was enabled."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "When blob soft delete is on, an overwrite (Put Blob, Put Block List, Copy Blob) creates a soft-deleted snapshot of the old state. Step 1: run Undelete on the blob to restore its snapshots. Step 2: copy the wanted snapshot over the base blob.",
+      "memory": "Soft delete saves overwrites as hidden snapshots.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d2-029",
+      "objectiveId": "AZ104-2.3.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Share old-data was deleted on purpose. It is now soft-deleted with 25 days left. You need the capacity back today. What must you do to delete it permanently now?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Undelete the share, disable soft delete for file shares, delete the share again, then re-enable soft delete",
+          "explanation": "Correct. This is the documented way to purge a soft-deleted share early."
+        },
+        {
+          "id": "b",
+          "text": "Set the retention period to 1 day",
+          "explanation": "A new retention period does not apply to shares already deleted. They keep the period set when they were deleted."
+        },
+        {
+          "id": "c",
+          "text": "Delete the soft-deleted share from the deleted shares list",
+          "explanation": "There is no purge action for a soft-deleted share."
+        },
+        {
+          "id": "d",
+          "text": "Delete all share snapshots",
+          "explanation": "Snapshots are part of the deleted share. Removing them does not purge the share itself."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "File share soft delete keeps deleted shares for 1 to 365 days (7 by default). Changing the retention period does not affect shares already deleted. To purge one early: undelete it, disable soft delete, delete it again, and turn soft delete back on for other shares.",
+      "memory": "Purge early: undelete, disable, delete, re-enable.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/files/storage-files-prevent-file-share-deletion"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d2-030",
+      "objectiveId": "AZ104-2.3.5",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "Account stzr01 uses ZRS. A lifecycle rule has a tierToArchive action after 90 days. Blobs older than 90 days never move to archive, but the delete action in the same policy works. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The tierToArchive action is not supported in accounts that use ZRS, GZRS or RA-GZRS",
+          "explanation": "Correct. These redundancy options do not support the archive tier."
+        },
+        {
+          "id": "b",
+          "text": "The rule was created less than 24 hours ago",
+          "explanation": "The delete action works, so the policy is already running."
+        },
+        {
+          "id": "c",
+          "text": "Last access time tracking is off",
+          "explanation": "The rule uses days after modification, not last access."
+        },
+        {
+          "id": "d",
+          "text": "Lifecycle rules can only move blobs to Cool",
+          "explanation": "Lifecycle rules can move blobs to Cool, Cold and Archive where supported."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Archive is not available with zone-redundant options (ZRS, GZRS, RA-GZRS), so lifecycle cannot archive blobs there. tierToArchive also does not work on append blobs, page blobs, premium block blob accounts or blobs that use an encryption scope. Use Cold or move the data to an LRS, GRS or RA-GRS account.",
+      "memory": "ZRS family: no archive.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-policy-structure",
+        "https://learn.microsoft.com/azure/storage/common/storage-redundancy"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d2-031",
+      "objectiveId": "AZ104-2.3.6",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "multiple",
+      "stem": "You want to use point-in-time restore on stapp01 to roll back a container of block blobs to a state from 5 days ago. Which THREE features must be enabled first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Blob soft delete",
+          "explanation": "Correct. Point-in-time restore builds on soft delete."
+        },
+        {
+          "id": "b",
+          "text": "Blob versioning",
+          "explanation": "Correct. Versions keep earlier states of each blob."
+        },
+        {
+          "id": "c",
+          "text": "Change feed",
+          "explanation": "Correct. Change feed records which blobs changed."
+        },
+        {
+          "id": "d",
+          "text": "Container soft delete",
+          "explanation": "Useful, but not a prerequisite. Point-in-time restore cannot restore a deleted container anyway."
+        },
+        {
+          "id": "e",
+          "text": "Hierarchical namespace",
+          "explanation": "Point-in-time restore is not supported on accounts with hierarchical namespace."
+        }
+      ],
+      "correct": [
+        "a",
+        "b",
+        "c"
+      ],
+      "explanation": "Point-in-time restore works on standard general-purpose v2 accounts and needs blob soft delete, blob versioning and change feed. The restore window must be shorter than the soft delete retention. It restores block blobs, not deleted containers.",
+      "memory": "PITR = soft delete + versioning + change feed.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/point-in-time-restore-overview"
+      ]
+    },
+    {
+      "id": "az104-q-s7-d2-032",
+      "objectiveId": "AZ104-2.1.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Storage account stsearch01 denies public traffic by default. One Azure AI Search service, srch-docs, must index its blobs with its managed identity. No other instance of that service type may get in. What should you add?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A resource instance rule for srch-docs",
+          "explanation": "Correct. It allows one specific resource instance, and its role assignments decide what it can do."
+        },
+        {
+          "id": "b",
+          "text": "The exception 'Allow Azure services on the trusted services list'",
+          "explanation": "This lets in trusted services more broadly, not only the single instance srch-docs."
+        },
+        {
+          "id": "c",
+          "text": "An IP rule with the outbound IP of srch-docs",
+          "explanation": "Azure service IPs can change and may be shared. Resource instance rules are the supported way."
+        },
+        {
+          "id": "d",
+          "text": "A virtual network rule for the subnet of srch-docs",
+          "explanation": "A search service is not deployed into your subnet, so there is no subnet to allow."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Some Azure resources cannot be isolated with IP or virtual network rules. A resource instance rule allows traffic from one named instance in the same tenant. Its Azure role assignments still control which data operations it can perform.",
+      "memory": "One Azure resource through the firewall = resource instance rule.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-network-security",
+        "https://learn.microsoft.com/azure/storage/common/storage-network-security-resource-instances"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d2-033",
+      "objectiveId": "AZ104-2.1.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Storage account stfin02 allows public network access from all networks. You add a private endpoint for blob in vnet-app. Goal: block all access from the public internet. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "A private endpoint adds a private path. It does not turn off the public endpoint."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. You must also disable public network access or restrict it with firewall rules."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "A private endpoint gives the account a private IP in your VNet. The public endpoint stays open until you set public network access to Disabled or to selected networks only.",
+      "memory": "Private endpoint does not close the public door.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-network-security",
+        "https://learn.microsoft.com/azure/storage/common/storage-private-endpoints"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d2-034",
+      "objectiveId": "AZ104-2.1.1",
+      "difficulty": 1,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You restrict stlogs03 to selected networks. Now Azure Monitor diagnostic settings can no longer write resource logs to the account. What should you enable?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Allow Azure services on the trusted services list to access this storage account",
+          "explanation": "Correct. Azure Monitor is a trusted service and needs this exception."
+        },
+        {
+          "id": "b",
+          "text": "Anonymous blob access",
+          "explanation": "Anonymous access is an authorization setting for reads. It does not help a service write logs."
+        },
+        {
+          "id": "c",
+          "text": "Secure transfer required",
+          "explanation": "This forces HTTPS. It does not allow any network source."
+        },
+        {
+          "id": "d",
+          "text": "An IP rule for 0.0.0.0/0",
+          "explanation": "This opens the account to the whole internet and defeats the firewall."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Some Azure services work from networks you cannot add to your rules. The trusted services exception lets them reach the account with strong authentication, while the firewall still blocks other traffic.",
+      "memory": "Azure service blocked by firewall? Trusted services exception.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-network-security"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d2-035",
+      "objectiveId": "AZ104-2.1.2",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "A developer gives you this SAS token. What type of SAS is it, and can it delete blobs?",
+      "code": "?sv=2022-11-02&ss=b&srt=co&sp=rwl&se=2026-12-31T18:00:00Z&spr=https&sig=...",
+      "options": [
+        {
+          "id": "a",
+          "text": "Account SAS. It cannot delete blobs.",
+          "explanation": "Correct. ss and srt mark an account SAS, and sp=rwl has no d (delete)."
+        },
+        {
+          "id": "b",
+          "text": "Service SAS. It can delete blobs.",
+          "explanation": "A service SAS has sr (signed resource), not ss and srt. sp has no d."
+        },
+        {
+          "id": "c",
+          "text": "User delegation SAS. It cannot delete blobs.",
+          "explanation": "A user delegation SAS contains skoid and other signed key fields. This token has none."
+        },
+        {
+          "id": "d",
+          "text": "Account SAS. It can delete blobs because w includes delete.",
+          "explanation": "Write (w) and delete (d) are separate permissions."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Read the fields: ss (signed services) and srt (signed resource types) appear only in an account SAS. sp lists permissions: r read, w write, l list. Delete needs d. spr=https allows HTTPS only.",
+      "memory": "ss + srt = account SAS. No d = no delete.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-sas-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d2-036",
+      "objectiveId": "AZ104-2.1.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You create a user delegation SAS for a blob and set the expiry to 30 days from now. How long will it work?",
+      "options": [
+        {
+          "id": "a",
+          "text": "At most 7 days, because the user delegation key is valid for at most 7 days",
+          "explanation": "Correct. The SAS stops working when its user delegation key expires."
+        },
+        {
+          "id": "b",
+          "text": "30 days, as set in the SAS",
+          "explanation": "The SAS cannot outlive the user delegation key that signed it."
+        },
+        {
+          "id": "c",
+          "text": "1 hour, the default for any SAS",
+          "explanation": "There is no 1-hour default for a user delegation SAS."
+        },
+        {
+          "id": "d",
+          "text": "Until the account keys are rotated",
+          "explanation": "User delegation SAS tokens do not depend on account keys."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A user delegation key is valid for at most 7 days from its start time. A user delegation SAS signed with it stops working when the key expires, even if the SAS expiry is later.",
+      "memory": "User delegation SAS: 7 days max.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/storage-blob-user-delegation-sas-create-cli"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d2-037",
+      "objectiveId": "AZ104-2.1.2",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "A script creates a SAS with the start time set to the current time. Some clients get 403 errors for the first few minutes, then it works. What should you change?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set the start time at least 15 minutes in the past, or leave it out",
+          "explanation": "Correct. This avoids clock skew between machines."
+        },
+        {
+          "id": "b",
+          "text": "Add the IP range of the clients to the SAS",
+          "explanation": "An IP restriction would block more clients, not fewer."
+        },
+        {
+          "id": "c",
+          "text": "Use an account SAS instead of a service SAS",
+          "explanation": "The SAS type does not fix clock differences."
+        },
+        {
+          "id": "d",
+          "text": "Make the expiry time shorter",
+          "explanation": "The problem is at the start of the validity window, not the end."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Different machines have slightly different clocks (clock skew). If the SAS start time equals 'now', some requests arrive 'too early'. Set the start time at least 15 minutes in the past, or omit it so the SAS is valid at once.",
+      "memory": "SAS start = now minus 15 minutes, or none.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-sas-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d2-038",
+      "objectiveId": "AZ104-2.1.2",
+      "difficulty": 3,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You are signed in to Azure CLI with an account that has Storage Blob Data Contributor on stdocs01. Which command creates a SAS for container reports that does not use an account key?",
+      "options": [
+        {
+          "id": "a",
+          "text": "az storage container generate-sas --account-name stdocs01 --name reports --permissions r --expiry 2026-12-05T00:00Z --as-user --auth-mode login",
+          "explanation": "Correct. --as-user with --auth-mode login creates a user delegation SAS."
+        },
+        {
+          "id": "b",
+          "text": "az storage container generate-sas --account-name stdocs01 --name reports --permissions r --expiry 2026-12-05T00:00Z --account-key <key>",
+          "explanation": "This creates a service SAS signed with the account key."
+        },
+        {
+          "id": "c",
+          "text": "az storage container generate-sas --account-name stdocs01 --name reports --permissions r --expiry 2026-12-05T00:00Z --as-user",
+          "explanation": "--as-user needs --auth-mode login. Without it, the command does not sign with Entra credentials."
+        },
+        {
+          "id": "d",
+          "text": "az storage account generate-sas --account-name stdocs01 --services b --resource-types c --permissions r --expiry 2026-12-05T00:00Z",
+          "explanation": "This creates an account SAS, which is always signed with an account key."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A user delegation SAS is signed with your Microsoft Entra credentials. In Azure CLI, use --as-user together with --auth-mode login. Your role must include generateUserDelegationKey (Storage Blob Data Contributor does).",
+      "memory": "User delegation in CLI: --as-user --auth-mode login.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/storage-blob-user-delegation-sas-create-cli"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d2-039",
+      "objectiveId": "AZ104-2.1.3",
+      "difficulty": 1,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "Which command creates a stored access policy named read-only on container exports in stpart01?",
+      "options": [
+        {
+          "id": "a",
+          "text": "az storage container policy create --account-name stpart01 --container-name exports --name read-only --permissions rl --expiry 2027-01-31T00:00Z",
+          "explanation": "Correct. Stored access policies belong to a container (or share, queue or table)."
+        },
+        {
+          "id": "b",
+          "text": "az storage account policy create --account-name stpart01 --name read-only --permissions rl",
+          "explanation": "Stored access policies are not set at the account level."
+        },
+        {
+          "id": "c",
+          "text": "az storage container generate-sas --account-name stpart01 --name exports --policy-name read-only",
+          "explanation": "This creates a SAS that references a policy. It does not create the policy."
+        },
+        {
+          "id": "d",
+          "text": "az policy assignment create --name read-only --scope /subscriptions/<id>",
+          "explanation": "This is Azure Policy, which is not related to SAS stored access policies."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Create the stored access policy on the container with az storage container policy create. Then generate a service SAS with --policy-name to link it to the policy.",
+      "memory": "Stored access policy lives on the container.",
+      "docs": [
+        "https://learn.microsoft.com/rest/api/storageservices/define-stored-access-policy"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d2-040",
+      "objectiveId": "AZ104-2.1.3",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Forty partner SAS tokens reference stored access policy 'ro' on container catalog. The policy grants read. Partners now also need list. You must not send them new URLs. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Edit policy 'ro' to grant read and list",
+          "explanation": "Correct. Tokens that reference a policy get its current permissions."
+        },
+        {
+          "id": "b",
+          "text": "Generate forty new SAS tokens with sp=rl",
+          "explanation": "New tokens mean new URLs, which you must avoid."
+        },
+        {
+          "id": "c",
+          "text": "Rotate the account key that signed the tokens",
+          "explanation": "Rotation breaks all forty tokens."
+        },
+        {
+          "id": "d",
+          "text": "Change the container access level to Container",
+          "explanation": "This lets anyone on the internet list and read the container."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "When a SAS references a stored access policy, permissions and times can live in the policy. Changing the policy changes every SAS that uses it, without new URLs. Changes can take up to 30 seconds.",
+      "memory": "Change the policy, not the tokens.",
+      "docs": [
+        "https://learn.microsoft.com/rest/api/storageservices/define-stored-access-policy"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d2-041",
+      "objectiveId": "AZ104-2.1.4",
+      "difficulty": 1,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "Which PowerShell command regenerates the secondary access key of storage account stweb01?",
+      "options": [
+        {
+          "id": "a",
+          "text": "New-AzStorageAccountKey -ResourceGroupName rg-web -Name stweb01 -KeyName key2",
+          "explanation": "Correct. key2 is the secondary key."
+        },
+        {
+          "id": "b",
+          "text": "Get-AzStorageAccountKey -ResourceGroupName rg-web -Name stweb01",
+          "explanation": "This lists the keys. It does not create new ones."
+        },
+        {
+          "id": "c",
+          "text": "Set-AzStorageAccount -ResourceGroupName rg-web -Name stweb01 -KeyName key2",
+          "explanation": "Set-AzStorageAccount changes account settings. It does not regenerate keys."
+        },
+        {
+          "id": "d",
+          "text": "New-AzStorageContext -StorageAccountName stweb01 -StorageAccountKey key2",
+          "explanation": "This builds a context for data commands. It does not change any key."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "New-AzStorageAccountKey regenerates key1 or key2. The Azure CLI equivalent is az storage account keys renew --key secondary.",
+      "memory": "Regenerate = New-AzStorageAccountKey.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-account-keys-manage"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d2-042",
+      "objectiveId": "AZ104-2.1.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You set a key expiration policy of 60 days on stweb01. The keys were last rotated 75 days ago. What happens?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The keys keep working. The account shows a rotation reminder, and Azure Policy can report it as non-compliant.",
+          "explanation": "Correct. The policy is a reminder and audit signal only."
+        },
+        {
+          "id": "b",
+          "text": "Both keys stop working until you regenerate them",
+          "explanation": "A key expiration policy never disables keys."
+        },
+        {
+          "id": "c",
+          "text": "Azure regenerates the keys automatically",
+          "explanation": "Azure Storage does not rotate keys for you."
+        },
+        {
+          "id": "d",
+          "text": "Shared Key access is disabled on the account",
+          "explanation": "The expiration policy does not change the Shared Key setting."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A key expiration policy sets a reminder interval. When it passes without rotation, the portal shows a reminder and the built-in Azure Policy can flag the account. Keys keep working until you rotate them.",
+      "memory": "Key expiration = reminder, not a kill switch.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-account-keys-manage"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d2-043",
+      "objectiveId": "AZ104-2.1.5",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You enabled Microsoft Entra Kerberos for Azure Files on stfiles05 and granted admin consent. Users get 'System error 1327: Account restrictions are preventing this user from signing in' when they map the share. A Conditional Access policy requires MFA for all cloud apps. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Exclude the storage account's Entra app from the MFA Conditional Access policy",
+          "explanation": "Correct. Entra Kerberos for Azure Files does not support MFA on that app."
+        },
+        {
+          "id": "b",
+          "text": "Assign users Storage File Data SMB Share Elevated Contributor",
+          "explanation": "A missing role gives access denied, not error 1327."
+        },
+        {
+          "id": "c",
+          "text": "Open TCP port 88 outbound",
+          "explanation": "Clients get Kerberos tickets from Entra ID over HTTPS. This error comes from the MFA policy."
+        },
+        {
+          "id": "d",
+          "text": "Switch the account to AD DS authentication as well",
+          "explanation": "An account can use only one identity source at a time."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Microsoft Entra Kerberos for Azure Files does not support MFA for the storage account's app. If a Conditional Access policy requires MFA for all apps, exclude the app named '[Storage Account] <name>.file.core.windows.net'. Otherwise mapping fails with system error 1327.",
+      "memory": "Entra Kerberos + error 1327 = exclude the app from MFA.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/files/storage-files-identity-auth-hybrid-identities-enable"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d2-044",
+      "objectiveId": "AZ104-2.1.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A Windows service runs as a group Managed Service Account (gMSA) in on-premises AD DS. gMSAs are not synced to Microsoft Entra ID. The service must read files in an Azure file share that uses AD DS authentication. What should you configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A default share-level permission, plus NTFS permissions for the gMSA",
+          "explanation": "Correct. The default share-level permission covers identities that have no Entra ID object."
+        },
+        {
+          "id": "b",
+          "text": "Storage File Data SMB Share Reader assigned to the gMSA",
+          "explanation": "The gMSA does not exist in Entra ID, so you cannot assign it an Azure role."
+        },
+        {
+          "id": "c",
+          "text": "A user delegation SAS for the share",
+          "explanation": "User delegation SAS does not apply to SMB access with AD DS identities."
+        },
+        {
+          "id": "d",
+          "text": "Storage Account Contributor for the computer account",
+          "explanation": "This is a management role. It does not give SMB data access."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Share-level Azure roles need an identity in Entra ID. gMSAs, sMSAs and computer accounts are not synced, so they cannot get a role. A default share-level permission applies to all authenticated identities. NTFS permissions then decide the detailed access.",
+      "memory": "Not in Entra ID? Use default share-level permission.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/files/storage-files-identity-assign-share-level-permissions"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d2-045",
+      "objectiveId": "AZ104-2.1.5",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "Storage account stfiles06 uses AD DS authentication for Azure Files. You try to enable Microsoft Entra Kerberos on the same account, and it fails. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Disable AD DS authentication first, then enable Microsoft Entra Kerberos",
+          "explanation": "Correct. Only one identity source can be enabled on an account."
+        },
+        {
+          "id": "b",
+          "text": "Install the AzFilesHybrid module again",
+          "explanation": "The module is for AD DS setup. It does not allow two identity sources."
+        },
+        {
+          "id": "c",
+          "text": "Enable Microsoft Entra Domain Services",
+          "explanation": "That is a third identity source and has the same one-source limit."
+        },
+        {
+          "id": "d",
+          "text": "Grant admin consent before enabling",
+          "explanation": "Admin consent is a step after enabling Entra Kerberos. It does not remove the one-source limit."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A storage account can use only one identity source for Azure Files: AD DS, Microsoft Entra Domain Services or Microsoft Entra Kerberos. To change it, disable the current source first.",
+      "memory": "One identity source per storage account.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/files/storage-files-identity-auth-hybrid-identities-enable",
+        "https://learn.microsoft.com/azure/storage/files/storage-files-active-directory-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d2-046",
+      "objectiveId": "AZ104-2.2.1",
+      "difficulty": 1,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "A Bicep deployment of storage account stdata fails with StorageAccountAlreadyTaken. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Choose a different, globally unique name",
+          "explanation": "Correct. Storage account names are unique across all of Azure."
+        },
+        {
+          "id": "b",
+          "text": "Deploy to a different resource group",
+          "explanation": "Uniqueness is global, not per resource group."
+        },
+        {
+          "id": "c",
+          "text": "Use capital letters to make the name unique",
+          "explanation": "Storage account names allow only lowercase letters and numbers."
+        },
+        {
+          "id": "d",
+          "text": "Deploy to a different region",
+          "explanation": "The name must be unique in all regions."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A storage account name is part of its public endpoint, such as stdata.blob.core.windows.net. It must be 3 to 24 lowercase letters and numbers and unique across Azure.",
+      "memory": "Storage account name = globally unique.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-account-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d2-047",
+      "objectiveId": "AZ104-2.2.1",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You created a premium block blob (BlockBlobStorage) account for a low-latency app. Later you try to move old blobs to the Cool tier, but the option is missing. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Premium block blob accounts do not support the hot, cool, cold or archive access tiers",
+          "explanation": "Correct. Tiering is a feature of standard accounts."
+        },
+        {
+          "id": "b",
+          "text": "Blob versioning must be enabled first",
+          "explanation": "Versioning has no effect on whether tiers are available."
+        },
+        {
+          "id": "c",
+          "text": "The blobs are append blobs",
+          "explanation": "The account type is the cause. Premium block blob accounts have no access tiers at all."
+        },
+        {
+          "id": "d",
+          "text": "The account must use GRS",
+          "explanation": "Redundancy does not control access tiers here."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Premium block blob accounts give low, steady latency on SSD. They do not use access tiers. To tier data, copy it to a standard general-purpose v2 account.",
+      "memory": "Premium blob: no tiers.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-account-overview",
+        "https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d2-048",
+      "objectiveId": "AZ104-2.2.1",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You need a new general-purpose v2 account for Azure Data Lake Storage analytics. Which PowerShell command creates it correctly?",
+      "options": [
+        {
+          "id": "a",
+          "text": "New-AzStorageAccount -ResourceGroupName rg-data -Name stlake01 -Location westeurope -SkuName Standard_LRS -Kind StorageV2 -EnableHierarchicalNamespace $true",
+          "explanation": "Correct. Data Lake Storage needs hierarchical namespace on a StorageV2 account."
+        },
+        {
+          "id": "b",
+          "text": "New-AzStorageAccount -ResourceGroupName rg-data -Name stlake01 -Location westeurope -SkuName Standard_LRS -Kind BlobStorage",
+          "explanation": "BlobStorage is a legacy kind and does not give hierarchical namespace."
+        },
+        {
+          "id": "c",
+          "text": "New-AzStorageAccount -ResourceGroupName rg-data -Name stLake01 -Location westeurope -SkuName Standard_LRS -Kind StorageV2 -EnableHierarchicalNamespace $true",
+          "explanation": "The name has a capital letter, which is not allowed."
+        },
+        {
+          "id": "d",
+          "text": "New-AzStorageAccount -ResourceGroupName rg-data -Name stlake01 -Location westeurope -SkuName Standard_LRS -Kind FileStorage -EnableHierarchicalNamespace $true",
+          "explanation": "FileStorage is for premium file shares, not Data Lake Storage."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Data Lake Storage is a general-purpose v2 account with hierarchical namespace enabled. In PowerShell use -Kind StorageV2 -EnableHierarchicalNamespace $true. The name must use lowercase letters and numbers only.",
+      "memory": "Data Lake = StorageV2 + hierarchical namespace.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-account-create"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d2-049",
+      "objectiveId": "AZ104-2.2.2",
+      "difficulty": 1,
+      "type": "single",
+      "answerMode": "single",
+      "stem": "Storage account stweb07 uses RA-GRS. Which URL does an app use to read blobs from the secondary region?",
+      "options": [
+        {
+          "id": "a",
+          "text": "https://stweb07-secondary.blob.core.windows.net",
+          "explanation": "Correct. The secondary endpoint adds -secondary to the account name."
+        },
+        {
+          "id": "b",
+          "text": "https://stweb07.blob.secondary.core.windows.net",
+          "explanation": "The suffix is added to the account name part, not after blob."
+        },
+        {
+          "id": "c",
+          "text": "https://secondary.stweb07.blob.core.windows.net",
+          "explanation": "There is no secondary sub-domain in front of the name."
+        },
+        {
+          "id": "d",
+          "text": "https://stweb07.blob.core.windows.net/secondary",
+          "explanation": "Adding a path only points to a container named secondary."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "With RA-GRS or RA-GZRS you can read from the secondary region at any time. The secondary endpoint is <account>-secondary.<service>.core.windows.net. It is read-only.",
+      "memory": "Secondary = name-secondary.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-redundancy"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d2-050",
+      "objectiveId": "AZ104-2.2.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "East US is down. You start a customer-managed unplanned failover for GRS account stapp08. After the failover finishes, which redundancy does the account have?",
+      "options": [
+        {
+          "id": "a",
+          "text": "LRS in the new primary region (the old secondary)",
+          "explanation": "Correct. After an unplanned failover the account becomes LRS. You must configure geo-redundancy again."
+        },
+        {
+          "id": "b",
+          "text": "GRS with the old primary as the new secondary",
+          "explanation": "Geo-replication does not resume on its own after an unplanned failover."
+        },
+        {
+          "id": "c",
+          "text": "ZRS in the new primary region",
+          "explanation": "Failover never adds zone redundancy."
+        },
+        {
+          "id": "d",
+          "text": "GRS, with no change",
+          "explanation": "The copy in the original primary is deleted and the account becomes LRS."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "During an unplanned failover, DNS points the endpoints to the secondary region. The copy in the old primary is removed, and the account becomes LRS in the new primary. Re-enable GRS later; this copies the full data again. Check Last Sync Time first to estimate data loss.",
+      "memory": "Unplanned failover leaves you on LRS.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-failover-customer-managed-unplanned",
+        "https://learn.microsoft.com/azure/storage/common/storage-disaster-recovery-guidance"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d2-051",
+      "objectiveId": "AZ104-2.2.2",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Account stcrm09 is LRS and has no archived blobs. You must change it to GZRS with no downtime. Which statement is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "You make two separate changes: switch to GRS (geo change), and run a conversion to add zone redundancy",
+          "explanation": "Correct. A change that adds zones needs a conversion, done separately from the geo change."
+        },
+        {
+          "id": "b",
+          "text": "You select GZRS on the Redundancy page and the change is done in one step",
+          "explanation": "Any change that involves zone redundancy is a conversion and is done separately from the geo change."
+        },
+        {
+          "id": "c",
+          "text": "You must create a new GZRS account and copy the data with AzCopy",
+          "explanation": "Manual migration is possible but not required. A conversion has no downtime."
+        },
+        {
+          "id": "d",
+          "text": "LRS accounts cannot become GZRS",
+          "explanation": "LRS can reach GZRS through a geo change plus a conversion."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Geo-redundancy and read access can change together in one step. Adding or removing zone redundancy is a conversion, which is a separate step. A customer-initiated conversion has no downtime and no data loss. Archived blobs would block the move to a zone-redundant option.",
+      "memory": "Adding zones = conversion, a separate step.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/redundancy-migration"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d2-052",
+      "objectiveId": "AZ104-2.2.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A premium file share in FileStorage account stpfs01 must stay available if one availability zone in the region fails. Which redundancy should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "ZRS",
+          "explanation": "Correct. Premium file shares support LRS and ZRS, and ZRS survives a zone failure."
+        },
+        {
+          "id": "b",
+          "text": "GZRS",
+          "explanation": "Premium FileStorage accounts do not support geo-redundant options."
+        },
+        {
+          "id": "c",
+          "text": "LRS",
+          "explanation": "LRS keeps all copies in one datacenter, so a zone failure can make the share unavailable."
+        },
+        {
+          "id": "d",
+          "text": "RA-GRS",
+          "explanation": "Premium FileStorage accounts do not support geo-redundant options."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Premium accounts (file shares, block blobs, page blobs) support only LRS and ZRS. ZRS copies data across three availability zones, so the share stays available if one zone fails.",
+      "memory": "Premium = LRS or ZRS only.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-redundancy"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d2-053",
+      "objectiveId": "AZ104-2.2.3",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "Account stsrc10 already replicates to stdr-a and stdr-b with object replication. Creating a third policy to stdr-c fails. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A source account can replicate to at most two destination accounts",
+          "explanation": "Correct. Each destination account uses one policy, and the limit is two."
+        },
+        {
+          "id": "b",
+          "text": "stdr-c must be in the paired region",
+          "explanation": "Object replication works between any regions."
+        },
+        {
+          "id": "c",
+          "text": "Change feed must be enabled on stdr-c",
+          "explanation": "Change feed is needed only on the source account."
+        },
+        {
+          "id": "d",
+          "text": "The source container already has a rule, so it cannot be used again in a new policy",
+          "explanation": "That is a separate rule limit. Here the account limit of two destinations is reached."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Object replication has account-level limits. A source account can replicate to no more than two destination accounts, with one policy for each. A destination account can receive from at most two policies.",
+      "memory": "OR: max two destination accounts.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/object-replication-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d2-054",
+      "objectiveId": "AZ104-2.2.3",
+      "difficulty": 3,
+      "type": "ordering",
+      "answerMode": "ordering",
+      "stem": "You configure object replication with Azure PowerShell from stsrc11 to stdst11. Put the steps in order.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable blob versioning on both accounts and change feed on stsrc11",
+          "explanation": "Part of the correct order."
+        },
+        {
+          "id": "b",
+          "text": "Create the replication policy on the destination account stdst11",
+          "explanation": "Part of the correct order."
+        },
+        {
+          "id": "c",
+          "text": "Read the policy ID and rule IDs from the destination policy",
+          "explanation": "Part of the correct order."
+        },
+        {
+          "id": "d",
+          "text": "Create the policy on the source account stsrc11 with the same policy ID and rules",
+          "explanation": "Part of the correct order."
+        }
+      ],
+      "correct": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "With PowerShell or Azure CLI, the policy is created first on the destination account. Azure returns a policy ID and rule IDs. You then create the policy on the source account with those IDs. The portal does both steps for you.",
+      "memory": "OR by script: destination first, then source.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/object-replication-configure"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d2-055",
+      "objectiveId": "AZ104-2.2.4",
+      "difficulty": 3,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "You are creating a new storage account and want customer-managed keys from the start. Which managed identity type must you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A user-assigned managed identity",
+          "explanation": "Correct. At creation time, only a user-assigned identity can be used."
+        },
+        {
+          "id": "b",
+          "text": "A system-assigned managed identity",
+          "explanation": "A system-assigned identity does not exist until the account exists, so it cannot be used at creation."
+        },
+        {
+          "id": "c",
+          "text": "Either type",
+          "explanation": "Either type works only for an existing account."
+        },
+        {
+          "id": "d",
+          "text": "No identity; the storage service uses its own Microsoft identity",
+          "explanation": "Customer-managed keys in Key Vault always need a managed identity for the account."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Storage uses a managed identity to reach the key in Key Vault. When you enable customer-managed keys during account creation, use a user-assigned identity. For an existing account, user-assigned or system-assigned both work.",
+      "memory": "CMK at creation = user-assigned identity.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/customer-managed-keys-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d2-056",
+      "objectiveId": "AZ104-2.2.4",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "Account stsec12 uses a customer-managed key with automatic key version updates. An admin creates a new key version and disables the old version ten minutes later. Clients now get 403 errors. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Storage checks for a new key version only once a day, so it was still using the old, disabled version",
+          "explanation": "Correct. Wait 24 hours before disabling the old version."
+        },
+        {
+          "id": "b",
+          "text": "Automatic updates need the key version in the URI",
+          "explanation": "Automatic updates work when you omit the key version."
+        },
+        {
+          "id": "c",
+          "text": "Purge protection blocks new key versions",
+          "explanation": "Purge protection stops permanent deletion. It does not block new versions."
+        },
+        {
+          "id": "d",
+          "text": "The new version must be added to the storage account by hand every time",
+          "explanation": "With automatic updates, storage picks up the latest version by itself, within a day."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "With automatic updates, Azure Storage checks the key vault once a day and then uses the latest key version. If you disable the old version before that, reads and writes fail with 403. Wait at least 24 hours after rotation.",
+      "memory": "Rotate CMK, wait 24 hours, then disable old.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/customer-managed-keys-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d2-057",
+      "objectiveId": "AZ104-2.2.4",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You enable customer-managed keys on an existing general-purpose v2 account that uses blobs, files, queues and tables. Which data is not protected by the customer-managed key?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Queue and Table data",
+          "explanation": "Correct. Queues and tables use the customer-managed key only if this was set when the account was created."
+        },
+        {
+          "id": "b",
+          "text": "Blob data",
+          "explanation": "Blob data is covered once customer-managed keys are enabled."
+        },
+        {
+          "id": "c",
+          "text": "Azure Files data",
+          "explanation": "Azure Files data is covered once customer-managed keys are enabled."
+        },
+        {
+          "id": "d",
+          "text": "None; all services are covered",
+          "explanation": "Queue and Table storage are covered only when configured at account creation."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Customer-managed keys protect Blob Storage and Azure Files. Queue and Table storage can use them only if you choose this when you create the account. All data is always encrypted at rest; only the key owner differs.",
+      "memory": "Queues and tables: CMK only from creation.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/customer-managed-keys-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d2-058",
+      "objectiveId": "AZ104-2.2.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You run azcopy copy on a small VM to copy 20 TB from a container in stsrc13 to a container in stdst13. Where does the data flow?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Directly between the storage accounts. The VM only sends instructions.",
+          "explanation": "Correct. AzCopy uses server-to-server APIs between storage accounts."
+        },
+        {
+          "id": "b",
+          "text": "From stsrc13 down to the VM, then up to stdst13",
+          "explanation": "AzCopy does not download and re-upload when both ends are storage accounts."
+        },
+        {
+          "id": "c",
+          "text": "Through an Azure Data Box device",
+          "explanation": "Data Box is a separate offline service."
+        },
+        {
+          "id": "d",
+          "text": "Through Azure Storage Explorer",
+          "explanation": "Storage Explorer is a separate tool. It is not used by AzCopy."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "When both source and destination are Azure Storage, AzCopy uses server-to-server APIs such as Put Block From URL. The data moves directly between storage servers, so the VM's bandwidth is not the limit.",
+      "memory": "Account to account = server to server.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-use-azcopy-blobs-copy"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d2-059",
+      "objectiveId": "AZ104-2.2.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A VM with a system-assigned managed identity runs a nightly AzCopy job to a container. No secrets may be stored on the VM. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assign the identity Storage Blob Data Contributor on the container, and sign in with azcopy login --identity (or AZCOPY_AUTO_LOGIN_TYPE=MSI)",
+          "explanation": "Correct. The managed identity gets a data role and AzCopy uses it."
+        },
+        {
+          "id": "b",
+          "text": "Store a SAS token in a script on the VM",
+          "explanation": "A SAS token in a file is a stored secret."
+        },
+        {
+          "id": "c",
+          "text": "Assign the identity Contributor on the storage account and use azcopy login --identity",
+          "explanation": "Contributor is a management role. It does not give data access to blobs."
+        },
+        {
+          "id": "d",
+          "text": "Put the account key in an environment variable",
+          "explanation": "An account key is a secret and gives full access."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "AzCopy can sign in with a managed identity: azcopy login --identity, or the environment variable AZCOPY_AUTO_LOGIN_TYPE=MSI. The identity needs a data role such as Storage Blob Data Contributor. No keys or SAS are stored.",
+      "memory": "AzCopy + managed identity + data role = no secrets.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-use-azcopy-authorize-managed-identity",
+        "https://learn.microsoft.com/azure/storage/common/storage-use-azcopy-v10"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d2-060",
+      "objectiveId": "AZ104-2.2.5",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An external auditor has no Azure account. She must browse and download blobs from one container for two days with Azure Storage Explorer. What should you give her?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A SAS URL for the container with read and list permissions, valid for two days",
+          "explanation": "Correct. Storage Explorer can attach a container with a SAS URL."
+        },
+        {
+          "id": "b",
+          "text": "The storage account key",
+          "explanation": "The key gives full access to the whole account and does not expire."
+        },
+        {
+          "id": "c",
+          "text": "Storage Blob Data Reader on the container",
+          "explanation": "She has no Azure account, so she cannot sign in to use a role."
+        },
+        {
+          "id": "d",
+          "text": "Public (anonymous) access on the container",
+          "explanation": "This would expose the data to everyone on the internet."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Storage Explorer can attach to a resource with Microsoft Entra ID, an account name and key, a SAS, or anonymous access. For a person without an Azure account, a short-lived SAS with only the needed permissions is the safe choice.",
+      "memory": "No Azure account? Give a short SAS.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/storage-explorer/vs-azure-tools-storage-manage-with-storage-explorer"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d2-061",
+      "objectiveId": "AZ104-2.3.1",
+      "difficulty": 1,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "Share data in stfs14 has a quota of 1 TiB. You must raise it to 2 TiB. Which command should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Update-AzRmStorageShare -ResourceGroupName rg-fs -StorageAccountName stfs14 -Name data -QuotaGiB 2048",
+          "explanation": "Correct. Update-AzRmStorageShare changes the quota of an existing share."
+        },
+        {
+          "id": "b",
+          "text": "New-AzRmStorageShare -ResourceGroupName rg-fs -StorageAccountName stfs14 -Name data -QuotaGiB 2048",
+          "explanation": "New- creates a share. The share already exists."
+        },
+        {
+          "id": "c",
+          "text": "Update-AzRmStorageShare -ResourceGroupName rg-fs -StorageAccountName stfs14 -Name data -QuotaGiB 2",
+          "explanation": "Quota is in GiB, so 2 means 2 GiB."
+        },
+        {
+          "id": "d",
+          "text": "Set-AzStorageAccount -ResourceGroupName rg-fs -Name stfs14 -QuotaGiB 2048",
+          "explanation": "Quota is a share setting, not an account setting."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Share quota is measured in GiB. 2 TiB = 2048 GiB. Use Update-AzRmStorageShare in PowerShell or az storage share-rm update --quota in Azure CLI.",
+      "memory": "Change quota = Update-AzRmStorageShare -QuotaGiB.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/files/storage-how-to-create-file-share"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d2-062",
+      "objectiveId": "AZ104-2.3.1",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You created an NFS share in a premium FileStorage account. An on-premises Linux server must mount it over the internet. You add an IP network rule for the server's public IP, but the mount fails. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Connect the server through a VPN or ExpressRoute and use a private endpoint (or a service endpoint from a VNet)",
+          "explanation": "Correct. NFS shares do not support IP network rules. They need VNet-based access."
+        },
+        {
+          "id": "b",
+          "text": "Add the server's private IP to the IP rules",
+          "explanation": "IP rules accept only public IPs, and NFS does not support IP rules at all."
+        },
+        {
+          "id": "c",
+          "text": "Enable SMB Multichannel",
+          "explanation": "SMB features do not affect an NFS share."
+        },
+        {
+          "id": "d",
+          "text": "Recreate the share as a standard SMB share and mount it with NFS",
+          "explanation": "A share uses one protocol. An SMB share cannot be mounted with NFS."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "NFS Azure file shares cannot be reached through IP network rules. Use a private endpoint or a service endpoint from a virtual network. On-premises clients reach that network over VPN or ExpressRoute.",
+      "memory": "NFS share: VNet access only, no IP rules.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/files/files-nfs-protocol"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d2-063",
+      "objectiveId": "AZ104-2.3.1",
+      "difficulty": 1,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "On an Ubuntu VM, mounting an Azure SMB file share with mount -t cifs fails because the cifs filesystem is not supported. What should you do first?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Install the cifs-utils package",
+          "explanation": "Correct. Linux needs cifs-utils to mount SMB shares."
+        },
+        {
+          "id": "b",
+          "text": "Install the nfs-common package",
+          "explanation": "That is for NFS. The share is an SMB share."
+        },
+        {
+          "id": "c",
+          "text": "Enable large file shares on the account",
+          "explanation": "Share size is not related to the missing filesystem support."
+        },
+        {
+          "id": "d",
+          "text": "Disable secure transfer required on the account",
+          "explanation": "This lowers security and does not add CIFS support to the VM."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Linux mounts SMB Azure file shares with the cifs file system type. Install cifs-utils, make sure TCP 445 is open, then mount with mount -t cifs using SMB 3.x.",
+      "memory": "Linux SMB mount needs cifs-utils.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/files/storage-how-to-use-files-linux"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d2-064",
+      "objectiveId": "AZ104-2.3.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Container records has a locked time-based retention policy of 7 years. Compliance now wants 5 years. What can you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Nothing. A locked policy can be extended but never shortened or deleted.",
+          "explanation": "Correct. Shortening is not allowed once the policy is locked."
+        },
+        {
+          "id": "b",
+          "text": "Unlock the policy, change it to 5 years, then lock it again",
+          "explanation": "A locked policy cannot be unlocked."
+        },
+        {
+          "id": "c",
+          "text": "Delete the policy and create a new one",
+          "explanation": "A locked policy cannot be deleted."
+        },
+        {
+          "id": "d",
+          "text": "Set a legal hold to override the policy",
+          "explanation": "A legal hold adds protection. It never shortens a retention policy."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Unlocked policies are for testing and can be changed or deleted. After you lock a time-based retention policy, you can only extend the retention. At container level you can extend a locked policy at most five times.",
+      "memory": "Locked policy: extend only, never shorten.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/immutable-storage-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d2-065",
+      "objectiveId": "AZ104-2.3.2",
+      "difficulty": 1,
+      "type": "matching",
+      "answerMode": "matching",
+      "stem": "Match each workload to the blob type you should use.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Page blob",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "b",
+          "text": "Append blob",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "c",
+          "text": "Block blob",
+          "explanation": "One of the items to match."
+        }
+      ],
+      "correct": [],
+      "pairs": [
+        {
+          "left": "A 300 GB VHD used as a VM data disk with random reads and writes",
+          "answer": "a"
+        },
+        {
+          "left": "An audit log where the app only adds lines at the end",
+          "answer": "b"
+        },
+        {
+          "left": "Product photos uploaded by a web app",
+          "answer": "c"
+        }
+      ],
+      "explanation": "Azure Storage has three blob types. Block blobs store objects and files, such as images and videos. Append blobs only add data at the end, such as logs. Page blobs give random read and write in 512-byte pages and hold VHD disks.",
+      "memory": "Disk = page blob. Log = append blob. File = block blob.",
+      "docs": [
+        "https://learn.microsoft.com/rest/api/storageservices/understanding-block-blobs--append-blobs--and-page-blobs"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d2-066",
+      "objectiveId": "AZ104-2.3.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A 1 TB blob is moved to the Cold tier. Thirty days later you move it back to Hot. What extra charge applies?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An early deletion charge for 60 days of Cold storage",
+          "explanation": "Correct. Cold has a 90-day minimum, and 90 - 30 = 60."
+        },
+        {
+          "id": "b",
+          "text": "No extra charge; Cold has no minimum period",
+          "explanation": "Cold has a minimum of 90 days."
+        },
+        {
+          "id": "c",
+          "text": "An early deletion charge for 150 days",
+          "explanation": "150 days would be the archive rule after 30 days. Cold uses 90 days."
+        },
+        {
+          "id": "d",
+          "text": "An early deletion charge for 30 days",
+          "explanation": "The charge is for the remaining days: 90 - 30 = 60."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Each cooler tier has a minimum period: Cool 30 days, Cold 90 days, Archive 180 days. If you delete, overwrite or move a blob earlier, you pay for the remaining days (prorated).",
+      "memory": "Cool 30, Cold 90, Archive 180.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d2-067",
+      "objectiveId": "AZ104-2.3.3",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You try to rehydrate archived blob report.pdf by copying it to the same blob name in the Hot tier. The copy fails. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Copy it to a new blob name or to another container",
+          "explanation": "Correct. You cannot copy an archived blob over itself."
+        },
+        {
+          "id": "b",
+          "text": "Use High priority for the copy",
+          "explanation": "Priority changes speed, not the naming rule."
+        },
+        {
+          "id": "c",
+          "text": "Copy it to the same name but choose the Cool tier",
+          "explanation": "The tier is not the problem. A copy can never overwrite its own archived source blob."
+        },
+        {
+          "id": "d",
+          "text": "Enable versioning, then repeat the copy",
+          "explanation": "Versioning does not allow copying an archived blob over itself."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "To rehydrate by copy, use Copy Blob to a new blob in Hot, Cool or Cold, with a different name or container. The source stays in archive. To rehydrate in place, change the tier with Set Blob Tier instead.",
+      "memory": "Rehydrate by copy = new name.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/archive-rehydrate-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d2-068",
+      "objectiveId": "AZ104-2.3.3",
+      "difficulty": 1,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "Which Azure CLI command moves blob 2025.csv in container logs of stlog15 to the Cold tier?",
+      "options": [
+        {
+          "id": "a",
+          "text": "az storage blob set-tier --account-name stlog15 --container-name logs --name 2025.csv --tier Cold",
+          "explanation": "Correct. set-tier changes the tier of one blob."
+        },
+        {
+          "id": "b",
+          "text": "az storage account update --name stlog15 --access-tier Cold",
+          "explanation": "This changes the account default tier. It affects every blob with an inferred tier."
+        },
+        {
+          "id": "c",
+          "text": "az storage blob upload --account-name stlog15 --container-name logs --name 2025.csv --tier Cold",
+          "explanation": "upload sends a new file. It does not move an existing blob."
+        },
+        {
+          "id": "d",
+          "text": "az storage container set-tier --name logs --tier Cold",
+          "explanation": "Tiers are set per blob or as the account default, not per container."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Access tiers apply to block blobs. Use az storage blob set-tier for one blob. The account default tier (az storage account update --access-tier) only applies to blobs without an explicit tier.",
+      "memory": "One blob's tier = az storage blob set-tier.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/access-tiers-online-manage"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d2-069",
+      "objectiveId": "AZ104-2.3.7",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You enable blob soft delete and container soft delete on stcore16. Goal: be able to recover if an admin deletes the whole storage account. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Soft delete protects blobs and containers inside the account. It does not protect the account itself."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. Use a CanNotDelete resource lock on the account to prevent its deletion."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Blob and container soft delete work inside the storage account. If the account is deleted, they go with it. Protect the account with a CanNotDelete (delete) lock.",
+      "memory": "Soft delete inside, lock outside.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview",
+        "https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d2-070",
+      "objectiveId": "AZ104-2.3.7",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "After you enable blob soft delete with 365 days retention on stetl17, storage costs grow fast. The ETL job overwrites the same large blobs every hour. What is the cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Each overwrite creates a soft-deleted snapshot, and soft-deleted data is billed like active data for the whole retention period",
+          "explanation": "Correct. Lower the retention period or change the job."
+        },
+        {
+          "id": "b",
+          "text": "Soft delete stores three extra copies in another region",
+          "explanation": "Soft delete does not add geo copies."
+        },
+        {
+          "id": "c",
+          "text": "Soft delete turns on versioning automatically",
+          "explanation": "Versioning is a separate setting."
+        },
+        {
+          "id": "d",
+          "text": "Soft-deleted blobs move to the Hot tier",
+          "explanation": "Soft-deleted data stays in its tier; the cost comes from keeping old snapshots."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "With blob soft delete on, every overwrite keeps the old data as a soft-deleted snapshot until the retention period ends. This data is billed at the same rate as active data. Choose a retention period that fits how often data changes.",
+      "memory": "Soft delete + many overwrites = big bill.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d2-071",
+      "objectiveId": "AZ104-2.3.4",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "A script takes an Azure Files share snapshot every hour and never deletes any. After about eight days the script starts to fail. Why?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A share can have at most 200 snapshots",
+          "explanation": "Correct. 24 x 8 = 192, so the limit is reached on day 9. Delete old snapshots."
+        },
+        {
+          "id": "b",
+          "text": "Snapshots expire after 7 days",
+          "explanation": "Snapshots can be kept for up to 10 years."
+        },
+        {
+          "id": "c",
+          "text": "The share quota is full because each snapshot is a full copy",
+          "explanation": "Snapshots are incremental and store only changed data."
+        },
+        {
+          "id": "d",
+          "text": "Share soft delete blocks new snapshots",
+          "explanation": "Soft delete does not limit snapshots."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Files supports up to 200 snapshots per share. When you reach the limit, delete older snapshots before you can create new ones. Snapshots are incremental and can be kept up to 10 years.",
+      "memory": "200 snapshots per share.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/files/storage-snapshots-files"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az104-q-s7-d2-072",
+      "objectiveId": "AZ104-2.3.4",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A user overwrote budget.xlsx in a mapped Azure file share. Share snapshots exist. How can she restore yesterday's version herself on Windows?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Right-click the file, open Previous Versions, and restore or copy yesterday's version",
+          "explanation": "Correct. Windows shows share snapshots as previous versions."
+        },
+        {
+          "id": "b",
+          "text": "Use Undelete in the Azure portal under the blob container",
+          "explanation": "Undelete is for blobs. This is a file share."
+        },
+        {
+          "id": "c",
+          "text": "Ask an admin to undelete the share",
+          "explanation": "Share soft delete restores deleted shares, not a single file."
+        },
+        {
+          "id": "d",
+          "text": "Restore from the Recycle Bin",
+          "explanation": "Files on an SMB share are not sent to the local Recycle Bin."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "On Windows, SMB share snapshots show up in the Previous Versions tab of File Explorer. Users can open, copy or restore a file from there without admin help.",
+      "memory": "File share snapshot = Previous Versions.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/files/storage-snapshots-files"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az104-q-s7-d2-073",
+      "objectiveId": "AZ104-2.3.5",
+      "difficulty": 3,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "You want blobs in container media to move to Cool after 30 days without reads, and to move back to Hot automatically when someone reads them. Last access time tracking is enabled. Which rule action set should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "tierToCool with daysAfterLastAccessTimeGreaterThan 30, plus enableAutoTierToHotFromCool",
+          "explanation": "Correct. enableAutoTierToHotFromCool works only with the last access time condition."
+        },
+        {
+          "id": "b",
+          "text": "tierToCool with daysAfterModificationGreaterThan 30, plus enableAutoTierToHotFromCool",
+          "explanation": "enableAutoTierToHotFromCool requires daysAfterLastAccessTimeGreaterThan, not a modification condition."
+        },
+        {
+          "id": "c",
+          "text": "tierToCool with daysAfterLastAccessTimeGreaterThan 30, plus a second rule tierToHot after 1 day",
+          "explanation": "There is no tierToHot action based on days. Moving back on read needs enableAutoTierToHotFromCool."
+        },
+        {
+          "id": "d",
+          "text": "tierToArchive with daysAfterLastAccessTimeGreaterThan 30",
+          "explanation": "Archive is offline, so reads would fail until rehydration."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Turn on last access time tracking, then use daysAfterLastAccessTimeGreaterThan in a tierToCool action. Add enableAutoTierToHotFromCool so a blob returns to Hot when it is read. It moves a blob back at most once in 30 days.",
+      "memory": "Auto back to Hot needs the last access condition.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-policy-structure"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az104-q-s7-d2-074",
+      "objectiveId": "AZ104-2.3.5",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "A lifecycle rule must apply only to blobs under the virtual folder archive/ in container data. Which prefixMatch value is correct?",
+      "options": [
+        {
+          "id": "a",
+          "text": "data/archive/",
+          "explanation": "Correct. A prefix starts with the container name."
+        },
+        {
+          "id": "b",
+          "text": "archive/",
+          "explanation": "Without the container name this matches a container named archive, not the folder inside data."
+        },
+        {
+          "id": "c",
+          "text": "/data/archive/*",
+          "explanation": "Prefixes do not start with a slash and do not use wildcards."
+        },
+        {
+          "id": "d",
+          "text": "https://stlc18.blob.core.windows.net/data/archive/",
+          "explanation": "A prefix is a path, not a full URL."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "In a lifecycle filter, prefixMatch is a string that starts with the container name, such as data/archive/. A rule can have up to 10 prefixes. Wildcards are not supported.",
+      "memory": "prefixMatch = container/folder/.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-policy-structure"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az104-q-s7-d2-075",
+      "objectiveId": "AZ104-2.3.5",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An account-wide lifecycle rule deletes blobs after 365 days. Container legal must be excluded. There are 6 other containers. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change the rule's prefixMatch to list the 6 other containers",
+          "explanation": "Correct. Filters can only include blobs, so list what you want."
+        },
+        {
+          "id": "b",
+          "text": "Add an exclude filter for legal/",
+          "explanation": "Lifecycle filters have no exclude option."
+        },
+        {
+          "id": "c",
+          "text": "Add a second rule for legal with a delete action after 99,999 days",
+          "explanation": "The account-wide rule still matches blobs in legal and deletes them after 365 days."
+        },
+        {
+          "id": "d",
+          "text": "Set legal to private access",
+          "explanation": "Access level does not affect lifecycle rules."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Lifecycle filters (blob types, prefixes, blob index tags) only include blobs. There is no exclude filter. To skip a container, list the containers that should be included, or use blob index tags.",
+      "memory": "Lifecycle has no exclude filter.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-policy-structure",
+        "https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az104-q-s7-d2-076",
+      "objectiveId": "AZ104-2.3.6",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Blob versioning is on and blob soft delete is off. A user deleted plan.docx. In the portal the blob has no current version but shows previous versions. How do you recover it?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Promote (copy) the latest previous version to become the current version",
+          "explanation": "Correct. Deleting made the current version a previous version, which you can restore."
+        },
+        {
+          "id": "b",
+          "text": "Run Undelete on the blob",
+          "explanation": "Without soft delete, there is nothing soft-deleted to undelete. Copy a version instead."
+        },
+        {
+          "id": "c",
+          "text": "It is lost because soft delete was off",
+          "explanation": "With versioning, a delete keeps the data as a previous version."
+        },
+        {
+          "id": "d",
+          "text": "Restore the container from container soft delete",
+          "explanation": "The container was not deleted, only one blob."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "With versioning, deleting a blob turns the current version into a previous version. No data is lost. To recover, promote the previous version, which copies it back as the current version.",
+      "memory": "Versioning: delete becomes a previous version.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/versioning-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    }
+  ]
+}

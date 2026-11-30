@@ -141,9 +141,25 @@ export interface Question {
   memory?: string
   /** 'mock' reserves the question for mock exams; it never appears in lessons, practice or review. */
   pool?: 'mock'
+  /** Which of the fixed mock exams (1-5) a reserved question belongs to. */
+  mockExam?: number
+  /** Case study the question is about; its scenario is shown above the stem. */
+  caseStudy?: string
   docs: string[]
   diagnosticFor?: string[] // AZ-104 lesson ids this AZ-900 question gates
   diagnostic?: boolean // part of the short AZ-900 foundations diagnostic
+}
+
+/** A multi-service scenario shared by several questions, like the case studies in the real exam. */
+export interface CaseStudy {
+  id: string
+  exam: ExamSlug
+  title: string
+  objectiveIds: string[]
+  overview: string
+  existing: string[]
+  requirements: string[]
+  constraints: string[]
 }
 
 export interface AnimationMeta {

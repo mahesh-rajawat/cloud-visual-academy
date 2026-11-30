@@ -513,7 +513,7 @@ lesson(
              [("dns", "app", "verify + route"), ("cert", "app", "binding"), ("user", "app", "TLS 1.2")]),
     example=("Launching www and apex", ["www.contoso.com gets a CNAME and asuid.www TXT record and a free managed certificate. The apex contoso.com uses an A record to the app's IP and a TXT asuid record; HTTPS Only redirects HTTP traffic.",
                                          "A future *.contoso.com requirement is met with a wildcard certificate imported from Key Vault, because managed certificates do not support wildcards."]),
-    config=dict(prerequisites=["Access to the DNS zone", "Basic tier or higher for TLS"], permissions=["Website Contributor on the app", "DNS Zone Contributor (Azure DNS) or registrar access", "Key Vault Secrets User for the app's identity (Key Vault certs)"],
+    config=dict(prerequisites=["Access to the DNS zone", "Basic tier or higher for TLS"], permissions=["Website Contributor on the app", "DNS Zone Contributor (Azure DNS) or registrar access", "Key Vault Certificate User for the App Service resource provider (Key Vault certs)"],
                 limits=["Free tier: no custom domains", "Managed certificates: no wildcard, not exportable", "PFX must include the private key"],
                 portal=["Web app > Custom domains > Add custom domain: choose hostname record type, copy the A/CNAME and TXT values, validate, add.", "Web app > Certificates: create managed certificate, import from Key Vault, or upload PFX.",
                         "Custom domains > Add binding (SNI SSL).", "Configuration > General settings: HTTPS Only, minimum TLS version."],

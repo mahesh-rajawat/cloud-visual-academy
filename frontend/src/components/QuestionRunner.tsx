@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { lessonForObjective } from '../services/curriculum'
+import { domainOfObjective, lessonForObjective } from '../services/curriculum'
 import { api } from '../services/api'
 import { useApp } from '../services/AppContext'
 import { displayOptions, isCorrect, shuffle, type Answer } from '../services/exam'
 import type { Question } from '../services/types'
 import { Badge } from '../animations/primitives'
 import { Rich } from './RichText'
+import { CaseStudyPanel } from './CaseStudyPanel'
 
 export interface RunResult {
   answers: Record<string, Answer>
@@ -124,6 +125,32 @@ export function QuestionExplanation({ q, answer }: { q: Question; answer: Answer
   )
 }
 
+/** Score per exam domain, so a learner sees which domain to study next. */
+function DomainBreakdown({ questions, answers }: { questions: Question[]; answers: Record<string, Answer> }) {
+  const rows = new Map<string, { name: string; ok: number; total: number }>()
+  for (const qq of questions) {
+    const d = domainOfObjective(qq.exam, qq.objectiveId)
+    const key = d?.id ?? 'other'
+    const row = rows.get(key) ?? { name: d?.name ?? 'Other', ok: 0, total: 0 }
+    row.total += 1
+    if (isCorrect(qq, answers[qq.id])) row.ok += 1
+    rows.set(key, row)
+  }
+  if (rows.size < 2) return null
+  return (
+    <table className="mt-3 w-full text-sm">
+      <caption className="sr-only">Score by domain</caption>
+      <thead><tr className="text-left text-xs text-slate-500"><th>Domain</th><th className="text-right">Score</th></tr></thead>
+      <tbody>
+        {[...rows.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([id, r]) => {
+          const pct = Math.round((100 * r.ok) / r.total)
+          return <tr key={id}><td>{r.name}</td><td className={`text-right font-mono ${pct < 70 ? 'text-red-600' : 'text-emerald-700 dark:text-emerald-400'}`}>{r.ok}/{r.total} ({pct}%)</td></tr>
+        })}
+      </tbody>
+    </table>
+  )
+}
+
 export function QuestionRunner({ questions, feedback, recordAs, timeLimitSeconds, onFinish, title }: Props) {
   const { toggleBookmark, isBookmarked, progressChanged, online } = useApp()
   const [i, setI] = useState(0)
@@ -171,10 +198,12 @@ export function QuestionRunner({ questions, feedback, recordAs, timeLimitSeconds
         <div className="card p-4">
           <h3 className="text-lg font-semibold">{title ?? 'Results'}: {score}/{questions.length} ({Math.round((100 * score) / questions.length)}%)</h3>
           <p className="text-sm text-slate-500">Time: {Math.floor(elapsed / 60)}m {elapsed % 60}s. Practice scores measure your grasp of this platform's questions; they do not predict or guarantee an official exam result.</p>
+          {feedback === 'end' && <DomainBreakdown questions={questions} answers={answers} />}
         </div>
         {questions.map((qq, n) => (
           <details key={qq.id} className="card p-3" open={!isCorrect(qq, answers[qq.id])}>
             <summary className="cursor-pointer text-sm"><Badge tone={isCorrect(qq, answers[qq.id]) ? 'allow' : 'deny'}>{isCorrect(qq, answers[qq.id]) ? '✓' : '✗'}</Badge> Q{n + 1}. {qq.stem}</summary>
+            {qq.caseStudy && <div className="mt-2"><CaseStudyPanel id={qq.caseStudy} open={false} /></div>}
             {qq.code && <pre className="code mt-2">{qq.code}</pre>}
             <QuestionExplanation q={qq} answer={answers[qq.id]} />
           </details>
@@ -200,6 +229,7 @@ export function QuestionRunner({ questions, feedback, recordAs, timeLimitSeconds
           {isBookmarked('question', q.id) ? '★ Bookmarked' : '☆ Bookmark'}
         </button>
       </div>
+      {q.caseStudy && <CaseStudyPanel id={q.caseStudy} />}
       <p className="mb-3 font-medium"><Rich text={q.stem} /></p>
       {q.code && <pre className="code mb-3">{q.code}</pre>}
       <AnswerInput q={q} value={ans} onChange={(a) => setAnswers({ ...answers, [q.id]: a })} locked={locked} />
