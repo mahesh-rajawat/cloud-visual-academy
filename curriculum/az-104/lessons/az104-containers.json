@@ -30,6 +30,7 @@
     "ACR tiers (SKUs): Basic, Standard and Premium differ in storage and speed. Only Premium has geo-replication, private endpoints, content trust and dedicated agent pools.",
     "Building images: in the cloud with az acr build (ACR Tasks, no Docker needed on your machine), or locally with docker push after az acr login.",
     "Signing in to ACR: Entra identities with the AcrPull or AcrPush role (managed identities for Azure services, service principals for CI pipelines); repository-scoped tokens; the admin user, which is off by default, is one shared password, and isn't recommended. Anonymous pull is an option on Standard and Premium.",
+    "Registry permissions mode, check it first: in \"RBAC Registry Permissions\" mode, use AcrPull, AcrPush and AcrDelete; in \"RBAC Registry + ABAC Repository Permissions\" mode, those roles are not honoured. Use Container Registry Repository Reader (pull), Writer or Contributor instead, optionally limited to some repositories with ABAC (attribute-based access control) conditions. Listing repositories needs Container Registry Repository Catalog Lister.",
     "Azure Container Instances (ACI), the container group: the unit you deploy. Its containers run on the same host and share network, lifecycle and volumes. Groups with several containers are Linux only.",
     "ACI settings: CPU and memory per container; OS type; ports; a public IP with an optional DNS name (<label>.<region>.azurecontainer.io), or a private IP in a VNet subnet; environment variables, with secure values for secrets; Azure Files volumes.",
     "ACI restart policy: Always, the default, restarts the container every time it stops; OnFailure restarts only if it fails; Never doesn't restart. For jobs that should finish and stop, use OnFailure or Never.",
@@ -199,6 +200,11 @@
       "symptom": "A new revision gets no traffic.",
       "cause": "Multiple revision mode, with traffic fixed on the old revision.",
       "fix": "Change the traffic weights, or send traffic to the latest revision."
+    },
+    {
+      "symptom": "A managed identity has AcrPull, but pulls still fail with unauthorized.",
+      "cause": "The registry uses \"RBAC Registry + ABAC Repository Permissions\" mode, where AcrPull isn't honoured.",
+      "fix": "Give Container Registry Repository Reader (with a condition that includes the repository, if you use conditions)."
     }
   ],
   "comparisons": [
@@ -223,6 +229,10 @@
     {
       "myth": "Every change to a container app creates a new revision.",
       "reality": "No. Only revision-scope changes do (image, containers, scale rules)."
+    },
+    {
+      "myth": "AcrPull always lets an identity pull images.",
+      "reality": "Only in \"RBAC Registry Permissions\" mode. In ABAC-enabled registries, use Container Registry Repository Reader."
     }
   ],
   "architectureDecisions": [

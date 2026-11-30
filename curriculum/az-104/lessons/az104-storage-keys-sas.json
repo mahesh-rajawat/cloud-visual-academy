@@ -37,6 +37,7 @@
     "Reading a SAS URL: sv, the version; ss and srt, which services and resource types (account SAS); sp, the permissions (r read, w write, l list…); st and se, start and expiry time; sip, allowed IP addresses; spr, HTTPS only; si, the stored access policy; sig, the signature. If any of these don't match the request, you get 403.",
     "Stored access policies: up to five per container, file share, queue or table. A service SAS can point to one and take its permissions and expiry from it.",
     "Cancelling a SAS: if it uses a stored access policy, delete or rename the policy (it takes up to 30 seconds). If it doesn't, you must regenerate the key that signed it. For a user delegation SAS, revoke the user delegation keys.",
+    "Which key signed it? A SAS signed with key1 keeps working when you regenerate key2, and the other way round. Before rotating to cancel a SAS, check which key signed it (you pick key1 or key2 when you create it in the portal; a script uses the key it was given).",
     "Good habits: short expiry; only the permissions needed; HTTPS only; limit IPs with sip; set a SAS expiration policy on the account; use Entra ID instead of keys whenever the app supports it."
   ],
   "animation": {

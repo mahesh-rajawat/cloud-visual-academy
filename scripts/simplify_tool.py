@@ -28,11 +28,16 @@ def stamp(exam: str, lid: str) -> None:
     lesson = json.loads((CUR / exam / "lessons" / f"{lid}.json").read_text())
     old = simple.get("from", {})
     frm = {}
-    for field, value in simple.items():
-        if field in ("from", "absorbs"):
+    for field, value in list(simple.items()):
+        if field in ("from", "absorbs", "previous"):
             continue
         current = get(lesson, field)
-        frm[field] = old[field] if current == value and field in old else digest(current)
+        if field in old and digest(current) != old[field] and current != value:
+            # The lesson file holds an earlier plain version (lessons kept only as JSON): accept it as a base.
+            prev = simple.setdefault("previous", {}).setdefault(field, [])
+            if digest(current) not in prev:
+                prev.append(digest(current))
+        frm[field] = old[field] if field in old else digest(current)
     simple["from"] = frm
     covered = [digest(x) for x in patches(lid) if x in (get(lesson, "engineer") or [])]
     if "engineer" in simple and covered:

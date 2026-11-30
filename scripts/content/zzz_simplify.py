@@ -17,19 +17,19 @@ for path in sorted(SIMPLE.glob("*/*.json")):
     assert target.exists(), f"{path}: no lesson {target.name}"
     lesson = json.loads(target.read_text())
     for field, value in simple.items():
-        if field in ("from", "absorbs"):
+        if field in ("from", "absorbs", "previous"):
             continue
         assert field in FIELDS, f"{path}: unknown field {field}"
         current = get(lesson, field)
-        if field == "engineer" and current[:len(value)] == value:
-            # A hand-written lesson already holds the plain text; drop late fixes the plain text already covers.
-            extra = current[len(value):]
-            if extra and all(digest(x) in simple.get("absorbs", []) for x in extra):
-                put(lesson, field, value)
-                current = value
+        if field == "engineer" and isinstance(current, list):
+            # Drop late fixes (zz_az104_overlay PATCH) that the plain text already covers.
+            while current and digest(current[-1]) in simple.get("absorbs", []):
+                current = current[:-1]
+            put(lesson, field, current)
         if current == value:
             continue  # already plain (hand-written lesson files keep the swapped text)
-        if digest(current) != simple.get("from", {}).get(field):
+        # Accept the original source text, or an earlier plain version this file replaced (lessons kept only as JSON).
+        if digest(current) != simple.get("from", {}).get(field) and digest(current) not in simple.get("previous", {}).get(field, []):
             stale.append(f"{path.parent.name}/{path.stem} {field}")
             continue
         put(lesson, field, value)

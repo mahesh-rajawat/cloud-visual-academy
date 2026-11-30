@@ -5,10 +5,11 @@
     "Ways to create users: the portal (New user > Create new user); bulk create, by uploading the portal's CSV template; Microsoft Graph PowerShell (New-MgUser); Azure CLI (az ad user create).",
     "Deleting users: a deleted user goes to the recycle bin (soft delete). You can restore them for 30 days.",
     "Group types: Security groups give access (Azure roles, licences, Conditional Access, apps); Microsoft 365 groups are for teamwork (shared mailbox, calendar, files) but can also give access.",
+    "Microsoft 365 groups and Teams: a Microsoft 365 group can be turned into a team in Microsoft Teams, and creating a team creates a Microsoft 365 group. A security group can't become a team. Both group types can use dynamic membership (device rules are for security groups only).",
     "Membership types: Assigned, where you add people by hand; Dynamic user, where a rule picks the users; Dynamic device, where a rule picks devices (security groups only). You can change the membership type later.",
     "Groups that hold admin roles: to give a group a Microsoft Entra role, create it with 'Microsoft Entra roles can be assigned to the group' set to Yes (isAssignableToRole). You can't switch this on later. These groups use Assigned membership only.",
     "Dynamic rules: a rule reads a user property and compares it, for example user.department -eq \"Sales\". Compare with -eq, -ne, -startsWith, -contains or -match. Join rules with -and, -or, -not. You can't add members by hand to a dynamic group. Updates are not instant; in big tenants they can take a while.",
-    "Licence for dynamic groups: every user who is in a dynamic group needs Microsoft Entra ID P1.",
+    "Licences for dynamic groups: the tenant needs one Microsoft Entra ID P1 licence for each unique user who is a member of one or more dynamic groups. You don't have to assign the licences to those users; you need enough of them in the organization. Groups with device rules need no licence.",
     "Who can do what: User Administrator manages users and groups; Groups Administrator manages groups only; a group owner can change members of an Assigned group; Azure RBAC roles such as Owner or Contributor give no rights in the directory.",
     "Properties to remember: usageLocation, which must be set before you give a licence directly; accountEnabled, set it to No to block sign-in; department, jobTitle and companyName, which dynamic rules often use; manager.",
     "PowerShell: the old AzureAD and MSOnline modules are retired. Use Microsoft Graph PowerShell."
@@ -21,7 +22,7 @@
     ]
   },
   "architectureDecisions": [
-    "Use dynamic groups for access and licences: base the rule on HR details such as department or job title, so access follows people when they join, move or leave. Remember they need Entra ID P1.",
+    "Use dynamic groups for access and licences: base the rule on HR details such as department or job title, so access follows people when they join, move or leave. The tenant needs enough Entra ID P1 licences for everyone in dynamic groups.",
     "Use assigned groups for exceptions: when a rule can't describe who belongs, such as a project team, let the group owner add people by hand.",
     "Script bulk changes: use Microsoft Graph PowerShell or Azure CLI so the result is the same every time. Don't use the old AzureAD or MSOnline modules; they are retired."
   ],
@@ -37,6 +38,10 @@
     {
       "myth": "A deleted user is gone straight away.",
       "reality": "No. It stays in the recycle bin, and you can restore it for 30 days."
+    },
+    {
+      "myth": "Each member of a dynamic group needs a P1 licence assigned to them.",
+      "reality": "No. The tenant needs enough P1 licences to cover all unique dynamic-group members, but they don't have to be assigned. Device-based dynamic groups need none."
     }
   ],
   "comparisons": [
@@ -79,5 +84,16 @@
     "misconceptions": "dfe3a4603015",
     "comparisons": "57393f9ce662",
     "troubleshooting": "514cfcff39bf"
+  },
+  "previous": {
+    "engineer": [
+      "42097906d31e"
+    ],
+    "architectureDecisions": [
+      "1764d7f58ed9"
+    ],
+    "misconceptions": [
+      "679729032949"
+    ]
   }
 }

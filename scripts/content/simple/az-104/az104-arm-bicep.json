@@ -11,7 +11,9 @@
     "Order of creation: ARM creates resources in parallel unless a dependency says otherwise. A missing dependency gives random 'not found' errors. Two resources depending on each other (circular) fail validation.",
     "Where you can deploy: resource group (az deployment group create); subscription (az deployment sub create), for example to create resource groups or assign policy; management group; tenant.",
     "Passing parameters: on the command line; from a .parameters.json file; from a .bicepparam file. Secrets can come from Key Vault references.",
-    "Deployment modes: Incremental, the default, adds and updates what's in the file and leaves everything else alone; Complete deletes anything in the resource group that's not in the file (resource group deployments only).",
+    "Deployment modes: Incremental, the default and the recommended mode, leaves resources that aren't in the file alone; Complete deletes anything in the resource group that's not in the file (resource group deployments only).",
+    "The Incremental trap: for a resource that IS in the file, every property is applied again. Properties you leave out are reset to their default values, not kept. So the file must describe the whole final state of each resource, not just the part you want to change.",
+    "Complete mode is being phased out: Microsoft doesn't recommend it and will deprecate it gradually. To delete resources that are no longer in your file, use deployment stacks instead.",
     "Check before you deploy: az deployment group validate checks the file. az deployment group what-if shows what will be created, changed or deleted. Always run what-if before Complete mode or a risky change.",
     "Getting a template from what exists: 'Export template' on a resource group captures what's there now, but with fixed values, and some types can't be exported. The Deployments page keeps the exact file and parameters of every past deployment.",
     "Sharing templates: publish them as template specs. Others can deploy them, and you control who with RBAC."
@@ -26,7 +28,8 @@
   "architectureDecisions": [
     "Write Bicep, keep it in Git, deploy through a pipeline: and run what-if every time.",
     "Reuse with modules and template specs: modules for building blocks, template specs to share them with other teams.",
-    "Keep secrets out of parameter files: use @secure() and Key Vault references."
+    "Keep secrets out of parameter files: use @secure() and Key Vault references.",
+    "Need deletes? Use deployment stacks: Microsoft recommends them instead of Complete mode, which is being phased out."
   ],
   "misconceptions": [
     {
@@ -40,6 +43,10 @@
     {
       "myth": "Bicep always needs dependsOn.",
       "reality": "No. Using another resource's symbolic name creates the dependency for you."
+    },
+    {
+      "myth": "Incremental mode only changes the properties I put in the file.",
+      "reality": "No. Each resource in the file is redeployed with exactly the properties in the file. Anything you left out goes back to its default."
     }
   ],
   "comparisons": [
@@ -98,5 +105,16 @@
     "configuration.limits": "dff31428b239",
     "configuration.permissions": "d368ea39b57f",
     "configuration.prerequisites": "33d96c4bdf65"
+  },
+  "previous": {
+    "engineer": [
+      "b72989d46c8b"
+    ],
+    "architectureDecisions": [
+      "914df8141914"
+    ],
+    "misconceptions": [
+      "eec54c71a7ab"
+    ]
   }
 }

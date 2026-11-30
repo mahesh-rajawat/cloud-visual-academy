@@ -7,8 +7,10 @@
     "VNet rules: allow one subnet. The subnet must have the Microsoft.Storage (or Microsoft.Storage.Global) service endpoint turned on. Traffic then travels on Azure's own network and storage knows which subnet it came from, but it still goes to the account's public address.",
     "Private endpoints: give the account a private IP inside your VNet. You need one for each part you use: blob, file, dfs, queue, table or web. The firewall doesn't check private endpoint traffic.",
     "Private endpoint DNS: <account>.blob.core.windows.net must resolve to the private IP. Normally you do this with the private DNS zone privatelink.blob.core.windows.net, linked to your VNet.",
+    "A private endpoint doesn't close the public endpoint: after you add one, the account is still reachable on its public address, as far as your public network settings allow. To close it, set public network access to Disabled (or allow only selected networks).",
     "Exceptions: allow Azure services on the trusted services list (for example Azure Backup, Event Grid, Azure Monitor diagnostic logs); allow read access to logs and metrics; resource instance rules, which allow one specific resource by its resource ID.",
-    "Rules apply everywhere: to every protocol, including SMB for Azure Files and REST. They apply to the portal too: if your own IP is blocked, browsing the data fails, even if you're Owner."
+    "Rules apply everywhere: to every protocol, including SMB for Azure Files and REST. They apply to the portal too: if your own IP is blocked, browsing the data fails, even if you're Owner.",
+    "Three separate checks: public network access decides which networks can reach the account; anonymous blob access decides whether a request may skip sign-in entirely; data permissions (data roles, keys or SAS) decide what a caller may do. Passing the network check gives no right to read data, and turning off anonymous access doesn't close the network."
   ],
   "example": {
     "title": "Locking down a finance storage account",
@@ -34,6 +36,14 @@
     {
       "myth": "You can allow 10.0.0.0/8 in the IP firewall.",
       "reality": "No. IP rules only accept public addresses."
+    },
+    {
+      "myth": "Creating a private endpoint makes the storage account private.",
+      "reality": "No. The public endpoint keeps working until you disable public network access or restrict it."
+    },
+    {
+      "myth": "\"Allow blob anonymous access: off\" blocks the internet.",
+      "reality": "No. It only stops requests without sign-in. Which networks can connect is the separate public network access setting."
     }
   ],
   "comparisons": [
@@ -92,5 +102,13 @@
     "configuration.limits": "6861f88e5695",
     "configuration.permissions": "ccccd7b79bd9",
     "configuration.prerequisites": "75fa118fb9e1"
+  },
+  "previous": {
+    "engineer": [
+      "1becea948a5a"
+    ],
+    "misconceptions": [
+      "38f6ca953175"
+    ]
   }
 }

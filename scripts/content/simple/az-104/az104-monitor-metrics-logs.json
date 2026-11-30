@@ -1,7 +1,7 @@
 {
   "learningObjective": "Read metrics in Metrics explorer, and set up the right data collection (activity log, diagnostic settings, Azure Monitor Agent with data collection rules) and the right destinations.",
   "engineer": [
-    "Platform metrics: collected every minute, kept 93 days, no setup needed.",
+    "Platform metrics: collected every minute unless a metric's definition says otherwise, kept 93 days, no setup needed. One chart shows at most 30 days at a time; pan the chart to see older data.",
     "Metrics explorer: pick the scope, the metric, how to combine values (Average, Min, Max, Sum, Count), the time range and the time grain. Split or filter by dimensions, for example per disk (LUN) or per API name. Pin charts to dashboards or workbooks.",
     "Activity log: management events for the subscription: create, delete, role changes, service health. Kept 90 days. To keep it longer or query it with KQL, export it with a diagnostic setting.",
     "Resource logs: what happens inside a resource, for example Key Vault access, storage reads or NSG events. Not collected until you create a diagnostic setting.",
@@ -70,5 +70,10 @@
     "comparisons": "f3499249bd3e",
     "troubleshooting": "105fea8166a7",
     "configuration.permissions": "c554cc2de377"
+  },
+  "previous": {
+    "engineer": [
+      "68423c1bdee2"
+    ]
   }
 }

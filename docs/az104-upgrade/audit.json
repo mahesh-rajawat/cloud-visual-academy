@@ -1,0 +1,6170 @@
+{
+  "summary": {
+    "date": "2026-11-30",
+    "outline": "April 17, 2026",
+    "objectives": 82,
+    "lessons": 47,
+    "questions": 394,
+    "questionsPerObjective": {
+      "AZ104-1.1.1": 5,
+      "AZ104-1.1.2": 4,
+      "AZ104-1.1.3": 5,
+      "AZ104-1.1.4": 4,
+      "AZ104-1.1.5": 5,
+      "AZ104-1.2.1": 4,
+      "AZ104-1.2.2": 4,
+      "AZ104-1.2.3": 4,
+      "AZ104-1.3.1": 7,
+      "AZ104-1.3.2": 5,
+      "AZ104-1.3.3": 5,
+      "AZ104-1.3.4": 5,
+      "AZ104-1.3.5": 5,
+      "AZ104-1.3.6": 5,
+      "AZ104-1.3.7": 5,
+      "AZ104-2.1.1": 5,
+      "AZ104-2.1.2": 5,
+      "AZ104-2.1.3": 4,
+      "AZ104-2.1.4": 4,
+      "AZ104-2.1.5": 5,
+      "AZ104-2.2.1": 5,
+      "AZ104-2.2.2": 5,
+      "AZ104-2.2.3": 4,
+      "AZ104-2.2.4": 4,
+      "AZ104-2.2.5": 4,
+      "AZ104-2.3.1": 4,
+      "AZ104-2.3.2": 4,
+      "AZ104-2.3.3": 4,
+      "AZ104-2.3.7": 2,
+      "AZ104-2.3.4": 4,
+      "AZ104-2.3.5": 4,
+      "AZ104-2.3.6": 4,
+      "AZ104-3.1.1": 8,
+      "AZ104-3.1.2": 5,
+      "AZ104-3.1.3": 7,
+      "AZ104-3.1.4": 7,
+      "AZ104-3.1.5": 6,
+      "AZ104-3.2.1": 4,
+      "AZ104-3.2.2": 4,
+      "AZ104-3.2.3": 4,
+      "AZ104-3.2.4": 4,
+      "AZ104-3.2.5": 4,
+      "AZ104-3.2.6": 5,
+      "AZ104-3.2.7": 5,
+      "AZ104-3.3.1": 5,
+      "AZ104-3.3.2": 4,
+      "AZ104-3.3.3": 4,
+      "AZ104-3.3.4": 5,
+      "AZ104-3.4.1": 4,
+      "AZ104-3.4.2": 3,
+      "AZ104-3.4.3": 5,
+      "AZ104-3.4.4": 4,
+      "AZ104-3.4.5": 4,
+      "AZ104-3.4.6": 4,
+      "AZ104-3.4.7": 4,
+      "AZ104-3.4.8": 4,
+      "AZ104-4.1.1": 6,
+      "AZ104-4.1.2": 8,
+      "AZ104-4.1.3": 6,
+      "AZ104-4.1.4": 7,
+      "AZ104-4.1.5": 5,
+      "AZ104-4.2.1": 6,
+      "AZ104-4.2.2": 7,
+      "AZ104-4.2.3": 5,
+      "AZ104-4.2.4": 4,
+      "AZ104-4.2.5": 6,
+      "AZ104-4.3.1": 6,
+      "AZ104-4.3.2": 5,
+      "AZ104-4.3.3": 6,
+      "AZ104-5.1.1": 5,
+      "AZ104-5.1.2": 5,
+      "AZ104-5.1.3": 5,
+      "AZ104-5.1.4": 6,
+      "AZ104-5.1.5": 4,
+      "AZ104-5.1.6": 4,
+      "AZ104-5.2.1": 5,
+      "AZ104-5.2.2": 4,
+      "AZ104-5.2.3": 5,
+      "AZ104-5.2.4": 5,
+      "AZ104-5.2.5": 4,
+      "AZ104-5.2.6": 5,
+      "AZ104-5.2.7": 4
+    },
+    "objectivesUnder6": [
+      "AZ104-1.1.1",
+      "AZ104-1.1.2",
+      "AZ104-1.1.3",
+      "AZ104-1.1.4",
+      "AZ104-1.1.5",
+      "AZ104-1.2.1",
+      "AZ104-1.2.2",
+      "AZ104-1.2.3",
+      "AZ104-1.3.2",
+      "AZ104-1.3.3",
+      "AZ104-1.3.4",
+      "AZ104-1.3.5",
+      "AZ104-1.3.6",
+      "AZ104-1.3.7",
+      "AZ104-2.1.1",
+      "AZ104-2.1.2",
+      "AZ104-2.1.3",
+      "AZ104-2.1.4",
+      "AZ104-2.1.5",
+      "AZ104-2.2.1",
+      "AZ104-2.2.2",
+      "AZ104-2.2.3",
+      "AZ104-2.2.4",
+      "AZ104-2.2.5",
+      "AZ104-2.3.1",
+      "AZ104-2.3.2",
+      "AZ104-2.3.3",
+      "AZ104-2.3.4",
+      "AZ104-2.3.5",
+      "AZ104-2.3.6",
+      "AZ104-2.3.7",
+      "AZ104-3.1.2",
+      "AZ104-3.2.1",
+      "AZ104-3.2.2",
+      "AZ104-3.2.3",
+      "AZ104-3.2.4",
+      "AZ104-3.2.5",
+      "AZ104-3.2.6",
+      "AZ104-3.2.7",
+      "AZ104-3.3.1",
+      "AZ104-3.3.2",
+      "AZ104-3.3.3",
+      "AZ104-3.3.4",
+      "AZ104-3.4.1",
+      "AZ104-3.4.2",
+      "AZ104-3.4.3",
+      "AZ104-3.4.4",
+      "AZ104-3.4.5",
+      "AZ104-3.4.6",
+      "AZ104-3.4.7",
+      "AZ104-3.4.8",
+      "AZ104-4.1.5",
+      "AZ104-4.2.3",
+      "AZ104-4.2.4",
+      "AZ104-4.3.2",
+      "AZ104-5.1.1",
+      "AZ104-5.1.2",
+      "AZ104-5.1.3",
+      "AZ104-5.1.5",
+      "AZ104-5.1.6",
+      "AZ104-5.2.1",
+      "AZ104-5.2.2",
+      "AZ104-5.2.3",
+      "AZ104-5.2.4",
+      "AZ104-5.2.5",
+      "AZ104-5.2.6",
+      "AZ104-5.2.7"
+    ],
+    "types": {
+      "single": 109,
+      "configuration": 30,
+      "multiple": 8,
+      "troubleshooting": 78,
+      "command": 28,
+      "ordering": 6,
+      "scenario": 128,
+      "matching": 1,
+      "architecture": 6
+    },
+    "difficulty": {
+      "1": 43,
+      "2": 311,
+      "3": 40
+    },
+    "perDomain": {
+      "AZ104-4": 77,
+      "AZ104-1": 72,
+      "AZ104-2": 71,
+      "AZ104-3": 113,
+      "AZ104-5": 61
+    },
+    "questionIssues": {
+      "az104-q-nsg-06": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-rbac-01": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-rbac-04": [
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-rbac-06": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-vnet-02": [
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-pol-04": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-tag-01": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-cost-01": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-cost-02": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-mg-01": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-mg-02": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mg-03": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-ent-02": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-ent-04": [
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-ent-06": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-ent-07": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-ent-09": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-ent-11": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-ent-12": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-ent-13": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-stnet-02": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-stnet-03": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-sas-01": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-sas-03": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-sap-01": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-sap-02": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-key-01": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-afid-01": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-afid-02": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-afid-03": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-sacc-01": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-sacc-02": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-sacc-03": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-enc-01": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-enc-02": [
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-or-01": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-or-02": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-azc-01": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-azc-02": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-cont-01": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-cont-02": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-share-02": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-tier-01": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-tier-02": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-lc-01": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-lc-02": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-ver-01": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-ver-02": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-snap-01": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-snap-02": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-arm-01": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-arm-02": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-arm-04": [
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-arm-05": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-arm-06": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-arm-07": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-arm-08": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-arm-09": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-arm-10": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-vm-01": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-vm-02": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-vm-03": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-vm-04": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-vm-05": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-vm-06": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-vm-07": [
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-vm-08": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-vm-09": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-vm-10": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-vm-11": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-vm-12": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-vm-13": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-vmss-01": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-vmss-02": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-vmss-03": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-cont-acr-01": [
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-cont-acr-02": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-cont-acr-03": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-aci-02": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-aca-01": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-aca-02": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-cscale-01": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-cscale-02": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-cscale-03": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-asp-01": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-asp-02": [
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-asp-03": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-asp-04": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-asp-05": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-asp-06": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-asd-01": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-asd-02": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-asd-03": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-asd-04": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-aso-01": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-aso-02": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-aso-03": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-aso-04": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-aso-05": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-aso-06": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-net-1": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-2": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-net-3": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-4": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-5": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-6": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-7": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-8": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-9": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-net-10": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-11": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-12": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-13": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-14": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-15": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-16": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-17": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-18": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-19": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-20": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-21": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-22": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-23": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-24": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-25": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-26": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-27": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-28": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-net-29": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-30": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-net-31": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-net-32": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-1": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-2": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-3": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-4": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-5": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-6": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-7": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-8": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-9": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-10": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-mon-11": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-12": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-13": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-14": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-15": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-16": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-17": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-18": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-19": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-20": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-21": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-22": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-23": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-mon-24": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-25": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-26": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-27": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-28": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-29": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-30": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-31": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-32": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-33": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-34": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-mon-35": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-002": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-004": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-005": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-007": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-008": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-009": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-010": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-011": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-012": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-013": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-016": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-017": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-018": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-019": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-020": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-021": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-022": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-023": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-024": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-026": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-027": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-028": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-029": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-030": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-031": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-032": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-033": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-034": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-035": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-036": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-037": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-038": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-039": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-040": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-041": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-042": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-043": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-044": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-045": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-046": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-047": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-048": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-049": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-050": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-051": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-052": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-053": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-054": [
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-055": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-057": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-058": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-059": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-060": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-061": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-062": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-064": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-065": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-066": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-067": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-068": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-069": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-070": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-071": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-072": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-073": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-074": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-075": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-076": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-077": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-078": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-079": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-080": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-081": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-082": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-083": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-084": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-085": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-086": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-087": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-088": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-089": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-090": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-091": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-092": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-093": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-094": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-095": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-096": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-097": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-098": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-099": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-100": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-101": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-102": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-103": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-104": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-105": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-106": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-107": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-108": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-109": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-110": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-111": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-112": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-113": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-114": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-115": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-116": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-117": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-118": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-119": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-120": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-121": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-122": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-123": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-124": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-125": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-126": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-127": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-128": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-129": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-130": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-131": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-132": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-133": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-134": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-135": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-136": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-137": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-138": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-139": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-140": [
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-141": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-142": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-143": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-144": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-145": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-146": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-147": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-148": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-149": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-150": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-151": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-152": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-153": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-154": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-155": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-156": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-157": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-158": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-159": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-160": [
+        "an option has no useful explanation",
+        "overall explanation under 60 characters"
+      ],
+      "az104-q-x-161": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-162": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-163": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-167": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-169": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-170": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-172": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-174": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-175": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-176": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-177": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-178": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-179": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-181": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-182": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-184": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-185": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-186": [
+        "an option has no useful explanation"
+      ],
+      "az104-q-x-187": [
+        "an option has no useful explanation"
+      ]
+    },
+    "nearDuplicates": [
+      [
+        "az104-q-pol-05",
+        "az104-q-rg-03"
+      ],
+      [
+        "az104-q-pol-05",
+        "az104-q-azc-02"
+      ],
+      [
+        "az104-q-pol-05",
+        "az104-q-arm-08"
+      ],
+      [
+        "az104-q-pol-05",
+        "az104-q-cont-acr-03"
+      ],
+      [
+        "az104-q-pol-05",
+        "az104-q-asp-05"
+      ],
+      [
+        "az104-q-pol-05",
+        "az104-q-x-175"
+      ],
+      [
+        "az104-q-pol-05",
+        "az104-q-x-176"
+      ],
+      [
+        "az104-q-rg-03",
+        "az104-q-azc-02"
+      ],
+      [
+        "az104-q-rg-03",
+        "az104-q-arm-08"
+      ],
+      [
+        "az104-q-rg-03",
+        "az104-q-cont-acr-03"
+      ],
+      [
+        "az104-q-rg-03",
+        "az104-q-asp-05"
+      ],
+      [
+        "az104-q-rg-03",
+        "az104-q-x-175"
+      ],
+      [
+        "az104-q-rg-03",
+        "az104-q-x-176"
+      ],
+      [
+        "az104-q-azc-02",
+        "az104-q-arm-08"
+      ],
+      [
+        "az104-q-azc-02",
+        "az104-q-cont-acr-03"
+      ],
+      [
+        "az104-q-azc-02",
+        "az104-q-asp-05"
+      ],
+      [
+        "az104-q-azc-02",
+        "az104-q-x-175"
+      ],
+      [
+        "az104-q-azc-02",
+        "az104-q-x-176"
+      ],
+      [
+        "az104-q-arm-08",
+        "az104-q-cont-acr-03"
+      ],
+      [
+        "az104-q-arm-08",
+        "az104-q-asp-05"
+      ],
+      [
+        "az104-q-arm-08",
+        "az104-q-x-175"
+      ],
+      [
+        "az104-q-arm-08",
+        "az104-q-x-176"
+      ],
+      [
+        "az104-q-cont-acr-03",
+        "az104-q-asp-05"
+      ],
+      [
+        "az104-q-cont-acr-03",
+        "az104-q-x-175"
+      ],
+      [
+        "az104-q-cont-acr-03",
+        "az104-q-x-176"
+      ],
+      [
+        "az104-q-asp-05",
+        "az104-q-x-175"
+      ],
+      [
+        "az104-q-asp-05",
+        "az104-q-x-176"
+      ],
+      [
+        "az104-q-x-111",
+        "az104-q-x-183"
+      ],
+      [
+        "az104-q-x-175",
+        "az104-q-x-176"
+      ]
+    ],
+    "labs": 10
+  },
+  "lessons": [
+    {
+      "id": "az104-alerts",
+      "title": "Alert rules, action groups and alert processing rules",
+      "objectives": [
+        "AZ104-5.1.4"
+      ],
+      "language": {
+        "sentences": 60,
+        "avgWords": 11.6,
+        "longSentencePct": 5,
+        "absolutes": 3,
+        "unexplainedAbbreviations": []
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "G traps"
+      ],
+      "questions": 6,
+      "objectivesUnder6Questions": [],
+      "docs": 4,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 9,
+          "evidence": "avg 11.6 words/sentence, 5% over 25 words, unexplained: none"
+        },
+        "prerequisites": {
+          "score": 6,
+          "evidence": "1 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 6,
+          "evidence": "8 engineer paragraphs, 1 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 4,
+          "evidence": "1 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 6,
+          "evidence": "3 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 5,
+          "evidence": "min 6 questions per objective; 6/6 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 6,
+          "evidence": "4 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-app-service-domains",
+      "title": "Custom domains, certificates and TLS for App Service",
+      "objectives": [
+        "AZ104-3.4.4",
+        "AZ104-3.4.5"
+      ],
+      "language": {
+        "sentences": 56,
+        "avgWords": 11.7,
+        "longSentencePct": 5,
+        "absolutes": 4,
+        "unexplainedAbbreviations": [
+          "DNS",
+          "TLS"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "G traps"
+      ],
+      "questions": 8,
+      "objectivesUnder6Questions": [
+        "AZ104-3.4.4",
+        "AZ104-3.4.5"
+      ],
+      "docs": 4,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 7,
+          "evidence": "avg 11.7 words/sentence, 5% over 25 words, unexplained: DNS, TLS"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 6,
+          "evidence": "6 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 4 questions per objective; 8/8 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 6,
+          "evidence": "4 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-app-service-ops",
+      "title": "App Service backups, networking and deployment slots",
+      "objectives": [
+        "AZ104-3.4.6",
+        "AZ104-3.4.7",
+        "AZ104-3.4.8"
+      ],
+      "language": {
+        "sentences": 83,
+        "avgWords": 11.5,
+        "longSentencePct": 5,
+        "absolutes": 13,
+        "unexplainedAbbreviations": [
+          "DNS",
+          "NAT",
+          "NSG",
+          "SAS",
+          "TLS",
+          "VNet"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 12,
+      "objectivesUnder6Questions": [
+        "AZ104-3.4.6",
+        "AZ104-3.4.7",
+        "AZ104-3.4.8"
+      ],
+      "docs": 6,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 5,
+          "evidence": "avg 11.5 words/sentence, 5% over 25 words, unexplained: DNS, NAT, NSG, SAS, TLS, VNet"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 9,
+          "evidence": "13 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 4 questions per objective; 12/12 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "6 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-app-service-plans",
+      "title": "App Service plans, scaling and creating web apps",
+      "objectives": [
+        "AZ104-3.4.1",
+        "AZ104-3.4.2",
+        "AZ104-3.4.3"
+      ],
+      "language": {
+        "sentences": 63,
+        "avgWords": 11.2,
+        "longSentencePct": 5,
+        "absolutes": 7,
+        "unexplainedAbbreviations": [
+          "TLS"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": false,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "E two examples",
+        "G traps"
+      ],
+      "questions": 12,
+      "objectivesUnder6Questions": [
+        "AZ104-3.4.1",
+        "AZ104-3.4.2",
+        "AZ104-3.4.3"
+      ],
+      "docs": 6,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 8,
+          "evidence": "avg 11.2 words/sentence, 5% over 25 words, unexplained: TLS"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 6,
+          "evidence": "1 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 6,
+          "evidence": "7 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 10,
+          "evidence": "approaches: portal, cli, powershell, bicep; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 3 questions per objective; 11/12 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "6 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-arm-bicep",
+      "title": "ARM templates and Bicep: read, modify, deploy, export and convert",
+      "objectives": [
+        "AZ104-3.1.1",
+        "AZ104-3.1.2",
+        "AZ104-3.1.3",
+        "AZ104-3.1.4",
+        "AZ104-3.1.5"
+      ],
+      "language": {
+        "sentences": 97,
+        "avgWords": 12.2,
+        "longSentencePct": 9,
+        "absolutes": 5,
+        "unexplainedAbbreviations": [
+          "RBAC",
+          "VNet"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 33,
+      "objectivesUnder6Questions": [
+        "AZ104-3.1.2"
+      ],
+      "docs": 7,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 4,
+          "evidence": "avg 12.2 words/sentence, 9% over 25 words, unexplained: RBAC, VNet"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 10,
+          "evidence": "16 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 10,
+          "evidence": "approaches: portal, cli, powershell, bicep; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 5 questions per objective; 25/33 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "7 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": 5,
+          "evidence": "Incorrect simplification: lesson said Incremental 'leaves everything else alone'. deployment-modes.md: resources not in the template are left alone, but a resource that IS in the template has all its properties reapplied; unspecified properties reset to defaults. Also missing: complete mode is not recommended and will be gradually deprecated; use deployment stacks to delete resources."
+        },
+        "logicalSequence": {
+          "score": 8,
+          "evidence": "Sections, functions, Bicep, scopes, modes, what-if, export."
+        },
+        "visualExplanation": {
+          "score": 7,
+          "evidence": "Deployment simulator shows mode outcomes."
+        },
+        "examRelevance": {
+          "score": 9,
+          "evidence": "Objectives 3.1.1–3.1.5 covered."
+        }
+      },
+      "classification": "IMPROVE"
+    },
+    {
+      "id": "az104-azcopy-explorer",
+      "title": "Managing data with AzCopy and Azure Storage Explorer",
+      "objectives": [
+        "AZ104-2.2.5"
+      ],
+      "language": {
+        "sentences": 60,
+        "avgWords": 11.6,
+        "longSentencePct": 5,
+        "absolutes": 2,
+        "unexplainedAbbreviations": [
+          "SAS"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "G traps"
+      ],
+      "questions": 4,
+      "objectivesUnder6Questions": [
+        "AZ104-2.2.5"
+      ],
+      "docs": 4,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 8,
+          "evidence": "avg 11.6 words/sentence, 5% over 25 words, unexplained: SAS"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 6,
+          "evidence": "7 engineer paragraphs, 2 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 6,
+          "evidence": "2 limits listed"
+        },
+        "comparisons": {
+          "score": 8,
+          "evidence": "3 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 4 questions per objective; 4/4 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 6,
+          "evidence": "4 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-azure-dns",
+      "title": "Azure DNS: public and private zones",
+      "objectives": [
+        "AZ104-4.3.1"
+      ],
+      "language": {
+        "sentences": 61,
+        "avgWords": 12.0,
+        "longSentencePct": 5,
+        "absolutes": 4,
+        "unexplainedAbbreviations": [
+          "DNS"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": false,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "E two examples",
+        "G traps"
+      ],
+      "questions": 6,
+      "objectivesUnder6Questions": [],
+      "docs": 5,
+      "labs": [
+        "storage-private-endpoint"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 8,
+          "evidence": "avg 12.0 words/sentence, 5% over 25 words, unexplained: DNS"
+        },
+        "prerequisites": {
+          "score": 6,
+          "evidence": "1 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 6,
+          "evidence": "1 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 8,
+          "evidence": "11 engineer paragraphs, 2 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 6,
+          "evidence": "2 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 6,
+          "evidence": "3 troubleshooting cases; sandbox labs: storage-private-endpoint"
+        },
+        "questionQuality": {
+          "score": 5,
+          "evidence": "min 6 questions per objective; 6/6 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "5 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-backup-policy-restore",
+      "title": "Backup policies, backup and restore",
+      "objectives": [
+        "AZ104-5.2.3",
+        "AZ104-5.2.4"
+      ],
+      "language": {
+        "sentences": 59,
+        "avgWords": 12.0,
+        "longSentencePct": 5,
+        "absolutes": 6,
+        "unexplainedAbbreviations": [
+          "CLI",
+          "GRS",
+          "RPO"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": false,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "E two examples",
+        "G traps"
+      ],
+      "questions": 10,
+      "objectivesUnder6Questions": [
+        "AZ104-5.2.3",
+        "AZ104-5.2.4"
+      ],
+      "docs": 4,
+      "labs": [
+        "monitor-backup"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 6,
+          "evidence": "avg 12.0 words/sentence, 5% over 25 words, unexplained: CLI, GRS, RPO"
+        },
+        "prerequisites": {
+          "score": 6,
+          "evidence": "1 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 6,
+          "evidence": "1 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 7,
+          "evidence": "8 engineer paragraphs, 2 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 6,
+          "evidence": "2 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 6,
+          "evidence": "3 troubleshooting cases; sandbox labs: monitor-backup"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 5 questions per objective; 10/10 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 6,
+          "evidence": "4 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-backup-reports",
+      "title": "Backup reports and alerts",
+      "objectives": [
+        "AZ104-5.2.7"
+      ],
+      "language": {
+        "sentences": 51,
+        "avgWords": 10.7,
+        "longSentencePct": 2,
+        "absolutes": 6,
+        "unexplainedAbbreviations": []
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": false,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "E two examples",
+        "G traps"
+      ],
+      "questions": 4,
+      "objectivesUnder6Questions": [
+        "AZ104-5.2.7"
+      ],
+      "docs": 3,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 10,
+          "evidence": "avg 10.7 words/sentence, 2% over 25 words, unexplained: none"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 6,
+          "evidence": "1 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 6,
+          "evidence": "8 engineer paragraphs, 1 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 4,
+          "evidence": "1 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 4,
+          "evidence": "2 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 4 questions per objective; 4/4 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 5,
+          "evidence": "3 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-backup-vaults",
+      "title": "Recovery Services vaults and Backup vaults",
+      "objectives": [
+        "AZ104-5.2.1",
+        "AZ104-5.2.2"
+      ],
+      "language": {
+        "sentences": 54,
+        "avgWords": 11.9,
+        "longSentencePct": 6,
+        "absolutes": 3,
+        "unexplainedAbbreviations": [
+          "GRS",
+          "LRS",
+          "ZRS"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": false,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "E two examples",
+        "G traps"
+      ],
+      "questions": 9,
+      "objectivesUnder6Questions": [
+        "AZ104-5.2.1",
+        "AZ104-5.2.2"
+      ],
+      "docs": 4,
+      "labs": [
+        "monitor-backup"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 5,
+          "evidence": "avg 11.9 words/sentence, 6% over 25 words, unexplained: GRS, LRS, ZRS"
+        },
+        "prerequisites": {
+          "score": 6,
+          "evidence": "1 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 6,
+          "evidence": "1 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 7,
+          "evidence": "8 engineer paragraphs, 2 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 6,
+          "evidence": "2 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 6,
+          "evidence": "3 troubleshooting cases; sandbox labs: monitor-backup"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 4 questions per objective; 9/9 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 6,
+          "evidence": "4 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-bastion",
+      "title": "Azure Bastion",
+      "objectives": [
+        "AZ104-4.2.3"
+      ],
+      "language": {
+        "sentences": 48,
+        "avgWords": 11.2,
+        "longSentencePct": 4,
+        "absolutes": 1,
+        "unexplainedAbbreviations": [
+          "NSG",
+          "TLS",
+          "VNet"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": false,
+        "D working flow": true,
+        "E two examples": false,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "C concept",
+        "E two examples",
+        "G traps"
+      ],
+      "questions": 5,
+      "objectivesUnder6Questions": [
+        "AZ104-4.2.3"
+      ],
+      "docs": 3,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 6,
+          "evidence": "avg 11.2 words/sentence, 4% over 25 words, unexplained: NSG, TLS, VNet"
+        },
+        "prerequisites": {
+          "score": 6,
+          "evidence": "1 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 6,
+          "evidence": "1 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 6,
+          "evidence": "6 engineer paragraphs, 2 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 6,
+          "evidence": "2 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 6,
+          "evidence": "3 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 5 questions per objective; 5/5 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 5,
+          "evidence": "3 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-container-scaling",
+      "title": "Sizing and scaling ACI and Container Apps",
+      "objectives": [
+        "AZ104-3.3.4"
+      ],
+      "language": {
+        "sentences": 66,
+        "avgWords": 9.8,
+        "longSentencePct": 5,
+        "absolutes": 3,
+        "unexplainedAbbreviations": []
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "G traps"
+      ],
+      "questions": 5,
+      "objectivesUnder6Questions": [
+        "AZ104-3.3.4"
+      ],
+      "docs": 4,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 9,
+          "evidence": "avg 9.8 words/sentence, 5% over 25 words, unexplained: none"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 7,
+          "evidence": "8 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 6,
+          "evidence": "3 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 5 questions per objective; 5/5 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 6,
+          "evidence": "4 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-containers-shares",
+      "title": "Blob containers and Azure file shares",
+      "objectives": [
+        "AZ104-2.3.1",
+        "AZ104-2.3.2"
+      ],
+      "language": {
+        "sentences": 66,
+        "avgWords": 11.5,
+        "longSentencePct": 3,
+        "absolutes": 0,
+        "unexplainedAbbreviations": [
+          "SAS",
+          "SMB",
+          "VPN"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": false,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "F comparison",
+        "G traps"
+      ],
+      "questions": 8,
+      "objectivesUnder6Questions": [
+        "AZ104-2.3.1",
+        "AZ104-2.3.2"
+      ],
+      "docs": 5,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 6,
+          "evidence": "avg 11.5 words/sentence, 3% over 25 words, unexplained: SAS, SMB, VPN"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 8,
+          "evidence": "10 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 10,
+          "evidence": "approaches: portal, cli, powershell, bicep; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 4,
+          "evidence": "1 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 4 questions per objective; 6/8 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "5 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-containers",
+      "title": "Azure Container Registry, Container Instances and Container Apps",
+      "objectives": [
+        "AZ104-3.3.1",
+        "AZ104-3.3.2",
+        "AZ104-3.3.3"
+      ],
+      "language": {
+        "sentences": 89,
+        "avgWords": 11.5,
+        "longSentencePct": 7,
+        "absolutes": 12,
+        "unexplainedAbbreviations": [
+          "DNS",
+          "RBAC",
+          "VNet"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 13,
+      "objectivesUnder6Questions": [
+        "AZ104-3.3.1",
+        "AZ104-3.3.2",
+        "AZ104-3.3.3"
+      ],
+      "docs": 7,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 5,
+          "evidence": "avg 11.5 words/sentence, 7% over 25 words, unexplained: DNS, RBAC, VNet"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 10,
+          "evidence": "14 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 10,
+          "evidence": "5 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 4 questions per objective; 11/13 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "7 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": 5,
+          "evidence": "Told learners to pull with AcrPull without the registry's role assignment permissions mode. In 'RBAC Registry + ABAC Repository Permissions' mode, AcrPull/AcrPush/AcrDelete aren't honoured; pulls need Container Registry Repository Reader (optionally limited to repositories by ABAC conditions); listing repositories needs Container Registry Repository Catalog Lister."
+        },
+        "logicalSequence": {
+          "score": 8,
+          "evidence": "ACR → ACI → Container Apps → choosing."
+        },
+        "visualExplanation": {
+          "score": 7,
+          "evidence": "Simulator covers pull authentication and revisions."
+        },
+        "examRelevance": {
+          "score": 8,
+          "evidence": "Objectives 3.3.x covered."
+        }
+      },
+      "classification": "IMPROVE"
+    },
+    {
+      "id": "az104-cost-management",
+      "title": "Managing costs: cost analysis, budgets, alerts and Azure Advisor",
+      "objectives": [
+        "AZ104-1.3.6"
+      ],
+      "language": {
+        "sentences": 87,
+        "avgWords": 10.7,
+        "longSentencePct": 2,
+        "absolutes": 7,
+        "unexplainedAbbreviations": []
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 5,
+      "objectivesUnder6Questions": [
+        "AZ104-1.3.6"
+      ],
+      "docs": 6,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 10,
+          "evidence": "avg 10.7 words/sentence, 2% over 25 words, unexplained: none"
+        },
+        "prerequisites": {
+          "score": 10,
+          "evidence": "3 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 8,
+          "evidence": "10 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 10,
+          "evidence": "approaches: portal, cli, powershell, bicep; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 5 questions per objective; 4/5 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "6 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-data-protection",
+      "title": "Blob versioning, soft delete, and Azure Files snapshots",
+      "objectives": [
+        "AZ104-2.3.4",
+        "AZ104-2.3.6",
+        "AZ104-2.3.7"
+      ],
+      "language": {
+        "sentences": 83,
+        "avgWords": 10.0,
+        "longSentencePct": 0,
+        "absolutes": 6,
+        "unexplainedAbbreviations": [
+          "GRS"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": false
+      },
+      "missingSections": [
+        "K mastery questions"
+      ],
+      "questions": 10,
+      "objectivesUnder6Questions": [
+        "AZ104-2.3.4",
+        "AZ104-2.3.6",
+        "AZ104-2.3.7"
+      ],
+      "docs": 6,
+      "labs": [
+        "storage-secure-account"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 9,
+          "evidence": "avg 10.0 words/sentence, 0% over 25 words, unexplained: GRS"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 8,
+          "evidence": "10 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 10,
+          "evidence": "approaches: portal, cli, powershell, bicep; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: storage-secure-account"
+        },
+        "questionQuality": {
+          "score": 0,
+          "evidence": "min 2 questions per objective; 9/10 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "6 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-entra-licensing-guests",
+      "title": "Licences and external users in Microsoft Entra ID",
+      "objectives": [
+        "AZ104-1.1.3",
+        "AZ104-1.1.4"
+      ],
+      "language": {
+        "sentences": 84,
+        "avgWords": 12.9,
+        "longSentencePct": 6,
+        "absolutes": 9,
+        "unexplainedAbbreviations": []
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 9,
+      "objectivesUnder6Questions": [
+        "AZ104-1.1.3",
+        "AZ104-1.1.4"
+      ],
+      "docs": 6,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 7,
+          "evidence": "avg 12.9 words/sentence, 6% over 25 words, unexplained: none"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 8,
+          "evidence": "10 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 4 questions per objective; 6/9 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "6 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-entra-users-groups",
+      "title": "Microsoft Entra users and groups: creation, properties and dynamic membership",
+      "objectives": [
+        "AZ104-1.1.1",
+        "AZ104-1.1.2"
+      ],
+      "language": {
+        "sentences": 100,
+        "avgWords": 13.1,
+        "longSentencePct": 10,
+        "absolutes": 5,
+        "unexplainedAbbreviations": [
+          "CLI",
+          "RBAC"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 9,
+      "objectivesUnder6Questions": [
+        "AZ104-1.1.1",
+        "AZ104-1.1.2"
+      ],
+      "docs": 6,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 4,
+          "evidence": "avg 13.1 words/sentence, 10% over 25 words, unexplained: CLI, RBAC"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 9,
+          "evidence": "12 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 5,
+          "evidence": "min 4 questions per objective; 3/9 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "6 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": 6,
+          "evidence": "Said every dynamic-group member 'needs' P1. Docs (groups-dynamic-membership.md, License requirements): the tenant needs enough P1 licences to cover each unique member, licences don't have to be assigned to them, and device-based groups need none. Microsoft 365 groups vs Teams provisioning not explained."
+        },
+        "logicalSequence": {
+          "score": 8,
+          "evidence": "Walkthrough goes problem → users → groups → membership → bulk; sound."
+        },
+        "visualExplanation": {
+          "score": 7,
+          "evidence": "Simulator shows rule-driven membership changes; matches documented behaviour (async processing not shown as instant)."
+        },
+        "examRelevance": {
+          "score": 8,
+          "evidence": "Covers objectives 1.1.1/1.1.2 including dynamic rules and roles."
+        }
+      },
+      "classification": "IMPROVE"
+    },
+    {
+      "id": "az104-files-identity",
+      "title": "Identity-based access for Azure Files (SMB)",
+      "objectives": [
+        "AZ104-2.1.5"
+      ],
+      "language": {
+        "sentences": 68,
+        "avgWords": 11.7,
+        "longSentencePct": 3,
+        "absolutes": 3,
+        "unexplainedAbbreviations": [
+          "RBAC",
+          "SMB",
+          "VPN"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 5,
+      "objectivesUnder6Questions": [
+        "AZ104-2.1.5"
+      ],
+      "docs": 5,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 6,
+          "evidence": "avg 11.7 words/sentence, 3% over 25 words, unexplained: RBAC, SMB, VPN"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 6,
+          "evidence": "6 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 5 questions per objective; 5/5 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "5 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-insights-network-watcher",
+      "title": "Azure Monitor Insights, Network Watcher and Connection Monitor",
+      "objectives": [
+        "AZ104-5.1.5",
+        "AZ104-5.1.6"
+      ],
+      "language": {
+        "sentences": 57,
+        "avgWords": 11.9,
+        "longSentencePct": 2,
+        "absolutes": 4,
+        "unexplainedAbbreviations": [
+          "NSG",
+          "VNet",
+          "VPN"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": false,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "E two examples",
+        "G traps"
+      ],
+      "questions": 8,
+      "objectivesUnder6Questions": [
+        "AZ104-5.1.5",
+        "AZ104-5.1.6"
+      ],
+      "docs": 5,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 7,
+          "evidence": "avg 11.9 words/sentence, 2% over 25 words, unexplained: NSG, VNet, VPN"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 6,
+          "evidence": "1 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 6,
+          "evidence": "8 engineer paragraphs, 1 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 4,
+          "evidence": "1 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 6,
+          "evidence": "3 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 4 questions per objective; 8/8 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "5 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-kql",
+      "title": "Querying logs with KQL",
+      "objectives": [
+        "AZ104-5.1.3"
+      ],
+      "language": {
+        "sentences": 50,
+        "avgWords": 11.9,
+        "longSentencePct": 4,
+        "absolutes": 2,
+        "unexplainedAbbreviations": []
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": false,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "E two examples",
+        "G traps"
+      ],
+      "questions": 5,
+      "objectivesUnder6Questions": [
+        "AZ104-5.1.3"
+      ],
+      "docs": 3,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 9,
+          "evidence": "avg 11.9 words/sentence, 4% over 25 words, unexplained: none"
+        },
+        "prerequisites": {
+          "score": 6,
+          "evidence": "1 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 6,
+          "evidence": "1 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 5,
+          "evidence": "7 engineer paragraphs, 1 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 4,
+          "evidence": "1 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 6,
+          "evidence": "3 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 5 questions per objective; 5/5 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 5,
+          "evidence": "3 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-load-balancer",
+      "title": "Azure Load Balancer: configure and troubleshoot",
+      "objectives": [
+        "AZ104-4.3.2",
+        "AZ104-4.3.3"
+      ],
+      "language": {
+        "sentences": 69,
+        "avgWords": 12.3,
+        "longSentencePct": 6,
+        "absolutes": 8,
+        "unexplainedAbbreviations": [
+          "DNS",
+          "NAT",
+          "NSG",
+          "TLS",
+          "VNet"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "G traps"
+      ],
+      "questions": 11,
+      "objectivesUnder6Questions": [
+        "AZ104-4.3.2"
+      ],
+      "docs": 4,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 3,
+          "evidence": "avg 12.3 words/sentence, 6% over 25 words, unexplained: DNS, NAT, NSG, TLS, VNet"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 7,
+          "evidence": "8 engineer paragraphs, 2 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 6,
+          "evidence": "2 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 5 questions per objective; 11/11 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 6,
+          "evidence": "4 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-management-groups",
+      "title": "Management groups: organising subscriptions for governance at scale",
+      "objectives": [
+        "AZ104-1.3.7"
+      ],
+      "language": {
+        "sentences": 71,
+        "avgWords": 10.9,
+        "longSentencePct": 3,
+        "absolutes": 5,
+        "unexplainedAbbreviations": [
+          "RBAC"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 5,
+      "objectivesUnder6Questions": [
+        "AZ104-1.3.7"
+      ],
+      "docs": 5,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 8,
+          "evidence": "avg 10.9 words/sentence, 3% over 25 words, unexplained: RBAC"
+        },
+        "prerequisites": {
+          "score": 10,
+          "evidence": "3 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 6,
+          "evidence": "7 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 10,
+          "evidence": "approaches: portal, cli, powershell, bicep; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 5 questions per objective; 5/5 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "5 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-monitor-metrics-logs",
+      "title": "Azure Monitor metrics and log settings",
+      "objectives": [
+        "AZ104-5.1.1",
+        "AZ104-5.1.2"
+      ],
+      "language": {
+        "sentences": 66,
+        "avgWords": 11.6,
+        "longSentencePct": 8,
+        "absolutes": 9,
+        "unexplainedAbbreviations": [
+          "KQL",
+          "NSG"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "G traps"
+      ],
+      "questions": 10,
+      "objectivesUnder6Questions": [
+        "AZ104-5.1.1",
+        "AZ104-5.1.2"
+      ],
+      "docs": 4,
+      "labs": [
+        "monitor-backup"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 6,
+          "evidence": "avg 11.6 words/sentence, 8% over 25 words, unexplained: KQL, NSG"
+        },
+        "prerequisites": {
+          "score": 6,
+          "evidence": "1 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 5,
+          "evidence": "7 engineer paragraphs, 1 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 4,
+          "evidence": "1 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 6,
+          "evidence": "3 troubleshooting cases; sandbox labs: monitor-backup"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 5 questions per objective; 9/10 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 6,
+          "evidence": "4 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": 7,
+          "evidence": "'Collected every minute' was stated for all metrics. data-platform-metrics.md: one-minute frequency unless the metric's definition says otherwise; kept 93 days, but one chart can show at most 30 days at a time; guest OS data needs Azure Monitor Agent and a data collection rule."
+        },
+        "logicalSequence": {
+          "score": 8,
+          "evidence": "Metrics → activity log → resource logs → guest data → workspace."
+        },
+        "visualExplanation": {
+          "score": 7,
+          "evidence": "Aggregation simulator (Average vs Maximum)."
+        },
+        "examRelevance": {
+          "score": 8,
+          "evidence": "Objectives 5.1.1/5.1.2 covered."
+        }
+      },
+      "classification": "IMPROVE"
+    },
+    {
+      "id": "az104-network-troubleshooting",
+      "title": "Troubleshooting network connectivity",
+      "objectives": [
+        "AZ104-4.1.5"
+      ],
+      "language": {
+        "sentences": 64,
+        "avgWords": 9.6,
+        "longSentencePct": 0,
+        "absolutes": 4,
+        "unexplainedAbbreviations": [
+          "DNS",
+          "NIC",
+          "NSG",
+          "VNet"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": false,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "E two examples",
+        "G traps"
+      ],
+      "questions": 5,
+      "objectivesUnder6Questions": [
+        "AZ104-4.1.5"
+      ],
+      "docs": 4,
+      "labs": [
+        "tshoot-hub-spoke"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 6,
+          "evidence": "avg 9.6 words/sentence, 0% over 25 words, unexplained: DNS, NIC, NSG, VNet"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 6,
+          "evidence": "1 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 6,
+          "evidence": "9 engineer paragraphs, 1 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 4,
+          "evidence": "1 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 6,
+          "evidence": "2 troubleshooting cases; sandbox labs: tshoot-hub-spoke"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 5 questions per objective; 5/5 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 6,
+          "evidence": "4 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-nsg-asg",
+      "title": "Network security groups, application security groups and effective rules",
+      "objectives": [
+        "AZ104-4.2.1",
+        "AZ104-4.2.2"
+      ],
+      "language": {
+        "sentences": 104,
+        "avgWords": 11.0,
+        "longSentencePct": 3,
+        "absolutes": 13,
+        "unexplainedAbbreviations": []
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 13,
+      "objectivesUnder6Questions": [],
+      "docs": 5,
+      "labs": [
+        "nsg-web-tier"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 9,
+          "evidence": "avg 11.0 words/sentence, 3% over 25 words, unexplained: none"
+        },
+        "prerequisites": {
+          "score": 10,
+          "evidence": "3 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 10,
+          "evidence": "3 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 9,
+          "evidence": "13 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 10,
+          "evidence": "approaches: portal, cli, powershell, bicep; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 8,
+          "evidence": "3 comparisons"
+        },
+        "troubleshooting": {
+          "score": 10,
+          "evidence": "5 troubleshooting cases; sandbox labs: nsg-web-tier"
+        },
+        "questionQuality": {
+          "score": 5,
+          "evidence": "min 6 questions per objective; 8/13 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "5 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-object-replication",
+      "title": "Object replication for block blobs",
+      "objectives": [
+        "AZ104-2.2.3"
+      ],
+      "language": {
+        "sentences": 59,
+        "avgWords": 12.0,
+        "longSentencePct": 3,
+        "absolutes": 4,
+        "unexplainedAbbreviations": [
+          "CLI",
+          "GZRS",
+          "SLA"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "G traps"
+      ],
+      "questions": 4,
+      "objectivesUnder6Questions": [
+        "AZ104-2.2.3"
+      ],
+      "docs": 3,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 6,
+          "evidence": "avg 12.0 words/sentence, 3% over 25 words, unexplained: CLI, GZRS, SLA"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 6,
+          "evidence": "7 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 8,
+          "evidence": "3 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 4 questions per objective; 4/4 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 5,
+          "evidence": "3 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-policy-tags",
+      "title": "Azure Policy and tags: enforce standards, audit compliance, govern metadata",
+      "objectives": [
+        "AZ104-1.3.1",
+        "AZ104-1.3.3"
+      ],
+      "language": {
+        "sentences": 117,
+        "avgWords": 11.3,
+        "longSentencePct": 3,
+        "absolutes": 11,
+        "unexplainedAbbreviations": []
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 12,
+      "objectivesUnder6Questions": [
+        "AZ104-1.3.3"
+      ],
+      "docs": 8,
+      "labs": [
+        "governance-guardrails"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 9,
+          "evidence": "avg 11.3 words/sentence, 3% over 25 words, unexplained: none"
+        },
+        "prerequisites": {
+          "score": 10,
+          "evidence": "3 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 10,
+          "evidence": "3 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 8,
+          "evidence": "11 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 10,
+          "evidence": "approaches: portal, cli, powershell, bicep; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 8,
+          "evidence": "3 comparisons"
+        },
+        "troubleshooting": {
+          "score": 10,
+          "evidence": "5 troubleshooting cases; sandbox labs: governance-guardrails"
+        },
+        "questionQuality": {
+          "score": 5,
+          "evidence": "min 5 questions per objective; 6/12 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "8 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-public-ip",
+      "title": "Public IP addresses",
+      "objectives": [
+        "AZ104-4.1.3"
+      ],
+      "language": {
+        "sentences": 51,
+        "avgWords": 11.0,
+        "longSentencePct": 0,
+        "absolutes": 5,
+        "unexplainedAbbreviations": [
+          "NAT",
+          "VPN"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": false,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "E two examples",
+        "G traps"
+      ],
+      "questions": 6,
+      "objectivesUnder6Questions": [],
+      "docs": 3,
+      "labs": [
+        "nsg-web-tier"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 8,
+          "evidence": "avg 11.0 words/sentence, 0% over 25 words, unexplained: NAT, VPN"
+        },
+        "prerequisites": {
+          "score": 6,
+          "evidence": "1 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 6,
+          "evidence": "1 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 7,
+          "evidence": "8 engineer paragraphs, 2 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 6,
+          "evidence": "2 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 6,
+          "evidence": "3 troubleshooting cases; sandbox labs: nsg-web-tier"
+        },
+        "questionQuality": {
+          "score": 5,
+          "evidence": "min 6 questions per objective; 6/6 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 5,
+          "evidence": "3 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-rbac",
+      "title": "Azure RBAC: built-in roles, scopes and interpreting access",
+      "objectives": [
+        "AZ104-1.2.1",
+        "AZ104-1.2.2",
+        "AZ104-1.2.3"
+      ],
+      "language": {
+        "sentences": 98,
+        "avgWords": 11.8,
+        "longSentencePct": 5,
+        "absolutes": 13,
+        "unexplainedAbbreviations": [
+          "CLI"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 12,
+      "objectivesUnder6Questions": [
+        "AZ104-1.2.1",
+        "AZ104-1.2.2",
+        "AZ104-1.2.3"
+      ],
+      "docs": 7,
+      "labs": [
+        "rbac-ops-team",
+        "tshoot-storage-team"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 8,
+          "evidence": "avg 11.8 words/sentence, 5% over 25 words, unexplained: CLI"
+        },
+        "prerequisites": {
+          "score": 10,
+          "evidence": "3 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 10,
+          "evidence": "4 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 8,
+          "evidence": "9 engineer paragraphs, 4 limits"
+        },
+        "configurationInstructions": {
+          "score": 10,
+          "evidence": "approaches: portal, cli, powershell, bicep; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 10,
+          "evidence": "4 limits listed"
+        },
+        "comparisons": {
+          "score": 8,
+          "evidence": "3 comparisons"
+        },
+        "troubleshooting": {
+          "score": 10,
+          "evidence": "5 troubleshooting cases; sandbox labs: rbac-ops-team, tshoot-storage-team"
+        },
+        "questionQuality": {
+          "score": 5,
+          "evidence": "min 4 questions per objective; 6/12 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "7 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-resource-groups-subscriptions",
+      "title": "Resource groups and subscriptions: lifecycle, moves, quotas and directories",
+      "objectives": [
+        "AZ104-1.3.4",
+        "AZ104-1.3.5"
+      ],
+      "language": {
+        "sentences": 92,
+        "avgWords": 11.6,
+        "longSentencePct": 4,
+        "absolutes": 10,
+        "unexplainedAbbreviations": []
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 10,
+      "objectivesUnder6Questions": [
+        "AZ104-1.3.4",
+        "AZ104-1.3.5"
+      ],
+      "docs": 7,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 9,
+          "evidence": "avg 11.6 words/sentence, 4% over 25 words, unexplained: none"
+        },
+        "prerequisites": {
+          "score": 10,
+          "evidence": "3 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 8,
+          "evidence": "10 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 10,
+          "evidence": "approaches: portal, cli, powershell, bicep; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 10,
+          "evidence": "5 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 5,
+          "evidence": "min 5 questions per objective; 3/10 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "7 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-resource-locks",
+      "title": "Resource locks: CanNotDelete and ReadOnly",
+      "objectives": [
+        "AZ104-1.3.2"
+      ],
+      "language": {
+        "sentences": 91,
+        "avgWords": 10.9,
+        "longSentencePct": 2,
+        "absolutes": 3,
+        "unexplainedAbbreviations": [
+          "RBAC",
+          "VNet",
+          "VPN"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 5,
+      "objectivesUnder6Questions": [
+        "AZ104-1.3.2"
+      ],
+      "docs": 4,
+      "labs": [
+        "governance-guardrails",
+        "tshoot-storage-team"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 7,
+          "evidence": "avg 10.9 words/sentence, 2% over 25 words, unexplained: RBAC, VNet, VPN"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 6,
+          "evidence": "7 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 10,
+          "evidence": "approaches: portal, cli, powershell, bicep; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 10,
+          "evidence": "4 comparisons"
+        },
+        "troubleshooting": {
+          "score": 10,
+          "evidence": "4 troubleshooting cases; sandbox labs: governance-guardrails, tshoot-storage-team"
+        },
+        "questionQuality": {
+          "score": 5,
+          "evidence": "min 5 questions per objective; 2/5 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 6,
+          "evidence": "4 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-service-private-endpoints",
+      "title": "Service endpoints and private endpoints for PaaS",
+      "objectives": [
+        "AZ104-4.2.4",
+        "AZ104-4.2.5"
+      ],
+      "language": {
+        "sentences": 68,
+        "avgWords": 11.3,
+        "longSentencePct": 3,
+        "absolutes": 4,
+        "unexplainedAbbreviations": [
+          "DNS",
+          "NAT",
+          "NSG",
+          "VPN"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "G traps"
+      ],
+      "questions": 10,
+      "objectivesUnder6Questions": [
+        "AZ104-4.2.4"
+      ],
+      "docs": 4,
+      "labs": [
+        "storage-private-endpoint"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 5,
+          "evidence": "avg 11.3 words/sentence, 3% over 25 words, unexplained: DNS, NAT, NSG, VPN"
+        },
+        "prerequisites": {
+          "score": 6,
+          "evidence": "1 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 7,
+          "evidence": "8 engineer paragraphs, 2 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 6,
+          "evidence": "2 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 6,
+          "evidence": "3 troubleshooting cases; sandbox labs: storage-private-endpoint"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 4 questions per objective; 10/10 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 6,
+          "evidence": "4 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-site-recovery",
+      "title": "Azure Site Recovery: replication and failover",
+      "objectives": [
+        "AZ104-5.2.5",
+        "AZ104-5.2.6"
+      ],
+      "language": {
+        "sentences": 63,
+        "avgWords": 10.5,
+        "longSentencePct": 2,
+        "absolutes": 3,
+        "unexplainedAbbreviations": [
+          "VNet"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "G traps"
+      ],
+      "questions": 9,
+      "objectivesUnder6Questions": [
+        "AZ104-5.2.5",
+        "AZ104-5.2.6"
+      ],
+      "docs": 4,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 9,
+          "evidence": "avg 10.5 words/sentence, 2% over 25 words, unexplained: VNet"
+        },
+        "prerequisites": {
+          "score": 6,
+          "evidence": "1 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 7,
+          "evidence": "9 engineer paragraphs, 2 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 6,
+          "evidence": "2 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 6,
+          "evidence": "3 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 4 questions per objective; 9/9 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 6,
+          "evidence": "4 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-sspr",
+      "title": "Self-service password reset (SSPR)",
+      "objectives": [
+        "AZ104-1.1.5"
+      ],
+      "language": {
+        "sentences": 82,
+        "avgWords": 11.7,
+        "longSentencePct": 4,
+        "absolutes": 18,
+        "unexplainedAbbreviations": [
+          "MFA"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 5,
+      "objectivesUnder6Questions": [
+        "AZ104-1.1.5"
+      ],
+      "docs": 5,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 8,
+          "evidence": "avg 11.7 words/sentence, 4% over 25 words, unexplained: MFA"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 7,
+          "evidence": "9 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 5 questions per objective; 5/5 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "5 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": 7,
+          "evidence": "Licensing was simplified. concept-sspr-licensing.md: password change for cloud users is in Entra ID Free; password reset for cloud users needs Microsoft 365 Business Standard or higher, or Entra ID P1/P2; writeback needs P1/P2 or Microsoft 365 Business Premium. Authentication methods policy (30 Sep 2025) already covered."
+        },
+        "logicalSequence": {
+          "score": 8,
+          "evidence": "Scope → methods → admin policy → registration → writeback: sound."
+        },
+        "visualExplanation": {
+          "score": 7,
+          "evidence": "Eligibility simulator matches the documented admin policy."
+        },
+        "examRelevance": {
+          "score": 8,
+          "evidence": "Objective 1.1.5 covered."
+        }
+      },
+      "classification": "IMPROVE"
+    },
+    {
+      "id": "az104-storage-accounts",
+      "title": "Creating and configuring storage accounts, including encryption",
+      "objectives": [
+        "AZ104-2.2.1",
+        "AZ104-2.2.4"
+      ],
+      "language": {
+        "sentences": 85,
+        "avgWords": 11.3,
+        "longSentencePct": 2,
+        "absolutes": 12,
+        "unexplainedAbbreviations": [
+          "HSM",
+          "LRS",
+          "NFS",
+          "SMB",
+          "SSE",
+          "TLS",
+          "ZRS"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 9,
+      "objectivesUnder6Questions": [
+        "AZ104-2.2.1",
+        "AZ104-2.2.4"
+      ],
+      "docs": 6,
+      "labs": [
+        "storage-secure-account"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 6,
+          "evidence": "avg 11.3 words/sentence, 2% over 25 words, unexplained: HSM, LRS, NFS, SMB, SSE, TLS, ZRS"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 8,
+          "evidence": "10 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 10,
+          "evidence": "approaches: portal, cli, powershell, bicep; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: storage-secure-account"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 4 questions per objective; 8/9 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "6 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-storage-keys-sas",
+      "title": "Access keys, SAS tokens and stored access policies",
+      "objectives": [
+        "AZ104-2.1.2",
+        "AZ104-2.1.3",
+        "AZ104-2.1.4"
+      ],
+      "language": {
+        "sentences": 88,
+        "avgWords": 13.4,
+        "longSentencePct": 8,
+        "absolutes": 10,
+        "unexplainedAbbreviations": [
+          "RBAC"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 13,
+      "objectivesUnder6Questions": [
+        "AZ104-2.1.2",
+        "AZ104-2.1.3",
+        "AZ104-2.1.4"
+      ],
+      "docs": 5,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 6,
+          "evidence": "avg 13.4 words/sentence, 8% over 25 words, unexplained: RBAC"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 8,
+          "evidence": "11 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 4 questions per objective; 11/13 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "5 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": 8,
+          "evidence": "Rules correct (stored access policy only for service SAS, user delegation 7 days, Shared Key off keeps user delegation SAS). Missing: before rotating, check which key signed the SAS; rotating the other key doesn't revoke it."
+        },
+        "logicalSequence": {
+          "score": 8,
+          "evidence": "Keys → Shared Key → SAS types → URL parameters → revocation."
+        },
+        "visualExplanation": {
+          "score": 7,
+          "evidence": "SAS simulator covers permission, expiry and policy revocation."
+        },
+        "examRelevance": {
+          "score": 9,
+          "evidence": "Objectives 2.1.2–2.1.4 covered."
+        }
+      },
+      "classification": "IMPROVE"
+    },
+    {
+      "id": "az104-storage-network",
+      "title": "Storage firewalls, virtual network rules and private endpoints",
+      "objectives": [
+        "AZ104-2.1.1"
+      ],
+      "language": {
+        "sentences": 82,
+        "avgWords": 12.9,
+        "longSentencePct": 6,
+        "absolutes": 7,
+        "unexplainedAbbreviations": [
+          "DNS",
+          "SAS",
+          "SMB"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 5,
+      "objectivesUnder6Questions": [
+        "AZ104-2.1.1"
+      ],
+      "docs": 3,
+      "labs": [
+        "storage-private-endpoint"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 4,
+          "evidence": "avg 12.9 words/sentence, 6% over 25 words, unexplained: DNS, SAS, SMB"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 8,
+          "evidence": "10 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 10,
+          "evidence": "approaches: portal, cli, powershell, bicep; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: storage-private-endpoint"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 5 questions per objective; 4/5 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 5,
+          "evidence": "3 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": 7,
+          "evidence": "Correct rules, but two gaps that cause wrong exam answers: creating a private endpoint does not by itself close the public endpoint; anonymous blob access (an authorization setting) is a different thing from public network access (a network setting)."
+        },
+        "logicalSequence": {
+          "score": 8,
+          "evidence": "Public access settings → IP rules → VNet rules → private endpoints → exceptions."
+        },
+        "visualExplanation": {
+          "score": 8,
+          "evidence": "Storage access simulator separates network and authorization layers."
+        },
+        "examRelevance": {
+          "score": 9,
+          "evidence": "Objective 2.1.1 covered."
+        }
+      },
+      "classification": "IMPROVE"
+    },
+    {
+      "id": "az104-storage-redundancy",
+      "title": "Azure Storage redundancy: LRS, ZRS, GRS, RA-GRS, GZRS, RA-GZRS",
+      "objectives": [
+        "AZ104-2.2.2"
+      ],
+      "language": {
+        "sentences": 89,
+        "avgWords": 12.3,
+        "longSentencePct": 4,
+        "absolutes": 6,
+        "unexplainedAbbreviations": [
+          "GZRS",
+          "RPO",
+          "SLA"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 5,
+      "objectivesUnder6Questions": [
+        "AZ104-2.2.2"
+      ],
+      "docs": 5,
+      "labs": [
+        "storage-secure-account"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 5,
+          "evidence": "avg 12.3 words/sentence, 4% over 25 words, unexplained: GZRS, RPO, SLA"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 10,
+          "evidence": "3 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 7,
+          "evidence": "8 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 10,
+          "evidence": "approaches: portal, cli, powershell, bicep; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 8,
+          "evidence": "3 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: storage-secure-account"
+        },
+        "questionQuality": {
+          "score": 5,
+          "evidence": "min 5 questions per objective; 2/5 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "5 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-tiers-lifecycle",
+      "title": "Blob access tiers and lifecycle management",
+      "objectives": [
+        "AZ104-2.3.3",
+        "AZ104-2.3.5"
+      ],
+      "language": {
+        "sentences": 81,
+        "avgWords": 10.1,
+        "longSentencePct": 0,
+        "absolutes": 2,
+        "unexplainedAbbreviations": [
+          "GRS",
+          "GZRS",
+          "LRS",
+          "ZRS"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": false,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "F comparison"
+      ],
+      "questions": 8,
+      "objectivesUnder6Questions": [
+        "AZ104-2.3.3",
+        "AZ104-2.3.5"
+      ],
+      "docs": 4,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 6,
+          "evidence": "avg 10.1 words/sentence, 0% over 25 words, unexplained: GRS, GZRS, LRS, ZRS"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 8,
+          "evidence": "11 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 10,
+          "evidence": "approaches: portal, cli, powershell, bicep; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 4,
+          "evidence": "1 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 4 questions per objective; 7/8 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 6,
+          "evidence": "4 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-udr",
+      "title": "User-defined routes",
+      "objectives": [
+        "AZ104-4.1.4"
+      ],
+      "language": {
+        "sentences": 61,
+        "avgWords": 11.8,
+        "longSentencePct": 3,
+        "absolutes": 13,
+        "unexplainedAbbreviations": [
+          "NAT",
+          "NVA",
+          "VPN"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": false,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "E two examples"
+      ],
+      "questions": 7,
+      "objectivesUnder6Questions": [],
+      "docs": 3,
+      "labs": [
+        "tshoot-hub-spoke"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 6,
+          "evidence": "avg 11.8 words/sentence, 3% over 25 words, unexplained: NAT, NVA, VPN"
+        },
+        "prerequisites": {
+          "score": 6,
+          "evidence": "1 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 6,
+          "evidence": "1 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 7,
+          "evidence": "8 engineer paragraphs, 2 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 6,
+          "evidence": "2 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "3 troubleshooting cases; sandbox labs: tshoot-hub-spoke"
+        },
+        "questionQuality": {
+          "score": 5,
+          "evidence": "min 7 questions per objective; 6/7 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 5,
+          "evidence": "3 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": 6,
+          "evidence": "Longest prefix and equal-prefix order correct. Missing the documented exception (virtual-networks-udr-overview.md): system routes for the virtual network, peerings and service endpoints are preferred even over more specific BGP routes, and service-endpoint routes can't be overridden by a route table; a 0.0.0.0/0 UDR doesn't capture traffic to a service that has a service endpoint."
+        },
+        "logicalSequence": {
+          "score": 8,
+          "evidence": "Route table → next hops → selection → NVA → propagation."
+        },
+        "visualExplanation": {
+          "score": 7,
+          "evidence": "Route selection simulator."
+        },
+        "examRelevance": {
+          "score": 8,
+          "evidence": "Objective 4.1.4 covered."
+        }
+      },
+      "classification": "IMPROVE"
+    },
+    {
+      "id": "az104-vm-availability",
+      "title": "Availability sets and availability zones for VMs",
+      "objectives": [
+        "AZ104-3.2.6"
+      ],
+      "language": {
+        "sentences": 71,
+        "avgWords": 10.5,
+        "longSentencePct": 0,
+        "absolutes": 3,
+        "unexplainedAbbreviations": [
+          "SLA",
+          "ZRS"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "G traps"
+      ],
+      "questions": 5,
+      "objectivesUnder6Questions": [
+        "AZ104-3.2.6"
+      ],
+      "docs": 4,
+      "labs": [
+        "vm-zones"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 8,
+          "evidence": "avg 10.5 words/sentence, 0% over 25 words, unexplained: SLA, ZRS"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 8,
+          "evidence": "10 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 10,
+          "evidence": "approaches: portal, cli, powershell, bicep; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 6,
+          "evidence": "3 troubleshooting cases; sandbox labs: vm-zones"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 5 questions per objective; 5/5 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 6,
+          "evidence": "4 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-vm-create",
+      "title": "Creating, sizing and moving virtual machines",
+      "objectives": [
+        "AZ104-3.2.1",
+        "AZ104-3.2.3",
+        "AZ104-3.2.4"
+      ],
+      "language": {
+        "sentences": 81,
+        "avgWords": 11.9,
+        "longSentencePct": 5,
+        "absolutes": 5,
+        "unexplainedAbbreviations": []
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 12,
+      "objectivesUnder6Questions": [
+        "AZ104-3.2.1",
+        "AZ104-3.2.3",
+        "AZ104-3.2.4"
+      ],
+      "docs": 6,
+      "labs": [
+        "vm-zones"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 9,
+          "evidence": "avg 11.9 words/sentence, 5% over 25 words, unexplained: none"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 7,
+          "evidence": "8 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 10,
+          "evidence": "approaches: portal, cli, powershell, bicep; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: vm-zones"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 4 questions per objective; 12/12 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "6 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-vm-disks-encryption",
+      "title": "Managed disks and encryption at host",
+      "objectives": [
+        "AZ104-3.2.2",
+        "AZ104-3.2.5"
+      ],
+      "language": {
+        "sentences": 92,
+        "avgWords": 12.3,
+        "longSentencePct": 4,
+        "absolutes": 10,
+        "unexplainedAbbreviations": [
+          "CMK",
+          "NFS",
+          "SMB"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 8,
+      "objectivesUnder6Questions": [
+        "AZ104-3.2.2",
+        "AZ104-3.2.5"
+      ],
+      "docs": 7,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 5,
+          "evidence": "avg 12.3 words/sentence, 4% over 25 words, unexplained: CMK, NFS, SMB"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 9,
+          "evidence": "11 engineer paragraphs, 5 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 10,
+          "evidence": "5 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 4 questions per objective; 7/8 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "7 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-vmss",
+      "title": "Virtual Machine Scale Sets and autoscale",
+      "objectives": [
+        "AZ104-3.2.7"
+      ],
+      "language": {
+        "sentences": 65,
+        "avgWords": 12.7,
+        "longSentencePct": 8,
+        "absolutes": 7,
+        "unexplainedAbbreviations": []
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "G traps"
+      ],
+      "questions": 5,
+      "objectivesUnder6Questions": [
+        "AZ104-3.2.7"
+      ],
+      "docs": 5,
+      "labs": [
+        "vmss-autoscale"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 7,
+          "evidence": "avg 12.7 words/sentence, 8% over 25 words, unexplained: none"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 8,
+          "evidence": "11 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: vmss-autoscale"
+        },
+        "questionQuality": {
+          "score": 2,
+          "evidence": "min 5 questions per objective; 5/5 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "5 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-vnet-peering",
+      "title": "Virtual network peering",
+      "objectives": [
+        "AZ104-4.1.2"
+      ],
+      "language": {
+        "sentences": 64,
+        "avgWords": 11.8,
+        "longSentencePct": 3,
+        "absolutes": 1,
+        "unexplainedAbbreviations": [
+          "CLI",
+          "NVA",
+          "VPN"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": false,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [
+        "G traps"
+      ],
+      "questions": 8,
+      "objectivesUnder6Questions": [],
+      "docs": 3,
+      "labs": [
+        "tshoot-hub-spoke"
+      ],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 6,
+          "evidence": "avg 11.8 words/sentence, 3% over 25 words, unexplained: CLI, NVA, VPN"
+        },
+        "prerequisites": {
+          "score": 6,
+          "evidence": "1 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 6,
+          "evidence": "7 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 8,
+          "evidence": "approaches: portal, cli, powershell; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 10,
+          "evidence": "4 troubleshooting cases; sandbox labs: tshoot-hub-spoke"
+        },
+        "questionQuality": {
+          "score": 5,
+          "evidence": "min 8 questions per objective; 8/8 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 5,
+          "evidence": "3 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "logicalSequence": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "visualExplanation": {
+          "score": null,
+          "evidence": "expert review pending"
+        },
+        "examRelevance": {
+          "score": null,
+          "evidence": "expert review pending"
+        }
+      },
+      "classification": "IMPROVE (expert review pending)"
+    },
+    {
+      "id": "az104-vnet-subnets",
+      "title": "Virtual networks, subnets and IP address planning",
+      "objectives": [
+        "AZ104-4.1.1"
+      ],
+      "language": {
+        "sentences": 84,
+        "avgWords": 11.9,
+        "longSentencePct": 8,
+        "absolutes": 11,
+        "unexplainedAbbreviations": [
+          "CIDR",
+          "DNS",
+          "NAT",
+          "NSG",
+          "VPN"
+        ]
+      },
+      "sections": {
+        "A problem": true,
+        "B prerequisites": true,
+        "C concept": true,
+        "D working flow": true,
+        "E two examples": true,
+        "F comparison": true,
+        "G traps": true,
+        "H configuration": true,
+        "I break-and-fix": true,
+        "J revision": true,
+        "K mastery questions": true
+      },
+      "missingSections": [],
+      "questions": 6,
+      "objectivesUnder6Questions": [],
+      "docs": 5,
+      "labs": [],
+      "handsOn": true,
+      "ratings": {
+        "languageSimplicity": {
+          "score": 4,
+          "evidence": "avg 11.9 words/sentence, 8% over 25 words, unexplained: CIDR, DNS, NAT, NSG, VPN"
+        },
+        "prerequisites": {
+          "score": 8,
+          "evidence": "2 prerequisites listed"
+        },
+        "realWorldExamples": {
+          "score": 8,
+          "evidence": "2 example paragraphs, real-Azure lab"
+        },
+        "technicalDepth": {
+          "score": 8,
+          "evidence": "11 engineer paragraphs, 3 limits"
+        },
+        "configurationInstructions": {
+          "score": 10,
+          "evidence": "approaches: portal, cli, powershell, bicep; simulator lab"
+        },
+        "limitationsExceptions": {
+          "score": 8,
+          "evidence": "3 limits listed"
+        },
+        "comparisons": {
+          "score": 6,
+          "evidence": "2 comparisons"
+        },
+        "troubleshooting": {
+          "score": 8,
+          "evidence": "4 troubleshooting cases; sandbox labs: none"
+        },
+        "questionQuality": {
+          "score": 8,
+          "evidence": "min 6 questions per objective; 2/6 lack wrong-answer explanations"
+        },
+        "documentationEvidence": {
+          "score": 7,
+          "evidence": "5 Microsoft Learn links; status 'self-reviewed' (AI-reviewed, capped at 7)"
+        },
+        "technicalAccuracy": {
+          "score": 8,
+          "evidence": "Reserved addresses, sizes and private-subnet default (defaultOutboundAccess false for new VNets via portal and API versions after 31 March 2026) match the 2026-11-23 review."
+        },
+        "logicalSequence": {
+          "score": 8,
+          "evidence": "Addresses → reserved IPs → special subnets → growth → outbound."
+        },
+        "visualExplanation": {
+          "score": 8,
+          "evidence": "Subnet planner validates real CIDR maths."
+        },
+        "examRelevance": {
+          "score": 9,
+          "evidence": "Objective 4.1.1 covered."
+        }
+      },
+      "classification": "IMPROVE"
+    }
+  ]
+}

@@ -26,7 +26,7 @@
   ],
   "engineer": [
     "Who can use SSPR: None; Selected, meaning one group (good for a pilot); All.",
-    "Licences: SSPR for cloud users needs Entra ID P1 or a Microsoft 365 business plan that includes it. Password writeback for synced users also needs P1.",
+    "Licences: password change (the user knows the old password) works for cloud users on Entra ID Free; password reset (the user forgot it) for cloud users needs Microsoft 365 Business Standard or higher, or Entra ID P1 or P2; change or reset with writeback for synced users needs Entra ID P1 or P2, or Microsoft 365 Business Premium.",
     "Methods users can pick from: Microsoft Authenticator (notification or code); mobile phone (SMS or voice call); office phone; email; security questions. You choose whether users need 1 or 2 methods.",
     "Security questions: they are the weakest method. Admins can never use them.",
     "Admins always get a stricter policy: it is on for every Azure admin role, whatever you set for users. Admins need two methods, and security questions aren't allowed.",
@@ -107,8 +107,8 @@
   },
   "configuration": {
     "prerequisites": [
-      "Entra ID P1, or a Microsoft 365 plan that includes it",
-      "For synced users: Entra Connect or Cloud Sync with password writeback"
+      "For cloud users: Microsoft 365 Business Standard or higher, or Entra ID P1 or P2",
+      "For synced users with writeback: Entra ID P1 or P2, or Microsoft 365 Business Premium, plus Entra Connect or Cloud Sync with password writeback"
     ],
     "permissions": [
       "Authentication Policy Administrator or Global Administrator, to set up password reset",

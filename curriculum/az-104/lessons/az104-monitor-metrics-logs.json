@@ -19,7 +19,7 @@
     "A chart only shows what its aggregation and time grain reveal: a 1-hour average can hide a 3-minute spike."
   ],
   "engineer": [
-    "Platform metrics: collected every minute, kept 93 days, no setup needed.",
+    "Platform metrics: collected every minute unless a metric's definition says otherwise, kept 93 days, no setup needed. One chart shows at most 30 days at a time; pan the chart to see older data.",
     "Metrics explorer: pick the scope, the metric, how to combine values (Average, Min, Max, Sum, Count), the time range and the time grain. Split or filter by dimensions, for example per disk (LUN) or per API name. Pin charts to dashboards or workbooks.",
     "Activity log: management events for the subscription: create, delete, role changes, service health. Kept 90 days. To keep it longer or query it with KQL, export it with a diagnostic setting.",
     "Resource logs: what happens inside a resource, for example Key Vault access, storage reads or NSG events. Not collected until you create a diagnostic setting.",

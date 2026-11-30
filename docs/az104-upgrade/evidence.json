@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "description": "Technical evidence registry for AZ-104 claims. Status: verified-docs (compared with Microsoft documentation text on verifiedOn), needs-human-review (not confirmed against a fetched page). Nothing here is human-verified.",
+  "claims": [
+    {
+      "lessonId": "az104-entra-users-groups",
+      "objectiveId": "AZ104-1.1.1",
+      "claim": "Dynamic membership groups need one Entra ID P1 (or Intune for Education) licence per unique user member in the tenant; licences need not be assigned; device-based groups need none.",
+      "source": "https://learn.microsoft.com/entra/identity/users/groups-dynamic-membership",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Microsoft Entra ID",
+      "exceptions": "Device rules: no licence",
+      "status": "verified-docs",
+      "note": "Lesson corrected 2026-11-30"
+    },
+    {
+      "lessonId": "az104-sspr",
+      "objectiveId": "AZ104-1.1.5",
+      "claim": "Cloud-only password change: Entra ID Free. Cloud-only password reset: Microsoft 365 Business Standard+ or Entra ID P1/P2. Hybrid change/reset with writeback: Entra ID P1/P2 or Microsoft 365 Business Premium.",
+      "source": "https://learn.microsoft.com/entra/identity/authentication/concept-sspr-licensing",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Microsoft Entra ID, Microsoft 365",
+      "exceptions": "Standalone Microsoft 365 Basic/Standard: no writeback",
+      "status": "verified-docs",
+      "note": "Lesson corrected 2026-11-30"
+    },
+    {
+      "lessonId": "az104-arm-bicep",
+      "objectiveId": "AZ104-3.1.4",
+      "claim": "Incremental mode reapplies all properties of resources in the template; unspecified properties reset to defaults.",
+      "source": "https://learn.microsoft.com/azure/azure-resource-manager/templates/deployment-modes",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "ARM templates and Bicep",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": "Lesson corrected 2026-11-30"
+    },
+    {
+      "lessonId": "az104-arm-bicep",
+      "objectiveId": "AZ104-3.1.4",
+      "claim": "Complete mode is not recommended and will be gradually deprecated; use deployment stacks for deletions.",
+      "source": "https://learn.microsoft.com/azure/azure-resource-manager/templates/deployment-modes",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "ARM templates and Bicep",
+      "exceptions": "Complete mode works at resource group scope only",
+      "status": "verified-docs",
+      "note": "Lesson corrected 2026-11-30"
+    },
+    {
+      "lessonId": "az104-containers",
+      "objectiveId": "AZ104-3.3.1",
+      "claim": "In \"RBAC Registry + ABAC Repository Permissions\" mode, AcrPull/AcrPush/AcrDelete are not honoured; use Container Registry Repository Reader/Writer/Contributor; listing needs Repository Catalog Lister.",
+      "source": "https://learn.microsoft.com/azure/container-registry/container-registry-rbac-abac-repository-permissions",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure Container Registry",
+      "exceptions": "az aks --attach-acr not supported for ABAC registries",
+      "status": "verified-docs",
+      "note": "Checked via Microsoft Learn search summary; page text not fetched directly (rate limit). Lesson corrected 2026-11-30"
+    },
+    {
+      "lessonId": "az104-udr",
+      "objectiveId": "AZ104-4.1.4",
+      "claim": "Route selection: longest prefix first; equal prefixes: user-defined, then BGP, then system.",
+      "source": "https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Virtual Network",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": ""
+    },
+    {
+      "lessonId": "az104-udr",
+      "objectiveId": "AZ104-4.1.4",
+      "claim": "System routes for the virtual network, peerings and service endpoints are preferred even over more specific BGP routes; service-endpoint routes can't be overridden by a route table.",
+      "source": "https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Virtual Network",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": "Lesson corrected 2026-11-30"
+    },
+    {
+      "lessonId": "az104-monitor-metrics-logs",
+      "objectiveId": "AZ104-5.1.1",
+      "claim": "Platform metrics are collected at one-minute frequency unless the metric definition says otherwise; stored 93 days; one chart can query at most 30 days.",
+      "source": "https://learn.microsoft.com/azure/azure-monitor/metrics/data-platform-metrics",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure Monitor",
+      "exceptions": "Log-based metrics follow Log Analytics retention",
+      "status": "verified-docs",
+      "note": "Lesson corrected 2026-11-30"
+    },
+    {
+      "lessonId": "az104-resource-locks",
+      "objectiveId": "AZ104-1.3.2",
+      "claim": "ReadOnly blocks POST operations (listing storage keys, starting VMs) and role assignments scoped to a locked storage account.",
+      "source": "https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure Resource Manager",
+      "exceptions": "Data-plane operations not affected",
+      "status": "verified-docs",
+      "note": "Sandbox engine corrected 2026-11-30"
+    },
+    {
+      "lessonId": "az104-vmss",
+      "objectiveId": "AZ104-3.2.7",
+      "claim": "Autoscale scales out if any scale-out rule triggers (to the highest capacity); scales in only if all scale-in rules trigger, removing the fewest instances.",
+      "source": "https://learn.microsoft.com/azure/azure-monitor/autoscale/autoscale-understanding-settings",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure Monitor autoscale",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": "Sandbox engine corrected 2026-11-30"
+    },
+    {
+      "lessonId": "az104-backup-policy-restore",
+      "objectiveId": "AZ104-5.2.3",
+      "claim": "Enhanced VM backup policy: every 4, 6, 8, 12 or 24 hours.",
+      "source": "https://learn.microsoft.com/azure/backup/backup-azure-vms-enhanced-policy",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure Backup (VMs)",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": ""
+    },
+    {
+      "lessonId": "az104-service-private-endpoints",
+      "objectiveId": "AZ104-4.2.5",
+      "claim": "Private endpoint name resolution uses privatelink.<service> private DNS zones linked to the client VNet.",
+      "source": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Private Link",
+      "exceptions": "",
+      "status": "verified-docs",
+      "note": ""
+    },
+    {
+      "lessonId": "az104-storage-network",
+      "objectiveId": "AZ104-2.1.1",
+      "claim": "A private endpoint doesn't disable the public endpoint; public network access is a separate setting; anonymous blob access is an authorization setting, not a network one.",
+      "source": "https://learn.microsoft.com/azure/storage/common/storage-network-security",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure Storage",
+      "exceptions": "",
+      "status": "needs-human-review",
+      "note": "Consistent with storage-private-endpoints and network-security articles; exact sentence not located in the fetched text"
+    },
+    {
+      "lessonId": "az104-storage-keys-sas",
+      "objectiveId": "AZ104-2.1.4",
+      "claim": "Regenerating a key invalidates SAS tokens signed with that key only.",
+      "source": "https://learn.microsoft.com/azure/storage/common/storage-account-keys-manage",
+      "verifiedOn": "2026-11-30",
+      "appliesTo": "Azure Storage",
+      "exceptions": "",
+      "status": "needs-human-review",
+      "note": "Follows from SAS signing; not re-fetched today"
+    }
+  ]
+}

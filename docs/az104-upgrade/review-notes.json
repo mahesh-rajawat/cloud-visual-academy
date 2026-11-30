@@ -1,0 +1,101 @@
+{
+  "az104-entra-users-groups": {
+    "reviewedOn": "2026-11-30", "reviewer": "AI (Claude), against MicrosoftDocs/entra-docs", "technicalAccuracy": 6, "logicalSequence": 8, "visualExplanation": 7, "examRelevance": 8,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Said every dynamic-group member 'needs' P1. Docs (groups-dynamic-membership.md, License requirements): the tenant needs enough P1 licences to cover each unique member, licences don't have to be assigned to them, and device-based groups need none. Microsoft 365 groups vs Teams provisioning not explained.",
+      "logicalSequence": "Walkthrough goes problem → users → groups → membership → bulk; sound.",
+      "visualExplanation": "Simulator shows rule-driven membership changes; matches documented behaviour (async processing not shown as instant).",
+      "examRelevance": "Covers objectives 1.1.1/1.1.2 including dynamic rules and roles."
+    },
+    "findings": ["Dynamic group licensing wording", "Add Microsoft 365 groups and Teams (a Microsoft 365 group can be Teams-enabled; a security group can't)"]
+  },
+  "az104-sspr": {
+    "reviewedOn": "2026-11-30", "reviewer": "AI (Claude), against MicrosoftDocs/entra-docs", "technicalAccuracy": 7, "logicalSequence": 8, "visualExplanation": 7, "examRelevance": 8,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Licensing was simplified. concept-sspr-licensing.md: password change for cloud users is in Entra ID Free; password reset for cloud users needs Microsoft 365 Business Standard or higher, or Entra ID P1/P2; writeback needs P1/P2 or Microsoft 365 Business Premium. Authentication methods policy (30 Sep 2025) already covered.",
+      "logicalSequence": "Scope → methods → admin policy → registration → writeback: sound.",
+      "visualExplanation": "Eligibility simulator matches the documented admin policy.",
+      "examRelevance": "Objective 1.1.5 covered."
+    },
+    "findings": ["Separate password change vs reset vs writeback, each with its licence"]
+  },
+  "az104-storage-network": {
+    "reviewedOn": "2026-11-30", "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs", "technicalAccuracy": 7, "logicalSequence": 8, "visualExplanation": 8, "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Correct rules, but two gaps that cause wrong exam answers: creating a private endpoint does not by itself close the public endpoint; anonymous blob access (an authorization setting) is a different thing from public network access (a network setting).",
+      "logicalSequence": "Public access settings → IP rules → VNet rules → private endpoints → exceptions.",
+      "visualExplanation": "Storage access simulator separates network and authorization layers.",
+      "examRelevance": "Objective 2.1.1 covered."
+    },
+    "findings": ["Private endpoint doesn't disable public access", "Anonymous access vs public network access", "Network access is not data permission"]
+  },
+  "az104-storage-keys-sas": {
+    "reviewedOn": "2026-11-30", "reviewer": "AI (Claude), against lesson review 2026-11-23", "technicalAccuracy": 8, "logicalSequence": 8, "visualExplanation": 7, "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Rules correct (stored access policy only for service SAS, user delegation 7 days, Shared Key off keeps user delegation SAS). Missing: before rotating, check which key signed the SAS; rotating the other key doesn't revoke it.",
+      "logicalSequence": "Keys → Shared Key → SAS types → URL parameters → revocation.",
+      "visualExplanation": "SAS simulator covers permission, expiry and policy revocation.",
+      "examRelevance": "Objectives 2.1.2–2.1.4 covered."
+    },
+    "findings": ["Add 'which key signed it?' to revocation"]
+  },
+  "az104-arm-bicep": {
+    "reviewedOn": "2026-11-30", "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs", "technicalAccuracy": 5, "logicalSequence": 8, "visualExplanation": 7, "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Incorrect simplification: lesson said Incremental 'leaves everything else alone'. deployment-modes.md: resources not in the template are left alone, but a resource that IS in the template has all its properties reapplied; unspecified properties reset to defaults. Also missing: complete mode is not recommended and will be gradually deprecated; use deployment stacks to delete resources.",
+      "logicalSequence": "Sections, functions, Bicep, scopes, modes, what-if, export.",
+      "visualExplanation": "Deployment simulator shows mode outcomes.",
+      "examRelevance": "Objectives 3.1.1–3.1.5 covered."
+    },
+    "findings": ["Incremental mode reapplies listed resources' properties", "Complete mode deprecation and deployment stacks"]
+  },
+  "az104-containers": {
+    "reviewedOn": "2026-11-30", "reviewer": "AI (Claude), against Microsoft Learn (container-registry-rbac-abac-repository-permissions)", "technicalAccuracy": 5, "logicalSequence": 8, "visualExplanation": 7, "examRelevance": 8,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Told learners to pull with AcrPull without the registry's role assignment permissions mode. In 'RBAC Registry + ABAC Repository Permissions' mode, AcrPull/AcrPush/AcrDelete aren't honoured; pulls need Container Registry Repository Reader (optionally limited to repositories by ABAC conditions); listing repositories needs Container Registry Repository Catalog Lister.",
+      "logicalSequence": "ACR → ACI → Container Apps → choosing.",
+      "visualExplanation": "Simulator covers pull authentication and revisions.",
+      "examRelevance": "Objectives 3.3.x covered."
+    },
+    "findings": ["Registry permissions mode and the role to use in each"]
+  },
+  "az104-udr": {
+    "reviewedOn": "2026-11-30", "reviewer": "AI (Claude), against MicrosoftDocs/azure-docs", "technicalAccuracy": 6, "logicalSequence": 8, "visualExplanation": 7, "examRelevance": 8,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Longest prefix and equal-prefix order correct. Missing the documented exception (virtual-networks-udr-overview.md): system routes for the virtual network, peerings and service endpoints are preferred even over more specific BGP routes, and service-endpoint routes can't be overridden by a route table; a 0.0.0.0/0 UDR doesn't capture traffic to a service that has a service endpoint.",
+      "logicalSequence": "Route table → next hops → selection → NVA → propagation.",
+      "visualExplanation": "Route selection simulator.",
+      "examRelevance": "Objective 4.1.4 covered."
+    },
+    "findings": ["Preferred system routes and service endpoint exception"]
+  },
+  "az104-monitor-metrics-logs": {
+    "reviewedOn": "2026-11-30", "reviewer": "AI (Claude), against MicrosoftDocs/azure-monitor-docs", "technicalAccuracy": 7, "logicalSequence": 8, "visualExplanation": 7, "examRelevance": 8,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "'Collected every minute' was stated for all metrics. data-platform-metrics.md: one-minute frequency unless the metric's definition says otherwise; kept 93 days, but one chart can show at most 30 days at a time; guest OS data needs Azure Monitor Agent and a data collection rule.",
+      "logicalSequence": "Metrics → activity log → resource logs → guest data → workspace.",
+      "visualExplanation": "Aggregation simulator (Average vs Maximum).",
+      "examRelevance": "Objectives 5.1.1/5.1.2 covered."
+    },
+    "findings": ["Metric frequency exception and 30-day chart window"]
+  },
+  "az104-vnet-subnets": {
+    "reviewedOn": "2026-11-30", "reviewer": "AI (Claude), lesson review 2026-11-23 re-read", "technicalAccuracy": 8, "logicalSequence": 8, "visualExplanation": 8, "examRelevance": 9,
+    "classification": "IMPROVE",
+    "evidence": {
+      "technicalAccuracy": "Reserved addresses, sizes and private-subnet default (defaultOutboundAccess false for new VNets via portal and API versions after 31 March 2026) match the 2026-11-23 review.",
+      "logicalSequence": "Addresses → reserved IPs → special subnets → growth → outbound.",
+      "visualExplanation": "Subnet planner validates real CIDR maths.",
+      "examRelevance": "Objective 4.1.1 covered."
+    },
+    "findings": ["Needs more questions (6 objective-level minimum)"]
+  }
+}
