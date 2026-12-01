@@ -144,8 +144,8 @@
         },
         {
           "id": "d",
-          "text": "Azure Batch with Spot VMs",
-          "explanation": "Runs thousands of independent chunks on a pool of cheap, interruptible VMs and re-runs chunks that fail."
+          "text": "Azure Batch with mostly Spot VMs plus a few dedicated nodes",
+          "explanation": "Runs thousands of independent chunks cheaply on Spot VMs and re-runs chunks that fail. A few dedicated nodes keep work moving if Spot capacity is low, so the 06:00 deadline holds."
         }
       ],
       "correct": [],
@@ -167,8 +167,8 @@
           "answer": "d"
         }
       ],
-      "explanation": "Step 1: read each requirement. Step 2: pick the most managed service that still meets it. StockSync needs a full Windows OS (COM, Windows service) and zone resilience, so it stays on VMs. ShopAPI is containers that must scale to zero without cluster work: Container Apps. ReceiptOCR is short, event-driven code that needs private network access: Functions Flex Consumption. PriceCalc is many independent, re-runnable tasks at low cost: Batch with Spot VMs.",
-      "memory": "Needs the full OS = VM. Containers, no cluster = Container Apps. Short event code = Functions. Many parallel tasks = Batch.",
+      "explanation": "Step 1: read each requirement. Step 2: pick the most managed service that still meets it. StockSync needs a full Windows OS (COM, Windows service) and zone resilience, so it stays on VMs. ShopAPI is containers that must scale to zero without cluster work: Container Apps. ReceiptOCR is short, event-driven code that needs private network access: Functions Flex Consumption. PriceCalc is many independent, re-runnable tasks at low cost with a deadline: Batch with mostly Spot VMs, plus a few dedicated nodes because Spot has no capacity guarantee.",
+      "memory": "Needs the full OS = VM. Containers, no cluster = Container Apps. Short event code = Functions. Many parallel tasks = Batch (Spot + some dedicated if there is a deadline).",
       "docs": [
         "https://learn.microsoft.com/azure/architecture/guide/technology-choices/compute-decision-tree",
         "https://learn.microsoft.com/azure/container-apps/overview",
@@ -2058,37 +2058,37 @@
       "difficulty": 2,
       "type": "architecture",
       "answerMode": "single",
-      "stem": "An expense workflow must ask a manager for approval and wait up to 72 hours. If no answer arrives, it must escalate to a director. The team writes code. What do you recommend?",
+      "stem": "After an order is placed, a workflow starts a shipping job in a partner system. The job can take minutes or several hours. The workflow must check the job status every 10 minutes, continue as soon as the job is done, and give up after 24 hours. The team writes code. What do you recommend?",
       "options": [
         {
           "id": "a",
-          "text": "Durable Functions with the human interaction pattern: wait for an external event and a durable timer together",
-          "explanation": "Correct. The orchestrator waits for the approval event or the 72-hour timer, whichever comes first."
+          "text": "Durable Functions with the monitor pattern: a loop with a durable timer that checks the status and stops when the job is done or 24 hours pass",
+          "explanation": "Correct. The orchestrator sleeps on a durable timer between checks, so no compute runs while it waits, and it can stop early or time out."
         },
         {
           "id": "b",
-          "text": "A queue-triggered function that sleeps for 72 hours",
-          "explanation": "A function can't sleep for days: it would hit timeouts and you would pay for idle time."
+          "text": "A function that loops and calls Thread.Sleep for 10 minutes between checks",
+          "explanation": "A sleeping function uses compute while it waits, hits the function timeout, and loses its place if the host restarts."
         },
         {
           "id": "c",
-          "text": "A timer-triggered function that checks a database every minute",
-          "explanation": "This works badly: lots of polling and complex state handling."
+          "text": "Durable Functions with the fan-out/fan-in pattern",
+          "explanation": "Fan-out/fan-in runs many tasks in parallel and combines the results. Here there is one job to watch over time."
         },
         {
           "id": "d",
-          "text": "An Azure Batch job",
-          "explanation": "Batch is for compute-heavy tasks, not for waiting on people."
+          "text": "An Azure Batch job that polls the partner system",
+          "explanation": "Batch runs compute-heavy parallel tasks. It is not a workflow engine for waiting and polling."
         }
       ],
       "correct": [
         "a"
       ],
-      "explanation": "Durable Functions orchestrations can wait for days without using compute. In the human interaction pattern, the orchestrator waits for an external event (the approval) and a durable timer at the same time. If the timer wins, it escalates.",
-      "memory": "Wait for a person with a timeout = Durable Functions external event + timer.",
+      "explanation": "The monitor pattern is a flexible, recurring check inside a Durable Functions orchestration. The orchestrator calls an activity to read the job status, then waits on a durable timer (10 minutes) and checks again. It stops when the job is done or when the 24-hour limit is reached. While the timer waits, the orchestration is unloaded, so you don't pay for idle compute.",
+      "memory": "Check until done, with a timeout = Durable Functions monitor pattern.",
       "docs": [
-        "https://learn.microsoft.com/azure/durable-task/durable-functions/durable-functions-overview",
-        "https://learn.microsoft.com/azure/durable-task/common/durable-task-human-interaction"
+        "https://learn.microsoft.com/azure/azure-functions/durable/durable-functions-overview",
+        "https://learn.microsoft.com/azure/azure-functions/durable/durable-functions-monitor"
       ],
       "pool": "mock",
       "mockExam": 1

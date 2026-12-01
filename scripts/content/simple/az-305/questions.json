@@ -286,18 +286,21 @@
     "from": "8102a8e08a27"
   },
   "az305-x-1.3.1-3": {
-    "explanation": "The Azure landing zone design groups subscriptions by the policy and access they need: Platform (Identity, Management, Connectivity), Landing zones (Corp, Online), Sandbox and Decommissioned. It is shallow and doesn't copy the org chart.",
+    "explanation": "The Azure landing zone design groups subscriptions by the policy and access they need: Platform (Security, Management, Identity, Connectivity), Landing zones (Corp, Online, and Local for Azure Local), Sandbox and Decommissioned. It is shallow and doesn't copy the org chart.",
     "options": {
-      "a": "Correct. This is the Azure landing zone management group hierarchy.",
+      "a": "Correct. This is the current Azure landing zone management group hierarchy.",
       "b": "Org charts change often. Management groups should follow policy needs.",
       "c": "The limit is six levels below the root, and shallow is better.",
       "d": "Without management groups, you repeat policy on every subscription. It doesn't scale."
     },
-    "memory": "Landing zone: Platform, Landing zones (Corp/Online), Sandbox, Decommissioned.",
-    "from": "2bb05b0610e2"
+    "memory": "Landing zone: Platform, Landing zones (Corp/Online/Local), Sandbox, Decommissioned.",
+    "from": "2bb05b0610e2",
+    "optionText": {
+      "a": "Platform (Security, Management, Identity, Connectivity), Landing zones (Corp, Online, Local), Sandbox, Decommissioned"
+    }
   },
   "az305-x-1.3.2-1": {
-    "explanation": "Auditors need proof against a regulatory standard. The Defender for Cloud regulatory compliance dashboard maps checks to PCI DSS controls and shows pass or fail per control. It can export reports.",
+    "explanation": "Auditors need proof against a regulatory standard. The Defender for Cloud regulatory compliance dashboard maps checks to PCI DSS controls and shows pass or fail per control. It can export reports. Adding a standard beyond the default benchmark needs a paid Defender plan, such as Defender CSPM.",
     "options": {
       "a": "Correct. Add the PCI DSS standard in Defender for Cloud and use its compliance dashboard.",
       "b": "Azure Advisor gives best-practice tips. It doesn't map to PCI DSS controls.",
@@ -330,7 +333,7 @@
     "from": "7c40589c8429"
   },
   "az305-x-1.3.3-1": {
-    "explanation": "Access reviews ask owners on a schedule, here every quarter, to confirm each guest. With 'auto apply results', guests who are denied or not reviewed lose access automatically. Access reviews need Microsoft Entra ID Governance licences (some features work with P2).",
+    "explanation": "Access reviews ask owners on a schedule, here every quarter, to confirm each guest. With 'auto apply results', guests who are denied or not reviewed lose access automatically. Access reviews work with Microsoft Entra ID P2 or Microsoft Entra ID Governance.",
     "options": {
       "a": "Correct. Recurring access reviews with auto-apply remove unconfirmed guests.",
       "b": "PIM gives admin roles just in time. It doesn't certify guest access.",
@@ -363,15 +366,25 @@
     "from": "420e4993a305"
   },
   "az305-x-2.1.1-1": {
-    "explanation": "SQL Agent jobs, cross-database queries and Database Mail are instance-level features. Azure SQL Managed Instance keeps them, and it is still platform as a service (PaaS). So it is the managed option that needs the fewest changes.",
+    "explanation": "Azure SQL Database works per database. Instance-level features, such as SQL Server Agent, Database Mail and cross-database queries, are not there. SQL Managed Instance keeps them as PaaS. If you must stay on SQL Database, elastic jobs can replace some Agent jobs, but that means changes.",
     "options": {
-      "a": "Correct. Managed Instance is PaaS and keeps SQL Agent, cross-database queries and Database Mail.",
-      "b": "SQL Database single databases have no SQL Agent and no cross-database queries, so the apps would need changes.",
-      "c": "A SQL Server VM runs everything, but it is infrastructure as a service (IaaS), not PaaS. You patch and back it up yourself.",
-      "d": "Cosmos DB is not SQL Server. The apps would need a full rewrite."
+      "a": "Correct. SQL Server Agent is an instance-level feature. Azure SQL Database doesn't have it, but SQL Managed Instance does.",
+      "b": "Row-level security works in Azure SQL Database, so it doesn't block the move.",
+      "c": "Temporal tables work in Azure SQL Database, so they don't block the move.",
+      "d": "Always Encrypted works in Azure SQL Database, so it doesn't block the move."
     },
-    "memory": "Instance features + PaaS = Managed Instance.",
-    "from": "b5c5f28f60fe"
+    "memory": "Instance feature (SQL Agent) = SQL Managed Instance.",
+    "from": "b5c5f28f60fe",
+    "stem": "A team plans to move one SQL Server database to Azure SQL Database. Which feature that the database uses would block this move and point to SQL Managed Instance instead?",
+    "optionText": {
+      "a": "SQL Server Agent jobs",
+      "b": "Row-level security",
+      "c": "Temporal tables",
+      "d": "Always Encrypted"
+    },
+    "correct": [
+      "a"
+    ]
   },
   "az305-x-2.1.1-2": {
     "explanation": "Reporting Services on the same server and a backup agent on the operating system both need OS access. Only SQL Server on an Azure VM gives you the OS.",
@@ -462,15 +475,25 @@
     "from": "96075af981e4"
   },
   "az305-x-2.1.4-1": {
-    "explanation": "Always Encrypted encrypts the column inside the client driver. The database engine and DBAs only see encrypted values. The app has the key, so it still reads the real numbers.",
+    "explanation": "Always Encrypted has two encryption types. Deterministic encryption supports point lookups, equality joins, grouping and indexing. Randomized encryption is safer but, without secure enclaves, supports no searching at all. For WHERE column = value, use deterministic. For LIKE or range searches, you need secure enclaves.",
     "options": {
-      "a": "Correct. Always Encrypted keeps plain values away from the database engine and DBAs.",
-      "b": "TDE protects files at rest. Anyone who can query the table, including DBAs, sees plain values.",
-      "c": "Dynamic data masking doesn't stop admins. Server admins, db_owner and users with UNMASK see real values.",
-      "d": "Firewall rules control network access. They don't hide data from people who can connect."
+      "a": "Correct. Deterministic encryption always gives the same ciphertext for the same value, so equality lookups work.",
+      "b": "Randomized encryption is more secure, but without secure enclaves you can't search, group or join on the column.",
+      "c": "TDE encrypts the database files at rest. It is not a column encryption type, and DBAs can still read the values.",
+      "d": "Dynamic data masking only hides values in results. It does not encrypt the column."
     },
-    "memory": "Hide data from DBAs = Always Encrypted.",
-    "from": "23cd1d6fda29"
+    "memory": "Equality search on encrypted column = deterministic.",
+    "from": "23cd1d6fda29",
+    "stem": "A column of passport numbers is protected with Always Encrypted, without secure enclaves. The app must find a customer with WHERE PassportNo = @value. Which encryption type should the column use?",
+    "optionText": {
+      "a": "Deterministic encryption",
+      "b": "Randomized encryption",
+      "c": "Transparent data encryption (TDE)",
+      "d": "Dynamic data masking"
+    },
+    "correct": [
+      "a"
+    ]
   },
   "az305-x-2.1.4-2": {
     "explanation": "Row-level security (RLS) uses a security predicate to filter rows for each user. Each manager queries the same table but sees only their region's orders.",
@@ -605,15 +628,25 @@
     "from": "7106c5c3bceb"
   },
   "az305-x-2.2.4-2": {
-    "explanation": "Vaulted backup copies blob data to a Backup vault, outside the storage account. If an attacker deletes the whole account, the copy in the vault survives.",
+    "explanation": "Azure Backup for blobs has two modes. Operational backup is continuous and local: restore points stay in the storage account, and a delete lock is added. Vaulted backup copies data to a Backup vault on a schedule and survives account deletion. When only mistakes inside the account matter, operational backup is enough.",
     "options": {
-      "a": "Correct. Vaulted backup keeps the copy in a separate Backup vault.",
-      "b": "Soft delete and versioning live inside the account. If the account is deleted, they are gone too.",
-      "c": "GRS copies are part of the same account. Deleting the account removes both copies.",
-      "d": "Lifecycle management moves or deletes blobs. It doesn't make backups."
+      "a": "Correct. Operational backup is continuous and keeps restore points inside the account, so restores are fast and there is no vault storage cost.",
+      "b": "Vaulted backup copies data to a Backup vault on a schedule. It costs more and is meant to survive account deletion, which isn't required here.",
+      "c": "GRS copies deletes and overwrites to the secondary region too. It is not a backup.",
+      "d": "Object replication copies the bad changes as well. It is not a restore tool."
     },
-    "memory": "Survive account deletion = vaulted backup.",
-    "from": "dd8661113535"
+    "memory": "Fast local undo = operational backup. Survive account deletion = vaulted.",
+    "from": "dd8661113535",
+    "stem": "Users sometimes delete or overwrite blobs by mistake. You need to restore blobs to any point in the last 30 days, fast, inside the same storage account. Survival of account deletion is not required. You want Azure Backup to manage it at the lowest cost. What do you recommend?",
+    "optionText": {
+      "a": "Operational backup for blobs",
+      "b": "Vaulted backup for blobs",
+      "c": "Geo-redundant storage (GRS)",
+      "d": "Object replication to a second account"
+    },
+    "correct": [
+      "a"
+    ]
   },
   "az305-x-2.2.4-3": {
     "explanation": "Survive a zone failure: zones in the first region (GZRS). Survive a region outage: a second region. Read the second region at any time: read access (RA). So the answer is RA-GZRS.",
@@ -1139,15 +1172,18 @@
     "from": "675feddf117f"
   },
   "az305-x-4.1.1-3": {
-    "explanation": "The Azure compute decision tree first asks: are you migrating an existing app as-is (lift-and-shift), or building or modernising a cloud-optimised app? The answer sends you to different branches. Region, VM size and networking come later.",
+    "explanation": "The Azure compute decision tree first asks: are you migrating an existing workload, or building a new one? In the migrate branch it then asks if the app can be lifted and shifted or is cloud-optimised. In the build-new branch it asks about full control, HPC, events and orchestration. Region, VM size and networking come later.",
     "options": {
-      "a": "Correct. The tree branches first on lift-and-shift versus cloud-optimised or new.",
+      "a": "Correct. The tree splits first into 'migrate' and 'build new'. For a migration it then asks: lift-and-shift or cloud-optimised?",
       "b": "Region and price matter, but you pick them after you choose the type of compute.",
       "c": "VM size only matters if the tree leads you to VMs.",
       "d": "The load balancer is a networking choice. It comes after compute."
     },
-    "memory": "Decision tree, step 1: migrate as-is or modernise?",
-    "from": "5ff986c940ca"
+    "memory": "Decision tree, step 1: migrate or build new? Step 2 (migrate): lift-and-shift or cloud-optimised?",
+    "from": "5ff986c940ca",
+    "optionText": {
+      "a": "Are you migrating an existing workload or building a new one?"
+    }
   },
   "az305-x-4.1.2-1": {
     "explanation": "The job can be stopped and restarted, and cost must be lowest. Spot VMs use spare Azure capacity at a deep discount. Azure can evict them, but this job can cope with that.",
@@ -1326,7 +1362,8 @@
       "d": "Azure doesn't publish resource events to a Service Bus queue by itself."
     },
     "memory": "React to Azure resource changes → Event Grid.",
-    "from": "5220effbf134"
+    "from": "5220effbf134",
+    "stem": "Whenever a resource is created in a subscription, a function must check its tags within seconds. What do you recommend?"
   },
   "az305-x-4.2.2-2": {
     "explanation": "Millions of devices, every few seconds: that is a high-volume stream. Event Hubs takes it in through partitions. Each analytics app gets its own consumer group, so each reads the whole stream at its own pace.",
@@ -1373,15 +1410,18 @@
     "from": "d3f6ad2f91c4"
   },
   "az305-x-4.2.3-3": {
-    "explanation": "The limit is per partner, and the backend can't change. API Management policies run in the gateway. A rate-limit-by-key or quota-by-key policy, keyed on the subscription, caps each partner at 1,000 calls per hour.",
+    "explanation": "The limit is per partner, and the backend can't change. API Management policies run in the gateway. Each partner has its own subscription, so a quota policy (or quota-by-key keyed on the subscription) with calls=\"1000\" and renewal-period=\"3600\" caps each partner at 1,000 calls per hour. The rate-limit policy can't do this alone: its window is at most 300 seconds, so it is for short bursts.",
     "options": {
-      "a": "Correct. APIM rate-limit and quota policies limit each subscription with no backend change.",
+      "a": "Correct. The quota policy counts calls per subscription over a long period, such as one hour, with no backend change.",
       "b": "Coding limits into every backend breaks the 'no code change' rule.",
       "c": "NSGs work at layer 3–4. They can't count API calls per partner.",
       "d": "Azure Policy checks resource settings. It doesn't control live traffic."
     },
-    "memory": "Per-partner call limits → APIM rate-limit/quota policy.",
-    "from": "7689b60bb7f7"
+    "memory": "Per hour or longer = quota. Short bursts (up to 5 minutes) = rate-limit.",
+    "from": "7689b60bb7f7",
+    "optionText": {
+      "a": "A quota policy in API Management, per subscription, with a renewal period of 3,600 seconds"
+    }
   },
   "az305-x-4.2.4-1": {
     "explanation": "Reads are many and the data changes hourly. Cache-aside: the app reads Azure Managed Redis first; on a miss it reads the database and stores the result with a time to live (TTL), for example one hour. Most reads never touch the database.",
@@ -1584,15 +1624,28 @@
     "from": "bd7c8417b946"
   },
   "az305-x-4.4.3-3": {
-    "explanation": "Users are far from one region. Static content is the slow part. Front Door caches it at edge sites close to users, which removes the long round trip.",
+    "explanation": "In hub-and-spoke, spoke-to-spoke traffic often goes through a hub firewall. That adds a hop and can make the firewall a bottleneck. When the traffic doesn't need inspection, peer the two spokes directly (or let Azure Virtual Network Manager create a direct connectivity group). Peered traffic uses the Microsoft backbone with no gateway, so latency is low and bandwidth depends only on the VMs.",
     "options": {
-      "a": "Correct. Front Door caching serves static content from the edge near users.",
-      "b": "A bigger plan makes the server faster, not closer.",
-      "c": "Accelerated networking speeds up VM networking inside Azure, not the trip to users.",
-      "d": "An internal load balancer is private and regional. It doesn't reduce distance."
+      "a": "Correct. Direct peering removes the extra hop through the hub. Traffic goes straight over the Microsoft backbone at VM-to-VM speed.",
+      "b": "A bigger NVA adds throughput, but traffic still takes the extra hop through the hub, and you pay more.",
+      "c": "VPN gateways limit bandwidth and add encryption overhead. Peering is faster and simpler.",
+      "d": "Global Reach links on-premises sites through ExpressRoute. It doesn't connect two Azure VNets."
     },
-    "memory": "Far users + static files → Front Door caching.",
-    "from": "7e6398383648"
+    "memory": "Spoke to spoke, no inspection needed → direct peering.",
+    "from": "7e6398383648",
+    "stem": "Two spoke VNets in the same region exchange heavy replication traffic. Today the traffic goes through a firewall appliance (NVA) in the hub, which adds latency and is near its throughput limit. Security confirms this traffic does not need inspection. What do you recommend?",
+    "optionText": {
+      "a": "Peer the two spoke VNets directly with VNet peering",
+      "b": "Move the NVA to a larger VM size",
+      "c": "Connect the spokes with VPN gateways (VNet-to-VNet)",
+      "d": "Turn on ExpressRoute Global Reach"
+    },
+    "correct": [
+      "a"
+    ],
+    "docs": [
+      "https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview"
+    ]
   },
   "az305-x-4.4.4-1": {
     "explanation": "To see malware inside HTTPS, traffic must be decrypted. Azure Firewall Premium has TLS inspection and intrusion detection and prevention (IDPS). Standard has neither.",

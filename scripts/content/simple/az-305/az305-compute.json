@@ -2,7 +2,7 @@
   "learningObjective": "Turn workload requirements into compute choices. Recommend a virtual machine (VM) solution or a container solution, and explain the trade-offs.",
   "engineer": [
     "Start with the requirements. Ask: code or container? Which operating system and runtime? How does load change (steady, bursty, event-driven, down to zero)? Does it keep state? Does it need a private network, zones or regions? Any compliance rules? What cost model?",
-    "The Azure compute decision tree (Azure Architecture Center) asks first: lift-and-shift migration, or a new or modernised app? Lift-and-shift often lands on VMs. New apps start at the most managed service.",
+    "The Azure compute decision tree (Azure Architecture Center) asks first: are you migrating an existing workload or building a new one? For a migration, it then asks: lift-and-shift, or cloud-optimised? Lift-and-shift often lands on VMs. New apps start at the most managed service.",
     "Move down only for a reason: App Service or Azure Functions → Azure Container Apps → Azure Kubernetes Service (AKS) → VMs. Each step down gives more control and more work.",
     "VM size families: B burstable, D general purpose, E memory, F compute, L storage, M very large memory, N graphics processing unit (GPU), H high-performance computing (HPC).",
     "VM security: Trusted Launch (secure boot and virtual TPM) and confidential VMs (data encrypted while in use).",
@@ -111,5 +111,10 @@
     "configuration.limits": "58626185b8f8",
     "configuration.permissions": "1a3e78195ba9",
     "configuration.prerequisites": "0ebe62e9615b"
+  },
+  "previous": {
+    "engineer": [
+      "810a3f57ce15"
+    ]
   }
 }

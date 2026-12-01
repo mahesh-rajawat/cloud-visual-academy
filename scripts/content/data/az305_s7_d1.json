@@ -792,11 +792,12 @@
       "correct": [
         "a"
       ],
-      "explanation": "For regulatory standards, use built-in regulatory compliance. In Defender for Cloud you add a standard such as ISO 27001. Behind the scenes it is an Azure Policy initiative. The dashboard groups the results by control, which is what auditors want. Note that passing the checks does not alone make you certified.",
+      "explanation": "For regulatory standards, use built-in regulatory compliance. In Defender for Cloud you add a standard such as ISO 27001. Behind the scenes it is an Azure Policy initiative. The dashboard groups the results by control, which is what auditors want. Adding standards beyond the default benchmark needs a paid Defender plan, such as Defender CSPM. Note that passing the checks does not alone make you certified.",
       "memory": "Regulatory standard = Defender for Cloud regulatory compliance.",
       "docs": [
         "https://learn.microsoft.com/azure/defender-for-cloud/regulatory-compliance-dashboard",
-        "https://learn.microsoft.com/azure/governance/policy/concepts/regulatory-compliance"
+        "https://learn.microsoft.com/azure/governance/policy/concepts/regulatory-compliance",
+        "https://learn.microsoft.com/azure/defender-for-cloud/update-regulatory-compliance-packages"
       ],
       "caseStudy": "az305-cs-d1-soukgroup"
     },
@@ -1030,7 +1031,7 @@
       "correct": [
         "a"
       ],
-      "explanation": "Data collection rules decide what is collected and where it goes. A transformation (a KQL query such as `source | where Level != 4`) filters or changes rows before they are stored. You pay only for what is stored, so filtering early lowers cost. The change is made once in the DCR, not on each VM.",
+      "explanation": "Data collection rules decide what is collected and where it goes. A transformation (a KQL query such as `source | where EventLevelName != \"Information\"`) filters or changes rows before they are stored. You pay only for what is stored, so filtering early lowers cost. The change is made once in the DCR, not on each VM. An XPath filter in the same DCR is another way to drop these events.",
       "memory": "Filter before you pay = DCR transformation.",
       "docs": [
         "https://learn.microsoft.com/azure/azure-monitor/data-collection/data-collection-transformations",
@@ -1080,39 +1081,39 @@
     {
       "id": "az305-q-s7-d1-024",
       "objectiveId": "AZ305-1.1.3",
+      "answerMode": "single",
       "difficulty": 2,
       "type": "scenario",
-      "answerMode": "single",
-      "stem": "A web app runs on Azure App Service. Developers must see failed requests, slow dependencies such as SQL calls, and exceptions, and trace one user request across the app's components. What should you recommend?",
+      "stem": "A public website must be checked from several places around the world every 5 minutes. The team must get an alert when the home page fails from several locations, and must know before its TLS certificate expires. What should you recommend?",
       "options": [
         {
           "id": "a",
-          "text": "Application Insights, workspace-based, with the OpenTelemetry-based instrumentation for the app.",
-          "explanation": "Correct. Application Insights is the application performance monitoring (APM) feature of Azure Monitor. It shows requests, dependencies, exceptions and end-to-end transaction traces."
+          "text": "An Application Insights standard availability test with several test locations and an alert on failed locations.",
+          "explanation": "Correct. Standard tests send web requests from Azure locations on a schedule, check the response and the TLS certificate, and can alert when a set number of locations fail."
         },
         {
           "id": "b",
-          "text": "VM insights",
-          "explanation": "VM insights watches VM performance and processes. App Service is a platform service and VM insights doesn't trace requests."
+          "text": "A classic URL ping test in Application Insights.",
+          "explanation": "URL ping tests are deprecated. They also don't check certificate validity. Use standard tests for new work."
         },
         {
           "id": "c",
-          "text": "Azure Monitor metric alerts on CPU",
-          "explanation": "CPU alerts don't show failed requests, dependencies or traces."
+          "text": "A Network Watcher connection monitor from one Azure VM.",
+          "explanation": "Connection monitor checks network reachability from your own agents. One VM is one location, and it doesn't check TLS certificates."
         },
         {
           "id": "d",
-          "text": "Network Watcher connection monitor",
-          "explanation": "Connection monitor checks network reachability and latency, not application code."
+          "text": "A Service Health alert for the App Service region.",
+          "explanation": "Service Health tells you about Microsoft incidents. It doesn't test whether your own home page answers."
         }
       ],
       "correct": [
         "a"
       ],
-      "explanation": "Requests, dependencies, exceptions and distributed traces are application telemetry. Application Insights collects them and stores them in a Log Analytics workspace (workspace-based resources are the current model). Features such as the application map and transaction search follow one request across components.",
-      "memory": "Inside the app (requests, traces) = Application Insights.",
+      "explanation": "Synthetic checks of a public URL from many places are availability tests in Application Insights. Use standard tests: they replace the deprecated URL ping tests and add TLS certificate checks, custom headers and HTTP verbs. Alert on the number of failed locations, so one bad location doesn't wake people up.",
+      "memory": "Is my site up from the world? → Application Insights standard availability test.",
       "docs": [
-        "https://learn.microsoft.com/azure/azure-monitor/app/app-insights-overview"
+        "https://learn.microsoft.com/azure/azure-monitor/app/availability"
       ]
     },
     {
@@ -1198,77 +1199,79 @@
     {
       "id": "az305-q-s7-d1-027",
       "objectiveId": "AZ305-1.2.2",
+      "answerMode": "single",
       "difficulty": 2,
       "type": "scenario",
-      "answerMode": "single",
-      "stem": "A GitHub Actions workflow deploys Bicep files to Azure. Today it uses a service principal with a client secret stored in GitHub. The security team wants no long-lived secrets. What should you recommend?",
+      "stem": "Pods in an Azure Kubernetes Service (AKS) cluster must read secrets from Key Vault. Security forbids secrets in the cluster, and each application must have its own identity. What should you recommend?",
       "options": [
         {
           "id": "a",
-          "text": "Use workload identity federation: add a federated credential for the GitHub repository and branch to an app registration or a user-assigned managed identity.",
-          "explanation": "Correct. GitHub gets a short-lived token from Microsoft Entra ID through OpenID Connect. No secret is stored."
+          "text": "Microsoft Entra Workload ID: a user-assigned managed identity per app with a federated credential for the app's Kubernetes service account.",
+          "explanation": "Correct. The pod's service account token is exchanged for a Microsoft Entra token. No secret is stored, and each app has its own identity and roles."
         },
         {
           "id": "b",
-          "text": "Replace the client secret with a certificate stored in GitHub.",
-          "explanation": "A certificate is still a long-lived credential that must be stored and rotated."
+          "text": "Microsoft Entra pod-managed identity.",
+          "explanation": "Pod-managed identity is deprecated. Microsoft Entra Workload ID replaces it."
         },
         {
           "id": "c",
-          "text": "Use a system-assigned managed identity of the GitHub runner.",
-          "explanation": "GitHub-hosted runners are not Azure resources. They can't have a system-assigned managed identity."
+          "text": "Give the cluster's kubelet managed identity Key Vault Secrets User.",
+          "explanation": "Every pod on the nodes could then use that identity. The apps would not have separate identities."
         },
         {
           "id": "d",
-          "text": "Rotate the client secret every 30 days.",
-          "explanation": "Rotation reduces risk but still stores a secret."
+          "text": "Store a service principal client secret in a Kubernetes secret.",
+          "explanation": "This puts a long-lived secret in the cluster, which security forbids."
         }
       ],
       "correct": [
         "a"
       ],
-      "explanation": "Workload identity federation lets an external workload, such as GitHub Actions, swap its own token for a Microsoft Entra access token. You set up a trust (issuer, subject such as repo and branch) on an app registration or user-assigned managed identity. Nothing secret is stored in GitHub.",
-      "memory": "External CI/CD with no secrets = workload identity federation.",
+      "explanation": "For AKS, Microsoft Entra Workload ID uses workload identity federation. Enable the OIDC issuer and workload identity on the cluster, create a user-assigned managed identity per app, and add a federated credential that trusts the app's Kubernetes service account. Then give that identity Key Vault Secrets User on the vault.",
+      "memory": "AKS pod needs Azure access, no secret → Workload ID (federated credential on a service account).",
       "docs": [
+        "https://learn.microsoft.com/azure/aks/workload-identity-overview",
         "https://learn.microsoft.com/entra/workload-id/workload-identity-federation"
       ]
     },
     {
       "id": "az305-q-s7-d1-028",
       "objectiveId": "AZ305-1.2.2",
+      "answerMode": "single",
       "difficulty": 2,
       "type": "architecture",
-      "answerMode": "single",
-      "stem": "An app runs on 20 VMs in a Virtual Machine Scale Set and on two Azure Functions apps. All of them must read the same storage account. Access must be granted once and must not need to be redone when instances are added or replaced. What should you recommend?",
+      "stem": "Three Azure Functions apps write to the same storage account. Audit logs must show which app made each call. When an app is deleted, its access must disappear with it, with no clean-up work. What should you recommend?",
       "options": [
         {
           "id": "a",
-          "text": "One user-assigned managed identity, attached to the scale set and both function apps, with a Storage Blob Data Reader role assignment.",
-          "explanation": "Correct. A user-assigned identity is its own resource. Many resources can share it, and its role assignment stays when instances come and go."
+          "text": "A system-assigned managed identity on each function app, each with its own role assignment.",
+          "explanation": "Correct. Each app has its own identity, so logs show which app called. The identity is deleted with the app."
         },
         {
           "id": "b",
-          "text": "A system-assigned managed identity on each resource, with one role assignment each.",
-          "explanation": "It works, but you manage three identities and three assignments. If a resource is re-created, its identity and assignment are lost."
+          "text": "One user-assigned managed identity shared by all three apps.",
+          "explanation": "All three apps would show as the same identity in logs, and the identity stays after an app is deleted."
         },
         {
           "id": "c",
-          "text": "A service principal with a client secret in each app's settings.",
-          "explanation": "This stores a secret that must be rotated. Managed identities avoid that."
+          "text": "One service principal with a client secret in each app's settings.",
+          "explanation": "This stores a secret, and all apps look like the same caller."
         },
         {
           "id": "d",
-          "text": "The storage account key in a configuration file.",
-          "explanation": "The account key gives full access and is a shared secret. It is the opposite of least privilege."
+          "text": "The storage account key in each app's settings.",
+          "explanation": "Calls with the account key are not tied to an app identity, and the key gives full access."
         }
       ],
       "correct": [
         "a"
       ],
-      "explanation": "System-assigned identities live and die with one resource. User-assigned identities are separate resources that many resources can share. When several resources need the same access, or resources are often re-created, a user-assigned identity means one role assignment that keeps working.",
-      "memory": "Shared by many, survives re-creation = user-assigned identity.",
+      "explanation": "Choose the identity type from the requirements. Separate identity per app and access that ends when the app is deleted point to system-assigned managed identities. Their lifecycle is tied to the resource. User-assigned identities fit when many resources must share one identity or the identity must exist before the resource.",
+      "memory": "One app, own audit trail, gone when the app goes → system-assigned identity.",
       "docs": [
-        "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview"
+        "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview",
+        "https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/managed-identity-best-practice-recommendations"
       ]
     },
     {
@@ -1312,40 +1315,40 @@
     {
       "id": "az305-q-s7-d1-030",
       "objectiveId": "AZ305-1.2.4",
-      "difficulty": 2,
-      "type": "scenario",
       "answerMode": "single",
-      "stem": "Remote staff use a VPN to reach many on-premises resources: file shares (SMB), Remote Desktop Protocol (RDP) servers and several internal web apps. The company wants to replace the VPN with a Zero Trust solution that uses Conditional Access for each resource. What should you recommend?",
+      "difficulty": 3,
+      "type": "scenario",
+      "stem": "Hybrid users on Microsoft Entra joined laptops work from home without a VPN. They must open an Azure Files SMB share with their own identity, so file permissions apply per user. The laptops can't reach on-premises domain controllers. What should you recommend?",
       "options": [
         {
           "id": "a",
-          "text": "Microsoft Entra Private Access with private network connectors",
-          "explanation": "Correct. Private Access is a Zero Trust network access (ZTNA) service. It tunnels TCP and UDP traffic to private resources through connectors and applies Conditional Access, so it covers SMB and RDP, not only web apps."
+          "text": "Microsoft Entra Kerberos authentication for Azure Files, with share-level roles for the users' groups.",
+          "explanation": "Correct. Microsoft Entra ID issues the Kerberos ticket, so clients don't need to reach domain controllers to sign in to the share."
         },
         {
           "id": "b",
-          "text": "Microsoft Entra application proxy",
-          "explanation": "Application proxy publishes web apps over HTTP and HTTPS. It does not cover SMB file shares or RDP."
+          "text": "On-premises AD DS authentication for Azure Files.",
+          "explanation": "With AD DS authentication, clients need network access to the domain controllers, which the laptops don't have."
         },
         {
           "id": "c",
-          "text": "Azure Bastion in a hub virtual network",
-          "explanation": "Bastion gives RDP and SSH to VMs in Azure virtual networks. It does not cover on-premises file shares or web apps."
+          "text": "Map the share with the storage account key.",
+          "explanation": "The account key gives full access as one shared secret. Per-user permissions don't apply."
         },
         {
           "id": "d",
-          "text": "A point-to-site VPN gateway in Azure",
-          "explanation": "This is another VPN. It doesn't give per-app Conditional Access."
+          "text": "Microsoft Entra application proxy for the file share.",
+          "explanation": "Application proxy publishes web apps over HTTP and HTTPS. It doesn't carry SMB."
         }
       ],
       "correct": [
         "a"
       ],
-      "explanation": "Look at the protocols. Web apps only: application proxy is enough. Many protocols, such as SMB and RDP, plus a VPN replacement: Microsoft Entra Private Access, part of Global Secure Access. Users run the Global Secure Access client, and Conditional Access can be applied per app.",
-      "memory": "Web only = app proxy; any TCP/UDP = Private Access.",
+      "explanation": "Azure Files supports identity-based access with AD DS, Microsoft Entra Domain Services or Microsoft Entra Kerberos. Only Microsoft Entra Kerberos lets hybrid users get tickets from the cloud without line of sight to domain controllers. Admins still need connectivity to AD when they set Windows ACLs for hybrid identities.",
+      "memory": "Azure Files, hybrid users, no DC in sight → Microsoft Entra Kerberos.",
       "docs": [
-        "https://learn.microsoft.com/entra/global-secure-access/concept-private-access",
-        "https://learn.microsoft.com/entra/identity/app-proxy/overview-what-is-app-proxy"
+        "https://learn.microsoft.com/azure/storage/files/storage-files-identity-auth-hybrid-identities-enable",
+        "https://learn.microsoft.com/azure/storage/files/storage-files-active-directory-overview"
       ]
     },
     {
@@ -1431,37 +1434,37 @@
     {
       "id": "az305-q-s7-d1-033",
       "objectiveId": "AZ305-1.3.2",
+      "answerMode": "single",
       "difficulty": 3,
       "type": "scenario",
-      "answerMode": "single",
-      "stem": "A policy assignment denies storage accounts that allow public network access. One storage account hosts a public static website and must stay public. A risk manager accepted this risk until 30 June. You must keep the policy for all other accounts and document the decision. What should you recommend?",
+      "stem": "A policy requires Azure Firewall logs to go to the central Log Analytics workspace. One business unit already sends the same logs to its own SIEM through a partner solution, and the security team approved this as equivalent. The unit's resources must not count as non-compliant, and the reason must be recorded. What should you recommend?",
       "options": [
         {
           "id": "a",
-          "text": "Create a policy exemption for that storage account with the category Waiver and an expiry date of 30 June.",
-          "explanation": "Correct. An exemption takes one resource out of the assignment, records a reason and a category, and can expire. Waiver means the risk was accepted."
+          "text": "A policy exemption on the business unit's scope with the category Mitigated.",
+          "explanation": "Correct. Mitigated means the intent of the policy is met in another way. The exemption records the reason and shows as exempt."
         },
         {
           "id": "b",
-          "text": "Change the assignment's effect to Audit.",
-          "explanation": "Every storage account could become public again. Only one account needs the exception."
+          "text": "A policy exemption with the category Waiver.",
+          "explanation": "Waiver means the non-compliance is accepted as a risk. Here the goal is met another way, so Mitigated is right."
         },
         {
           "id": "c",
-          "text": "Delete the assignment and assign it again later.",
-          "explanation": "All accounts would be unprotected in the meantime, and there is no record of the decision."
+          "text": "Add the business unit's scope to the assignment's excluded scopes (notScopes).",
+          "explanation": "An exclusion removes the scope silently. It records no reason or category, and the resources disappear from compliance views."
         },
         {
           "id": "d",
-          "text": "Use the exemption category Mitigated.",
-          "explanation": "Mitigated means the intent of the policy is met in another way. Here the risk was simply accepted, so Waiver is right."
+          "text": "Change the policy effect to Disabled.",
+          "explanation": "This turns the policy off for every business unit, not only the approved one."
         }
       ],
       "correct": [
         "a"
       ],
-      "explanation": "Policy exemptions are the clean way to handle exceptions. They apply to a scope or a single resource, have a category (Waiver: risk accepted; Mitigated: met another way) and can have an expiry date. They show in compliance reports as exempt, which keeps an audit trail.",
-      "memory": "One exception, with a reason and end date = exemption (Waiver).",
+      "explanation": "Exemptions have two categories. Mitigated: the policy intent is met through another method. Waiver: the non-compliance is accepted for now. Both record a reason, can expire, and appear as exempt in compliance reports. Excluded scopes have no reason or category.",
+      "memory": "Goal met another way = Mitigated. Risk accepted = Waiver.",
       "docs": [
         "https://learn.microsoft.com/azure/governance/policy/concepts/exemption-structure"
       ]
@@ -1538,7 +1541,7 @@
       "correct": [
         "a"
       ],
-      "explanation": "Total retention in a Log Analytics table can go up to 12 years. The Auxiliary plan is built for audit and compliance data that you rarely query: it is the cheapest to ingest, and the data stays queryable for the full retention. For data in Analytics or Basic tables, older data is reached with search jobs.",
+      "explanation": "Total retention in a Log Analytics table can go up to 12 years. The Auxiliary plan is built for audit and compliance data that you rarely query: it is the cheapest to ingest, and the data stays queryable for the full retention. Check that the table supports Auxiliary: all DCR-based custom tables do, but support for Azure tables varies. For data in Analytics or Basic tables, older data is reached with search jobs.",
       "memory": "Years of rarely used audit data = Auxiliary + long total retention.",
       "docs": [
         "https://learn.microsoft.com/azure/azure-monitor/logs/data-platform-logs",
@@ -1591,74 +1594,73 @@
     {
       "id": "az305-q-s7-d1-037",
       "objectiveId": "AZ305-1.1.1",
+      "answerMode": "single",
+      "pool": "mock",
+      "mockExam": 4,
       "difficulty": 2,
       "type": "scenario",
-      "answerMode": "single",
-      "stem": "Statement: You recommend one Log Analytics workspace per application team so that each team sees only its own logs.\n\nGoal: Each team can query only logs from its own resources, with the least cost and effort.\n\nDoes the solution meet the goal?",
+      "stem": "Statement: To keep logs for 5 years at the lowest cost, you set the workspace's default analytics (interactive) retention to 5 years.\n\nGoal: Logs are kept for 5 years at the lowest cost.\n\nDoes the solution meet the goal?",
       "options": [
         {
           "id": "a",
           "text": "Yes",
-          "explanation": "It limits access, but many workspaces add work and make cross-team queries hard. It is not the least effort."
+          "explanation": "Analytics retention goes up to only 2 years, and it is the most expensive way to keep old data."
         },
         {
           "id": "b",
           "text": "No",
-          "explanation": "Correct. Use one workspace with the 'Use resource or workspace permissions' access mode. Teams with rights on their resources see only those resources' logs."
+          "explanation": "Correct. Keep a short analytics retention and set the table's total retention to 5 years. Older data moves to low-cost long-term retention."
         }
       ],
       "correct": [
         "b"
       ],
-      "explanation": "Access is not a strong reason to split workspaces. With resource-context access, a user who can read a resource can read that resource's logs from the shared workspace. Table-level RBAC can limit access further. Split workspaces for data residency, different tenants or very different retention needs.",
-      "memory": "Team access ≠ more workspaces; use resource-context access.",
+      "explanation": "Analytics retention (interactive queries) can be set up to 2 years. Total retention, which adds low-cost long-term retention, can go up to 12 years. For 5 years at low cost, set total retention to 5 years and read old data with search jobs.",
+      "memory": "Interactive: max 2 years. Total: max 12 years.",
       "docs": [
-        "https://learn.microsoft.com/azure/azure-monitor/logs/manage-access",
-        "https://learn.microsoft.com/azure/azure-monitor/logs/workspace-design"
-      ],
-      "pool": "mock",
-      "mockExam": 4
+        "https://learn.microsoft.com/azure/azure-monitor/logs/data-retention-configure"
+      ]
     },
     {
       "id": "az305-q-s7-d1-038",
       "objectiveId": "AZ305-1.1.1",
+      "answerMode": "single",
+      "pool": "mock",
+      "mockExam": 5,
       "difficulty": 2,
       "type": "configuration",
-      "answerMode": "single",
-      "stem": "You must collect only Windows System and Application events with level Error or Critical from 300 Azure VMs. The rule must be defined once and applied at scale. What should you create?",
+      "stem": "A custom app on 50 Linux VMs writes one JSON record per line to /var/log/orders/*.log. The team must query the records in Log Analytics with each JSON field as a column. What should you set up?",
       "options": [
         {
           "id": "a",
-          "text": "A data collection rule (DCR) with a Windows event log data source and an XPath filter, associated with the VMs through Azure Policy.",
-          "explanation": "Correct. DCRs define what the Azure Monitor Agent collects. XPath filters keep only the needed events. Built-in policies can deploy the agent and associate the DCR at scale."
+          "text": "A DCR-based custom table, and a data collection rule with a JSON logs data source sent to that table, associated with the VMs running the Azure Monitor Agent.",
+          "explanation": "Correct. The Azure Monitor Agent reads the files, and the DCR maps the JSON fields to the columns of the custom table."
         },
         {
           "id": "b",
-          "text": "Diagnostic settings on each VM",
-          "explanation": "Diagnostic settings send platform logs and metrics. They don't collect events from inside the guest operating system."
+          "text": "A Syslog data source in a data collection rule.",
+          "explanation": "The app writes to its own files, not to syslog. Syslog collection would not read them."
         },
         {
           "id": "c",
-          "text": "A Log Analytics agent configuration in the workspace",
-          "explanation": "The legacy Log Analytics agent is retired. Its workspace settings are not used by the Azure Monitor Agent."
+          "text": "Custom logs in the legacy Log Analytics agent.",
+          "explanation": "The legacy Log Analytics agent is retired. Use the Azure Monitor Agent."
         },
         {
           "id": "d",
-          "text": "Install an extension that copies event logs to a storage account",
-          "explanation": "You couldn't query them with KQL, and it is extra work."
+          "text": "A diagnostic setting on each VM.",
+          "explanation": "Diagnostic settings send platform data. They don't read files inside the guest operating system."
         }
       ],
       "correct": [
         "a"
       ],
-      "explanation": "Guest OS data comes through the Azure Monitor Agent, and DCRs decide what it collects. A DCR can hold XPath queries to collect only specific events. Associate the DCR with VMs; Azure Policy can install the agent and create the associations at scale.",
-      "memory": "Guest OS logs = Azure Monitor Agent + DCR.",
+      "explanation": "For text or JSON files written by an app, create the custom table first, then a DCR with a JSON logs (or text logs) data source that points to the file path and the table. Associate the DCR with the VMs. The Azure Monitor Agent collects new records as they are written.",
+      "memory": "App writes its own log file → custom table + DCR text/JSON logs data source.",
       "docs": [
-        "https://learn.microsoft.com/azure/azure-monitor/data-collection/data-collection-rule-overview",
-        "https://learn.microsoft.com/azure/azure-monitor/agents/azure-monitor-agent-overview"
-      ],
-      "pool": "mock",
-      "mockExam": 5
+        "https://learn.microsoft.com/azure/azure-monitor/vm/data-collection-log-json",
+        "https://learn.microsoft.com/azure/azure-monitor/data-collection/data-collection-rule-overview"
+      ]
     },
     {
       "id": "az305-q-s7-d1-039",
@@ -1756,44 +1758,43 @@
     {
       "id": "az305-q-s7-d1-041",
       "objectiveId": "AZ305-1.1.2",
+      "answerMode": "single",
+      "pool": "mock",
+      "mockExam": 3,
       "difficulty": 2,
       "type": "scenario",
-      "answerMode": "single",
-      "stem": "You need every new Azure SQL database in all subscriptions to send its resource logs to a central workspace, with no manual steps. What should you recommend?",
+      "stem": "Microsoft Entra sign-in logs and audit logs must be kept for one year and queried with KQL together with Azure resource logs. What should you recommend?",
       "options": [
         {
           "id": "a",
-          "text": "Assign the built-in DeployIfNotExists policy that configures diagnostic settings for SQL databases to a Log Analytics workspace, at the management group.",
-          "explanation": "Correct. DeployIfNotExists creates the missing diagnostic setting on new resources. A remediation task fixes the existing ones."
+          "text": "A diagnostic setting in Microsoft Entra ID that sends SignInLogs and AuditLogs to the Log Analytics workspace, with table retention of one year.",
+          "explanation": "Correct. Microsoft Entra ID has its own tenant-level diagnostic settings. They send the logs to the workspace, where you set retention and query them with KQL."
         },
         {
           "id": "b",
-          "text": "Ask each team to add diagnostic settings when they create a database.",
-          "explanation": "Manual steps get forgotten."
+          "text": "An Azure Policy DeployIfNotExists assignment at the tenant root management group.",
+          "explanation": "Microsoft Entra ID is not an Azure resource under a subscription, so Azure Policy doesn't configure its logs."
         },
         {
           "id": "c",
-          "text": "Turn on the activity log export for each subscription.",
-          "explanation": "The activity log holds control-plane events. It doesn't contain SQL resource logs."
+          "text": "Export the subscription activity log to the workspace.",
+          "explanation": "The activity log holds Azure control-plane events. It doesn't contain Microsoft Entra sign-ins."
         },
         {
           "id": "d",
-          "text": "Install the Azure Monitor Agent on each database.",
-          "explanation": "Azure SQL Database is a platform service. You can't install agents on it."
+          "text": "Install the Azure Monitor Agent on the domain controllers.",
+          "explanation": "Cloud sign-ins happen in Microsoft Entra ID, not on domain controllers. The agent would not see them."
         }
       ],
       "correct": [
         "a"
       ],
-      "explanation": "Resource logs are off until you create diagnostic settings. To do this at scale, use Azure Policy with the DeployIfNotExists effect, assigned high in the hierarchy. New resources get the setting automatically. Existing resources are fixed with a remediation task.",
-      "memory": "Diagnostic settings at scale = DeployIfNotExists policy.",
+      "explanation": "Microsoft Entra ID keeps its logs only for a short time (up to 30 days). To keep them longer and query them with other logs, create a diagnostic setting in the Microsoft Entra admin center and send them to a Log Analytics workspace. A Security Administrator can create the setting.",
+      "memory": "Entra sign-ins longer than 30 days → Entra diagnostic setting to Log Analytics.",
       "docs": [
-        "https://learn.microsoft.com/azure/azure-monitor/data-collection/diagnostic-settings",
-        "https://learn.microsoft.com/azure/governance/policy/how-to/remediate-resources",
-        "https://learn.microsoft.com/azure/governance/policy/concepts/effect-basics"
-      ],
-      "pool": "mock",
-      "mockExam": 3
+        "https://learn.microsoft.com/entra/identity/monitoring-health/howto-integrate-activity-logs-with-azure-monitor-logs",
+        "https://learn.microsoft.com/entra/identity/monitoring-health/reference-reports-data-retention"
+      ]
     },
     {
       "id": "az305-q-s7-d1-042",
@@ -2111,43 +2112,43 @@
     {
       "id": "az305-q-s7-d1-050",
       "objectiveId": "AZ305-1.1.3",
+      "answerMode": "single",
+      "pool": "mock",
+      "mockExam": 2,
       "difficulty": 3,
       "type": "architecture",
-      "answerMode": "single",
-      "stem": "A global company runs 15 AKS clusters. It wants Prometheus metrics with managed storage, Grafana dashboards, and container logs, all with the least operational effort. What should you recommend?",
+      "stem": "The network team must see which VMs talk to which IP addresses, which traffic is allowed or denied, and traffic trends across 60 virtual networks. No flow logging exists yet. What should you recommend?",
       "options": [
         {
           "id": "a",
-          "text": "Azure Monitor managed service for Prometheus with an Azure Monitor workspace, Azure Managed Grafana, and Container insights for logs.",
-          "explanation": "Correct. Managed Prometheus stores metrics in an Azure Monitor workspace, Managed Grafana shows them, and Container insights sends container logs to Log Analytics. Microsoft runs all of it."
+          "text": "Virtual network flow logs with traffic analytics, sending to a storage account and a Log Analytics workspace.",
+          "explanation": "Correct. Virtual network flow logs record IP flows for a whole virtual network, and traffic analytics shows patterns and top talkers."
         },
         {
           "id": "b",
-          "text": "Self-hosted Prometheus and Grafana in each cluster",
-          "explanation": "This works but means running and scaling Prometheus 15 times."
+          "text": "Network security group (NSG) flow logs with traffic analytics.",
+          "explanation": "NSG flow logs are retiring (30 September 2027), and new NSG flow logs can no longer be created."
         },
         {
           "id": "c",
-          "text": "Diagnostic settings on each cluster sending to storage",
-          "explanation": "Diagnostic settings send control-plane logs. They don't collect Prometheus metrics or give dashboards."
+          "text": "A Network Watcher connection monitor between each pair of VMs.",
+          "explanation": "Connection monitor tests reachability and latency between chosen endpoints. It doesn't record all traffic."
         },
         {
           "id": "d",
-          "text": "Application Insights only",
-          "explanation": "Application Insights watches application code, not cluster metrics."
+          "text": "Application Insights on each VM.",
+          "explanation": "Application Insights watches application code. It doesn't log network flows."
         }
       ],
       "correct": [
         "a"
       ],
-      "explanation": "For Kubernetes, Azure Monitor gives three managed parts: managed Prometheus for metrics, Managed Grafana for dashboards, and Container insights for logs. This avoids running your own monitoring stack in each cluster.",
-      "memory": "AKS: managed Prometheus + Managed Grafana + Container insights.",
+      "explanation": "Flow logging in Azure is now done with virtual network flow logs. They replace NSG flow logs, which retire on 30 September 2027. Traffic analytics processes the flow logs in a Log Analytics workspace and shows who talks to whom, blocked traffic and trends.",
+      "memory": "Who talks to whom → virtual network flow logs + traffic analytics.",
       "docs": [
-        "https://learn.microsoft.com/azure/azure-monitor/containers/kubernetes-monitoring-overview",
-        "https://learn.microsoft.com/azure/azure-monitor/metrics/prometheus-metrics-overview"
-      ],
-      "pool": "mock",
-      "mockExam": 2
+        "https://learn.microsoft.com/azure/network-watcher/vnet-flow-logs-overview",
+        "https://learn.microsoft.com/azure/network-watcher/traffic-analytics"
+      ]
     },
     {
       "id": "az305-q-s7-d1-051",
@@ -2263,43 +2264,43 @@
     {
       "id": "az305-q-s7-d1-054",
       "objectiveId": "AZ305-1.2.1",
+      "answerMode": "single",
+      "pool": "mock",
+      "mockExam": 1,
       "difficulty": 2,
       "type": "scenario",
-      "answerMode": "single",
-      "stem": "Frontline workers share Windows PCs in a factory. They must sign in without passwords. The PCs are joined to Microsoft Entra ID. Workers can't use phones on the factory floor. What should you recommend?",
+      "stem": "Office staff each have their own company-managed Windows 11 laptop. They must sign in without passwords, with a phishing-resistant method, and with no extra hardware to buy. What should you recommend?",
       "options": [
         {
           "id": "a",
-          "text": "FIDO2 security keys (passkeys on hardware keys)",
-          "explanation": "Correct. Security keys work on shared PCs without a phone and are phishing-resistant."
+          "text": "Windows Hello for Business",
+          "explanation": "Correct. It is passwordless and phishing-resistant, and it uses the laptop's TPM, so no extra hardware is needed."
         },
         {
           "id": "b",
-          "text": "Microsoft Authenticator passwordless sign-in",
-          "explanation": "This needs a phone, which the workers can't use."
+          "text": "FIDO2 security keys",
+          "explanation": "Security keys are phishing-resistant, but each user needs a key to buy. They suit shared PCs better."
         },
         {
           "id": "c",
-          "text": "SMS sign-in",
-          "explanation": "This needs a phone too, and SMS is not phishing-resistant."
+          "text": "Microsoft Authenticator push notifications",
+          "explanation": "Push notifications are not phishing-resistant."
         },
         {
           "id": "d",
-          "text": "Windows Hello for Business",
-          "explanation": "Windows Hello for Business is tied to one user on one device. It doesn't suit PCs shared by many workers."
+          "text": "SMS sign-in",
+          "explanation": "SMS is not phishing-resistant, and it is not a strong method."
         }
       ],
       "correct": [
         "a"
       ],
-      "explanation": "Passwordless options: Windows Hello for Business (a user's own device), Microsoft Authenticator (a phone), and FIDO2 security keys (portable, good for shared devices). With shared PCs and no phones, choose FIDO2 security keys.",
-      "memory": "Shared PC, no phone = FIDO2 key.",
+      "explanation": "Match the passwordless method to the device. Each user has their own Windows PC, so Windows Hello for Business fits: the key is tied to the device's TPM and unlocked with a PIN or biometric. FIDO2 keys suit shared PCs. Passkeys in Microsoft Authenticator suit phones.",
+      "memory": "Own Windows PC → Windows Hello for Business. Shared PC → FIDO2 key.",
       "docs": [
         "https://learn.microsoft.com/entra/identity/authentication/concept-authentication-passwordless",
         "https://learn.microsoft.com/entra/identity/authentication/concept-authentication-strengths"
-      ],
-      "pool": "mock",
-      "mockExam": 1
+      ]
     },
     {
       "id": "az305-q-s7-d1-055",
@@ -3057,42 +3058,42 @@
     {
       "id": "az305-q-s7-d1-074",
       "objectiveId": "AZ305-1.2.4",
+      "answerMode": "single",
+      "pool": "mock",
+      "mockExam": 1,
       "difficulty": 3,
       "type": "architecture",
-      "answerMode": "single",
-      "stem": "A company wants Conditional Access with MFA for RDP connections to on-premises servers, and for SMB file shares, for remote staff. VPN must be removed. Users are hybrid. What should you recommend?",
+      "stem": "You publish an on-premises web app that uses Integrated Windows Authentication with Microsoft Entra application proxy. Users must get single sign-on after Microsoft Entra pre-authentication. What must you configure for the connector?",
       "options": [
         {
           "id": "a",
-          "text": "Microsoft Entra Private Access with Global Secure Access client and private network connectors",
-          "explanation": "Correct. Private Access tunnels any TCP/UDP traffic to private resources and applies Conditional Access per app, so RDP and SMB are covered."
+          "text": "Install the connector on a domain-joined server and allow its computer account to delegate to the app's service principal name (Kerberos constrained delegation).",
+          "explanation": "Correct. The connector gets Kerberos tickets for users on their behalf, so it must be in the domain and trusted for delegation to the app."
         },
         {
           "id": "b",
-          "text": "Microsoft Entra application proxy",
-          "explanation": "Application proxy covers web apps over HTTP or HTTPS only."
+          "text": "Install the connector in a perimeter network and open inbound port 443 to it.",
+          "explanation": "Connectors only make outbound connections. No inbound port is needed."
         },
         {
           "id": "c",
-          "text": "Azure Bastion",
-          "explanation": "Bastion connects to VMs in Azure virtual networks, not to on-premises file shares."
+          "text": "Install the connector on an Azure VM that is not joined to the domain.",
+          "explanation": "A connector outside the domain can't get Kerberos tickets for the users."
         },
         {
           "id": "d",
-          "text": "Azure Front Door",
-          "explanation": "Front Door is a web front end, not a private network access service."
+          "text": "Publish the app with passthrough pre-authentication.",
+          "explanation": "Passthrough skips Microsoft Entra sign-in, so there is no pre-authentication or Conditional Access."
         }
       ],
       "correct": [
         "a"
       ],
-      "explanation": "Remove VPN, keep Conditional Access, cover non-web protocols: this is Microsoft Entra Private Access, part of Global Secure Access. It uses the same private network connector idea as application proxy, but for any TCP/UDP app.",
-      "memory": "Non-web on-prem + Conditional Access = Private Access.",
+      "explanation": "For apps that use Integrated Windows Authentication, application proxy uses Kerberos constrained delegation (KCD). The connector server must be joined to the domain, and Active Directory must allow it to delegate to the app's SPN. Then set the single sign-on mode of the app to Integrated Windows Authentication.",
+      "memory": "App proxy + Windows auth → domain-joined connector with KCD to the app's SPN.",
       "docs": [
-        "https://learn.microsoft.com/entra/global-secure-access/concept-private-access"
-      ],
-      "pool": "mock",
-      "mockExam": 1
+        "https://learn.microsoft.com/entra/identity/app-proxy/how-to-configure-sso-with-kcd"
+      ]
     },
     {
       "id": "az305-q-s7-d1-075",
@@ -4059,32 +4060,32 @@
     {
       "id": "az305-q-s7-d1-099",
       "objectiveId": "AZ305-1.3.3",
+      "answerMode": "single",
+      "pool": "mock",
+      "mockExam": 1,
       "difficulty": 2,
       "type": "scenario",
-      "answerMode": "single",
-      "stem": "Statement: To remove guest users who no longer need access to a Teams team, you create a recurring access review of the team's guests, with auto-apply and Remove access for denied users.\n\nGoal: Guests who are not approved lose access to the team.\n\nDoes the solution meet the goal?",
+      "stem": "Statement: To make guest users accept a non-disclosure agreement before they open a project app, you create a terms of use and require it in a Conditional Access policy for guests that targets the app.\n\nGoal: Guests accept the agreement before their first access, and the acceptance is recorded.\n\nDoes the solution meet the goal?",
       "options": [
         {
           "id": "a",
           "text": "Yes",
-          "explanation": "Correct. Access reviews of group or team members, scoped to guests, can remove denied users automatically."
+          "explanation": "Correct. Conditional Access can require a terms of use. Users must accept it before access, and each acceptance is logged."
         },
         {
           "id": "b",
           "text": "No",
-          "explanation": "Access reviews can target guests in Microsoft 365 groups and Teams and can remove them automatically."
+          "explanation": "Terms of use in Conditional Access is the built-in way to require and record acceptance before access."
         }
       ],
       "correct": [
         "a"
       ],
-      "explanation": "Access reviews can be scoped to guest users only. With auto-apply, denied guests are removed from the team. You can also choose to block and later delete guests who lose all access.",
-      "memory": "Clean up guests = access review scoped to guests.",
+      "explanation": "Microsoft Entra terms of use shows a document, such as an NDA, that users must accept. Use it as a grant control in a Conditional Access policy for the users and apps in scope. Acceptances are recorded in the audit logs and in a report. It needs Microsoft Entra ID P1.",
+      "memory": "Accept a document before access → terms of use in Conditional Access.",
       "docs": [
-        "https://learn.microsoft.com/entra/id-governance/access-reviews-overview"
-      ],
-      "pool": "mock",
-      "mockExam": 1
+        "https://learn.microsoft.com/entra/identity/conditional-access/terms-of-use"
+      ]
     },
     {
       "id": "az305-q-s7-d1-100",

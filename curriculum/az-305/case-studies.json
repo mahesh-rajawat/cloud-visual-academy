@@ -272,7 +272,7 @@
       "Trade confirmations must be write once, read many (WORM) for 7 years. No one, including administrators, may change or delete them.",
       "Statements from the last 2 years must stay readable during a zone failure and during a full regional outage, without waiting for a failover.",
       "Statements older than 2 years must use the cheapest storage. A retrieval time of up to 15 hours is fine.",
-      "Keep a copy of the blob data that survives even if an attacker with Owner rights deletes the storage account.",
+      "Keep a copy of the blob data in stwgrecords that survives even if an attacker with Owner rights deletes the storage account.",
       "Branch files must be stored centrally in Azure, keep NTFS permissions, and stay fast to open in each branch."
     ],
     "constraints": [

@@ -444,7 +444,7 @@
       "correct": [
         "a"
       ],
-      "explanation": "30 TB over a free 500 Mbps link at night takes about 11 nights, so online transfer is fine. Azure Storage Mover is a managed migration service: you deploy an agent VM near the source, define SMB source and Azure Files target, and run jobs from the portal. Run it again before cutover to copy only the changes.",
+      "explanation": "500 Mbps for 8 hours a night moves about 1.8 TB. So 30 TB takes about 17 nights, or about 9 days if you also use the free half of the link in the day. That fits, so online transfer is fine. Azure Storage Mover is a managed migration service: you deploy an agent VM near the source, define SMB source and Azure Files target, and run jobs from the portal. Run it again before cutover to copy only the changes.",
       "memory": "Managed, tracked, one-time move to Azure Files = Storage Mover. Keep a local cache = File Sync.",
       "docs": [
         "https://learn.microsoft.com/azure/storage-mover/service-overview",
@@ -2425,34 +2425,34 @@
       "difficulty": 2,
       "type": "scenario",
       "answerMode": "single",
-      "stem": "A Linux NAS holds 40 TB on NFS v3 shares. The data must move to Blob Storage with hierarchical namespace for analytics. Copy jobs must be run and tracked from Azure. What do you recommend?",
+      "stem": "You use Azure Storage Mover to copy a 40 TB NFS share from a Linux NAS to a blob container. The first full copy took 5 days, and users kept changing files during that time. Cutover must have the shortest possible downtime. What should you do?",
       "options": [
         {
           "id": "a",
-          "text": "Azure Storage Mover",
-          "explanation": "Correct. It migrates NFS shares to Blob containers and tracks jobs in Azure."
+          "text": "Stop writes to the share, run the same Storage Mover job again to copy only new and changed files, then point users to Azure.",
+          "explanation": "Correct. A rerun is incremental: it compares source and target and copies only the differences, so the final freeze is short."
         },
         {
           "id": "b",
-          "text": "Azure File Sync",
-          "explanation": "File Sync works with Windows Server and Azure Files only."
+          "text": "Delete the target container and run a new full copy during a weekend.",
+          "explanation": "A second full copy of 40 TB takes days again. The share would be frozen far longer than needed."
         },
         {
           "id": "c",
-          "text": "Azure Data Box Disk",
-          "explanation": "40 TB is more than one Data Box Disk order, and jobs are not tracked from Azure."
+          "text": "Order an Azure Data Box to ship the changed files.",
+          "explanation": "Shipping a device takes days. The changes are small and fit easily over the network."
         },
         {
           "id": "d",
-          "text": "Azure Backup",
-          "explanation": "Backup protects data. It does not migrate shares to a data lake."
+          "text": "Install Azure File Sync on the NAS to sync the last changes.",
+          "explanation": "Azure File Sync runs only on Windows Server and syncs with Azure Files. It can't run on a Linux NAS or write to a blob container."
         }
       ],
       "correct": [
         "a"
       ],
-      "explanation": "Azure Storage Mover supports SMB and NFS sources and targets in Azure Files and Blob Storage. You install an agent near the source and manage projects and jobs from Azure. Jobs can rerun to copy only changes.",
-      "memory": "NFS to Blob, managed = Storage Mover.",
+      "explanation": "Storage Mover supports minimal-downtime migrations. Run the full copy while users keep working. Before cutover, stop writes and run the job again. The rerun copies only new and changed files, so it is short. Then switch users to the Azure copy.",
+      "memory": "Big copy first, small rerun at cutover.",
       "docs": [
         "https://learn.microsoft.com/azure/storage-mover/service-overview"
       ],

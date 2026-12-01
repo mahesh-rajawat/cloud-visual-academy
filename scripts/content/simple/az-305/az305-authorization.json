@@ -91,7 +91,7 @@
     }
   ],
   "configuration.limits": [
-    "Up to 4,000 Azure role assignments per subscription",
+    "Up to 5,000 Azure role assignments per subscription (eligible and future-scheduled assignments don't count)",
     "Up to 5,000 custom roles per tenant",
     "PIM needs Entra ID P2 or Microsoft Entra ID Governance licences"
   ],
@@ -115,5 +115,10 @@
     "configuration.limits": "58626185b8f8",
     "configuration.permissions": "1a3e78195ba9",
     "configuration.prerequisites": "0ebe62e9615b"
+  },
+  "previous": {
+    "configuration.limits": [
+      "3feb73b4f0a4"
+    ]
   }
 }

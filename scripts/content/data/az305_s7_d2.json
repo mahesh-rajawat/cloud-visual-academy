@@ -106,7 +106,7 @@
         "Trade confirmations must be write once, read many (WORM) for 7 years. No one, including administrators, may change or delete them.",
         "Statements from the last 2 years must stay readable during a zone failure and during a full regional outage, without waiting for a failover.",
         "Statements older than 2 years must use the cheapest storage. A retrieval time of up to 15 hours is fine.",
-        "Keep a copy of the blob data that survives even if an attacker with Owner rights deletes the storage account.",
+        "Keep a copy of the blob data in stwgrecords that survives even if an attacker with Owner rights deletes the storage account.",
         "Branch files must be stored centrally in Azure, keep NTFS permissions, and stay fast to open in each branch."
       ],
       "constraints": [
@@ -635,8 +635,8 @@
       "options": [
         {
           "id": "a",
-          "text": "Keep recent statements in an RA-GZRS account. Move older statements to a separate RA-GRS account and set them to the Archive tier",
-          "explanation": "Correct. Archive is not supported on GZRS or RA-GZRS accounts, so old statements need an LRS, GRS or RA-GRS account."
+          "text": "Keep recent statements in an RA-GZRS account. Move older statements to a separate locally redundant (LRS) account and set them to the Archive tier",
+          "explanation": "Correct. Archive is not supported on GZRS or RA-GZRS accounts, so old statements need a second account. LRS is the cheapest redundancy that supports Archive."
         },
         {
           "id": "b",
@@ -657,7 +657,7 @@
       "correct": [
         "a"
       ],
-      "explanation": "Read-access geo-zone-redundant storage (RA-GZRS) survives a zone failure and lets apps read from the secondary region at any time. But only LRS, GRS and RA-GRS accounts support the archive tier. So old statements must live in a second account that uses one of those redundancy options.",
+      "explanation": "Read-access geo-zone-redundant storage (RA-GZRS) survives a zone failure and lets apps read from the secondary region at any time. But only LRS, GRS and RA-GRS accounts support the archive tier. So old statements must live in a second account. The requirement for old statements is only 'cheapest', so LRS is enough. Choose GRS only if old statements also need a copy in another region.",
       "memory": "Archive tier: LRS, GRS, RA-GRS only. Never ZRS or GZRS.",
       "docs": [
         "https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview",
@@ -733,12 +733,13 @@
         "a",
         "b"
       ],
-      "explanation": "Redundancy, versions and soft delete all live inside the storage account. To survive account deletion you need an offsite copy: vaulted backup in a Backup vault. Locking the vault as immutable and adding multi-user authorization stop a single compromised admin from removing the backups.",
+      "explanation": "Redundancy, versions and soft delete all live inside the storage account. To survive account deletion you need an offsite copy: vaulted backup in a Backup vault. Locking the vault as immutable and adding multi-user authorization stop a single compromised admin from removing the backups. Note: vaulted backup doesn't back up blobs in the Archive tier. Archived data in another account needs its own protection, such as a locked immutability policy.",
       "memory": "Survive account deletion = vaulted backup + immutable vault + MUA.",
       "docs": [
         "https://learn.microsoft.com/azure/backup/blob-backup-overview",
         "https://learn.microsoft.com/azure/backup/backup-azure-immutable-vault-concept",
-        "https://learn.microsoft.com/azure/backup/multi-user-authorization-concept"
+        "https://learn.microsoft.com/azure/backup/multi-user-authorization-concept",
+        "https://learn.microsoft.com/azure/backup/blob-backup-support-matrix"
       ],
       "caseStudy": "az305-cs-d2-woodgrove-records"
     },
@@ -1792,36 +1793,36 @@
       "difficulty": 2,
       "type": "scenario",
       "answerMode": "single",
-      "stem": "A 10 TB Azure SQL database has peaks a few times a month. During a peak you must add compute within minutes, no matter how big the data is. What should you recommend?",
+      "stem": "Forty tenant databases share one General Purpose elastic pool. One tenant runs heavy batch jobs and uses almost all of the pool's vCores, so the other tenants slow down. You want to keep the pool and change no code. What should you configure?",
       "options": [
         {
           "id": "a",
-          "text": "Hyperscale",
-          "explanation": "Correct. Hyperscale scales compute without moving data, so the time does not depend on database size."
+          "text": "Set a per-database maximum vCores value on the pool",
+          "explanation": "Correct. A per-database maximum caps how much of the pool any one database can use, so one tenant cannot take it all."
         },
         {
           "id": "b",
-          "text": "Business Critical",
-          "explanation": "Scaling Business Critical can mean copying data to new nodes, so it takes longer for big databases."
+          "text": "Add more vCores to the pool only",
+          "explanation": "A bigger pool costs more, and the busy tenant can still take most of it. Nothing limits one database."
         },
         {
           "id": "c",
-          "text": "General Purpose provisioned",
-          "explanation": "General Purpose single databases top out at a few TB, so 10 TB does not fit."
+          "text": "Move the pool to Business Critical",
+          "explanation": "Business Critical gives faster storage and a readable replica. It does not stop one database from using the shared vCores."
         },
         {
           "id": "d",
-          "text": "An elastic pool",
-          "explanation": "A pool shares resources between many databases. It does not help one 10 TB database scale fast."
+          "text": "Turn on read scale-out for the pool",
+          "explanation": "Read scale-out sends read-only connections to a replica. It does not limit the batch jobs of one tenant, and General Purpose has no readable replica."
         }
       ],
       "correct": [
         "a"
       ],
-      "explanation": "Hyperscale separates compute from page servers that hold the data. Scaling compute up or down takes about the same short time whatever the data size. Storage also grows automatically up to 128 TB.",
-      "memory": "Scale compute fast regardless of size = Hyperscale.",
+      "explanation": "Elastic pools let you set a minimum and a maximum amount of resources per database. A per-database maximum stops one busy database from using all the pool's vCores (or eDTUs), so other tenants keep enough capacity. If one tenant is always very busy, move it out of the pool to its own single database.",
+      "memory": "One tenant hogs the pool = per-database max vCores.",
       "docs": [
-        "https://learn.microsoft.com/azure/azure-sql/database/service-tier-hyperscale"
+        "https://learn.microsoft.com/azure/azure-sql/database/elastic-pool-overview"
       ],
       "pool": "mock",
       "mockExam": 2
@@ -2862,34 +2863,34 @@
       "difficulty": 2,
       "type": "scenario",
       "answerMode": "single",
-      "stem": "An app must keep reading blob data if the primary region fails, without waiting for a failover. It must also survive the loss of one availability zone. Which redundancy option should you recommend?",
+      "stem": "A storage account uses read-access geo-zone-redundant storage (RA-GZRS). The primary region has an outage. An app must keep reading blob data now, without a failover. What should the app do?",
       "options": [
         {
           "id": "a",
-          "text": "Read-access geo-zone-redundant storage (RA-GZRS)",
-          "explanation": "Correct. Data is in three zones in the primary region and the secondary region is always readable."
+          "text": "Read from the secondary endpoint, such as myaccount-secondary.blob.core.windows.net",
+          "explanation": "Correct. With read access (RA), the secondary region is always readable through the endpoint with the -secondary suffix. The same account keys work."
         },
         {
           "id": "b",
-          "text": "Geo-zone-redundant storage (GZRS)",
-          "explanation": "The secondary region is not readable until a failover happens."
+          "text": "Keep using the primary endpoint; Azure switches it to the secondary region automatically",
+          "explanation": "Without a failover, the primary endpoint still points to the primary region, so reads keep failing."
         },
         {
           "id": "c",
-          "text": "Zone-redundant storage (ZRS)",
-          "explanation": "ZRS protects only within one region. A regional outage stops access."
+          "text": "Start a customer-managed unplanned failover first",
+          "explanation": "A failover takes time and can lose recent data. With RA-GZRS you can read the secondary without any failover."
         },
         {
           "id": "d",
-          "text": "Read-access geo-redundant storage (RA-GRS)",
-          "explanation": "The secondary is readable, but the primary uses LRS in one datacenter, so a zone failure can stop writes."
+          "text": "Restore the blobs from a vaulted backup into a new account",
+          "explanation": "This takes much longer and is not needed. The secondary region already holds a readable copy."
         }
       ],
       "correct": [
         "a"
       ],
-      "explanation": "GZRS writes data to three zones in the primary region and copies it to a secondary region. The RA version lets apps read from the secondary endpoint at any time. Without RA, you must fail over first.",
-      "memory": "Zones + region + read anytime = RA-GZRS.",
+      "explanation": "RA-GRS and RA-GZRS give read access to the secondary region at all times. The secondary endpoint adds -secondary to the account name, for example myaccount-secondary.blob.core.windows.net. Apps should be built to switch reads to it when the primary is down. Writes still need the primary, or a failover. Data in the secondary can be slightly behind; check Last Sync Time.",
+      "memory": "RA = read the -secondary endpoint, no failover needed.",
       "docs": [
         "https://learn.microsoft.com/azure/storage/common/storage-redundancy"
       ],
@@ -3501,7 +3502,7 @@
       "correct": [
         "a"
       ],
-      "explanation": "The where clause keeps the last hour. summarize avg(Temperature) by DeviceId, bin(Timestamp, 5m) groups readings by device and by 5-minute time buckets. You get up to 12 rows per device.",
+      "explanation": "The where clause keeps the last hour. summarize avg(Temperature) by DeviceId, bin(Timestamp, 5m) groups readings by device and by 5-minute time buckets. You get about 12 rows per device (13 if the hour starts in the middle of a 5-minute bucket, because bin() rounds down).",
       "memory": "bin(Timestamp, 5m) = one bucket per 5 minutes.",
       "docs": [
         "https://learn.microsoft.com/kusto/query/bin-function",

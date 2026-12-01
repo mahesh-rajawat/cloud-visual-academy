@@ -3,7 +3,7 @@
   "engineer": [
     "Azure Functions runs small pieces of code when something happens. Triggers include HTTP, timers, queues, Event Grid, Event Hubs and the Cosmos DB change feed.",
     "Flex Consumption plan: the recommended serverless plan. Fast scale, scale to zero, virtual network (VNet) integration, and optional always-ready instances.",
-    "The old Consumption plan is now legacy. Linux Consumption is retired. Windows Consumption still works, but new apps should use Flex Consumption.",
+    "The old Consumption plan is now legacy. Linux Consumption gets no new features and retires on 30 September 2028. Windows Consumption still works. New apps should use Flex Consumption.",
     "Premium plan: always-ready instances, so no cold start, plus VNet integration. Dedicated plan: runs on an App Service plan you already pay for. Functions can also run on Container Apps, for custom images or GPUs.",
     "Time limits: on Flex Consumption, Premium and Dedicated, the default timeout is 30 minutes and there is no fixed maximum. But an HTTP-triggered function must answer within 230 seconds.",
     "Durable Functions add state to Functions. Patterns: function chaining, fan-out/fan-in, async HTTP APIs, monitors, and human interaction (wait days for an approval).",
@@ -115,5 +115,10 @@
     "configuration.limits": "58626185b8f8",
     "configuration.permissions": "1a3e78195ba9",
     "configuration.prerequisites": "0ebe62e9615b"
+  },
+  "previous": {
+    "engineer": [
+      "958494b5bd78"
+    ]
   }
 }

@@ -172,8 +172,8 @@
       "Backup vault > Backup policies (blobs, disks, PostgreSQL).",
       "SQL server > Backups: retention policies, long-term retention; Failover groups."
     ],
-    "cli": "az backup protection enable-for-vm -g rg-bcdr --vault-name rsv-weu --vm vm-app01 --policy-name EnhancedPolicy\naz sql failover-group create -g rg-data -s sql-weu --partner-server sql-neu -n fog-claims --add-db db-claims --failover-policy Automatic",
-    "powershell": "New-AzSqlDatabaseFailoverGroup -ResourceGroupName rg-data -ServerName sql-weu -PartnerServerName sql-neu -FailoverGroupName fog-claims -FailoverPolicy Automatic"
+    "cli": "az backup protection enable-for-vm -g rg-bcdr --vault-name rsv-weu --vm vm-app01 --policy-name EnhancedPolicy\naz sql failover-group create -g rg-data -s sql-weu --partner-server sql-neu -n fog-claims --add-db db-claims --failover-policy Manual",
+    "powershell": "New-AzSqlDatabaseFailoverGroup -ResourceGroupName rg-data -ServerName sql-weu -PartnerServerName sql-neu -FailoverGroupName fog-claims -FailoverPolicy Manual"
   },
   "lab": {
     "type": "A",

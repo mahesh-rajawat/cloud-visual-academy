@@ -3,7 +3,7 @@
   "engineer": [
     "Management groups sit above subscriptions. Policy and roles given to a management group apply to every subscription below it, including new ones.",
     "Keep the tree shallow: at most six levels below the tenant root. Design it around policy and access needs, not the org chart. Org charts change often.",
-    "The Azure landing zone design uses: Platform (Identity, Management, Connectivity), Landing zones (Corp for internal apps, Online for internet apps), Sandbox and Decommissioned.",
+    "The Azure landing zone design uses: Platform (Security, Management, Identity, Connectivity), Landing zones (Corp for internal apps, Online for internet apps, Local for Azure Local), Sandbox and Decommissioned.",
     "Subscriptions are the unit of billing, scale and isolation. Each has its own quotas and limits. Separate production from non-production with different subscriptions.",
     "Resource groups hold resources that share a lifecycle: you create, update and delete them together. Each resource is in exactly one resource group.",
     "Tagging: choose a small mandatory set, such as CostCenter, Environment, Owner and Application. Tags are not inherited by default.",
@@ -13,7 +13,7 @@
     "Policy effects: Deny blocks, Audit reports, Modify changes tags or properties, DeployIfNotExists adds a missing setting. Exemptions (Waiver or Mitigated) exclude one scope, with an expiry date.",
     "Report compliance with the Microsoft Defender for Cloud regulatory compliance dashboard. Protect critical resources with resource locks. Microsoft Purview Compliance Manager covers Microsoft 365 and data compliance.",
     "Azure Blueprints is being retired. A phased retirement began on 31 July 2026, and it ends on 31 January 2027. Use template specs, deployment stacks and Azure Policy instead.",
-    "Identity governance answers: should this person still have this access? Most features need Microsoft Entra ID Governance licences; some work with Entra ID P2.",
+    "Identity governance answers: should this person still have this access? Entra ID P2 includes access reviews, PIM and basic entitlement management. Lifecycle workflows and advanced features need Microsoft Entra ID Governance (or Microsoft Entra Suite).",
     "Access reviews: owners or managers confirm access to groups, apps and roles on a schedule, for example guests every quarter. Denied users can be removed automatically.",
     "Entitlement management: access packages bundle groups, apps and sites. Users request a package; it can need approval and expire, for example after 6 months. Connected organisations let partner users request access.",
     "Lifecycle workflows automate joiner, mover and leaver tasks from HR data, such as disabling an account on the last day. They need Microsoft Entra ID Governance (or Microsoft Entra Suite).",
@@ -23,7 +23,7 @@
     "title": "A landing-zone hierarchy for a holding company",
     "body": [
       "Simple case: a startup has one tenant. It uses two subscriptions, Prod and Dev, under one management group. Policy 'Allowed locations' (West Europe, North Europe) and 'Require tag Environment' sit on that management group.",
-      "Realistic design: Northwind Holdings has five companies. Under the tenant root is one Northwind management group. Below it: Platform (identity, management and connectivity subscriptions), Landing zones with Corp and Online, Sandbox and Decommissioned. Each app gets its own production and non-production subscription.",
+      "Realistic design: Northwind Holdings has five companies. Under the tenant root is one Northwind management group. Below it: Platform (security, management, identity and connectivity subscriptions), Landing zones with Corp and Online, Sandbox and Decommissioned. Each app gets its own production and non-production subscription.",
       "Allowed locations (EU only) and Require tag CostCenter are assigned at the Northwind group. Corp denies public IP addresses. The PCI DSS initiative is assigned to the payments landing zone. Defender for Cloud shows the PCI DSS report for auditors. The sandbox team has a one-month exemption to test a public IP.",
       "People: quarterly access reviews remove guests nobody confirms. Contractors request an access package with manager approval and 6-month expiry. Lifecycle workflows disable leavers on their last day from the HR system."
     ]
@@ -97,7 +97,7 @@
   "configuration.limits": [
     "Management group tree: up to six levels below the tenant root",
     "Azure Blueprints retires on 31 January 2027 (phased retirement began 31 July 2026)",
-    "Access reviews, entitlement management and lifecycle workflows need Microsoft Entra ID Governance licences (some features work with Entra ID P2)"
+    "Access reviews, PIM and basic entitlement management work with Entra ID P2. Lifecycle workflows and advanced features need Microsoft Entra ID Governance (or Microsoft Entra Suite)"
   ],
   "configuration.permissions": [
     "Management Group Contributor to create and move management groups",
@@ -119,5 +119,18 @@
     "configuration.limits": "58626185b8f8",
     "configuration.permissions": "1a3e78195ba9",
     "configuration.prerequisites": "0ebe62e9615b"
+  },
+  "previous": {
+    "engineer": [
+      "233d81fcf81e",
+      "c7761cbedccb"
+    ],
+    "example": [
+      "a7ad627b2db1",
+      "d5fab636ab39"
+    ],
+    "configuration.limits": [
+      "416c5a978d9a"
+    ]
   }
 }

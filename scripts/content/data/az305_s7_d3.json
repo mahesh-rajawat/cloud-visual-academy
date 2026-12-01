@@ -2188,7 +2188,7 @@
         {
           "id": "b",
           "text": "One failover group with both regions",
-          "explanation": "A failover group has only one secondary server."
+          "explanation": "A failover group gives one secondary server today. Several secondaries per group are only a preview feature, not for production."
         },
         {
           "id": "c",
@@ -2204,7 +2204,7 @@
       "correct": [
         "a"
       ],
-      "explanation": "Active geo-replication supports multiple readable secondaries, in the same or different regions. Failover groups support only one secondary region, but they add group failover and a fixed listener. Choose by what the requirement asks for.",
+      "explanation": "Active geo-replication supports several readable secondaries (up to four), in the same or different regions. A failover group normally has one secondary server; more secondaries are only in preview. Failover groups add group failover and a fixed listener name. Choose by what the requirement asks for.",
       "memory": "Several secondaries = active geo-replication. One + fixed name = failover group.",
       "docs": [
         "https://learn.microsoft.com/azure/azure-sql/database/active-geo-replication-overview",

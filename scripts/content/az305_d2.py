@@ -82,7 +82,7 @@ L(
         "Row-level security limits each merchant to its own rows. Auditing goes to Log Analytics, and Defender for SQL alerts on injection attempts.",
     ]),
     config=cfg(["SQL database > Compute + storage: scale vCores; Read scale-out setting.", "SQL database > Security: Auditing, Dynamic data masking, Microsoft Defender for Cloud, Transparent data encryption."],
-               cli="az sql db update -g rg-data -s sql-contoso -n db-pay --capacity 16\naz sql db audit-policy update -g rg-data -s sql-contoso -n db-pay --state Enabled --lat-destination-type LogAnalytics --log-analytics-workspace-resource-id <law-id>",
+               cli="az sql db update -g rg-data -s sql-contoso -n db-pay --capacity 16\naz sql db audit-policy update -g rg-data -s sql-contoso -n db-pay --state Enabled --log-analytics-target-state Enabled --log-analytics-workspace-resource-id <law-id>",
                ps="Set-AzSqlDatabase -ResourceGroupName rg-data -ServerName sql-contoso -DatabaseName db-pay -VCore 16"),
     lab=lab("Choose how to scale and protect each database.", [("sql-scale", "scaling technique"), ("sql-protect", "protection feature")], ["Answer every case in both trainers."],
             ["Read scale-out for reports; sharding for data beyond one database", "Always Encrypted hides data from DBAs"], ["Using masking as if it were encryption", "Scaling up when reads could go to a replica"]),

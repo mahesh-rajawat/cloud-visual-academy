@@ -11,7 +11,7 @@
     "Failover: customer-managed planned failover is for disaster recovery tests, with no data loss. Customer-managed (unplanned) failover is for a real outage, and you may lose recent data.",
     "Protection from mistakes and attacks: soft delete for blobs and containers, blob versioning, and point-in-time restore for block blobs. Point-in-time restore works only on Standard GPv2 accounts without a hierarchical namespace.",
     "Immutable storage gives write once, read many (WORM). Time-based retention keeps data for a set time. A locked policy can't be shortened or removed. A legal hold keeps data until the hold is cleared. You can set it on a container or on blob versions.",
-    "Azure Backup for blobs: operational backup keeps restore points inside the storage account. It also adds a delete lock. Vaulted backup copies data to a Backup vault, outside the account, so it survives even if the account is deleted.",
+    "Azure Backup for blobs: operational backup keeps restore points inside the storage account. It also adds a delete lock. Vaulted backup copies data to a Backup vault, outside the account, so it survives even if the account is deleted. Vaulted backup doesn't back up blobs in the Archive tier.",
     "Object replication copies block blobs asynchronously to another storage account. A CanNotDelete resource lock stops the account from being deleted, but doesn't protect the blobs inside."
   ],
   "example": {
@@ -112,5 +112,10 @@
     "configuration.limits": "58626185b8f8",
     "configuration.permissions": "1a3e78195ba9",
     "configuration.prerequisites": "0ebe62e9615b"
+  },
+  "previous": {
+    "engineer": [
+      "4a944fdb40a8"
+    ]
   }
 }

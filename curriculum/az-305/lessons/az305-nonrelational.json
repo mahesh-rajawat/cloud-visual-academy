@@ -176,8 +176,8 @@
       "fix": "Use Data Lake Storage (hierarchical namespace) for analytics."
     },
     {
-      "symptom": "You can't create a new Cosmos DB for PostgreSQL cluster.",
-      "cause": "The service is on a retirement path, and new deployments are blocked.",
+      "symptom": "A design review rejects a plan to build a new app on Cosmos DB for PostgreSQL.",
+      "cause": "The service is on a retirement path and is no longer recommended for new projects.",
       "fix": "Use elastic clusters in Azure Database for PostgreSQL."
     }
   ],

@@ -243,7 +243,7 @@
     },
     {
       "service": "Managed Instance link vs Database Migration Service",
-      "difference": "MI link: near real-time replication, read-only access during migration, best for Business Critical and minimum downtime. DMS: guided online or offline migrations, also moves logins and SQL Agent jobs (offline)."
+      "difference": "MI link: near real-time replication, read-only access during migration, best for Business Critical and minimum downtime. DMS: guided online or offline migrations from the portal, PowerShell or the Azure CLI. The portal doesn't migrate logins, so plan logins and SQL Agent jobs as separate steps."
     }
   ],
   "misconceptions": [

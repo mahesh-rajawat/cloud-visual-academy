@@ -155,7 +155,7 @@
       "SQL database > Compute + storage: scale vCores; Read scale-out setting.",
       "SQL database > Security: Auditing, Dynamic data masking, Microsoft Defender for Cloud, Transparent data encryption."
     ],
-    "cli": "az sql db update -g rg-data -s sql-contoso -n db-pay --capacity 16\naz sql db audit-policy update -g rg-data -s sql-contoso -n db-pay --state Enabled --lat-destination-type LogAnalytics --log-analytics-workspace-resource-id <law-id>",
+    "cli": "az sql db update -g rg-data -s sql-contoso -n db-pay --capacity 16\naz sql db audit-policy update -g rg-data -s sql-contoso -n db-pay --state Enabled --log-analytics-target-state Enabled --log-analytics-workspace-resource-id <law-id>",
     "powershell": "Set-AzSqlDatabase -ResourceGroupName rg-data -ServerName sql-contoso -DatabaseName db-pay -VCore 16"
   },
   "lab": {

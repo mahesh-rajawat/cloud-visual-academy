@@ -22,7 +22,7 @@
   "engineer": [
     "Azure Functions runs small pieces of code when something happens. Triggers include HTTP, timers, queues, Event Grid, Event Hubs and the Cosmos DB change feed.",
     "Flex Consumption plan: the recommended serverless plan. Fast scale, scale to zero, virtual network (VNet) integration, and optional always-ready instances.",
-    "The old Consumption plan is now legacy. Linux Consumption is retired. Windows Consumption still works, but new apps should use Flex Consumption.",
+    "The old Consumption plan is now legacy. Linux Consumption gets no new features and retires on 30 September 2028. Windows Consumption still works. New apps should use Flex Consumption.",
     "Premium plan: always-ready instances, so no cold start, plus VNet integration. Dedicated plan: runs on an App Service plan you already pay for. Functions can also run on Container Apps, for custom images or GPUs.",
     "Time limits: on Flex Consumption, Premium and Dedicated, the default timeout is 30 minutes and there is no fixed maximum. But an HTTP-triggered function must answer within 230 seconds.",
     "Durable Functions add state to Functions. Patterns: function chaining, fan-out/fan-in, async HTTP APIs, monitors, and human interaction (wait days for an approval).",
@@ -138,8 +138,8 @@
       "Logic App > Create: Consumption or Standard.",
       "Batch account > Pools: VM size, Spot nodes, autoscale formula."
     ],
-    "cli": "az functionapp create -g rg-app -n func-claims --storage-account stclaims --flexconsumption-location westeurope --runtime dotnet-isolated --runtime-version 8.0\naz batch pool create --id pool-sim --vm-size Standard_D4s_v5 --target-low-priority-nodes 50 --image canonical:0001-com-ubuntu-server-jammy:22_04-lts --node-agent-sku-id \"batch.node.ubuntu 22.04\"",
-    "powershell": "New-AzFunctionApp -ResourceGroupName rg-app -Name func-claims -StorageAccountName stclaims -Runtime DotNet -FunctionsVersion 4 -Location westeurope"
+    "cli": "az functionapp create -g rg-app -n func-claims --storage-account stclaims --flexconsumption-location westeurope --runtime dotnet-isolated --runtime-version 10.0\naz batch pool create --id pool-sim --vm-size Standard_D4s_v5 --target-low-priority-nodes 50 --image canonical:0001-com-ubuntu-server-jammy:22_04-lts --node-agent-sku-id \"batch.node.ubuntu 22.04\"",
+    "powershell": "New-AzFunctionApp -ResourceGroupName rg-app -Name func-claims -StorageAccountName stclaims -FlexConsumptionLocation westeurope -Runtime DotNet-Isolated -RuntimeVersion 10.0"
   },
   "lab": {
     "type": "A",
