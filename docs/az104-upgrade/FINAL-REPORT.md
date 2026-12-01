@@ -233,7 +233,7 @@ works only when the app runs with its backend.
 | Coverage validator | AZ-104 82/82 objectives complete |
 | Content build | Stable on repeat runs |
 | Production build and GitHub Pages deploy | Passed; live site checked (12 routes, phone width, no layout overflow) |
-| Documentation link check | Runs weekly in GitHub Actions (Microsoft Learn rate-limits the local machine); a fresh run was started with this commit |
+| Documentation link check (GitHub Actions, 1 Dec) | 675 links for AZ-104 and AZ-305: 0 problems |
 
 The end-to-end tests had two stale expectations from the first commit (all tracks shown; 81 objectives); the test
 setup now builds with all tracks and expects 82.
