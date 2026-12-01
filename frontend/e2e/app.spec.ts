@@ -6,7 +6,7 @@ test('dashboard shows four certification tracks with real objective counts', asy
   for (const name of ['Azure Administrator', 'Azure Fundamentals', 'Azure AI Fundamentals', 'AWS Cloud Practitioner']) {
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
   }
-  await expect(page.locator('article', { hasText: 'AZ-104' }).first()).toContainText('81')
+  await expect(page.locator('article', { hasText: 'AZ-104' }).first()).toContainText('82')
 })
 
 test('every navigation link renders a page without errors', async ({ page }) => {

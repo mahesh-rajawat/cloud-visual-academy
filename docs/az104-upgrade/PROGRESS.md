@@ -3,7 +3,7 @@
 Persistent checklist so the work can resume in any session. Update it at the end of every batch. Stages follow the
 upgrade brief; "done" means done and tested, not drafted.
 
-Last updated: 1 December 2026 (stage 5)
+Last updated: 1 December 2026 (stage 10, all stages done)
 
 ## How to resume
 
@@ -28,7 +28,7 @@ Last updated: 1 December 2026 (stage 5)
 | 7. New questions, 20+ case studies, 5 mock exams | Done (AI) | 787 questions (537 practice + 250 reserved in 5 mock exams), 22 case studies, every objective ≥6; see AUDIT.md §10 |
 | 8. Practical labs and readiness assessment | Done (AI) | Readiness with 6 criteria; 47 real-Azure labs + 10 sandbox labs have full details, independent and troubleshooting challenges; none run in real Azure yet (AUDIT.md §13) |
 | 9. Independent review pass (separate reviewer agent) | Done (AI) | 6 reviewers, 91 findings, all applied or explained; 6 open items for a human (REVIEW-STAGE9.md) |
-| 10. Tests, rendered-site check, final report | Not started | |
+| 10. Tests, rendered-site check, final report | Done | All suites pass; live site checked; [FINAL-REPORT.md](FINAL-REPORT.md) |
 
 ## Lesson status
 
@@ -87,7 +87,7 @@ Q = questions complete (≥6 per objective, all wrong answers explained).
 
 ## Next batch
 
-1. Stage 10: tests, rendered-site check, final report.
+1. Human review: the open items in FINAL-REPORT.md §10; run the real-Azure labs and record results.
 2. Adding questions: edit `scripts/content/data/az104_s7_d<N>.json` (validated by `az104_stage7.py`), then build twice.
    Rewriting older questions: `scripts/content/simple/az-104/questions.json`, then build,
    `python scripts/simplify_tool.py stamp-questions az-104`, build twice. The overlay can also change "optionText",

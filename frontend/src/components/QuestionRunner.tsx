@@ -8,6 +8,7 @@ import type { Question } from '../services/types'
 import { Badge } from '../animations/primitives'
 import { Rich } from './RichText'
 import { CaseStudyPanel } from './CaseStudyPanel'
+import { MockReport } from './MockReport'
 
 export interface RunResult {
   answers: Record<string, Answer>
@@ -199,6 +200,7 @@ export function QuestionRunner({ questions, feedback, recordAs, timeLimitSeconds
           <h3 className="text-lg font-semibold">{title ?? 'Results'}: {score}/{questions.length} ({Math.round((100 * score) / questions.length)}%)</h3>
           <p className="text-sm text-slate-500">Time: {Math.floor(elapsed / 60)}m {elapsed % 60}s. Practice scores measure your grasp of this platform's questions; they do not predict or guarantee an official exam result.</p>
           {feedback === 'end' && <DomainBreakdown questions={questions} answers={answers} />}
+          {feedback === 'end' && <MockReport questions={questions} answers={answers} />}
         </div>
         {questions.map((qq, n) => (
           <details key={qq.id} className="card p-3" open={!isCorrect(qq, answers[qq.id])}>

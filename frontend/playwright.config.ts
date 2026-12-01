@@ -17,7 +17,8 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: 'npm run build && CVA_API=http://127.0.0.1:8011 npx vite preview',
+      // All tracks on: the tests cover every certification, not only the default AZ-104 view.
+      command: 'VITE_EXAMS=all npm run build && CVA_API=http://127.0.0.1:8011 npx vite preview',
       url: 'http://localhost:4173',
       reuseExistingServer: false,
       timeout: 120_000,
