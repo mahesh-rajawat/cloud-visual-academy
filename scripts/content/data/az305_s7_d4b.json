@@ -1,0 +1,2911 @@
+{
+  "caseStudies": [
+    {
+      "id": "az305-cs-d4b-contoso-dc-exit",
+      "title": "Contoso Pharma: leaving the Dubai datacenter",
+      "objectiveIds": [
+        "AZ305-4.3.1",
+        "AZ305-4.3.2",
+        "AZ305-4.3.3"
+      ],
+      "overview": "Contoso Pharma rents a datacenter in Dubai. The lease ends in 14 months. Leadership has decided to move to Azure, region UAE North. You are the solution architect for the migration.",
+      "existing": [
+        "420 VMware vSphere 7 VMs (virtual machines) on 3 clusters, managed by one vCenter Server. About 60 run Linux. The rest run Windows Server 2016 to 2022.",
+        "20 physical Windows servers run older line-of-business apps.",
+        "An ASP.NET 4.8 intranet runs on 12 IIS web server VMs. It has no unusual dependencies.",
+        "LabTrack, a vendor lab-results app, runs on 4 Windows VMs. The vendor now sells the same product as software as a service (SaaS), hosted in the UAE.",
+        "FaxGate, an old fax server app, has had no users for 2 years.",
+        "There is no Azure landing zone yet. A developer created one test subscription with no policies.",
+        "Nobody has a full list of which servers talk to each other."
+      ],
+      "requirements": [
+        "Discover every server and collect at least 30 days of performance data before sizing.",
+        "Find the network dependencies between servers, so that dependent servers move in the same wave.",
+        "Show leadership a 5-year cost comparison of staying on premises versus moving to Azure.",
+        "Move the intranet to a managed platform with no code changes.",
+        "Reduce the number of servers the IT team must patch."
+      ],
+      "constraints": [
+        "Security does not allow new agents on production servers during discovery.",
+        "The IT team has 6 people. Minimise administrative effort.",
+        "All data must stay in the UAE."
+      ]
+    },
+    {
+      "id": "az305-cs-d4b-fabrikam-data-move",
+      "title": "Fabrikam Retail: moving databases and files",
+      "objectiveIds": [
+        "AZ305-4.3.4",
+        "AZ305-4.3.5"
+      ],
+      "overview": "Fabrikam Retail has 120 stores in the UAE. It is moving its databases and file data from its head office server room to Azure (UAE North). The servers are already rehosted; this project covers the data.",
+      "existing": [
+        "SalesDB: SQL Server 2019 Enterprise, 3 TB, busy all day. It uses SQL Server Agent jobs, CLR assemblies and cross-database queries to StockDB.",
+        "StockDB: 400 GB, on the same SQL Server instance as SalesDB.",
+        "WebCatalog: SQL Server 2017, 60 GB. It is a single database used by one web app. It uses no instance-level features.",
+        "FS01: a Windows file server with 30 TB of documents on SMB shares. Staff change about 200 GB each week. Files have NTFS permissions.",
+        "An old NAS (network-attached storage) holds 380 TB of CCTV video. It is rarely read but must be kept for 7 years.",
+        "Internet link: 500 Mbps. About half is free in business hours; all of it is free from 22:00 to 06:00. There is no ExpressRoute."
+      ],
+      "requirements": [
+        "SalesDB and StockDB: move to platform as a service (PaaS). Downtime at cutover must be 10 minutes or less.",
+        "WebCatalog: move to the lowest-cost PaaS option that fits. A 2-hour outage at night is acceptable.",
+        "FS01: move to Azure Files. Keep NTFS permissions. Run and track the copy jobs centrally from the Azure portal. After cutover, no file server stays on premises.",
+        "CCTV archive: move to Blob Storage (archive tier) within 6 weeks."
+      ],
+      "constraints": [
+        "Do not buy new network links.",
+        "Minimise administrative effort and cost."
+      ]
+    },
+    {
+      "id": "az305-cs-d4b-tailwind-hybrid",
+      "title": "Tailwind Traders: hybrid network",
+      "objectiveIds": [
+        "AZ305-4.4.1",
+        "AZ305-4.4.2",
+        "AZ305-4.4.4"
+      ],
+      "overview": "Tailwind Traders is a logistics company with its head office (HQ) in Dubai. It runs a hub-and-spoke network in Azure UAE North and is adding a second hub in West Europe for European customers.",
+      "existing": [
+        "HQ connects to Azure through a 1 Gbps ExpressRoute circuit (Standard SKU) from a connectivity provider at the Dubai peering location. Private peering links the circuit to vnet-hub-uaen.",
+        "vnet-hub-uaen has an ExpressRoute gateway (ErGw1AZ) and Azure Firewall Standard. Six spoke VNets (virtual networks) are peered to the hub. A route table on each spoke sends 0.0.0.0/0 to the firewall.",
+        "vnet-hub-weu is a new hub in West Europe with its own spokes. It is not connected to anything yet.",
+        "Azure Storage accounts and Azure SQL Database servers use public endpoints today.",
+        "At peak times, Azure Firewall logs show SNAT (source network address translation) port exhaustion for outbound internet traffic.",
+        "HQ uses its own DNS servers (Windows Server)."
+      ],
+      "requirements": [
+        "If the ExpressRoute circuit fails, HQ must still reach Azure automatically.",
+        "HQ must reach the West Europe VNets through the existing ExpressRoute circuit.",
+        "Storage and SQL must not be reachable from the internet. HQ apps must reach them over private IP addresses through ExpressRoute, using the normal service names.",
+        "Outbound internet traffic from spokes must still pass through Azure Firewall. Partners allow-list a small, fixed set of Tailwind source IPs.",
+        "Fix the SNAT port exhaustion."
+      ],
+      "constraints": [
+        "Keep costs low. Do not order a second ExpressRoute circuit this year.",
+        "Do not change the connectivity provider.",
+        "Minimise administrative effort."
+      ]
+    },
+    {
+      "id": "az305-cs-d4b-litware-global-web",
+      "title": "Litware Media: global web platform",
+      "objectiveIds": [
+        "AZ305-4.4.3",
+        "AZ305-4.4.4",
+        "AZ305-4.4.5"
+      ],
+      "overview": "Litware Media runs a video catalogue website and a live chat service. Users are in the Middle East, Europe and Asia. Litware is moving from one region to active-active in UAE North and West Europe.",
+      "existing": [
+        "The website runs on Azure App Service (Premium v3) in each region. Today the UAE North app has a public endpoint.",
+        "Video thumbnails (about 2 million small images) are in a storage account in UAE North.",
+        "The chat service uses TCP port 5222. It runs on VMs behind a Standard public load balancer in each region.",
+        "Users in Asia say thumbnails load slowly."
+      ],
+      "requirements": [
+        "One global HTTPS entry point. Send users to the closest healthy region. Fail over automatically.",
+        "Cache static content close to users.",
+        "Protect the website against SQL injection and bad bots with managed rules.",
+        "The App Service apps must not be reachable directly from the internet.",
+        "Chat clients must use one static global IP address. Traffic goes to the closest healthy region. The client IP address must reach the chat VMs."
+      ],
+      "constraints": [
+        "Use Azure-native services only.",
+        "Minimise administrative effort."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "az305-q-s7-d4b-001",
+      "objectiveId": "AZ305-4.3.1",
+      "difficulty": 2,
+      "type": "matching",
+      "answerMode": "matching",
+      "stem": "Case study: Contoso Pharma. Match each workload to the Cloud Adoption Framework (CAF) migration strategy that fits best.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Retire",
+          "explanation": "Removes a workload with no business value."
+        },
+        {
+          "id": "b",
+          "text": "Replace",
+          "explanation": "Swaps the workload for a SaaS product."
+        },
+        {
+          "id": "c",
+          "text": "Replatform",
+          "explanation": "Moves to a managed platform with small or no code changes."
+        },
+        {
+          "id": "d",
+          "text": "Rehost",
+          "explanation": "Moves servers as they are to Azure VMs."
+        }
+      ],
+      "correct": [],
+      "pairs": [
+        {
+          "left": "FaxGate (no users for 2 years)",
+          "answer": "a"
+        },
+        {
+          "left": "LabTrack (vendor offers a SaaS version in the UAE)",
+          "answer": "b"
+        },
+        {
+          "left": "The ASP.NET intranet (to a managed platform, no code changes)",
+          "answer": "c"
+        },
+        {
+          "left": "Most of the 420 VMware VMs (deadline in 14 months)",
+          "answer": "d"
+        }
+      ],
+      "explanation": "CAF lists rationalization options (retire, retain, replace, migrate) and migration strategies (rehost, replatform, refactor, rearchitect, rebuild). FaxGate has no users, so retire it. LabTrack has a vendor SaaS in the UAE, so replace it. The intranet moves to App Service with no code changes: replatform. Most of the 420 VMs must leave fast before the lease ends: rehost.",
+      "memory": "No users: retire. SaaS exists: replace. Managed platform, same code: replatform. Deadline, no change: rehost.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cloud-adoption-framework/migration/rationalization-strategies"
+      ],
+      "caseStudy": "az305-cs-d4b-contoso-dc-exit"
+    },
+    {
+      "id": "az305-q-s7-d4b-002",
+      "objectiveId": "AZ305-4.3.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Contoso Pharma. Which discovery approach meets the requirements and the constraints?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deploy the Azure Migrate appliance. Connect it to vCenter Server and give it credentials for the physical servers. Turn on agentless dependency analysis.",
+          "explanation": "Correct. The appliance discovers VMware VMs and physical servers without agents, sends performance data continuously and supports agentless dependency analysis."
+        },
+        {
+          "id": "b",
+          "text": "Export the VM list from vCenter to a CSV file and import it into Azure Migrate.",
+          "explanation": "A CSV import gives inventory only. It has no continuous performance data and no dependency data."
+        },
+        {
+          "id": "c",
+          "text": "Install the Log Analytics agent and Dependency agent on every server and use agent-based dependency analysis.",
+          "explanation": "This installs agents, which security does not allow. Agent-based analysis is also only in the classic experience."
+        },
+        {
+          "id": "d",
+          "text": "Onboard all servers to Azure Arc and use Azure Monitor VM insights.",
+          "explanation": "Azure Arc needs the Connected Machine agent on each server, which breaks the no-agent constraint."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The Azure Migrate appliance (Azure Migrate is now called Azure Catalyst in the docs) is a lightweight VM in your datacenter. It talks to vCenter Server for VMware VMs and uses credentials to reach physical servers. It collects configuration and performance data every few minutes and needs no agents on the servers. Agentless dependency analysis is generally available for VMware, Hyper-V and physical servers.",
+      "memory": "No agents + performance + dependencies = Azure Migrate appliance.",
+      "docs": [
+        "https://learn.microsoft.com/azure/migrate/migrate-appliance",
+        "https://learn.microsoft.com/azure/migrate/concepts-dependency-visualization"
+      ],
+      "caseStudy": "az305-cs-d4b-contoso-dc-exit"
+    },
+    {
+      "id": "az305-q-s7-d4b-003",
+      "objectiveId": "AZ305-4.3.2",
+      "difficulty": 3,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Case study: Contoso Pharma. The appliance has been running for 35 days. Which assessment settings meet the sizing requirement and keep Azure costs low?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Performance-based sizing, performance history of 1 month, 95th percentile utilization.",
+          "explanation": "Correct. Sizing uses real CPU, memory and disk data from the last month and ignores rare spikes."
+        },
+        {
+          "id": "b",
+          "text": "As on-premises sizing.",
+          "explanation": "This copies the allocated cores and memory. Over-provisioned servers stay over-provisioned, so cost is higher."
+        },
+        {
+          "id": "c",
+          "text": "Performance-based sizing, performance history of 1 day, 99th percentile.",
+          "explanation": "One day is too short for a 30-day requirement. The 99th percentile also keeps outliers, which can oversize VMs."
+        },
+        {
+          "id": "d",
+          "text": "Performance-based sizing, performance history of 1 month, 50th percentile.",
+          "explanation": "The median ignores half of the busy time. VMs could be too small at normal peaks."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Performance-based assessments pick a data point from the 10-minute samples in the chosen history. With 1 month and the 95th percentile, the assessment ignores rare outliers but still covers normal peaks. A comfort factor adds headroom. Use 99th percentile only when you must not miss any peak.",
+      "memory": "Performance-based, 1 month, 95th percentile.",
+      "docs": [
+        "https://learn.microsoft.com/azure/migrate/concepts-assessment-calculation?view=migrate-classic",
+        "https://learn.microsoft.com/azure/migrate/concepts-overview"
+      ],
+      "caseStudy": "az305-cs-d4b-contoso-dc-exit"
+    },
+    {
+      "id": "az305-q-s7-d4b-004",
+      "objectiveId": "AZ305-4.3.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Contoso Pharma. What do you recommend for the intranet?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assess the IIS web apps with Azure Migrate and migrate them to Azure App Service.",
+          "explanation": "Correct. Azure Migrate discovers ASP.NET apps on IIS, checks readiness and can migrate them at scale to App Service. No servers to patch."
+        },
+        {
+          "id": "b",
+          "text": "Rehost the 12 IIS VMs to Azure VMs.",
+          "explanation": "This works, but the team still patches 12 servers. It does not meet the 'reduce patching' requirement."
+        },
+        {
+          "id": "c",
+          "text": "Rewrite the intranet as microservices on Azure Kubernetes Service (AKS).",
+          "explanation": "A rewrite needs code changes and much more effort."
+        },
+        {
+          "id": "d",
+          "text": "Move the IIS VMs to Azure VMware Solution.",
+          "explanation": "The VMs and their operating systems still need patching. It is also a costly choice for one app."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "App Service is a managed platform: Microsoft patches the operating system and IIS. Azure Migrate can assess ASP.NET web apps on IIS for App Service readiness and migrate them agentlessly at scale. This is replatforming: a new platform with no code changes.",
+      "memory": "ASP.NET on IIS, no code change, less patching = App Service.",
+      "docs": [
+        "https://learn.microsoft.com/azure/migrate/migrate-services-overview",
+        "https://learn.microsoft.com/azure/app-service/overview"
+      ],
+      "caseStudy": "az305-cs-d4b-contoso-dc-exit"
+    },
+    {
+      "id": "az305-q-s7-d4b-005",
+      "objectiveId": "AZ305-4.3.4",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Fabrikam Retail. Which target and method do you recommend for SalesDB and StockDB?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure SQL Managed Instance. Replicate with the Managed Instance link, then cut over.",
+          "explanation": "Correct. SQL Managed Instance supports SQL Agent, CLR and cross-database queries. The link replicates in near real time, so cutover takes minutes."
+        },
+        {
+          "id": "b",
+          "text": "Azure SQL Database Hyperscale. Use Azure Database Migration Service (DMS) offline migration.",
+          "explanation": "SQL Database does not support SQL Agent, CLR or cross-database queries in the same way. DMS to SQL Database is offline only, so downtime is long."
+        },
+        {
+          "id": "c",
+          "text": "SQL Server on Azure VMs. Use backup and restore.",
+          "explanation": "This is IaaS, not PaaS. A full backup and restore of 3.4 TB also takes far longer than 10 minutes."
+        },
+        {
+          "id": "d",
+          "text": "Azure SQL Managed Instance. Export BACPAC files and import them.",
+          "explanation": "The target is right, but a BACPAC export and import of 3.4 TB needs hours of downtime."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Instance-level features (SQL Agent jobs, CLR, cross-database queries) point to SQL Managed Instance. For 10 minutes of downtime you need continuous replication. The Managed Instance link uses distributed availability groups and supports SQL Server 2016 and later. DMS online migration to Managed Instance is another valid minimal-downtime method.",
+      "memory": "Instance features = Managed Instance. Small downtime = link or DMS online.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/managed-instance/managed-instance-link-feature-overview",
+        "https://learn.microsoft.com/azure/dms/dms-overview"
+      ],
+      "caseStudy": "az305-cs-d4b-fabrikam-data-move"
+    },
+    {
+      "id": "az305-q-s7-d4b-006",
+      "objectiveId": "AZ305-4.3.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Fabrikam Retail. Which solution do you recommend for WebCatalog?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure SQL Database (single database). Migrate with Azure DMS offline during the night.",
+          "explanation": "Correct. A single database with no instance features fits SQL Database, the lowest-cost PaaS choice. Offline is fine with a 2-hour window."
+        },
+        {
+          "id": "b",
+          "text": "Azure SQL Managed Instance with the Managed Instance link.",
+          "explanation": "It works, but a managed instance costs more than one small database needs."
+        },
+        {
+          "id": "c",
+          "text": "SQL Server on an Azure VM.",
+          "explanation": "This is IaaS, not PaaS, and you must manage the VM."
+        },
+        {
+          "id": "d",
+          "text": "Azure Cosmos DB for NoSQL.",
+          "explanation": "This is a different data model. The app would need major code changes."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "SQL Database is the cheapest fully managed choice for a single database with no instance-level features. DMS supports offline migration to SQL Database. The 2-hour night window is enough for a 60 GB database.",
+      "memory": "Single DB, no instance features = SQL Database.",
+      "docs": [
+        "https://learn.microsoft.com/azure/dms/dms-overview",
+        "https://learn.microsoft.com/azure/azure-sql/database/sql-database-paas-overview"
+      ],
+      "caseStudy": "az305-cs-d4b-fabrikam-data-move"
+    },
+    {
+      "id": "az305-q-s7-d4b-007",
+      "objectiveId": "AZ305-4.3.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Fabrikam Retail. What do you recommend for the 380 TB CCTV archive?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Order Azure Data Box devices. Copy the data and ship them to Azure.",
+          "explanation": "Correct. Offline transfer avoids the slow link. The data lands in Blob Storage, and you then set the archive tier."
+        },
+        {
+          "id": "b",
+          "text": "Use AzCopy over the internet at night.",
+          "explanation": "Even using all 500 Mbps for 8 hours each night, 380 TB needs more than 200 nights."
+        },
+        {
+          "id": "c",
+          "text": "Use Azure Storage Mover over the internet.",
+          "explanation": "Storage Mover still uses the network, so it has the same bandwidth problem."
+        },
+        {
+          "id": "d",
+          "text": "Order Azure Data Box Disk.",
+          "explanation": "One Data Box Disk order is up to five 8 TB SSDs (about 35 TB usable). 380 TB would need many orders."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Work it out first. 380 TB x 8 = 3,040,000 Gb. At 0.5 Gbps that is about 6.1 million seconds, or 70 days of the full link, 24 hours a day. Only nights are free, so it is far over 6 weeks. Data Box (120 TB or 525 TB usable per device) moves it offline. Data Box Heavy is retired.",
+      "memory": "Too much data for the link in the time = Data Box.",
+      "docs": [
+        "https://learn.microsoft.com/azure/databox/data-box-overview",
+        "https://learn.microsoft.com/azure/storage/common/storage-choose-data-transfer-solution"
+      ],
+      "caseStudy": "az305-cs-d4b-fabrikam-data-move"
+    },
+    {
+      "id": "az305-q-s7-d4b-008",
+      "objectiveId": "AZ305-4.3.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Fabrikam Retail. What do you recommend for FS01?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Storage Mover with an agent on premises, copying SMB shares to Azure Files.",
+          "explanation": "Correct. Storage Mover runs and tracks copy jobs from the Azure portal, keeps supported metadata and permissions, and can rerun jobs to copy only changes before cutover."
+        },
+        {
+          "id": "b",
+          "text": "Azure File Sync with FS01 as the server endpoint.",
+          "explanation": "File Sync keeps a Windows server on premises as a cache. The requirement says no file server stays on premises."
+        },
+        {
+          "id": "c",
+          "text": "Azure Data Box.",
+          "explanation": "30 TB fits the night window over the network. Data Box adds shipping time and still needs an online catch-up for changes."
+        },
+        {
+          "id": "d",
+          "text": "Robocopy from FS01 to an Azure Files share, run by a scheduled task.",
+          "explanation": "It can copy files, but jobs are not run and tracked centrally from the Azure portal."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "30 TB over a free 500 Mbps link at night takes about 11 nights, so online transfer is fine. Azure Storage Mover is a managed migration service: you deploy an agent VM near the source, define SMB source and Azure Files target, and run jobs from the portal. Run it again before cutover to copy only the changes.",
+      "memory": "Managed, tracked, one-time move to Azure Files = Storage Mover. Keep a local cache = File Sync.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage-mover/service-overview",
+        "https://learn.microsoft.com/azure/storage/files/storage-files-migration-overview"
+      ],
+      "caseStudy": "az305-cs-d4b-fabrikam-data-move"
+    },
+    {
+      "id": "az305-q-s7-d4b-009",
+      "objectiveId": "AZ305-4.4.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Tailwind Traders. What do you recommend for the ExpressRoute failure requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a VPN gateway to vnet-hub-uaen and a site-to-site VPN to HQ as a failover path for ExpressRoute.",
+          "explanation": "Correct. A VPN gateway can coexist with the ExpressRoute gateway in the same GatewaySubnet. It is a low-cost backup for private peering."
+        },
+        {
+          "id": "b",
+          "text": "Order a second ExpressRoute circuit at another peering location.",
+          "explanation": "This gives the best resilience, but the constraint says no second circuit this year."
+        },
+        {
+          "id": "c",
+          "text": "Turn on ExpressRoute FastPath.",
+          "explanation": "FastPath improves data path performance. It does not add a backup path."
+        },
+        {
+          "id": "d",
+          "text": "Turn on ExpressRoute Global Reach.",
+          "explanation": "Global Reach connects on-premises sites to each other through Microsoft. It is not a backup for the circuit."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A site-to-site VPN can back up ExpressRoute private peering. ExpressRoute stays the primary path. Traffic uses the VPN only if the circuit fails. Set the on-premises routers to prefer routes learned over ExpressRoute, to avoid asymmetric routing.",
+      "memory": "Cheap ExpressRoute backup = site-to-site VPN in the same hub.",
+      "docs": [
+        "https://learn.microsoft.com/azure/expressroute/expressroute-howto-coexist-resource-manager"
+      ],
+      "caseStudy": "az305-cs-d4b-tailwind-hybrid"
+    },
+    {
+      "id": "az305-q-s7-d4b-010",
+      "objectiveId": "AZ305-4.4.2",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Tailwind Traders. HQ must reach vnet-hub-weu through the current circuit. What must you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Upgrade the circuit to the Premium add-on and connect an ExpressRoute gateway in vnet-hub-weu to the circuit.",
+          "explanation": "Correct. A Standard circuit reaches regions in its own geopolitical region only. Premium allows regions in other geopolitical regions, such as West Europe."
+        },
+        {
+          "id": "b",
+          "text": "Turn on ExpressRoute Global Reach.",
+          "explanation": "Global Reach links two on-premises sites through their circuits. It does not connect a circuit to VNets in other geopolitical regions."
+        },
+        {
+          "id": "c",
+          "text": "Change the circuit to the Local SKU.",
+          "explanation": "Local is cheaper but reaches only the Azure regions near the peering location. It is more limited, not less."
+        },
+        {
+          "id": "d",
+          "text": "Turn on FastPath on the UAE North gateway.",
+          "explanation": "FastPath bypasses the gateway on the data path. It does not change which regions the circuit can reach."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "ExpressRoute Standard lets you connect to VNets in all regions of the same geopolitical region as the peering location. UAE North and West Europe are in different geopolitical regions. The Premium add-on gives global connectivity and higher route and VNet link limits. You still need a gateway in the new hub (or a peering design that uses the UAE hub gateway).",
+      "memory": "Cross-geopolitical region over ExpressRoute = Premium add-on.",
+      "docs": [
+        "https://learn.microsoft.com/azure/expressroute/expressroute-introduction",
+        "https://learn.microsoft.com/azure/expressroute/expressroute-faqs"
+      ],
+      "caseStudy": "az305-cs-d4b-tailwind-hybrid"
+    },
+    {
+      "id": "az305-q-s7-d4b-011",
+      "objectiveId": "AZ305-4.4.4",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Tailwind Traders. Which solution meets the requirement for Storage and SQL?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create private endpoints and private DNS zones. Turn off public network access. Deploy Azure DNS Private Resolver with an inbound endpoint, and add conditional forwarders on the HQ DNS servers.",
+          "explanation": "Correct. Private endpoints give the services private IPs. The resolver lets HQ DNS resolve the normal names to those private IPs over ExpressRoute."
+        },
+        {
+          "id": "b",
+          "text": "Turn on service endpoints for Storage and SQL on the spoke subnets.",
+          "explanation": "Service endpoints work only for traffic from Azure subnets. HQ would still use the public endpoint."
+        },
+        {
+          "id": "c",
+          "text": "Add the HQ public IP range to the Storage and SQL firewalls.",
+          "explanation": "The services stay reachable from the internet, and traffic does not use ExpressRoute private peering."
+        },
+        {
+          "id": "d",
+          "text": "Create private endpoints only. Keep the HQ DNS servers as they are.",
+          "explanation": "HQ DNS would still resolve the public IP addresses, so HQ traffic would not reach the private endpoints."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A private endpoint puts a private IP for the service in your VNet. You must also fix name resolution: the privatelink DNS zones hold the private IPs, and on-premises DNS must forward those names to Azure. The DNS Private Resolver inbound endpoint receives these queries, so you do not need DNS server VMs. Then disable public network access.",
+      "memory": "Private endpoint + private DNS zone + resolver inbound endpoint for on-premises.",
+      "docs": [
+        "https://learn.microsoft.com/azure/private-link/private-endpoint-overview",
+        "https://learn.microsoft.com/azure/private-link/private-endpoint-dns",
+        "https://learn.microsoft.com/azure/dns/dns-private-resolver-overview"
+      ],
+      "caseStudy": "az305-cs-d4b-tailwind-hybrid"
+    },
+    {
+      "id": "az305-q-s7-d4b-012",
+      "objectiveId": "AZ305-4.4.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Tailwind Traders. What do you recommend to fix SNAT port exhaustion and keep a small, fixed set of outbound IPs?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Associate a NAT gateway with the AzureFirewallSubnet.",
+          "explanation": "Correct. Outbound traffic from the firewall then uses the NAT gateway's public IPs, with 64,512 SNAT ports per IP, allocated on demand."
+        },
+        {
+          "id": "b",
+          "text": "Add 50 more public IP addresses to Azure Firewall.",
+          "explanation": "This adds ports, but partners must then allow-list many more IPs."
+        },
+        {
+          "id": "c",
+          "text": "Give each spoke VM its own public IP.",
+          "explanation": "Traffic would bypass the firewall, and partners would need many IPs."
+        },
+        {
+          "id": "d",
+          "text": "Upgrade Azure Firewall to Premium.",
+          "explanation": "Premium adds TLS inspection and IDPS. It does not solve SNAT port exhaustion."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Firewall gives 2,496 SNAT ports per public IP per instance. A NAT gateway gives 64,512 SNAT ports per public IP (up to 16 IPs) and allocates them dynamically. When you associate it with AzureFirewallSubnet, all outbound internet traffic from the firewall uses the NAT gateway IPs, so the list for partners stays small.",
+      "memory": "Firewall SNAT exhaustion = NAT gateway on AzureFirewallSubnet.",
+      "docs": [
+        "https://learn.microsoft.com/azure/firewall/integrate-with-nat-gateway",
+        "https://learn.microsoft.com/azure/nat-gateway/nat-overview"
+      ],
+      "caseStudy": "az305-cs-d4b-tailwind-hybrid"
+    },
+    {
+      "id": "az305-q-s7-d4b-013",
+      "objectiveId": "AZ305-4.4.5",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Case study: Litware Media. Which service do you recommend for the website entry point?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Front Door",
+          "explanation": "Correct. It is a global layer 7 entry point with anycast, health probes, automatic failover and edge caching."
+        },
+        {
+          "id": "b",
+          "text": "Azure Traffic Manager",
+          "explanation": "It is DNS-based only. It does not cache content or offer one HTTPS entry point with WAF."
+        },
+        {
+          "id": "c",
+          "text": "Azure Application Gateway in each region",
+          "explanation": "Application Gateway is regional. You would still need something global in front of it."
+        },
+        {
+          "id": "d",
+          "text": "A global (cross-region) Azure Load Balancer",
+          "explanation": "It works at layer 4. It does not cache content or inspect HTTP."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Front Door is the global HTTP and HTTPS service. Users connect to the nearest edge location. Front Door sends requests to the closest healthy origin and fails over when health probes fail. It can also cache static content and run a Web Application Firewall (WAF).",
+      "memory": "Global + HTTP(S) + caching = Front Door.",
+      "docs": [
+        "https://learn.microsoft.com/azure/frontdoor/front-door-overview",
+        "https://learn.microsoft.com/azure/architecture/guide/technology-choices/load-balancing-overview"
+      ],
+      "caseStudy": "az305-cs-d4b-litware-global-web"
+    },
+    {
+      "id": "az305-q-s7-d4b-014",
+      "objectiveId": "AZ305-4.4.5",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Case study: Litware Media. Which solution do you recommend for the chat service?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A global (cross-region) load balancer with the two regional Standard load balancers as its backends.",
+          "explanation": "Correct. It gives one static anycast IP, sends clients to the closest healthy region and keeps the client IP."
+        },
+        {
+          "id": "b",
+          "text": "Azure Traffic Manager with performance routing.",
+          "explanation": "Traffic Manager returns DNS answers. Clients get each region's own IP, not one static global IP."
+        },
+        {
+          "id": "c",
+          "text": "Azure Front Door.",
+          "explanation": "Front Door handles HTTP and HTTPS only. Chat uses TCP port 5222."
+        },
+        {
+          "id": "d",
+          "text": "Application Gateway in UAE North.",
+          "explanation": "It is regional and works with HTTP traffic only."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The global tier of Azure Load Balancer is a layer 4 service. It has a static anycast public IP and uses regional Standard load balancers as backends. It sends traffic to the closest healthy region and preserves the client IP. The backend port must match the regional load balancer's frontend port.",
+      "memory": "Global + TCP/UDP + one static IP = cross-region load balancer.",
+      "docs": [
+        "https://learn.microsoft.com/azure/load-balancer/cross-region-overview"
+      ],
+      "caseStudy": "az305-cs-d4b-litware-global-web"
+    },
+    {
+      "id": "az305-q-s7-d4b-015",
+      "objectiveId": "AZ305-4.4.4",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Litware Media. Which design meets the security requirements for the website?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Front Door Premium with WAF managed rules and bot protection. Connect to the App Service origins through Private Link and turn off their public access.",
+          "explanation": "Correct. Premium adds managed rule sets, bot protection and Private Link origins."
+        },
+        {
+          "id": "b",
+          "text": "Front Door Standard with custom WAF rules. Restrict App Service with the AzureFrontDoor.Backend service tag.",
+          "explanation": "Standard does not include managed rule sets or bot protection, so the SQL injection and bot requirement fails."
+        },
+        {
+          "id": "c",
+          "text": "Application Gateway WAF_v2 in each region, and Traffic Manager in front.",
+          "explanation": "This has no global edge cache, and the apps still need separate protection setup."
+        },
+        {
+          "id": "d",
+          "text": "Network security groups on the App Service subnets.",
+          "explanation": "NSGs filter layer 4 traffic. They do not stop SQL injection or bots."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Front Door Premium includes everything in Standard plus WAF managed rule sets (such as the Default Rule Set), bot protection and Private Link to origins. With Private Link, App Service accepts traffic only through a private endpoint that Front Door manages. Then you can turn off public access on the apps.",
+      "memory": "Managed WAF rules, bots or Private Link origins = Front Door Premium.",
+      "docs": [
+        "https://learn.microsoft.com/azure/frontdoor/standard-premium/tier-comparison",
+        "https://learn.microsoft.com/azure/frontdoor/private-link"
+      ],
+      "caseStudy": "az305-cs-d4b-litware-global-web"
+    },
+    {
+      "id": "az305-q-s7-d4b-016",
+      "objectiveId": "AZ305-4.4.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Litware Media. What is the best way to make thumbnails load faster for users in Asia?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add the storage account as an origin in Front Door and turn on caching (with compression) for the thumbnail route.",
+          "explanation": "Correct. Edge locations near Asian users serve cached thumbnails, so most requests never travel to UAE North."
+        },
+        {
+          "id": "b",
+          "text": "Change the storage account to premium block blobs.",
+          "explanation": "Premium lowers storage latency, but the long network distance stays."
+        },
+        {
+          "id": "c",
+          "text": "Copy the thumbnails to a storage account in Asia and use Traffic Manager.",
+          "explanation": "This adds a region to manage and keep in sync. Front Door caching is simpler."
+        },
+        {
+          "id": "d",
+          "text": "Connect Asian users with ExpressRoute.",
+          "explanation": "ExpressRoute is for private connections from your own sites, not for internet users."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Thumbnails are static and read many times. Front Door caches them at edge locations close to users, so later requests are served locally. Compression reduces the bytes sent. This cuts latency and load on the origin without new regions.",
+      "memory": "Static content far from users = cache at the edge.",
+      "docs": [
+        "https://learn.microsoft.com/azure/frontdoor/front-door-caching"
+      ],
+      "caseStudy": "az305-cs-d4b-litware-global-web"
+    },
+    {
+      "id": "az305-q-s7-d4b-017",
+      "objectiveId": "AZ305-4.3.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A company wants to start migrating next month. It has one subscription with no policies, no hub network and no management groups. What should come first, following the Cloud Adoption Framework (CAF)?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deploy an Azure landing zone: management groups, policies, identity, a hub network and connectivity.",
+          "explanation": "Correct. Workloads need a governed, connected place to land before the first migration wave."
+        },
+        {
+          "id": "b",
+          "text": "Migrate a pilot wave into the existing subscription and add governance later.",
+          "explanation": "Adding governance after workloads arrive is harder and riskier."
+        },
+        {
+          "id": "c",
+          "text": "Buy 3-year reserved instances for all servers.",
+          "explanation": "You do not know the right sizes yet. Reservations come after assessment and right-sizing."
+        },
+        {
+          "id": "d",
+          "text": "Rewrite the most important app for PaaS.",
+          "explanation": "Rewriting is a strategy choice per workload. It does not prepare the environment."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "In CAF, the Ready (architecture) phase builds the Azure landing zone. It sets up the management group hierarchy, Azure Policy, identity, networking and management. Migration waves then land in application landing zones that already follow the rules.",
+      "memory": "No landing zone, no migration.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/",
+        "https://learn.microsoft.com/azure/cloud-adoption-framework/overview"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4b-018",
+      "objectiveId": "AZ305-4.3.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You are planning migration waves for 300 workloads. The team has never migrated to Azure before. Which workloads should go in the first wave?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A few low-risk workloads with few dependencies, grouped with the servers they depend on.",
+          "explanation": "Correct. Small early waves let the team learn the process with little business risk."
+        },
+        {
+          "id": "b",
+          "text": "The most business-critical workloads, to get the biggest value first.",
+          "explanation": "A mistake on critical workloads in the first wave has a high business impact."
+        },
+        {
+          "id": "c",
+          "text": "As many workloads as possible, to finish quickly.",
+          "explanation": "Early waves should be small and manageable. Later waves can grow."
+        },
+        {
+          "id": "d",
+          "text": "Workloads chosen at random from each department.",
+          "explanation": "Random choice splits dependent servers and makes cutover fail."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "CAF groups dependent workloads into migration groups, then into waves. Early waves should be small and simple. They build skills and a repeatable process. Later waves grow as the process becomes more predictable. Each wave also needs a recovery plan.",
+      "memory": "First wave: small, simple, with its dependencies.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cloud-adoption-framework/migration/roadmap-waves"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4b-019",
+      "objectiveId": "AZ305-4.3.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A partner will discover servers, analyse dependencies and build assessments in your Azure Migrate project. The partner must not start replication or migrations. Which built-in role do you assign at the project's resource group?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Migrate Decide and Plan Expert",
+          "explanation": "Correct. It allows discovery, dependencies, business cases and assessments only."
+        },
+        {
+          "id": "b",
+          "text": "Azure Migrate Owner",
+          "explanation": "It grants full access, including migrations and assigning roles."
+        },
+        {
+          "id": "c",
+          "text": "Azure Migrate Execute Expert",
+          "explanation": "It is for replication, test migrations and migrations, which the partner must not do."
+        },
+        {
+          "id": "d",
+          "text": "Contributor",
+          "explanation": "It is far too broad. It allows changes to every resource in the scope."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Migrate has built-in roles mapped to its phases. Decide and Plan Expert covers discovery, inventory, dependencies, business case and assessments. Execute Expert covers replication and migration. Owner covers everything. Use the narrow role for least privilege.",
+      "memory": "Plan only = Decide and Plan Expert. Migrate = Execute Expert.",
+      "docs": [
+        "https://learn.microsoft.com/azure/migrate/prepare-azure-accounts"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4b-020",
+      "objectiveId": "AZ305-4.3.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You must move 80 Amazon EC2 instances (Windows and Linux) to Azure VMs with no code changes. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Migrate server migration, treating the instances as physical servers, with a replication appliance.",
+          "explanation": "Correct. Servers on other clouds migrate like physical servers, using the replication appliance."
+        },
+        {
+          "id": "b",
+          "text": "Azure Migrate agentless VMware migration.",
+          "explanation": "Agentless migration needs VMware vCenter. EC2 is not VMware."
+        },
+        {
+          "id": "c",
+          "text": "Azure Site Recovery to Azure Backup vaults.",
+          "explanation": "Backup vaults store backups. They do not migrate running servers."
+        },
+        {
+          "id": "d",
+          "text": "Azure VMware Solution with HCX.",
+          "explanation": "HCX moves VMware VMs. EC2 instances are not vSphere VMs."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Migrate treats servers on AWS, Google Cloud and other platforms as physical servers. You deploy a replication appliance, install the Mobility service on each server, replicate, run a test migration and then migrate.",
+      "memory": "Other cloud VMs = migrate as physical servers.",
+      "docs": [
+        "https://learn.microsoft.com/azure/migrate/migrate-services-overview",
+        "https://learn.microsoft.com/azure/migrate/tutorial-migrate-physical-virtual-machines"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4b-021",
+      "objectiveId": "AZ305-4.3.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You are replicating VMware VMs with Azure Migrate. The app owners want to check the app in Azure before cutover, without stopping the source VMs or replication. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run a test migration into an isolated test virtual network.",
+          "explanation": "Correct. A test migration creates Azure VMs from the replicated data. Source VMs and replication keep running."
+        },
+        {
+          "id": "b",
+          "text": "Run a full migration, then roll back if the test fails.",
+          "explanation": "A full migration stops replication and is the real cutover."
+        },
+        {
+          "id": "c",
+          "text": "Create the VMs by hand from the latest backups.",
+          "explanation": "This takes more effort and does not test the replicated data."
+        },
+        {
+          "id": "d",
+          "text": "Use the assessment report as the test.",
+          "explanation": "The assessment estimates readiness and cost. It does not run the app."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A test migration is a safe rehearsal. It creates VMs in a VNet you choose; use an isolated one to avoid IP conflicts with production. After testing, clean up the test VMs and later run the real migration.",
+      "memory": "Test migration = rehearsal with no impact on the source.",
+      "docs": [
+        "https://learn.microsoft.com/azure/migrate/tutorial-migrate-vmware"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4b-022",
+      "objectiveId": "AZ305-4.3.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A 500 GB PostgreSQL 14 database on an on-premises Linux server must move to Azure Database for PostgreSQL flexible server. Downtime must be a few minutes. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The migration service in Azure Database for PostgreSQL flexible server, in online mode.",
+          "explanation": "Correct. Online mode copies the data, keeps it in sync with logical replication, and you then cut over."
+        },
+        {
+          "id": "b",
+          "text": "pg_dump and pg_restore during a maintenance window.",
+          "explanation": "Dump and restore is offline. 500 GB means long downtime."
+        },
+        {
+          "id": "c",
+          "text": "Azure Data Box.",
+          "explanation": "Data Box moves files, not live database changes."
+        },
+        {
+          "id": "d",
+          "text": "The migration service in offline mode.",
+          "explanation": "Offline mode stops the application during the full copy."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The migration service in flexible server supports offline and online modes. Online mode needs logical decoding (wal_level = logical) on the source, and primary keys on tables so that updates and deletes replicate. After the base copy, changes keep syncing until you cut over.",
+      "memory": "PostgreSQL + minimal downtime = migration service, online mode.",
+      "docs": [
+        "https://learn.microsoft.com/azure/postgresql/migrate/migration-service/overview-migration-service-postgresql"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4b-023",
+      "objectiveId": "AZ305-4.3.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A company must move 200 TB of objects from an Amazon S3 bucket to Azure Blob Storage. The team wants a managed service with jobs they can run and monitor from the Azure portal, without writing scripts. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Storage Mover",
+          "explanation": "Correct. Storage Mover supports managed migrations from Amazon S3 to Blob Storage, with job tracking in Azure."
+        },
+        {
+          "id": "b",
+          "text": "AzCopy",
+          "explanation": "AzCopy can copy from S3, but you run it as a command-line tool and manage the scripts yourself."
+        },
+        {
+          "id": "c",
+          "text": "Azure File Sync",
+          "explanation": "File Sync syncs Windows file servers with Azure Files. It does not read S3."
+        },
+        {
+          "id": "d",
+          "text": "Azure Data Box Disk",
+          "explanation": "The data is already in a cloud. Shipping disks would not help."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Storage Mover is a managed service for moving file and object data into Azure. Besides SMB and NFS shares, it supports migrations from Amazon S3 to Blob Storage. You define endpoints and jobs in Azure and track progress there.",
+      "memory": "Managed, portal-run migration to Azure Storage = Storage Mover.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage-mover/service-overview"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4b-024",
+      "objectiveId": "AZ305-4.4.1",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "In late 2026 you deploy a new VNet with the latest API version. VMs in it have no public IPs and cannot reach the internet for updates. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add an explicit outbound method, such as a NAT gateway on the subnet.",
+          "explanation": "Correct. Subnets in new VNets are private by default, so VMs need an explicit outbound method."
+        },
+        {
+          "id": "b",
+          "text": "Turn on default outbound access in the VM settings.",
+          "explanation": "There is no such VM setting. Default outbound access is retired for new designs."
+        },
+        {
+          "id": "c",
+          "text": "Add an NSG rule that allows outbound traffic to Internet.",
+          "explanation": "NSGs filter traffic. They do not give the VM a public source IP."
+        },
+        {
+          "id": "d",
+          "text": "Peer the VNet with another VNet.",
+          "explanation": "Peering connects VNets privately. It does not give internet access."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "For API versions released after 31 March 2026, new VNets use private subnets by default (defaultOutboundAccess = false). VMs there need an explicit outbound method: a NAT gateway, a Standard load balancer with outbound rules, a public IP on the VM, or a firewall/NVA route.",
+      "memory": "New VNets are private: add a NAT gateway for outbound.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access",
+        "https://learn.microsoft.com/azure/nat-gateway/nat-overview"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4b-025",
+      "objectiveId": "AZ305-4.4.1",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Admins must connect with RDP and SSH to VMs that have no public IPs. Ports 3389 and 22 must not be open to the internet. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Bastion",
+          "explanation": "Correct. Bastion connects over TLS from the portal or native client. VMs need no public IPs."
+        },
+        {
+          "id": "b",
+          "text": "A public IP on each VM with an NSG that allows the admins' IPs",
+          "explanation": "This still exposes RDP and SSH on public IPs."
+        },
+        {
+          "id": "c",
+          "text": "A NAT gateway",
+          "explanation": "A NAT gateway is for outbound traffic only. It does not allow inbound connections."
+        },
+        {
+          "id": "d",
+          "text": "Azure Front Door",
+          "explanation": "Front Door is for web (HTTP/HTTPS) apps, not RDP or SSH sessions."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Bastion is a managed service in your VNet. Admins connect to it over HTTPS (port 443), and Bastion opens RDP or SSH to the VM over its private IP. No public IP and no open management ports on the VMs.",
+      "memory": "Private RDP/SSH from the internet = Bastion.",
+      "docs": [
+        "https://learn.microsoft.com/azure/bastion/bastion-overview"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4b-026",
+      "objectiveId": "AZ305-4.4.2",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A bank needs the highest resilience for ExpressRoute private peering to Azure. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Two ExpressRoute circuits in two different peering locations, connected to a zone-redundant ExpressRoute gateway.",
+          "explanation": "Correct. This is the maximum resiliency model. It survives the loss of a whole peering location."
+        },
+        {
+          "id": "b",
+          "text": "One circuit with both connections in the same peering location.",
+          "explanation": "Every circuit already has two connections. One peering location is still a single point of failure."
+        },
+        {
+          "id": "c",
+          "text": "One circuit with a site-to-site VPN as backup.",
+          "explanation": "This is good and cheaper, but not the highest resilience. The VPN has lower bandwidth and runs over the internet."
+        },
+        {
+          "id": "d",
+          "text": "Two circuits in the same peering location.",
+          "explanation": "Both circuits fail together if the peering location has an outage."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Microsoft describes resiliency levels for ExpressRoute. Maximum resiliency uses two circuits in two different peering locations. Also use zone-redundant gateways in Azure and separate paths on premises.",
+      "memory": "Maximum resiliency = two circuits, two peering locations.",
+      "docs": [
+        "https://learn.microsoft.com/azure/expressroute/design-architecture-for-resiliency"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4b-027",
+      "objectiveId": "AZ305-4.4.3",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Large data loads from on premises to VMs over ExpressRoute are slowed by the ExpressRoute gateway. The gateway is ErGw3AZ. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Turn on FastPath on the connection.",
+          "explanation": "Correct. FastPath sends traffic directly to the VMs and bypasses the gateway on the data path."
+        },
+        {
+          "id": "b",
+          "text": "Add a site-to-site VPN in parallel.",
+          "explanation": "A VPN has lower throughput and uses the internet."
+        },
+        {
+          "id": "c",
+          "text": "Turn on ExpressRoute Global Reach.",
+          "explanation": "Global Reach connects on-premises sites to each other."
+        },
+        {
+          "id": "d",
+          "text": "Move the VMs to a proximity placement group.",
+          "explanation": "This lowers latency between VMs, not between on premises and Azure."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The ExpressRoute gateway exchanges routes and, by default, also carries the data. FastPath lets data skip the gateway. It needs the Ultra Performance, ErGw3AZ or ErGwScale (at least 10 scale units) gateway, or a Virtual WAN ExpressRoute gateway with at least 5 scale units. It works with provider and Direct circuits.",
+      "memory": "Gateway is the bottleneck = FastPath.",
+      "docs": [
+        "https://learn.microsoft.com/azure/expressroute/about-fastpath"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4b-028",
+      "objectiveId": "AZ305-4.4.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You must continuously measure latency and packet loss between an on-premises server and Azure VMs, and alert when latency goes above 50 ms. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Network Watcher Connection Monitor",
+          "explanation": "Correct. It runs repeated tests between endpoints, records latency and loss, and integrates with alerts."
+        },
+        {
+          "id": "b",
+          "text": "Network Watcher IP flow verify",
+          "explanation": "It checks if one packet is allowed by NSG rules. It does not measure latency over time."
+        },
+        {
+          "id": "c",
+          "text": "NSG flow logs",
+          "explanation": "They record allowed and denied flows. They do not measure latency."
+        },
+        {
+          "id": "d",
+          "text": "Azure Advisor",
+          "explanation": "Advisor gives best-practice recommendations, not live latency tests."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Connection Monitor tests from sources (Azure VMs or on-premises machines with the agent) to destinations at set intervals. It reports round-trip time and checks failed, and you can raise Azure Monitor alerts on them.",
+      "memory": "Ongoing latency and loss checks = Connection Monitor.",
+      "docs": [
+        "https://learn.microsoft.com/azure/network-watcher/connection-monitor-overview"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4b-029",
+      "objectiveId": "AZ305-4.4.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "In one subnet, web VMs may call app VMs on port 8443. App VMs may call database VMs on 1433. VMs scale often and IPs change. You want simple, readable rules. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Network security groups with application security groups (ASGs) for web, app and database VMs.",
+          "explanation": "Correct. Rules refer to ASGs, not IPs. New VMs get the right rules when you add their NIC to the ASG."
+        },
+        {
+          "id": "b",
+          "text": "NSG rules with the IP address of each VM.",
+          "explanation": "Rules break or need updates every time a VM changes."
+        },
+        {
+          "id": "c",
+          "text": "A separate VNet for each tier with no peering.",
+          "explanation": "Tiers could not talk to each other at all."
+        },
+        {
+          "id": "d",
+          "text": "Azure DDoS Network Protection.",
+          "explanation": "DDoS protection does not control traffic between tiers."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Application security groups group NICs by role. An NSG rule such as 'allow asg-web to asg-app on 8443' keeps working as VMs come and go. This keeps micro-segmentation simple.",
+      "memory": "Segment by role, not IP = ASGs in NSG rules.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/application-security-groups"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4b-030",
+      "objectiveId": "AZ305-4.4.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An SFTP service (TCP 22) runs in West Europe and East US. EU users must always go to West Europe, and US users to East US, for data residency. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Traffic Manager with geographic routing",
+          "explanation": "Correct. DNS answers depend on where the user's DNS query comes from."
+        },
+        {
+          "id": "b",
+          "text": "Azure Front Door",
+          "explanation": "Front Door handles HTTP and HTTPS only."
+        },
+        {
+          "id": "c",
+          "text": "Traffic Manager with performance routing",
+          "explanation": "Performance routing picks the lowest latency, which may send a user to the other region."
+        },
+        {
+          "id": "d",
+          "text": "Application Gateway",
+          "explanation": "It is regional and HTTP-only."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Traffic Manager works at the DNS level, so it supports any protocol. Geographic routing maps the location of the DNS query to a fixed endpoint, which fits data residency rules. Add a fallback for regions that are not mapped.",
+      "memory": "Users must go to a set region by location = Traffic Manager geographic.",
+      "docs": [
+        "https://learn.microsoft.com/azure/traffic-manager/traffic-manager-routing-methods"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4b-031",
+      "objectiveId": "AZ305-4.3.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A workload has run in Azure for 3 weeks after cutover. It meets its performance and cost targets, and the business owner signed off. What is the next step in the Cloud Adoption Framework migration process?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Decommission the on-premises source servers after a final backup and archive of required data.",
+          "explanation": "Correct. After evaluation and sign-off, you retire the source to stop paying for it."
+        },
+        {
+          "id": "b",
+          "text": "Keep the source servers running for a year as a rollback.",
+          "explanation": "Keeping old servers that long adds cost and risk with no benefit after sign-off."
+        },
+        {
+          "id": "c",
+          "text": "Run the business case again.",
+          "explanation": "The business case was for the decision. It is not the next step after a successful cutover."
+        },
+        {
+          "id": "d",
+          "text": "Rehost the workload again to a different region.",
+          "explanation": "Nothing in the scenario asks for a new region."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The CAF migration process has four steps: planning, preparation, execution (cutover) and evaluation and decommissioning. After the workload is validated and the owner signs off, retire the source systems and release their licences and hardware.",
+      "memory": "Validated and signed off = decommission the source.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cloud-adoption-framework/migration/evaluation-decommission"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d4b-032",
+      "objectiveId": "AZ305-4.3.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You must discover 150 Hyper-V VMs, collect performance data and find dependencies between them. You cannot install software inside the VMs. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deploy the Azure Migrate appliance for Hyper-V and use agentless dependency analysis.",
+          "explanation": "Correct. The appliance discovers Hyper-V VMs and supports agentless dependency analysis."
+        },
+        {
+          "id": "b",
+          "text": "Import a CSV of the VMs.",
+          "explanation": "A CSV import gives no continuous performance or dependency data."
+        },
+        {
+          "id": "c",
+          "text": "Install the Dependency agent on each VM.",
+          "explanation": "That installs software inside the VMs."
+        },
+        {
+          "id": "d",
+          "text": "Use Azure Site Recovery.",
+          "explanation": "Site Recovery replicates for disaster recovery. It does not assess or map dependencies."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The Azure Migrate appliance supports VMware, Hyper-V and physical servers. It collects configuration and performance data. Agentless dependency analysis is generally available for Hyper-V VMs and captures TCP connection data without agents.",
+      "memory": "Hyper-V too: appliance + agentless dependencies.",
+      "docs": [
+        "https://learn.microsoft.com/azure/migrate/concepts-dependency-visualization",
+        "https://learn.microsoft.com/azure/migrate/migrate-appliance"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d4b-033",
+      "objectiveId": "AZ305-4.3.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "multiple",
+      "stem": "You will rehost 200 Windows Server VMs that will run 24x7 for at least 3 years. The company has Windows Server licences with Software Assurance. Which TWO actions lower the Azure cost the most?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Apply Azure Hybrid Benefit to the VMs.",
+          "explanation": "Correct. You use your own Windows Server licences and do not pay for them again in Azure."
+        },
+        {
+          "id": "b",
+          "text": "Buy reserved instances or a savings plan for the steady VMs.",
+          "explanation": "Correct. Commitments give big discounts for VMs that run all the time."
+        },
+        {
+          "id": "c",
+          "text": "Size the VMs 'as on-premises'.",
+          "explanation": "As-on-premises sizing keeps any over-provisioning, which raises cost."
+        },
+        {
+          "id": "d",
+          "text": "Use Premium SSD v2 disks for every VM.",
+          "explanation": "Faster disks cost more. Use them only where performance needs them."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "Azure Hybrid Benefit lets you bring Windows Server (and SQL Server) licences with Software Assurance. Reservations or savings plans cut compute cost for steady workloads. Also right-size with performance-based assessments. The Azure Migrate business case shows these savings.",
+      "memory": "Steady VMs: Hybrid Benefit + reservations.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-machines/windows/hybrid-use-benefit-licensing",
+        "https://learn.microsoft.com/azure/cost-management-billing/reservations/save-compute-costs-reservations"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d4b-034",
+      "objectiveId": "AZ305-4.3.5",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You must move 100 TB to Blob Storage within 3 weeks. You have a dedicated 1 Gbps link, and about 70% of it is usable. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Copy online with AzCopy over the link.",
+          "explanation": "Correct. 100 TB at 0.7 Gbps takes about 13 days, so it fits in 3 weeks."
+        },
+        {
+          "id": "b",
+          "text": "Order Azure Data Box.",
+          "explanation": "It works, but shipping and handling add time and effort you do not need."
+        },
+        {
+          "id": "c",
+          "text": "Order Azure Data Box Disk.",
+          "explanation": "One order holds about 35 TB, so you need several orders."
+        },
+        {
+          "id": "d",
+          "text": "Use Azure File Sync.",
+          "explanation": "File Sync is for Windows file servers and Azure Files, not a bulk copy to Blob Storage."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Calculate first: 100 TB x 8 = 800,000 Gb. At 0.7 Gbps that is about 1.14 million seconds, about 13 days. That is under 3 weeks, so an online copy with AzCopy is simplest. Choose Data Box when the network would take too long.",
+      "memory": "Do the maths: if the network fits the deadline, copy online.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-choose-data-transfer-solution",
+        "https://learn.microsoft.com/azure/storage/common/storage-use-azcopy-v10"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d4b-035",
+      "objectiveId": "AZ305-4.4.1",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "VMs behind a Standard public load balancer use outbound rules. At busy times, connections to external APIs fail because of SNAT port exhaustion. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Associate a NAT gateway with the backend subnet.",
+          "explanation": "Correct. The NAT gateway takes over outbound traffic and allocates SNAT ports dynamically."
+        },
+        {
+          "id": "b",
+          "text": "Change the load balancer to the Basic SKU.",
+          "explanation": "Basic is retired and has fewer features."
+        },
+        {
+          "id": "c",
+          "text": "Add more backend VMs.",
+          "explanation": "Each VM gets fewer preallocated ports, which makes it worse."
+        },
+        {
+          "id": "d",
+          "text": "Add an NSG outbound allow rule.",
+          "explanation": "NSGs do not create SNAT ports."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A NAT gateway gives 64,512 SNAT ports per public IP, shared on demand by all VMs in the subnet. When a subnet has a NAT gateway, it is used for outbound traffic instead of load balancer outbound rules. This is the recommended outbound method.",
+      "memory": "SNAT exhaustion = NAT gateway.",
+      "docs": [
+        "https://learn.microsoft.com/azure/nat-gateway/nat-overview",
+        "https://learn.microsoft.com/azure/load-balancer/load-balancer-outbound-connections"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d4b-036",
+      "objectiveId": "AZ305-4.4.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Two VNets in different Azure regions replicate large amounts of data. You need the lowest latency and highest bandwidth between them, with the least management. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Global VNet peering",
+          "explanation": "Correct. Traffic stays on the Microsoft backbone with no gateway in the path."
+        },
+        {
+          "id": "b",
+          "text": "VNet-to-VNet VPN gateways",
+          "explanation": "Gateways limit bandwidth and add encryption overhead and cost."
+        },
+        {
+          "id": "c",
+          "text": "Route the traffic over the internet with public IPs",
+          "explanation": "This adds latency and exposes traffic."
+        },
+        {
+          "id": "d",
+          "text": "ExpressRoute Global Reach",
+          "explanation": "Global Reach connects on-premises sites, not two Azure VNets."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "VNet peering connects VNets directly over the Microsoft backbone. Global peering works across regions. There is no gateway, so bandwidth depends only on the VMs, and latency is low.",
+      "memory": "VNet to VNet, fast = peering.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-peering-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d4b-037",
+      "objectiveId": "AZ305-4.4.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A small company has three public IPs for a web app. It needs DDoS protection with tuning and alerts. It does not need DDoS rapid response, cost protection or a WAF discount. Cost matters. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "DDoS IP Protection on the three public IPs",
+          "explanation": "Correct. It protects individual public IPs and is cheaper for a few IPs."
+        },
+        {
+          "id": "b",
+          "text": "DDoS Network Protection on the VNet",
+          "explanation": "It includes rapid response, cost protection and a WAF discount, which they do not need. It costs more for a few IPs."
+        },
+        {
+          "id": "c",
+          "text": "Only the default infrastructure protection",
+          "explanation": "It has no tuning to your app and no DDoS alerts or reports."
+        },
+        {
+          "id": "d",
+          "text": "Azure Firewall Premium",
+          "explanation": "A firewall is not a DDoS mitigation service."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "DDoS IP Protection is billed per protected public IP and has the core mitigation features. DDoS Network Protection covers many IPs in VNets and adds rapid response support, cost protection and a WAF discount.",
+      "memory": "Few IPs, no extras = DDoS IP Protection.",
+      "docs": [
+        "https://learn.microsoft.com/azure/ddos-protection/ddos-protection-sku-comparison"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d4b-038",
+      "objectiveId": "AZ305-4.4.5",
+      "difficulty": 2,
+      "type": "matching",
+      "answerMode": "matching",
+      "stem": "Match each requirement to the load-balancing service that fits best.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Load Balancer",
+          "explanation": "Regional layer 4 (TCP/UDP)."
+        },
+        {
+          "id": "b",
+          "text": "Application Gateway",
+          "explanation": "Regional layer 7 (HTTP/HTTPS) with WAF."
+        },
+        {
+          "id": "c",
+          "text": "Azure Front Door",
+          "explanation": "Global layer 7 with edge caching."
+        },
+        {
+          "id": "d",
+          "text": "Azure Traffic Manager",
+          "explanation": "Global DNS-based routing for any protocol."
+        }
+      ],
+      "correct": [],
+      "pairs": [
+        {
+          "left": "UDP game servers in one region need load balancing with health probes.",
+          "answer": "a"
+        },
+        {
+          "left": "In one region, /api and /images go to different pools, with WAF.",
+          "answer": "b"
+        },
+        {
+          "left": "A global website needs edge caching and fast failover between regions.",
+          "answer": "c"
+        },
+        {
+          "left": "An SMTP service in three regions needs DNS-based priority failover.",
+          "answer": "d"
+        }
+      ],
+      "explanation": "Ask two questions: is it HTTP(S) or not, and is it regional or global? Regional + non-HTTP = Load Balancer. Regional + HTTP = Application Gateway. Global + HTTP = Front Door. Global + any protocol by DNS = Traffic Manager.",
+      "memory": "Regional/global x HTTP/not: LB, App Gateway, Front Door, Traffic Manager.",
+      "docs": [
+        "https://learn.microsoft.com/azure/architecture/guide/technology-choices/load-balancing-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d4b-039",
+      "objectiveId": "AZ305-4.3.4",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A SQL Server 2019 instance hosts three databases (2 TB in total). They use SQL Server Agent jobs and cross-database queries. You must move them to a PaaS service. Downtime at cutover must be under 5 minutes. Solution: Migrate to Azure SQL Managed Instance with the Managed Instance link, then fail over. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Correct. Managed Instance supports Agent jobs and cross-database queries, and the link replicates in near real time."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "It does meet the goal. The features are supported and cutover takes minutes."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The Managed Instance link uses distributed availability groups to replicate from SQL Server 2016 and later in near real time. Cutover is a short failover. SQL Managed Instance supports instance-level features such as SQL Agent and cross-database queries.",
+      "memory": "Instance features + minutes of downtime = Managed Instance + link.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/managed-instance/managed-instance-link-feature-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d4b-040",
+      "objectiveId": "AZ305-4.3.4",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A SQL Server 2019 instance hosts three databases (2 TB in total). They use SQL Server Agent jobs and cross-database queries. You must move them to a PaaS service. Downtime at cutover must be under 5 minutes. Solution: Migrate to Azure SQL Database with Azure Database Migration Service. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "It does not. SQL Database lacks SQL Agent and normal cross-database queries, and DMS to SQL Database is offline."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. The target lacks needed features, and offline migration means long downtime."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Azure SQL Database is a single-database service. It does not run SQL Server Agent jobs (use elastic jobs) and does not support normal cross-database queries. DMS supports only offline migration to SQL Database.",
+      "memory": "Agent jobs or cross-database queries = not SQL Database.",
+      "docs": [
+        "https://learn.microsoft.com/azure/dms/dms-overview",
+        "https://learn.microsoft.com/azure/azure-sql/database/transact-sql-tsql-differences-sql-server"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d4b-041",
+      "objectiveId": "AZ305-4.3.4",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A SQL Server 2019 instance hosts three databases (2 TB in total). They use SQL Server Agent jobs and cross-database queries. You must move them to a PaaS service. Downtime at cutover must be under 5 minutes. Solution: Take full backups, copy them to Blob Storage and restore them on Azure SQL Managed Instance during a weekend window. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "It does not. The target fits, but a one-time full backup and restore of 2 TB takes much longer than 5 minutes."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. Changes made after the backup are lost unless the app is stopped for the whole copy and restore."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "A one-time native restore is an offline method. The app must stop from the backup until the restore finishes. To meet a 5-minute window, use continuous replication: the Managed Instance link, DMS online, or Log Replay Service in continuous mode.",
+      "memory": "One-time backup and restore = offline = long downtime.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/managed-instance/log-replay-service-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d4b-042",
+      "objectiveId": "AZ305-4.3.1",
+      "difficulty": 2,
+      "type": "ordering",
+      "answerMode": "ordering",
+      "stem": "Put the Cloud Adoption Framework migration steps for one wave in order.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Planning: discover workloads, choose strategies, assess and group them into waves.",
+          "explanation": "Step 1. You decide what moves and how."
+        },
+        {
+          "id": "b",
+          "text": "Preparation: build and test the Azure resources and procedures for the wave.",
+          "explanation": "Step 2. The landing zone and runbooks must be ready."
+        },
+        {
+          "id": "c",
+          "text": "Execution: cut over the workloads to Azure.",
+          "explanation": "Step 3. The actual move."
+        },
+        {
+          "id": "d",
+          "text": "Evaluation and decommissioning: confirm the results, then retire the source.",
+          "explanation": "Step 4. Only after validation."
+        }
+      ],
+      "correct": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "CAF describes four migration steps: planning, preparation, execution (cutover) and evaluation and decommissioning. You retire the source only after the new workload is proven.",
+      "memory": "Plan, prepare, cut over, evaluate and retire.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cloud-adoption-framework/migration/readiness-discovery-inventory",
+        "https://learn.microsoft.com/azure/cloud-adoption-framework/migration/evaluation-decommission"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d4b-043",
+      "objectiveId": "AZ305-4.3.2",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "You deployed the Azure Migrate appliance yesterday and created a performance-based assessment with a 1-month history. The assessment shows low performance coverage. What is the most likely cause?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The appliance has not collected enough performance data points for the chosen period.",
+          "explanation": "Correct. Coverage depends on the share of data points available for the history you selected."
+        },
+        {
+          "id": "b",
+          "text": "The servers run Linux.",
+          "explanation": "Linux servers are supported for discovery and assessment."
+        },
+        {
+          "id": "c",
+          "text": "The project is in the wrong geography.",
+          "explanation": "The geography sets where metadata is stored. It does not reduce data points."
+        },
+        {
+          "id": "d",
+          "text": "You used 'as on-premises' sizing.",
+          "explanation": "Performance coverage applies to performance-based assessments, which you used."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Performance coverage (earlier called confidence rating) is based on how many data points are available. If you start discovery yesterday and ask for 1 month of history, most data points are missing. Wait until discovery has run for the whole period, then recalculate.",
+      "memory": "Low coverage = not enough data yet. Wait and recalculate.",
+      "docs": [
+        "https://learn.microsoft.com/azure/migrate/concepts-assessment-calculation?view=migrate-classic",
+        "https://learn.microsoft.com/azure/migrate/concepts-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d4b-044",
+      "objectiveId": "AZ305-4.4.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A web app on App Service calls a partner API. The partner allows only one fixed source IP. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Integrate the app with a VNet and attach a NAT gateway with one static public IP to the integration subnet.",
+          "explanation": "Correct. With all outbound traffic routed into the VNet, the app's outbound calls use the NAT gateway IP."
+        },
+        {
+          "id": "b",
+          "text": "Give the partner the list of App Service outbound IPs.",
+          "explanation": "The shared outbound IP list has many addresses and can change."
+        },
+        {
+          "id": "c",
+          "text": "Put Front Door in front of the app.",
+          "explanation": "Front Door handles inbound traffic, not the app's outbound calls."
+        },
+        {
+          "id": "d",
+          "text": "Add a private endpoint to the app.",
+          "explanation": "Private endpoints are for inbound private access."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "App Service VNet integration lets the app send outbound traffic into a VNet subnet. A NAT gateway on that subnet gives a fixed outbound public IP. Route all outbound traffic through the VNet.",
+      "memory": "Fixed outbound IP for App Service = VNet integration + NAT gateway.",
+      "docs": [
+        "https://learn.microsoft.com/azure/app-service/overview-nat-gateway-integration",
+        "https://learn.microsoft.com/azure/app-service/overview-vnet-integration"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d4b-045",
+      "objectiveId": "AZ305-4.4.2",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "The head office has two VPN devices. You need the most available site-to-site VPN connection to Azure. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An active-active, zone-redundant (AZ SKU) VPN gateway with tunnels from both Azure instances to both on-premises devices, using BGP.",
+          "explanation": "Correct. This full mesh survives the loss of one Azure instance, one zone or one on-premises device."
+        },
+        {
+          "id": "b",
+          "text": "An active-standby VPN gateway with one tunnel to one device.",
+          "explanation": "Failover takes time and the single device is a single point of failure."
+        },
+        {
+          "id": "c",
+          "text": "Two separate VPN gateways in two VNets.",
+          "explanation": "Each VNet can have only one VPN gateway, and this adds routing complexity."
+        },
+        {
+          "id": "d",
+          "text": "A point-to-site VPN for every user.",
+          "explanation": "Point-to-site is for single clients, not site connectivity."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Dual-redundancy design: an active-active VPN gateway has two instances, each with its own public IP. Connect both to two on-premises devices (four tunnels) and use BGP so traffic moves when a path fails. AZ SKUs spread the instances across availability zones.",
+      "memory": "Highest VPN availability = active-active, AZ SKU, two devices, BGP.",
+      "docs": [
+        "https://learn.microsoft.com/azure/vpn-gateway/about-active-active-gateways",
+        "https://learn.microsoft.com/azure/vpn-gateway/vpn-gateway-highlyavailable"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d4b-046",
+      "objectiveId": "AZ305-4.4.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Two firewall NVAs (network virtual appliances) in a hub must be highly available. All TCP and UDP ports from the spokes must be balanced with one rule. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A Standard internal load balancer with an HA ports rule.",
+          "explanation": "Correct. HA ports balance all ports and protocols with one rule."
+        },
+        {
+          "id": "b",
+          "text": "Application Gateway",
+          "explanation": "It handles HTTP and HTTPS only."
+        },
+        {
+          "id": "c",
+          "text": "Azure Front Door",
+          "explanation": "It is a global, public HTTP service."
+        },
+        {
+          "id": "d",
+          "text": "Traffic Manager",
+          "explanation": "It works with DNS. It cannot be the next hop in a route."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "An HA ports rule on a Standard internal load balancer sends all flows on all ports to healthy NVAs. Spoke route tables point to the load balancer frontend IP as the next hop.",
+      "memory": "NVAs, all ports = internal LB with HA ports.",
+      "docs": [
+        "https://learn.microsoft.com/azure/load-balancer/load-balancer-ha-ports-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d4b-047",
+      "objectiveId": "AZ305-4.3.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A migrated line-of-business app needs private connectivity to the on-premises network and must not be internet-facing. Under which management group in an Azure landing zone should its subscription go?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Landing zones > Corp",
+          "explanation": "Correct. Corp is for workloads that need private connectivity to the corporate network."
+        },
+        {
+          "id": "b",
+          "text": "Landing zones > Online",
+          "explanation": "Online is for internet-facing workloads that may not need corporate connectivity."
+        },
+        {
+          "id": "c",
+          "text": "Platform > Connectivity",
+          "explanation": "This holds shared networking (hubs, gateways), not workloads."
+        },
+        {
+          "id": "d",
+          "text": "Sandbox",
+          "explanation": "Sandbox is for experiments, without corporate connectivity."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The Azure landing zone reference design separates platform subscriptions (identity, management, connectivity) from application landing zones. Corp landing zones get hub connectivity and policies for private workloads. Online landing zones are for public-facing workloads.",
+      "memory": "Private with on-premises = Corp. Public-facing = Online.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cloud-adoption-framework/ready/landing-zone/design-area/resource-org-management-groups"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d4b-048",
+      "objectiveId": "AZ305-4.3.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A team runs .NET 8 microservices as containers on an on-premises Kubernetes cluster. They want managed Kubernetes in Azure with minimal changes. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Kubernetes Service (AKS)",
+          "explanation": "Correct. The same container images and Kubernetes manifests run with few changes, and Azure manages the control plane."
+        },
+        {
+          "id": "b",
+          "text": "Azure VMs with a self-built Kubernetes cluster",
+          "explanation": "This is rehosting with more admin effort, not managed Kubernetes."
+        },
+        {
+          "id": "c",
+          "text": "Azure Functions",
+          "explanation": "Moving to functions needs code changes."
+        },
+        {
+          "id": "d",
+          "text": "Azure Batch",
+          "explanation": "Batch is for large parallel jobs, not long-running services."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "AKS is the managed Kubernetes service. You keep your containers and manifests and change only Azure-specific settings, such as storage classes, ingress and identity. This is a replatform with low effort.",
+      "memory": "Kubernetes on premises to managed Kubernetes = AKS.",
+      "docs": [
+        "https://learn.microsoft.com/azure/aks/what-is-aks"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d4b-049",
+      "objectiveId": "AZ305-4.3.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A remote office has 25 TB of project files and a slow 20 Mbps link. The data must be in Azure Blob Storage within 3 weeks. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Data Box Disk",
+          "explanation": "Correct. One order of up to five 8 TB SSDs (about 35 TB usable) fits 25 TB."
+        },
+        {
+          "id": "b",
+          "text": "AzCopy over the link",
+          "explanation": "25 TB at 20 Mbps takes about 115 days."
+        },
+        {
+          "id": "c",
+          "text": "Azure Data Box (120 TB)",
+          "explanation": "It works, but the bigger device is more than you need."
+        },
+        {
+          "id": "d",
+          "text": "Azure File Sync",
+          "explanation": "It still sends all data over the slow link."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "25 TB x 8 = 200,000 Gb. At 0.02 Gbps that is 10 million seconds, about 115 days. So use offline transfer. Data Box Disk fits jobs up to about 35 TB per order. Use Data Box for larger amounts.",
+      "memory": "Under about 35 TB offline = Data Box Disk.",
+      "docs": [
+        "https://learn.microsoft.com/azure/databox/data-box-disk-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d4b-050",
+      "objectiveId": "AZ305-4.4.1",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An old design uses Basic SKU public IPs and a Basic load balancer for internet-facing VMs. What do you recommend for the new design?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Standard SKU public IPs and a Standard load balancer",
+          "explanation": "Correct. Basic SKU public IPs were retired on 30 September 2025."
+        },
+        {
+          "id": "b",
+          "text": "Keep Basic SKUs to save cost",
+          "explanation": "Basic public IPs are retired and you should not use them."
+        },
+        {
+          "id": "c",
+          "text": "Basic public IPs with a Standard load balancer",
+          "explanation": "SKUs must match, and Basic public IPs are retired."
+        },
+        {
+          "id": "d",
+          "text": "Remove all public IPs and use service endpoints",
+          "explanation": "Service endpoints are for reaching Azure PaaS services, not for serving internet users."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Standard SKU public IPs are secure by default (closed until an NSG allows traffic), support availability zones and work with Standard load balancers. Basic public IPs were retired on 30 September 2025.",
+      "memory": "Basic public IP is retired: use Standard.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/ip-services/public-ip-basic-upgrade-guidance"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d4b-051",
+      "objectiveId": "AZ305-4.4.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A web app runs only in UAE North. Users in Asia say dynamic API calls (not cacheable) are slow. You cannot add a region this year. What gives the biggest improvement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Put Azure Front Door in front of the app.",
+          "explanation": "Correct. Users connect to a nearby edge. Traffic then travels on the Microsoft backbone with optimised connections."
+        },
+        {
+          "id": "b",
+          "text": "Increase the App Service plan size.",
+          "explanation": "More compute does not reduce network distance."
+        },
+        {
+          "id": "c",
+          "text": "Use Traffic Manager performance routing.",
+          "explanation": "With one region there is nothing to choose between."
+        },
+        {
+          "id": "d",
+          "text": "Turn on accelerated networking.",
+          "explanation": "It improves VM network performance inside Azure, not internet paths to users."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Front Door ends the TCP and TLS connection at an edge location near the user (split TCP). It then uses the Microsoft global network to reach the origin. This helps dynamic, non-cached traffic too.",
+      "memory": "Far users, one region = Front Door edge and backbone.",
+      "docs": [
+        "https://learn.microsoft.com/azure/frontdoor/front-door-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d4b-052",
+      "objectiveId": "AZ305-4.4.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Outbound traffic needs FQDN filtering, web categories and threat-intelligence-based blocking at about 2 Gbps. TLS inspection and IDPS are not required. Which Azure Firewall SKU do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Standard",
+          "explanation": "Correct. Standard has FQDN filtering, web categories and threat intelligence, and scales well above 2 Gbps."
+        },
+        {
+          "id": "b",
+          "text": "Premium",
+          "explanation": "Premium adds TLS inspection and IDPS, which are not needed, at a higher price."
+        },
+        {
+          "id": "c",
+          "text": "Basic",
+          "explanation": "Basic is for small businesses with low throughput, and has fewer features."
+        },
+        {
+          "id": "d",
+          "text": "A network security group",
+          "explanation": "NSGs cannot filter by FQDN or web category."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Firewall Standard includes layer 3 to 7 filtering, FQDN rules, web categories and threat intelligence filtering. Premium adds TLS inspection, IDPS and full URL filtering. Basic is for small environments with lower throughput.",
+      "memory": "No TLS inspection or IDPS needed = Standard.",
+      "docs": [
+        "https://learn.microsoft.com/azure/firewall/choose-firewall-sku",
+        "https://learn.microsoft.com/azure/firewall/features"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d4b-053",
+      "objectiveId": "AZ305-4.3.2",
+      "difficulty": 2,
+      "type": "matching",
+      "answerMode": "matching",
+      "stem": "Match each need to the Azure Migrate feature.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Azure Migrate appliance",
+          "explanation": "For continuous agentless discovery."
+        },
+        {
+          "id": "b",
+          "text": "CSV import",
+          "explanation": "For a quick inventory without deploying anything."
+        },
+        {
+          "id": "c",
+          "text": "Business case",
+          "explanation": "For total cost of ownership comparison."
+        },
+        {
+          "id": "d",
+          "text": "Dependency analysis",
+          "explanation": "For finding which servers talk to each other."
+        }
+      ],
+      "correct": [],
+      "pairs": [
+        {
+          "left": "Continuously collect configuration and performance data without agents.",
+          "answer": "a"
+        },
+        {
+          "left": "Get a rough first estimate today from a spreadsheet of servers.",
+          "answer": "b"
+        },
+        {
+          "left": "Show leadership the on-premises versus Azure cost over 5 years.",
+          "answer": "c"
+        },
+        {
+          "left": "Make sure servers that talk to each other move together.",
+          "answer": "d"
+        }
+      ],
+      "explanation": "The appliance collects configuration and performance data continuously. CSV import is a fast way to get a first estimate. The business case compares on-premises and Azure costs over time. Dependency analysis maps TCP connections to group servers into waves.",
+      "memory": "Appliance = data. CSV = quick. Business case = money. Dependencies = waves.",
+      "docs": [
+        "https://learn.microsoft.com/azure/migrate/migrate-services-overview",
+        "https://learn.microsoft.com/azure/migrate/tutorial-discover-import",
+        "https://learn.microsoft.com/azure/migrate/concepts-business-case-calculation"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d4b-054",
+      "objectiveId": "AZ305-4.3.4",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A 300 GB SQL Server database must move to Azure SQL Database with only a few minutes of downtime. Which approach do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set up transactional replication with the Azure SQL Database as a subscriber, then cut over.",
+          "explanation": "Correct. Changes keep flowing to SQL Database until you switch the app."
+        },
+        {
+          "id": "b",
+          "text": "Azure Database Migration Service online migration",
+          "explanation": "DMS supports only offline migration to SQL Database."
+        },
+        {
+          "id": "c",
+          "text": "BACPAC export and import",
+          "explanation": "This is offline. The app must stop for the whole export and import."
+        },
+        {
+          "id": "d",
+          "text": "Native RESTORE FROM URL",
+          "explanation": "SQL Database does not support native backup restore."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure SQL Database can be a push subscriber in transactional replication. The source keeps sending changes. When the data is in sync, stop the app, let the last changes arrive and point the app to SQL Database. Tables need primary keys.",
+      "memory": "SQL Database + minimal downtime = transactional replication.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/replication-to-sql-database",
+        "https://learn.microsoft.com/azure/dms/dms-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d4b-055",
+      "objectiveId": "AZ305-4.4.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Contoso has 40 branch offices with internet links, a head office with ExpressRoute, and VNets in two Azure regions. Branches, head office and all VNets need any-to-any connectivity. You must minimise administrative effort. Solution: Deploy a Standard Virtual WAN with a hub in each region. Connect branches with site-to-site VPN to the nearest hub, the ExpressRoute circuit to a hub, and the VNets to their regional hub. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Correct. Standard Virtual WAN hubs are fully meshed and provide transit between VPN, ExpressRoute and VNets."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "It does meet the goal. Standard Virtual WAN is built for this any-to-any transit."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "In a Standard Virtual WAN, every hub has a router, and all hubs connect in a full mesh over the Microsoft backbone. Branches, ExpressRoute and VNets connected to any hub can reach each other, with Microsoft managing the routing.",
+      "memory": "Many branches + any-to-any + low admin = Standard Virtual WAN.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-wan/virtual-wan-about"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d4b-056",
+      "objectiveId": "AZ305-4.4.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Contoso has 40 branch offices with internet links, a head office with ExpressRoute, and VNets in two Azure regions. Branches, head office and all VNets need any-to-any connectivity. You must minimise administrative effort. Solution: Deploy a Basic Virtual WAN with a hub in each region. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "It does not. Basic Virtual WAN supports site-to-site VPN only."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. Basic does not support ExpressRoute or full transit between hubs and VNets."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Basic Virtual WAN supports only site-to-site VPN connections. ExpressRoute, point-to-site, VNet-to-VNet transit through the hub and hub-to-hub transit need Standard. You can upgrade from Basic to Standard.",
+      "memory": "Basic Virtual WAN = site-to-site VPN only.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-wan/virtual-wan-about",
+        "https://learn.microsoft.com/azure/virtual-wan/upgrade-virtual-wan"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d4b-057",
+      "objectiveId": "AZ305-4.4.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Contoso has 40 branch offices with internet links, a head office with ExpressRoute, and VNets in two Azure regions. Branches, head office and all VNets need any-to-any connectivity. You must minimise administrative effort. Solution: In each region, deploy a hub VNet with a VPN gateway and an ExpressRoute gateway. Create a local network gateway and connection for each branch, and manage user-defined routes for transit. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "It does not meet the low-admin goal. You manage 40 connections, routes and transit yourself."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. It can work, but it needs much more administration than Virtual WAN."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "A self-built hub-and-spoke design can connect everything, but you must handle branch connections, route tables, transit between hubs and gateway scale. The goal says minimise administrative effort, which points to Virtual WAN.",
+      "memory": "Many sites + least admin = not self-built hubs.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-wan/virtual-wan-about",
+        "https://learn.microsoft.com/azure/architecture/networking/architecture/hub-spoke-virtual-wan-architecture"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d4b-058",
+      "objectiveId": "AZ305-4.3.3",
+      "difficulty": 2,
+      "type": "ordering",
+      "answerMode": "ordering",
+      "stem": "Put the steps for an agentless VMware migration with Azure Migrate in order.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Start replication for the VMs.",
+          "explanation": "Step 1. Data is copied to Azure."
+        },
+        {
+          "id": "b",
+          "text": "Run a test migration in an isolated VNet and validate the app.",
+          "explanation": "Step 2. Safe rehearsal."
+        },
+        {
+          "id": "c",
+          "text": "Migrate: shut down the source VMs and do the final sync.",
+          "explanation": "Step 3. The real cutover."
+        },
+        {
+          "id": "d",
+          "text": "Complete the migration to stop replication and clean up.",
+          "explanation": "Step 4. Ends replication and frees resources."
+        }
+      ],
+      "correct": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Replication starts with an initial copy and then delta copies. A test migration checks the app without impact on the source. The migration does a final sync, can shut down the source VM to avoid data loss, and creates the Azure VM. Then you complete the migration.",
+      "memory": "Replicate, test, migrate, complete.",
+      "docs": [
+        "https://learn.microsoft.com/azure/migrate/tutorial-migrate-vmware"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d4b-059",
+      "objectiveId": "AZ305-4.3.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A Linux NAS holds 40 TB on NFS v3 shares. The data must move to Blob Storage with hierarchical namespace for analytics. Copy jobs must be run and tracked from Azure. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Storage Mover",
+          "explanation": "Correct. It migrates NFS shares to Blob containers and tracks jobs in Azure."
+        },
+        {
+          "id": "b",
+          "text": "Azure File Sync",
+          "explanation": "File Sync works with Windows Server and Azure Files only."
+        },
+        {
+          "id": "c",
+          "text": "Azure Data Box Disk",
+          "explanation": "40 TB is more than one Data Box Disk order, and jobs are not tracked from Azure."
+        },
+        {
+          "id": "d",
+          "text": "Azure Backup",
+          "explanation": "Backup protects data. It does not migrate shares to a data lake."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Storage Mover supports SMB and NFS sources and targets in Azure Files and Blob Storage. You install an agent near the source and manage projects and jobs from Azure. Jobs can rerun to copy only changes.",
+      "memory": "NFS to Blob, managed = Storage Mover.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage-mover/service-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d4b-060",
+      "objectiveId": "AZ305-4.4.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "VMs in one subnet must reach a storage account over the Azure backbone. Access from the internet must be blocked. On-premises access is not needed. You want the lowest cost. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A service endpoint for Microsoft.Storage on the subnet, and a storage firewall rule that allows only that subnet.",
+          "explanation": "Correct. Service endpoints are free and lock the account to the subnet."
+        },
+        {
+          "id": "b",
+          "text": "A private endpoint and a private DNS zone",
+          "explanation": "This also works, but private endpoints cost money and add DNS work you do not need."
+        },
+        {
+          "id": "c",
+          "text": "A NAT gateway",
+          "explanation": "It handles outbound internet. It does not lock down the storage account."
+        },
+        {
+          "id": "d",
+          "text": "Azure Front Door Premium",
+          "explanation": "Front Door publishes content. It does not restrict VNet access to storage."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A service endpoint sends subnet traffic to the service over the backbone with the subnet's identity. The storage firewall can then allow only that subnet. It is free, but it does not work from on premises and the service keeps its public IP. Use private endpoints when you need on-premises access or a private IP.",
+      "memory": "Azure-only, cheap = service endpoint. On-premises or private IP = private endpoint.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d4b-061",
+      "objectiveId": "AZ305-4.4.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An SMTP relay runs in two regions. You want to test a new version by sending 10% of DNS lookups to the new endpoint and 90% to the current one. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Traffic Manager with weighted routing",
+          "explanation": "Correct. Weights split DNS answers between endpoints."
+        },
+        {
+          "id": "b",
+          "text": "Traffic Manager with priority routing",
+          "explanation": "Priority sends all traffic to the first healthy endpoint."
+        },
+        {
+          "id": "c",
+          "text": "Azure Front Door",
+          "explanation": "Front Door handles HTTP and HTTPS only, not SMTP."
+        },
+        {
+          "id": "d",
+          "text": "Application Gateway",
+          "explanation": "It is regional and HTTP-only."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Traffic Manager weighted routing returns endpoints in proportion to their weights. Set 90 and 10 for a gradual rollout. Because it is DNS-based, it works for any protocol, such as SMTP.",
+      "memory": "Split traffic by percentage, any protocol = Traffic Manager weighted.",
+      "docs": [
+        "https://learn.microsoft.com/azure/traffic-manager/traffic-manager-routing-methods"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d4b-062",
+      "objectiveId": "AZ305-4.3.1",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A regulator requires one payroll system to stay in the on-premises datacenter for 2 more years. Which Cloud Adoption Framework strategy applies?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Retain",
+          "explanation": "Correct. Keep it where it is, with a review date, and manage it from Azure where useful."
+        },
+        {
+          "id": "b",
+          "text": "Retire",
+          "explanation": "The system is still needed."
+        },
+        {
+          "id": "c",
+          "text": "Rehost",
+          "explanation": "Regulation stops the move."
+        },
+        {
+          "id": "d",
+          "text": "Replace",
+          "explanation": "Nothing says a SaaS product is allowed."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Retain keeps a workload in place because of regulation, a hard technical constraint or no reason to move. Give each retained workload a review date. You can still manage it with Azure tools such as Azure Arc.",
+      "memory": "Must stay put = Retain, with a review date.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cloud-adoption-framework/migration/rationalization-strategies"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d4b-063",
+      "objectiveId": "AZ305-4.3.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A company wants to move 600 VMware VMs to Azure VMware Solution. It needs to know how many Azure VMware Solution nodes it needs and the cost. What do you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Azure VMware Solution assessment in Azure Migrate",
+          "explanation": "Correct. It estimates the number of nodes and the monthly cost."
+        },
+        {
+          "id": "b",
+          "text": "An Azure VM assessment",
+          "explanation": "It sizes Azure VMs, not Azure VMware Solution nodes."
+        },
+        {
+          "id": "c",
+          "text": "The Azure pricing calculator only",
+          "explanation": "It needs inputs you do not have without discovery and sizing."
+        },
+        {
+          "id": "d",
+          "text": "Azure Advisor",
+          "explanation": "Advisor reviews resources that already run in Azure."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Migrate can assess discovered servers for several targets. An Azure VMware Solution assessment uses CPU, memory and storage needs to estimate how many nodes you need and what they cost.",
+      "memory": "AVS nodes and cost = AVS assessment.",
+      "docs": [
+        "https://learn.microsoft.com/azure/migrate/migrate-services-overview",
+        "https://learn.microsoft.com/azure/migrate/how-to-create-azure-vmware-solution-assessment"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d4b-064",
+      "objectiveId": "AZ305-4.3.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A legacy app needs a custom kernel driver, a licence tied to the server's MAC address and admin access to the operating system. It must move to Azure quickly. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rehost it to an Azure VM.",
+          "explanation": "Correct. Only IaaS gives full control of the operating system and drivers."
+        },
+        {
+          "id": "b",
+          "text": "Azure App Service",
+          "explanation": "App Service does not allow custom kernel drivers or full OS access."
+        },
+        {
+          "id": "c",
+          "text": "Azure Container Apps",
+          "explanation": "Containers share the host kernel. You cannot install kernel drivers."
+        },
+        {
+          "id": "d",
+          "text": "Azure Functions",
+          "explanation": "Functions is serverless code. It needs a rewrite and gives no OS access."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "PaaS services manage the operating system for you, so they cannot run custom drivers or give admin access. When an app needs that control, rehost it to an IaaS VM. Check licences tied to hardware with the vendor, because Azure assigns the MAC address.",
+      "memory": "Needs OS control = IaaS VM.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-machines/overview",
+        "https://learn.microsoft.com/azure/architecture/guide/technology-choices/compute-decision-tree"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d4b-065",
+      "objectiveId": "AZ305-4.3.4",
+      "difficulty": 2,
+      "type": "command",
+      "answerMode": "single",
+      "stem": "You want to migrate with native backups. Which target can run this command to restore a .bak file from Blob Storage?",
+      "code": "RESTORE DATABASE [SalesDB]\nFROM URL = 'https://stfabmig01.blob.core.windows.net/backups/SalesDB_full.bak';",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure SQL Managed Instance",
+          "explanation": "Correct. It supports native RESTORE FROM URL of full backups."
+        },
+        {
+          "id": "b",
+          "text": "Azure SQL Database",
+          "explanation": "SQL Database does not support native backup restore. Use BACPAC or other tools."
+        },
+        {
+          "id": "c",
+          "text": "Azure Database for PostgreSQL flexible server",
+          "explanation": "It does not run T-SQL or SQL Server backups."
+        },
+        {
+          "id": "d",
+          "text": "Azure Cosmos DB",
+          "explanation": "Cosmos DB does not restore SQL Server backups."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "SQL Managed Instance can restore native SQL Server backups from Azure Blob Storage using a credential (for example a SAS token). SQL Server on an Azure VM can too. Azure SQL Database cannot, because you have no instance-level access.",
+      "memory": "RESTORE FROM URL = Managed Instance (or SQL on a VM), not SQL Database.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/managed-instance/restore-sample-database-quickstart"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d4b-066",
+      "objectiveId": "AZ305-4.3.5",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A company must move 1.2 PB of media files to Blob Storage. The source keeps getting about 500 GB of new files each day until cutover in 2 months. The link is 1 Gbps. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Seed the bulk with Azure Data Box devices, then copy the new and changed files online (for example with AzCopy sync) until cutover.",
+          "explanation": "Correct. Offline for the bulk, online for the daily changes."
+        },
+        {
+          "id": "b",
+          "text": "Copy everything online with AzCopy.",
+          "explanation": "1.2 PB at 1 Gbps takes more than 110 days at full speed."
+        },
+        {
+          "id": "c",
+          "text": "Use only Data Box, ordering new devices every week.",
+          "explanation": "This is slow and costly for 500 GB a day, which fits the network easily."
+        },
+        {
+          "id": "d",
+          "text": "Use Azure File Sync.",
+          "explanation": "File Sync targets Azure Files, not Blob Storage."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "1.2 PB x 8 = 9.6 million Gb. At 1 Gbps that is about 111 days, longer than 2 months. Data Box moves the bulk offline. 500 GB a day at 1 Gbps takes about 1.1 hours, so daily changes go online until the final sync.",
+      "memory": "Bulk offline, changes online.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-choose-data-transfer-solution",
+        "https://learn.microsoft.com/azure/databox/data-box-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d4b-067",
+      "objectiveId": "AZ305-4.4.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An SFTP server VM in a spoke must be reachable from the internet on TCP port 22. All inbound internet traffic must pass through Azure Firewall in the hub. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A DNAT rule on Azure Firewall that translates its public IP and port 22 to the VM's private IP.",
+          "explanation": "Correct. Internet clients reach the firewall's public IP. The firewall filters and forwards to the VM."
+        },
+        {
+          "id": "b",
+          "text": "A public IP on the SFTP VM",
+          "explanation": "Traffic would bypass the firewall."
+        },
+        {
+          "id": "c",
+          "text": "Application Gateway",
+          "explanation": "SFTP is not HTTP, so Application Gateway cannot handle it."
+        },
+        {
+          "id": "d",
+          "text": "A NAT gateway",
+          "explanation": "NAT gateway is for outbound traffic only."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Firewall destination NAT (DNAT) rules publish internal services on a firewall public IP. Use a source IP filter if you can, and keep the VM without a public IP.",
+      "memory": "Inbound non-HTTP through the firewall = DNAT rule.",
+      "docs": [
+        "https://learn.microsoft.com/azure/firewall/tutorial-firewall-dnat",
+        "https://learn.microsoft.com/azure/firewall/features"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d4b-068",
+      "objectiveId": "AZ305-4.4.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "300 remote employees need access to Azure VNets from home. They must sign in with Microsoft Entra ID and multifactor authentication (MFA). What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A point-to-site VPN on the VPN gateway with the OpenVPN protocol and Microsoft Entra ID authentication.",
+          "explanation": "Correct. Users sign in with Entra ID, and Conditional Access can require MFA."
+        },
+        {
+          "id": "b",
+          "text": "A site-to-site VPN to each home router",
+          "explanation": "Site-to-site is for networks with VPN devices, not individual users."
+        },
+        {
+          "id": "c",
+          "text": "ExpressRoute",
+          "explanation": "ExpressRoute connects sites through a provider, not home users."
+        },
+        {
+          "id": "d",
+          "text": "Public IPs on the VMs with NSG rules",
+          "explanation": "This exposes the VMs to the internet."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Point-to-site VPN connects single devices to a VNet. With the OpenVPN protocol you can use Microsoft Entra ID authentication through the Azure VPN Client. Conditional Access policies can then require MFA.",
+      "memory": "Remote users + Entra ID + MFA = point-to-site, OpenVPN, Entra auth.",
+      "docs": [
+        "https://learn.microsoft.com/azure/vpn-gateway/point-to-site-about",
+        "https://learn.microsoft.com/azure/vpn-gateway/openvpn-azure-ad-tenant"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d4b-069",
+      "objectiveId": "AZ305-4.4.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A data processing VM needs more network throughput between VMs in the same VNet. Accelerated networking is already on. What should you do next?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Move to a VM size with higher expected network bandwidth.",
+          "explanation": "Correct. Network bandwidth limits are set per VM size."
+        },
+        {
+          "id": "b",
+          "text": "Add a second NIC.",
+          "explanation": "Extra NICs do not raise the VM's total bandwidth limit."
+        },
+        {
+          "id": "c",
+          "text": "Add a public IP.",
+          "explanation": "Public IPs do not change bandwidth inside a VNet."
+        },
+        {
+          "id": "d",
+          "text": "Turn on a NAT gateway.",
+          "explanation": "NAT gateway handles outbound internet traffic only."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Each VM size has an expected maximum network bandwidth, shared by all its NICs. Accelerated networking lowers latency and CPU use, but the size cap still applies. Choose a larger or network-optimised size.",
+      "memory": "Bandwidth cap = VM size.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-network/virtual-machine-network-throughput",
+        "https://learn.microsoft.com/azure/virtual-network/accelerated-networking-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d4b-070",
+      "objectiveId": "AZ305-4.4.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A central security team must enforce base firewall rules for 12 Azure Firewalls. App teams must add their own rules but cannot change the base rules. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Firewall Manager with a parent (base) policy and child policies that inherit from it.",
+          "explanation": "Correct. Child policies inherit the parent's rules, and app teams edit only their child policy."
+        },
+        {
+          "id": "b",
+          "text": "Copy the rules into each firewall by hand.",
+          "explanation": "It is a lot of work and rules drift over time."
+        },
+        {
+          "id": "c",
+          "text": "Network security groups on every subnet.",
+          "explanation": "NSGs do not give firewall rules or central inheritance across firewalls."
+        },
+        {
+          "id": "d",
+          "text": "Azure DDoS Network Protection.",
+          "explanation": "DDoS protection does not manage firewall rules."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Firewall policies support inheritance. A parent policy holds organisation-wide rules. Child policies inherit them and add their own rules. Firewall Manager deploys the policies to many firewalls.",
+      "memory": "Central base rules + team rules = parent and child firewall policies.",
+      "docs": [
+        "https://learn.microsoft.com/azure/firewall-manager/policy-overview",
+        "https://learn.microsoft.com/azure/firewall-manager/overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    }
+  ]
+}

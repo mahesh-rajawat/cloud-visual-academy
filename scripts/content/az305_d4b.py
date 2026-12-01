@@ -115,7 +115,7 @@ L(
     prereqs=[("Virtual networks (AZ-104)", "AZ104-4.1.1", "az104-vnet-subnets"), ("Peering (AZ-104)", "AZ104-4.1.2", "az104-vnet-peering")],
     foundation=[
         "Connectivity design answers three questions: how do users reach the app, how does the app reach the internet, and how does Azure reach the office?",
-        "Inbound web traffic goes through a protected front door. Outbound traffic should leave through a known exit. Offices connect over a VPN or a private ExpressRoute line.",
+        "Inbound web traffic goes through a protected front door. Outbound traffic should leave through a known exit. Offices connect over a virtual private network (VPN) or a private ExpressRoute line.",
     ],
     engineer=[
         "Internet inbound: Azure Front Door (global HTTP(S), WAF, caching), Application Gateway (regional HTTP(S), WAF), public Standard Load Balancer for non-HTTP, all with DDoS Protection on public IPs; Azure Firewall DNAT for controlled inbound to private services. Outbound: new VNets use private subnets (no default outbound access), so give explicit outbound with NAT gateway (static IPs, scalable SNAT), Azure Firewall (filtered egress in a hub) or load balancer outbound rules.",
@@ -193,7 +193,7 @@ L(
            + row(2, ("ppg", "Proximity placement group", "compute", "close together"), ("nsg", "NSGs + ASGs", "security"), ("pl", "Private Link", "network")),
            [S("problem", "Problem", "Slow, exposed, or both", "Trading VMs need microseconds, the website faces attacks, and traffic must reach the right backend.", add=["users"]),
             S("technique", "Fast", "Keep it close and offload work", "Proximity placement groups keep VMs physically close; accelerated networking offloads packet processing to hardware. Choose regions near users and cache at the edge.", add=["ppg"], learn=[0]),
-            S("concept", "Secure", "Defence in layers", "DDoS Protection on public IPs, a web application firewall on the entry point, Azure Firewall in the hub for central filtering, NSGs and ASGs for segmentation, and Private Link so PaaS services stay off the internet.", add=["ddos", "fw", "nsg", "pl"], edges=[("users", "ddos")], learn=[1]),
+            S("concept", "Secure", "Defence in layers", "DDoS Protection on public IPs, a web application firewall on the entry point, Azure Firewall in the hub for central filtering, NSGs and ASGs for segmentation, and Private Link so platform as a service (PaaS) services stay off the internet.", add=["ddos", "fw", "nsg", "pl"], edges=[("users", "ddos")], learn=[1]),
             S("technique", "Route", "Two questions pick the balancer", "Global or regional? Web (HTTP/S) or any protocol? Global + web: Front Door. Regional + web: Application Gateway. Regional + any: Load Balancer. Global + any: Traffic Manager.", add=["fd", "agw", "lb"], edges=[("ddos", "fd"), ("fd", "agw"), ("agw", "lb")], learn=[2], tip="Designs often chain them: Front Door → Application Gateway → internal Load Balancer."),
             S("recap", "Recap", "Optimise the network", "Close, layered, correctly routed.", recap=["PPG + accelerated networking", "DDoS, WAF, Firewall, NSG/ASG, Private Link", "Front Door / App Gateway / Load Balancer / Traffic Manager"])]),
 )

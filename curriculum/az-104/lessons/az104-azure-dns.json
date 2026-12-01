@@ -23,7 +23,7 @@
     "Child zones: to hand a subdomain to another zone, add NS records for it in the parent zone.",
     "Record types: A; AAAA; CAA; CNAME; MX; NS; PTR; SOA; SRV; TXT. If the zone is signed with DNSSEC, DS and TLSA records also work.",
     "CNAME rules: a CNAME can't be at the root of the zone (@), and can't share its name with any other record.",
-    "Alias records (A, AAAA or CNAME): point straight at an Azure resource: a Standard public IP, a Traffic Manager profile, a CDN endpoint, a Front Door endpoint, or another record set in the same zone. At the root (@), use an alias A or AAAA record. Alias records update by themselves when the resource's IP changes, so no record is left pointing at nothing.",
+    "Alias records (A, AAAA or CNAME): point straight at an Azure resource: a Standard public IP, a Traffic Manager profile, a content delivery network (CDN) endpoint, a Front Door endpoint, or another record set in the same zone. At the root (@), use an alias A or AAAA record. Alias records update by themselves when the resource's IP changes, so no record is left pointing at nothing.",
     "TTL: how many seconds other DNS servers keep (cache) an answer. Lower it before a planned change.",
     "Buying domains: Azure DNS doesn't sell domain names. Buy them from a registrar (or App Service domains).",
     "Private DNS zones: connect a zone to VNets with virtual network links.",

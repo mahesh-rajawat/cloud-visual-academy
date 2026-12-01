@@ -1,0 +1,116 @@
+{
+  "learningObjective": "Recommend storage that balances features, speed and cost (account types, access tiers, lifecycle rules, reservations) and that keeps data safe (redundancy, immutability, soft delete, versioning, backup).",
+  "engineer": [
+    "Account types: Standard general-purpose v2 (GPv2) fits most data. Premium block blob uses SSDs for low latency and many small transactions; it supports LRS or ZRS. SSD (premium) file shares are for busy file shares.",
+    "Access tiers: Hot for data used often. Cool is online, with a 30-day minimum. Cold is online, with a 90-day minimum. Archive is offline, with a 180-day minimum. An archived blob must be rehydrated before you can read it, which takes up to 15 hours.",
+    "If you delete or move a blob before its minimum days, you pay an early deletion fee for the remaining days.",
+    "Smart tier (generally available) moves block blobs between Hot, Cool and Cold by itself. A blob not used for 30 days goes to Cool; after 90 days, to Cold. If it is read, it goes back to Hot. It needs a Standard GPv2 account with zone redundancy (ZRS, GZRS or RA-GZRS).",
+    "Lifecycle management rules move or delete blobs by age or last access time. They can't rehydrate from Archive. Premium block blob data can't be tiered; copy it to a Standard account instead. Reserved capacity lowers the price for a steady amount of data.",
+    "Redundancy: locally redundant storage (LRS) keeps 3 copies in one datacenter. Zone-redundant storage (ZRS) spreads copies across 3 availability zones. Geo-redundant storage (GRS) adds a copy in a second region. Geo-zone-redundant storage (GZRS) uses zones in the first region plus a second region.",
+    "RA-GRS and RA-GZRS add read access (RA) to the second region at all times. The Archive tier works only with LRS, GRS and RA-GRS, not with ZRS, GZRS or RA-GZRS.",
+    "Failover: customer-managed planned failover is for disaster recovery tests, with no data loss. Customer-managed (unplanned) failover is for a real outage, and you may lose recent data.",
+    "Protection from mistakes and attacks: soft delete for blobs and containers, blob versioning, and point-in-time restore for block blobs. Point-in-time restore works only on Standard GPv2 accounts without a hierarchical namespace.",
+    "Immutable storage gives write once, read many (WORM). Time-based retention keeps data for a set time. A locked policy can't be shortened or removed. A legal hold keeps data until the hold is cleared. You can set it on a container or on blob versions.",
+    "Azure Backup for blobs: operational backup keeps restore points inside the storage account. It also adds a delete lock. Vaulted backup copies data to a Backup vault, outside the account, so it survives even if the account is deleted.",
+    "Object replication copies block blobs asynchronously to another storage account. A CanNotDelete resource lock stops the account from being deleted, but doesn't protect the blobs inside."
+  ],
+  "example": {
+    "title": "A media company's storage design",
+    "body": [
+      "Simple version: a team stores log files. They read them for 2 weeks and must delete them after 1 year. A lifecycle rule moves logs to Cool after 14 days and deletes them after 365 days. No one has to do it by hand.",
+      "Realistic design: a media company in West Europe takes in 5 TB of video a day. Uploads land in a Premium block blob account (ZRS) for fast processing. Finished files are copied to a Standard GPv2 account on RA-GZRS. That account uses smart tier, because nobody knows which old videos will be watched again. Contracts sit in a separate GRS account, with a locked 7-year time-based retention policy, and move to Archive after 30 days. Vaulted backup copies the video library to a Backup vault every day, so a ransomware attacker who deletes the account can't destroy it.",
+      "Why this design: tiers follow how often data is read. Redundancy follows which failure you must survive. Backup and immutability protect against people, not hardware. Archive needs a non-zonal account, so the contracts sit on GRS."
+    ]
+  },
+  "architectureDecisions": [
+    "Pick the tier by how often data is read. Automate moves with lifecycle rules, or use smart tier when the pattern is unknown.",
+    "Pick redundancy by the failure you must survive: a datacenter (LRS), a zone (ZRS), a region (GRS), or both a zone and a region (GZRS). Add RA- if the second region must be readable at all times.",
+    "Turn on soft delete and versioning for important data. Redundancy doesn't protect against deletes.",
+    "For legal WORM rules, use a locked time-based retention policy. For protection against account deletion, use vaulted backup.",
+    "Need Archive and geo-redundancy? Use GRS or RA-GRS, because Archive doesn't work with zone-redundant options."
+  ],
+  "misconceptions": [
+    {
+      "myth": "GRS protects against accidental deletion.",
+      "reality": "No. Deletes and changes are copied to the second region too."
+    },
+    {
+      "myth": "Premium is always faster for every workload.",
+      "reality": "No. Premium suits many small transactions and low latency. Large sequential reads can do well on Standard."
+    },
+    {
+      "myth": "You can use the Archive tier on any account.",
+      "reality": "No. Archive works only with LRS, GRS and RA-GRS. It doesn't work with ZRS, GZRS or RA-GZRS."
+    },
+    {
+      "myth": "A CanNotDelete lock protects the blobs.",
+      "reality": "No. It stops deletion of the account resource. Blob data can still be changed or deleted. Use soft delete, versioning or immutability."
+    },
+    {
+      "myth": "Operational backup survives deletion of the storage account.",
+      "reality": "No. Its data stays inside the account. Only vaulted backup keeps a copy outside, in a Backup vault."
+    }
+  ],
+  "comparisons": [
+    {
+      "service": "Redundancy vs backup",
+      "difference": "Redundancy survives hardware, zone or region failures. Backup, versioning and soft delete survive mistakes and attacks."
+    },
+    {
+      "service": "Cool vs Cold vs Archive",
+      "difference": "Cool (30 days minimum) and Cold (90 days) are online, so reads are instant. Archive (180 days) is cheapest but offline; reading takes up to 15 hours."
+    },
+    {
+      "service": "Lifecycle rules vs smart tier",
+      "difference": "Lifecycle rules follow fixed rules you write, and can also archive and delete. Smart tier moves blobs between Hot, Cool and Cold by itself, and needs zone redundancy."
+    },
+    {
+      "service": "Operational vs vaulted blob backup",
+      "difference": "Operational: continuous, inside the account, fast restore. Vaulted: scheduled copies in a Backup vault, survives account deletion."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Unexpected early-deletion charges.",
+      "cause": "Blobs left Cool, Cold or Archive before the minimum days.",
+      "fix": "Match lifecycle rules to the minimums: 30 days (Cool), 90 days (Cold), 180 days (Archive)."
+    },
+    {
+      "symptom": "Ransomware encrypted blobs, and GRS copied the damage.",
+      "cause": "Redundancy copies every change. It is not backup.",
+      "fix": "Turn on versioning and soft delete. Add immutability or vaulted backup for critical data."
+    },
+    {
+      "symptom": "You can't move blobs to Archive.",
+      "cause": "The account uses ZRS, GZRS or RA-GZRS.",
+      "fix": "Use an account with LRS, GRS or RA-GRS for archived data."
+    }
+  ],
+  "configuration.limits": [
+    "Minimum days: Cool 30, Cold 90, Archive 180",
+    "Archive rehydration: up to 15 hours",
+    "Archive tier: LRS, GRS and RA-GRS accounts only",
+    "Point-in-time restore: Standard GPv2, no hierarchical namespace, Hot and Cool data only",
+    "Check service limits and regional availability for each component"
+  ],
+  "configuration.permissions": [
+    "Reader to review existing resources; Contributor or Owner to build the design",
+    "Storage Account Contributor to change tiers, redundancy and data protection settings"
+  ],
+  "configuration.prerequisites": [
+    "An Azure subscription; most design reviews need only Reader access",
+    "For vaulted backup: a Backup vault, with its managed identity given Storage Account Backup Contributor on the account"
+  ],
+  "from": {
+    "learningObjective": "dc43ed63b390",
+    "engineer": "3f9252a4aa98",
+    "example": "2ce21250c9ab",
+    "architectureDecisions": "efec927a28be",
+    "misconceptions": "1ba5183ee73e",
+    "comparisons": "a49b053971a6",
+    "troubleshooting": "91c8428cc893",
+    "configuration.limits": "58626185b8f8",
+    "configuration.permissions": "1a3e78195ba9",
+    "configuration.prerequisites": "0ebe62e9615b"
+  }
+}

@@ -187,7 +187,7 @@ lesson(
     id="az104-backup-vaults", exam=E, title="Recovery Services vaults and Backup vaults", objectives=["AZ104-5.2.1", "AZ104-5.2.2"], minutes=35,
     objective="Create and configure Recovery Services vaults and Backup vaults, and choose the right vault for each data source.",
     prereqs=["Azure VMs, storage accounts and disks basics"],
-    foundation=["Azure Backup stores recovery points in a vault, a management container with its own storage.", "There are two vault types: Recovery Services vaults (VMs, SQL in VMs, Azure Files, on-premises, and Site Recovery) and Backup vaults (newer workloads such as blobs, disks, PostgreSQL and AKS)."],
+    foundation=["Azure Backup stores recovery points in a vault, a management container with its own storage.", "There are two vault types: Recovery Services vaults (VMs, SQL in VMs, Azure Files, on-premises, and Site Recovery) and Backup vaults (newer workloads such as blobs, disks, PostgreSQL and Azure Kubernetes Service (AKS))."],
     engineer=["Create the vault in the same region as the resources it protects (for Site Recovery, in the target region).",
               "Storage redundancy: GRS (default), LRS or ZRS. It can only be changed before the first item is protected. Cross Region Restore (CRR) requires GRS and must be enabled to restore in the paired region.",
               "Security: soft delete (14 days by default, can be extended or made always-on), immutable vaults (prevent shortening retention or deleting recovery points), multi-user authorization with Resource Guard for critical operations, encryption with platform- or customer-managed keys, private endpoints.",

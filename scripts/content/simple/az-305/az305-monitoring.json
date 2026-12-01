@@ -1,0 +1,122 @@
+{
+  "learningObjective": "Choose a logging design (workspaces, table plans, retention), a way to route logs (diagnostic settings, data collection rules) and the monitoring tools that fit each workload.",
+  "engineer": [
+    "Workspace design: start with one Log Analytics workspace. Add more only for a clear reason. Fewer workspaces are easier to query and may reach a cheaper commitment tier.",
+    "Good reasons for more workspaces: data residency (a workspace keeps data in its region), separate tenants or billing owners, or access needs that resource-context and table-level access can't meet.",
+    "Access in one workspace: resource-context access shows each team only logs from resources they can read. Table-level access hides tables, such as security tables, from some users.",
+    "Table plans. Analytics: full queries and alerts; for data you watch all the time. Basic: cheaper ingestion; for troubleshooting; you query only the last 30 days interactively. Auxiliary (also called Lake): cheapest; for high-volume audit data; no alerts.",
+    "Not every Azure table supports Basic or Auxiliary. Check the table before you plan on it.",
+    "Retention: Analytics tables keep data for interactive queries up to 2 years. Total retention, including low-cost long-term retention, goes up to 12 years. Read old Analytics or Basic data with a search job.",
+    "Save money: commitment tiers give a discount for a fixed daily amount. Data collection rule (DCR) transformations drop unneeded rows or columns before ingestion.",
+    "Routing with diagnostic settings: they send resource logs, the activity log and platform metrics to up to four destinations. A Log Analytics workspace for queries and alerts. A storage account for cheap archive. Azure Event Hubs to stream to a third-party security information and event management (SIEM) tool. Or a partner solution.",
+    "Each resource can have up to five diagnostic settings. One setting can send to only one destination of each type.",
+    "Resource logs are off until you create a diagnostic setting. Apply settings at scale with Azure Policy (DeployIfNotExists), assigned at a management group.",
+    "Inside VMs and Azure Arc servers, the Azure Monitor Agent collects guest data, such as Windows event logs and performance counters. DCRs say what to collect and where to send it. The old Log Analytics agent is retired.",
+    "Monitoring tools: Application Insights for app performance, with distributed tracing and availability tests. VM insights for VM performance and dependencies. Container insights plus Azure Monitor managed service for Prometheus and Azure Managed Grafana for Azure Kubernetes Service (AKS). Network Watcher for connection monitor and flow logs.",
+    "Security: Microsoft Sentinel is a SIEM and security orchestration, automation and response (SOAR) tool. It runs on a Log Analytics workspace.",
+    "Metrics vs logs: platform metrics are numbers, near real time, kept 93 days. Logs are detailed records you query with Kusto Query Language (KQL).",
+    "Alerts: alert on what users feel (failed requests, slow pages) and on causes (CPU). Use dynamic thresholds for noisy metrics. Action groups send emails or run automation. Alert processing rules silence alerts during maintenance."
+  ],
+  "example": {
+    "title": "A retail company's monitoring design",
+    "body": [
+      "Simple case: a small company has 20 VMs and two web apps in one region. One workspace in West Europe is enough. The Azure Monitor Agent sends Windows errors and warnings there. The web apps use Application Insights. Alerts email the on-call team.",
+      "Realistic design: Tailspin Retail runs 60 subscriptions in West Europe and East US. EU law needs EU logs to stay in the EU. So there are two workspaces: law-eu (West Europe) and law-us (East US). An Azure Policy at the top management group deploys diagnostic settings to every resource. App teams use resource-context access, so each sees only its own logs.",
+      "Firewall logs (about 200 GB a day) go to the Basic plan, with 2 years of total retention. Security audit logs also go to a storage account with a 7-year immutable policy. The security team streams firewall alerts to its existing SIEM through Event Hubs.",
+      "Web apps use Application Insights with distributed tracing. AKS clusters use Container insights and managed Prometheus with Grafana dashboards. Microsoft Sentinel runs on the EU workspace."
+    ]
+  },
+  "architectureDecisions": [
+    "One workspace unless residency, tenant, billing or access rules need more.",
+    "Data you alert on → Analytics plan. Big troubleshooting logs → Basic. Rarely used audit data → Auxiliary.",
+    "Keep logs for years cheaply → long-term retention (up to 12 years) or a storage account archive.",
+    "Send logs to a third-party SIEM in near real time → diagnostic settings to Event Hubs.",
+    "Same diagnostic settings everywhere, automatically → Azure Policy DeployIfNotExists at a management group.",
+    "Guest OS logs from VMs → Azure Monitor Agent with a data collection rule.",
+    "Slow requests in an app → Application Insights. Correlate security events and automate response → Microsoft Sentinel."
+  ],
+  "misconceptions": [
+    {
+      "myth": "You need one workspace per application.",
+      "reality": "No. Start with one workspace and use resource-context or table-level access."
+    },
+    {
+      "myth": "Resource logs are collected by default.",
+      "reality": "No. Only the activity log and platform metrics exist by default. Resource logs need a diagnostic setting."
+    },
+    {
+      "myth": "A diagnostic setting on a VM collects Windows event logs.",
+      "reality": "No. Guest OS data needs the Azure Monitor Agent and a data collection rule."
+    },
+    {
+      "myth": "You can alert on any table plan.",
+      "reality": "No. Auxiliary tables don't support alerts. Use Analytics for data you alert on."
+    },
+    {
+      "myth": "Long retention means you must use the expensive Analytics plan for years.",
+      "reality": "No. Set total retention up to 12 years. Data after the interactive period is stored cheaply and read with search jobs."
+    }
+  ],
+  "comparisons": [
+    {
+      "service": "Metrics vs logs",
+      "difference": "Metrics: numbers, near real time, kept 93 days, cheap. Logs: detailed records, queried with KQL, retention you choose up to 12 years."
+    },
+    {
+      "service": "Analytics vs Basic vs Auxiliary table plans",
+      "difference": "Analytics: full features and alerts, highest ingestion price. Basic: cheaper, 30 days of interactive queries, pay per query. Auxiliary: cheapest, for audit data, no alerts."
+    },
+    {
+      "service": "Log Analytics vs storage account vs Event Hubs",
+      "difference": "Log Analytics: query and alert. Storage account: cheapest long-term archive, no easy queries. Event Hubs: stream to outside tools such as a third-party SIEM."
+    },
+    {
+      "service": "Microsoft Sentinel vs Defender for Cloud",
+      "difference": "Sentinel: SIEM and SOAR, to investigate and respond across many sources. Defender for Cloud: security posture and workload protection for Azure, hybrid and multicloud resources."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Log costs are much higher than expected.",
+      "cause": "All log categories go to the Analytics plan, including very noisy ones.",
+      "fix": "Send only needed categories. Use Basic or Auxiliary for high-volume logs. Add DCR transformations to drop columns."
+    },
+    {
+      "symptom": "Teams can't find each other's logs, and cross-workspace queries are slow.",
+      "cause": "There are too many workspaces.",
+      "fix": "Move to fewer workspaces and use resource-context access."
+    },
+    {
+      "symptom": "You can't add a sixth diagnostic setting to a resource.",
+      "cause": "Each resource allows up to five diagnostic settings.",
+      "fix": "Combine settings. One setting can send to a workspace, a storage account and an event hub at once."
+    }
+  ],
+  "configuration.limits": [
+    "Up to five diagnostic settings per resource; one destination of each type per setting",
+    "Analytics retention up to 2 years; total retention up to 12 years",
+    "Basic tables: 30 days of interactive queries; older data through search jobs",
+    "Platform metrics kept 93 days; a metrics chart shows at most 30 days at a time"
+  ],
+  "configuration.permissions": [
+    "Log Analytics Contributor to create workspaces and change table plans",
+    "Monitoring Contributor to create diagnostic settings, alerts and data collection rules",
+    "Resource Policy Contributor to assign DeployIfNotExists policies"
+  ],
+  "configuration.prerequisites": [
+    "Known data residency rules for each region",
+    "A list of which logs need alerts, which need investigation and which need long archive"
+  ],
+  "from": {
+    "learningObjective": "8b69ce985d23",
+    "engineer": "2385452c38b0",
+    "example": "64017c35fe81",
+    "architectureDecisions": "291036b7b6a4",
+    "misconceptions": "68ee690430e8",
+    "comparisons": "632d6b37e5d6",
+    "troubleshooting": "ccd1680076d7",
+    "configuration.limits": "58626185b8f8",
+    "configuration.permissions": "1a3e78195ba9",
+    "configuration.prerequisites": "0ebe62e9615b"
+  }
+}

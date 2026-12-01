@@ -1,0 +1,120 @@
+{
+  "learningObjective": "Recommend a caching solution, a way to manage app settings, and an automated deployment solution. For each one, say which requirement it meets and why.",
+  "engineer": [
+    "Caching keeps copies of data close to the app. It makes reads faster and takes load off the database. The database stays the source of truth.",
+    "Distributed cache: Azure Managed Redis. Use it for shared data, session state, rate limits and publish-subscribe. It replaces Azure Cache for Redis.",
+    "Azure Cache for Redis dates: Basic, Standard and Premium retire on 30 September 2028. Enterprise and Enterprise Flash retire on 31 March 2027. New customers can't create these caches since 1 April 2026. For new designs, pick Azure Managed Redis.",
+    "Cache-aside pattern: the app reads the cache first. On a miss, it reads the database and writes the result to the cache. A time to live (TTL) makes old entries expire.",
+    "Other caches: Azure Front Door caches static files at the edge, close to users. Azure API Management can cache API responses. Azure Cosmos DB has an integrated cache. An in-memory cache inside the app is fine for data one instance needs.",
+    "Settings: Azure App Configuration stores key-values in one place. Labels give the same key a different value per environment (dev, test, prod). Feature flags turn features on or off, for example for 10% of users. Dynamic refresh lets apps pick up changes without a redeploy.",
+    "Secrets: keep passwords, keys and certificates in Azure Key Vault. App Configuration stores only a Key Vault reference. Apps read both with a managed identity, so no secret is in the code.",
+    "Small apps: App Service and Azure Functions app settings can point to Key Vault directly (Key Vault references). You may not need App Configuration.",
+    "Infrastructure as code (IaC): describe resources in Bicep or Terraform files in Git. Template specs share approved templates. Deployment stacks manage a group of resources as one unit and can block changes or deletes.",
+    "Continuous integration and continuous delivery (CI/CD): GitHub Actions or Azure Pipelines deploy code and infrastructure. Use workload identity federation, so the pipeline signs in without a stored secret.",
+    "Safe rollout: App Service deployment slots (deploy to staging, warm up, swap; swap back to roll back). Azure Container Apps revisions split traffic by percentage. Azure Kubernetes Service (AKS) supports blue-green and canary releases. Pipeline environments add approvals.",
+    "Retiring tools: Azure Deployment Environments retires on 22 February 2027. Azure Blueprints retires on 31 January 2027. For developer self-service, use approved Bicep modules (such as Azure Verified Modules) run by pipelines, with Azure Policy and budgets as guardrails."
+  ],
+  "example": {
+    "title": "Shipping faster and safer",
+    "body": [
+      "Simple case: a shop's product page reads the same data again and again. The app checks Azure Managed Redis first. On a miss it reads the database and saves the result for 10 minutes. The database now gets far fewer reads.",
+      "Realistic design: Contoso Retail runs 30 microservices in West Europe on Azure Container Apps. Product lookups use cache-aside with Azure Managed Redis. Front Door caches images at the edge. Settings live in one App Configuration store, with labels dev, test and prod. Database passwords stay in Key Vault, and App Configuration only holds Key Vault references. Every service reads both with a managed identity.",
+      "Deployment: GitHub Actions runs on every merge. It signs in with workload identity federation and deploys Bicep and code. A new version gets a new revision with 10% of traffic. A feature flag turns on the new checkout for 10% of users first. If errors rise, the team moves traffic back in seconds."
+    ]
+  },
+  "architectureDecisions": [
+    "Read-heavy data that changes slowly → cache-aside with Azure Managed Redis and a TTL. Why: fewer database reads, faster pages.",
+    "Static files for users far away → Front Door caching. Why: content is served from the edge, near the user.",
+    "Shared settings and feature flags → App Configuration. Secrets → Key Vault. Why: one place to change settings, and secrets stay in a secret store.",
+    "Repeatable environments → IaC in Git plus CI/CD with workload identity federation. Why: every change is reviewed, and there are no stored secrets.",
+    "Zero-downtime releases → slots (App Service) or revisions (Container Apps). Why: you can test first and roll back fast.",
+    "Trade-off: a cache adds speed but can serve old data. Pick the TTL from how fresh the data must be."
+  ],
+  "misconceptions": [
+    {
+      "myth": "A cache is a database.",
+      "reality": "No. A cache holds copies that can disappear. The source of truth stays in the database."
+    },
+    {
+      "myth": "App Configuration is a good place for passwords.",
+      "reality": "No. Keep secrets in Key Vault. App Configuration only stores a Key Vault reference."
+    },
+    {
+      "myth": "For new designs, pick Azure Cache for Redis.",
+      "reality": "No. It is retiring (Enterprise tiers on 31 March 2027, other tiers on 30 September 2028). Pick Azure Managed Redis."
+    },
+    {
+      "myth": "CI/CD is only for app code.",
+      "reality": "No. Infrastructure should go through the same reviewed pipelines, as code."
+    },
+    {
+      "myth": "Azure Blueprints or Azure Deployment Environments are good choices for new designs.",
+      "reality": "No. Both retire in early 2027. Use Bicep with deployment stacks or template specs, run by pipelines, with Azure Policy."
+    }
+  ],
+  "comparisons": [
+    {
+      "service": "App Configuration vs Key Vault",
+      "difference": "App Configuration: settings, labels and feature flags. Key Vault: secrets, keys and certificates, with hardware-backed protection options. Use both together."
+    },
+    {
+      "service": "Azure Managed Redis vs Front Door caching",
+      "difference": "Managed Redis: shared cache inside your region, for data and sessions. Front Door: edge cache around the world, for files and cacheable HTTP responses."
+    },
+    {
+      "service": "Deployment slots vs Container Apps revisions",
+      "difference": "Both give staged rollout and fast rollback. Slots swap a whole App Service app. Revisions split traffic by percentage between versions."
+    },
+    {
+      "service": "Template specs vs deployment stacks",
+      "difference": "Template specs share approved templates. Deployment stacks deploy and manage a set of resources as one unit, and can deny changes or deletes."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Users see old prices after an update.",
+      "cause": "Cache entries never expire and aren't removed on write.",
+      "fix": "Set a TTL, and delete or update the cache entry when the data changes (cache-aside)."
+    },
+    {
+      "symptom": "Changing one setting means redeploying 20 services.",
+      "cause": "Settings are built into each app.",
+      "fix": "Move them to App Configuration and turn on dynamic refresh."
+    },
+    {
+      "symptom": "An app can't read a Key Vault reference from App Configuration.",
+      "cause": "The app's identity has access to App Configuration but not to Key Vault.",
+      "fix": "Give the managed identity a Key Vault data role, such as Key Vault Secrets User."
+    },
+    {
+      "symptom": "A pipeline fails to sign in after a secret expired.",
+      "cause": "The pipeline uses a client secret.",
+      "fix": "Switch to workload identity federation, so there is no secret to expire."
+    }
+  ],
+  "configuration.limits": [
+    "Azure Cache for Redis: Enterprise tiers retire 31 March 2027; Basic, Standard and Premium retire 30 September 2028",
+    "Azure Deployment Environments retires 22 February 2027; Azure Blueprints retires 31 January 2027",
+    "Check each service's limits and region availability before you design"
+  ],
+  "configuration.permissions": [
+    "Reader to review existing resources; Contributor or Owner to build the design",
+    "App Configuration Data Reader and Key Vault Secrets User for the app's managed identity"
+  ],
+  "configuration.prerequisites": [
+    "An Azure subscription; most design reviews need only Reader access",
+    "A Git repository and a pipeline (GitHub Actions or Azure Pipelines) for IaC and code"
+  ],
+  "from": {
+    "learningObjective": "a3656164c483",
+    "engineer": "6e46647a9c01",
+    "example": "3558a4ab3669",
+    "architectureDecisions": "1f7b3f5efc9a",
+    "misconceptions": "aeeecd028fe4",
+    "comparisons": "ff7f266cba5e",
+    "troubleshooting": "08bc590127bf",
+    "configuration.limits": "58626185b8f8",
+    "configuration.permissions": "1a3e78195ba9",
+    "configuration.prerequisites": "0ebe62e9615b"
+  }
+}

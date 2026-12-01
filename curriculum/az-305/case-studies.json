@@ -1,0 +1,624 @@
+[
+  {
+    "id": "az305-cs-d1-desertair",
+    "title": "Desert Air: modern sign-in for staff, partners and customers",
+    "objectiveIds": [
+      "AZ305-1.2.1",
+      "AZ305-1.2.2",
+      "AZ305-1.2.4"
+    ],
+    "overview": "Desert Air is an airline based in Dubai with 6,000 employees. It wants to remove old sign-in servers, protect administrators, and give customers and partners a simple sign-in.",
+    "existing": [
+      "On-premises Active Directory Domain Services (AD DS) forest desertair.local with 6,000 users.",
+      "Users are synced to Microsoft Entra ID with Microsoft Entra Connect Sync. Sign-in is federated through a farm of four Active Directory Federation Services (AD FS) servers in the Dubai datacenter.",
+      "Every employee has a Microsoft Entra ID P1 licence.",
+      "40 travel agencies use the booking portal. Each agency has its own Microsoft 365 tenant.",
+      "The loyalty programme has 2 million members. Their accounts are in a custom database.",
+      "CrewRoster is an internal web app on an on-premises Windows server. It uses Integrated Windows Authentication (Kerberos)."
+    ],
+    "requirements": [
+      "Remove the AD FS farm. Employees keep signing in with their current password.",
+      "Employee sign-in to Microsoft 365 and Azure must keep working if the Dubai datacenter is offline.",
+      "Administrators must use phishing-resistant multifactor authentication (MFA).",
+      "Loyalty members sign up with an email address, or with a Google or Facebook account. Their accounts must be kept apart from employee accounts.",
+      "Agency staff sign in to the booking portal with their own agency accounts.",
+      "Cabin crew must reach CrewRoster from the internet without a VPN, and must pass MFA first."
+    ],
+    "constraints": [
+      "Do not add new servers in the datacenter, except small agents or connectors on existing servers.",
+      "Minimize licence cost and administrative effort."
+    ]
+  },
+  {
+    "id": "az305-cs-d1-falconeng",
+    "title": "Falcon Engineering: governing employee, contractor and partner access",
+    "objectiveIds": [
+      "AZ305-1.2.4",
+      "AZ305-1.3.3"
+    ],
+    "overview": "Falcon Engineering designs bridges and towers. People join and leave projects every week. Auditors say access is not reviewed and old accounts stay active.",
+    "existing": [
+      "2,500 employees, synced from on-premises AD DS with Microsoft Entra Connect Sync and password hash synchronization.",
+      "Every employee has a Microsoft Entra ID P2 licence. No other Microsoft Entra licences are owned.",
+      "A cloud HR system holds hire dates and leave dates.",
+      "Engineers from partner firms work on projects as guest users.",
+      "DocTrack is a legacy app on an on-premises server. It uses LDAP bind to authenticate users against AD DS.",
+      "The company plans to close its datacenter in 12 months."
+    ],
+    "requirements": [
+      "Partner engineers request access to Project Atlas (a Microsoft Teams team, a SharePoint site and an app) in one request. The project manager approves. Access ends after 90 days.",
+      "Each quarter, managers confirm who still needs access to the Finance app. If a manager does not answer, access is removed.",
+      "On a new employee's first day, a Temporary Access Pass is created automatically. On the last day, the user is removed from all groups automatically.",
+      "DocTrack moves to Azure VMs. It must keep using LDAP, and the company must not manage domain controllers in Azure."
+    ],
+    "constraints": [
+      "Minimize administrative effort.",
+      "Buy new licences only when a requirement cannot be met without them."
+    ]
+  },
+  {
+    "id": "az305-cs-d1-nakheelhealth",
+    "title": "Nakheel Health: access control and secrets for a health SaaS",
+    "objectiveIds": [
+      "AZ305-1.2.3",
+      "AZ305-1.2.5"
+    ],
+    "overview": "Nakheel Health sells a patient-records platform to clinics in the Gulf. A security audit found secrets in code and too many standing administrator rights.",
+    "existing": [
+      "Three subscriptions: sub-dev, sub-test and sub-prod. All resources are in UAE North.",
+      "The platform uses Azure App Service, Azure Kubernetes Service (AKS), Azure SQL Database and a storage account with patient documents.",
+      "Connection strings and API keys are in configuration files in the Git repository.",
+      "12 support engineers have permanent Contributor access to sub-prod.",
+      "Every employee has a Microsoft Entra ID P2 licence.",
+      "Patient documents are blobs with a blob index tag named project."
+    ],
+    "requirements": [
+      "Remove all secrets from source code.",
+      "Support engineers get Contributor on sub-prod only when they need it, after a manager approves, for at most 4 hours.",
+      "Researchers may read only blobs whose project tag is research. They must not read other blobs in the same container.",
+      "The key that encrypts patient documents must be a customer-managed key in a single-tenant hardware security module (HSM) validated to FIPS 140-3 Level 3. Only Nakheel's own HSM administrators may control the HSM.",
+      "Administrators of dev and test must not be able to read production secrets."
+    ],
+    "constraints": [
+      "Use built-in Azure features where possible.",
+      "Use least privilege and the least administrative effort."
+    ]
+  },
+  {
+    "id": "az305-cs-d1-oasisbank",
+    "title": "Oasis Bank: logging and monitoring for a regulated bank",
+    "objectiveIds": [
+      "AZ305-1.1.1",
+      "AZ305-1.1.2",
+      "AZ305-1.1.3"
+    ],
+    "overview": "Oasis Bank has its head office in Dubai and a branch in Frankfurt. It is moving its online banking platform to Azure. The bank needs one clear design for logs, monitoring and alerts.",
+    "existing": [
+      "Azure regions: UAE North for the UAE business and Germany West Central for the German branch.",
+      "Four subscriptions: sub-uae-prod, sub-uae-nonprod, sub-de-prod and sub-de-nonprod.",
+      "380 Azure virtual machines (VMs), Windows and Linux, plus Azure App Service apps and Azure Key Vault vaults in both regions.",
+      "120 physical Windows servers stay in the bank's Dubai datacenter. They have outbound internet access through a proxy.",
+      "The security team runs a third-party security information and event management (SIEM) tool. It can read events from Azure Event Hubs.",
+      "The bank already uses Microsoft Entra ID for all staff."
+    ],
+    "requirements": [
+      "Log data from German resources must stay in the European Union. Log data from UAE resources must stay in the UAE.",
+      "The SIEM must receive Key Vault audit logs and Microsoft Entra sign-in logs within minutes.",
+      "Windows Security events from the 120 Dubai servers must be collected and queried with the same tools as Azure VMs.",
+      "The operations team must get an email and an SMS when VM CPU is above 90% for 15 minutes, and when Microsoft reports a service incident that affects the bank's regions.",
+      "Each application team may query logs only for its own resources."
+    ],
+    "constraints": [
+      "Use as few Log Analytics workspaces as possible.",
+      "Use only Microsoft-supported agents. The legacy Log Analytics agent must not be used.",
+      "Minimize cost and administrative effort."
+    ]
+  },
+  {
+    "id": "az305-cs-d1-soukgroup",
+    "title": "Souk Group: governance for a growing Azure estate",
+    "objectiveIds": [
+      "AZ305-1.3.1",
+      "AZ305-1.3.2"
+    ],
+    "overview": "Souk Group is a retail group with three business units: Grocery, Fashion and Electronics. Its Azure estate grew fast and without rules.",
+    "existing": [
+      "25 subscriptions, all directly under the tenant root management group.",
+      "A central IT team runs shared networking (a hub virtual network) and identity services in two of the subscriptions.",
+      "Most resources have no tags. Finance cannot split the Azure bill by business unit or cost center.",
+      "Some teams deployed resources in US regions by mistake.",
+      "Developers want a place to try new services without the production rules."
+    ],
+    "requirements": [
+      "Apply governance rules once, so that they also cover subscriptions created in the future.",
+      "Resources may be deployed only to UAE North and UAE Central, except in sandbox subscriptions.",
+      "Every resource group must have a CostCenter tag. Resources must get the CostCenter tag of their resource group automatically, including resources that already exist.",
+      "Show the compliance of production subscriptions against ISO 27001 controls in one dashboard."
+    ],
+    "constraints": [
+      "Keep the management group hierarchy simple and follow Microsoft's Cloud Adoption Framework guidance.",
+      "Minimize administrative effort."
+    ]
+  },
+  {
+    "id": "az305-cs-d2-contoso-manufacturing",
+    "title": "Contoso Manufacturing: factory data platform",
+    "objectiveIds": [
+      "AZ305-2.3.1",
+      "AZ305-2.3.2"
+    ],
+    "overview": "Contoso Manufacturing has 14 factories. It wants one data platform for production reports, real-time machine alerts and analytics in Power BI.",
+    "existing": [
+      "Each factory runs a manufacturing execution system (MES) on SQL Server 2019. The servers are behind a firewall with no inbound internet access.",
+      "Machine sensors send about 50,000 events per second. The producers use the Apache Kafka protocol to send events to an on-premises Kafka cluster.",
+      "Azure Data Lake Storage Gen2 account dlcontoso already exists in West Europe.",
+      "Analysts build Power BI reports from Excel exports, which are often out of date."
+    ],
+    "requirements": [
+      "Load the MES tables into dlcontoso every night, with retries, scheduling and monitoring. Do not open inbound ports in the factories.",
+      "Move the sensor stream to Azure. The Kafka producers may only change their configuration, not their code.",
+      "Keep the raw sensor stream in dlcontoso so it can be replayed later, without writing code.",
+      "Raise an alert within 10 seconds when a machine's average temperature for any one-minute period is above 90 °C.",
+      "Analysts need one software as a service (SaaS) analytics platform with Power BI. They must use the data in dlcontoso without copying it again."
+    ],
+    "constraints": [
+      "Minimize administrative effort.",
+      "Prefer managed and serverless services."
+    ]
+  },
+  {
+    "id": "az305-cs-d2-fabrikam-insurance",
+    "title": "Fabrikam Insurance: move the claims databases to Azure",
+    "objectiveIds": [
+      "AZ305-2.1.1",
+      "AZ305-2.1.2",
+      "AZ305-2.1.4"
+    ],
+    "overview": "Fabrikam Insurance runs its claims platform in a datacenter in Dubai. The lease ends next year. The company will move the platform to Azure, with UAE North as the main region and UAE Central for disaster recovery.",
+    "existing": [
+      "One SQL Server 2016 instance, SQLCLAIMS01, hosts six databases (3.5 TB in total). The largest, ClaimsDB, is 2.8 TB.",
+      "The databases use SQL Server Agent jobs, cross-database queries between ClaimsDB and PolicyDB, and Database Mail.",
+      "A reporting tool runs heavy read-only queries every hour in business hours. While it runs, claim entry becomes slow.",
+      "PolicyDB has a column with Emirates ID numbers. Today the database administrators (DBAs) can read it in clear text.",
+      "Monthly full backups go to tape. Tapes are kept for 10 years."
+    ],
+    "requirements": [
+      "Use a platform as a service (PaaS) database. Fabrikam staff must not patch an operating system.",
+      "Make as few code changes as possible.",
+      "If UAE North fails, the databases must run in UAE Central within 1 hour and lose only a few seconds of data.",
+      "Applications must not change their connection strings after a regional failover.",
+      "The hourly reports must not slow down claim entry, and must not add extra compute cost.",
+      "DBAs must never see Emirates ID numbers in clear text. The claims app must still read them.",
+      "Keep one backup per month for 10 years."
+    ],
+    "constraints": [
+      "Minimize administrative effort.",
+      "The budget allows the Business Critical service tier for production."
+    ]
+  },
+  {
+    "id": "az305-cs-d2-litware-saas",
+    "title": "Litware: a multi-tenant HR SaaS on Azure SQL Database",
+    "objectiveIds": [
+      "AZ305-2.1.1",
+      "AZ305-2.1.2",
+      "AZ305-2.1.3"
+    ],
+    "overview": "Litware sells a human resources (HR) software as a service (SaaS) app. Each customer (tenant) has its own Azure SQL database. Litware wants lower costs and plans a new analytics product called Litware Insights.",
+    "existing": [
+      "400 tenant databases, each a single database at the S2 (DTU) size on logical server sql-litware-weu in West Europe.",
+      "Most tenants use their database about 2 hours a day. Busy times differ because tenants are in different time zones. Average DTU use is 8%.",
+      "Three enterprise tenants have databases of about 900 GB. They grow by 40 GB a month and need predictable performance.",
+      "The app finds each tenant's database from a hard-coded list in a configuration file.",
+      "Litware Insights will store event history. It will start at 60 TB in one database."
+    ],
+    "requirements": [
+      "Cut the cost of the small tenant databases without code changes.",
+      "Large tenants must not be slowed down by other tenants (no 'noisy neighbours').",
+      "The Insights database must grow to 100 TB and scale compute quickly.",
+      "Each of three data science teams needs its own read-only copy of Insights, sized for its own workload.",
+      "The app must find a tenant's database by tenant ID, and Litware must be able to move a tenant to another database later."
+    ],
+    "constraints": [
+      "Stay on Azure SQL Database. The team knows T-SQL and does not want to manage servers.",
+      "Minimize administrative effort."
+    ]
+  },
+  {
+    "id": "az305-cs-d2-tailwind-catalog",
+    "title": "Tailwind Traders: a global online store",
+    "objectiveIds": [
+      "AZ305-2.2.1",
+      "AZ305-2.2.2",
+      "AZ305-2.2.3"
+    ],
+    "overview": "Tailwind Traders sells home goods online to customers in North America, Europe and Southeast Asia. Its store runs in one datacenter in the United States. It will move to Azure and serve every region with low latency.",
+    "existing": [
+      "The product catalog has 12 million products in MongoDB on virtual machines. Products have different attributes (a sofa has a fabric, a lamp has a wattage).",
+      "Shopping carts are stored as JSON documents. A shopper may add items from a phone in one region and a laptop in another.",
+      "Traffic is ten times higher during sales events than on normal days, and very low at night.",
+      "40 TB of product images are on a network-attached storage (NAS) device. About 70% of the images are older than 1 year and are rarely viewed."
+    ],
+    "requirements": [
+      "Keep the MongoDB drivers and queries in the app.",
+      "Catalog reads and cart writes must be fast in all three geographies.",
+      "A shopper must always see their own cart changes at once.",
+      "The database must keep running if one Azure region fails.",
+      "Images must be served over HTTPS to users worldwide.",
+      "Rarely viewed images must cost as little as possible, but must still open immediately when a user asks for one."
+    ],
+    "constraints": [
+      "No large rewrite of the app.",
+      "Minimize cost."
+    ]
+  },
+  {
+    "id": "az305-cs-d2-woodgrove-records",
+    "title": "Woodgrove Bank: keep records safe and cheap",
+    "objectiveIds": [
+      "AZ305-2.2.2",
+      "AZ305-2.2.3",
+      "AZ305-2.2.4"
+    ],
+    "overview": "Woodgrove Bank stores customer statements and trade records in Azure, and runs file servers in 30 branches. After ransomware hit another bank, the board wants stronger protection and lower storage cost.",
+    "existing": [
+      "Storage account stwgrecords: Standard general-purpose v2, locally redundant storage (LRS), West Europe.",
+      "Container statements: 200 TB of PDF statements. Customers read statements from the last 2 years often. Older statements are almost never read.",
+      "Container trades: trade confirmations that regulators require to be kept unchanged.",
+      "Each branch has a Windows file server with about 2 TB of files, protected by NTFS permissions from Active Directory Domain Services (AD DS).",
+      "Two storage administrators have the Owner role on the subscription."
+    ],
+    "requirements": [
+      "Trade confirmations must be write once, read many (WORM) for 7 years. No one, including administrators, may change or delete them.",
+      "Statements from the last 2 years must stay readable during a zone failure and during a full regional outage, without waiting for a failover.",
+      "Statements older than 2 years must use the cheapest storage. A retrieval time of up to 15 hours is fine.",
+      "Keep a copy of the blob data that survives even if an attacker with Owner rights deletes the storage account.",
+      "Branch files must be stored centrally in Azure, keep NTFS permissions, and stay fast to open in each branch."
+    ],
+    "constraints": [
+      "Minimize administrative effort.",
+      "Minimize cost."
+    ]
+  },
+  {
+    "id": "az305-cs-d3-contoso-clinics",
+    "title": "Contoso Clinics: recover the booking app and survive a zone failure",
+    "objectiveIds": [
+      "AZ305-3.1.1",
+      "AZ305-3.1.2",
+      "AZ305-3.2.1"
+    ],
+    "overview": "Contoso Clinics runs an online booking app for 40 clinics. The app runs on Azure virtual machines (VMs) in West Europe. The board has set new recovery targets after a long outage last year. You must design the recovery and availability solution.",
+    "existing": [
+      "Resource group rg-book-prod in West Europe. West Europe has availability zones. Its paired region is North Europe.",
+      "Web tier: vm-book-web1, vm-book-web2 and vm-book-web3 (Windows Server 2022) in one availability set, behind a Standard Load Balancer.",
+      "API tier: vm-book-api1 and vm-book-api2. They use Premium SSD managed disks.",
+      "Database: vm-book-sql1, SQL Server 2022 on an Azure VM, database BookingDb (800 GB).",
+      "All VMs are backed up once a day by Azure Backup with a Standard policy to the Recovery Services vault rsv-book-weu (geo-redundant storage).",
+      "No VMs run in North Europe today."
+    ],
+    "requirements": [
+      "R1: If West Europe fails, the web, API and SQL VMs must run in North Europe within 2 hours. At most 15 minutes of data may be lost.",
+      "R2: After a regional failover, vm-book-sql1 must start first, then the API VMs, then the web VMs.",
+      "R3: The web tier must keep running if one datacenter (zone) in West Europe fails. It needs the 99.99% VM SLA.",
+      "R4: The API VMs must be restorable to a recent state after a bad update. At most 4 hours of data may be lost.",
+      "R5: The disaster recovery plan must be tested every quarter without stopping replication or touching production."
+    ],
+    "constraints": [
+      "Minimize cost and administrative effort.",
+      "Use Microsoft-managed (first-party) Azure services only."
+    ]
+  },
+  {
+    "id": "az305-cs-d3-fabrikam-finance",
+    "title": "Fabrikam Finance: database backup, retention and availability",
+    "objectiveIds": [
+      "AZ305-3.1.3",
+      "AZ305-3.2.2"
+    ],
+    "overview": "Fabrikam Finance is a payments company. Its apps use three kinds of database on Azure. A new regulator audit asks for long retention, and the business wants less downtime. You must recommend database recovery and high availability (HA) designs.",
+    "existing": [
+      "Logical server sql-fab-weu in West Europe hosts sqldb-ledger and sqldb-reports (Azure SQL Database, General Purpose, vCore). The payments app connects to sql-fab-weu.database.windows.net.",
+      "Point-in-time restore (PITR) retention is the default 7 days. No long-term retention (LTR) policy exists.",
+      "vm-crm-sql: SQL Server 2019 on an Azure VM in West Europe, database CrmDb (full recovery model). A SQL Server Agent job copies a nightly full backup to a local disk.",
+      "pg-loyalty: Azure Database for PostgreSQL flexible server, Burstable tier (B2s), no high availability, West Europe.",
+      "Fabrikam already uses North Europe for other workloads."
+    ],
+    "requirements": [
+      "R1: Keep one backup of sqldb-ledger for each week for 12 weeks, each month for 12 months and each year for 10 years.",
+      "R2: If West Europe fails, sqldb-ledger and sqldb-reports must fail over to North Europe together. The app's connection string must not change after a failover.",
+      "R3: CrmDb must be restorable to any point in the last 30 days, with at most 15 minutes of data loss. Azure must run the backups, not SQL Server Agent jobs.",
+      "R4: pg-loyalty must keep running if one availability zone fails, with no data loss and automatic failover."
+    ],
+    "constraints": [
+      "Minimize administrative effort.",
+      "Do not add database servers that are not needed."
+    ]
+  },
+  {
+    "id": "az305-cs-d3-tailwind-media",
+    "title": "Tailwind Media: protect and replicate video and file data",
+    "objectiveIds": [
+      "AZ305-3.1.4",
+      "AZ305-3.2.3"
+    ],
+    "overview": "Tailwind Media makes video content. Editors in Dublin and Amsterdam work with large files in Azure Storage. Last month a faulty script overwrote thousands of files. You must design data protection and availability for its unstructured data.",
+    "existing": [
+      "stmediaraw01: general-purpose v2, Standard, locally redundant storage (LRS), West Europe. Container raw-footage holds block blobs that editors change all day. Hierarchical namespace is not enabled.",
+      "stmediafinal01: general-purpose v2, Standard, West Europe. Container final holds finished videos. Hierarchical namespace is not enabled.",
+      "stweb01: general-purpose v2, Standard, LRS, West Europe. It holds images for the public website.",
+      "stfiles01: Azure Files share projects (6 TiB, SMB) used by editors' PCs.",
+      "The archive team has its own subscription with storage account starchive01 in North Europe."
+    ],
+    "requirements": [
+      "R1: If a script corrupts or deletes many blobs in raw-footage, admins must roll back the blobs to a point in the last 14 days in one operation. The storage account itself must be protected from accidental deletion.",
+      "R2: stweb01 must keep accepting reads and writes if one zone in West Europe fails. During a full regional outage, the website must still read images, without waiting for a failover.",
+      "R3: The projects share needs daily backups, with yearly backups kept for 10 years. Backups must survive deletion of stfiles01 and be restorable in another region.",
+      "R4: New blobs in final must be copied automatically to a container in starchive01. Users must not be able to write to the copy."
+    ],
+    "constraints": [
+      "Minimize administrative effort.",
+      "Prefer built-in Azure Storage and Azure Backup features over custom scripts."
+    ]
+  },
+  {
+    "id": "az305-cs-d3-woodgrove-travel",
+    "title": "Woodgrove Travel: a global booking platform that stays online",
+    "objectiveIds": [
+      "AZ305-3.1.1",
+      "AZ305-3.2.1",
+      "AZ305-3.2.2",
+      "AZ305-3.2.3"
+    ],
+    "overview": "Woodgrove Travel sells holidays to customers in North America and Europe. Today everything runs in East US. A regional outage last year stopped sales for a day. You must design a platform that stays online during zone and region failures.",
+    "existing": [
+      "Web app app-wg-web on an App Service plan, Premium v3 (P1v3), 1 instance, East US. Zone redundancy is off.",
+      "Azure Cosmos DB for NoSQL account cosmos-wg, single region (East US). It stores shopping carts.",
+      "pg-wg-bookings: Azure Database for PostgreSQL flexible server, General Purpose tier, no high availability, East US.",
+      "vm-wg-pricing: a VM that calculates prices all day. vm-wg-batch: a VM that runs a nightly report job.",
+      "East US has availability zones. Its paired region is West US."
+    ],
+    "requirements": [
+      "R1: The website must keep running during a full East US outage, with traffic moved automatically. Users must be served from a nearby region (East US or West Europe). Each region must also survive a zone failure.",
+      "R2: Customers in both continents must add items to carts with low write latency. Cart writes must continue during a regional outage.",
+      "R3: pg-wg-bookings must survive a zone failure in East US with no data loss and automatic failover.",
+      "R4: vm-wg-pricing: RPO 15 minutes, RTO 1 hour after a regional outage. vm-wg-batch: RPO 24 hours, RTO 3 days."
+    ],
+    "constraints": [
+      "Minimize cost where it does not break a requirement.",
+      "Minimize administrative effort."
+    ]
+  },
+  {
+    "id": "az305-cs-d4-contoso-retail-compute",
+    "title": "Contoso Retail: moving four workloads to Azure compute",
+    "objectiveIds": [
+      "AZ305-4.1.1",
+      "AZ305-4.1.2",
+      "AZ305-4.1.3",
+      "AZ305-4.1.4",
+      "AZ305-4.1.5"
+    ],
+    "overview": "Contoso Retail sells home goods online and in 120 stores in the UAE and Saudi Arabia. It is moving its apps from a datacenter in Dubai to the Azure region UAE North. The CTO wants less server management where a managed service fits.",
+    "existing": [
+      "StockSync: a Windows Server app built on .NET Framework 4.8. It installs a COM component and a Windows service. It runs on 2 servers with 8 vCPUs each.",
+      "ShopAPI: 14 microservices in Linux containers on self-managed Docker hosts. Traffic is very low at night and 20 times higher during sales.",
+      "ReceiptOCR: a Python script that reads scanned receipts uploaded by stores (about 50,000 a day, mostly 08:00-22:00) and saves the text to a database.",
+      "PriceCalc: a nightly job that recalculates prices for 2 million products. It is split into 4,000 independent chunks and takes 6 hours on 10 servers.",
+      "Contoso has Windows Server Datacenter licences with active Software Assurance."
+    ],
+    "requirements": [
+      "StockSync must run without code changes and must keep running if one availability zone fails.",
+      "ShopAPI must scale out on HTTP traffic and scale in to zero or near zero at night. The team doesn't want to upgrade or patch Kubernetes clusters.",
+      "ReceiptOCR must start within seconds of each upload. It must reach the database through a private endpoint in the virtual network (VNet).",
+      "PriceCalc must finish before 06:00 at the lowest cost. A chunk can be re-run if it fails.",
+      "Use a managed service wherever it meets the requirement."
+    ],
+    "constraints": [
+      "All workloads run in UAE North, which has availability zones.",
+      "Databases must not have public endpoints.",
+      "Keep licence and compute costs as low as possible."
+    ]
+  },
+  {
+    "id": "az305-cs-d4-fabrikam-orders",
+    "title": "Fabrikam Foods: orders, scooters and partner APIs",
+    "objectiveIds": [
+      "AZ305-4.2.1",
+      "AZ305-4.2.2",
+      "AZ305-4.2.3"
+    ],
+    "overview": "Fabrikam Foods runs a food delivery platform in West Europe. It is splitting one large app into smaller services. Orders, payments, kitchens and drivers must work together without tight coupling.",
+    "existing": [
+      "The Order service writes each new order to Azure SQL Database.",
+      "Payments go to an external payment partner API. Sometimes the partner API is down for up to 2 hours.",
+      "8,000 delivery scooters send their GPS position every 5 seconds from a phone app over HTTPS. Today a single VM receives them and writes files.",
+      "Three restaurant partner chains call Fabrikam REST APIs directly. They all use one shared API key stored in code.",
+      "Most order messages are about 20 KB. Catering orders include menus and can be up to 3 MB."
+    ],
+    "requirements": [
+      "When an order is placed, the kitchen, loyalty and email services must each get a copy. More services will subscribe later without changes to the Order service.",
+      "Messages for the same order must be processed in the order they were sent. Duplicate sends must be dropped.",
+      "No payment may be lost while the payment partner is down.",
+      "Scooter positions must be kept for 3 days. The live map and a fraud model must read them independently.",
+      "Each partner chain must have its own credentials and a limit on calls. Partner traffic must go through one managed entry point.",
+      "Messaging services must be reached only through private endpoints."
+    ],
+    "constraints": [
+      "Prefer platform services over self-managed message brokers.",
+      "Backend API code must not change for partner limits."
+    ]
+  },
+  {
+    "id": "az305-cs-d4-tailwind-saas",
+    "title": "Tailwind Traders: storefront SaaS platform",
+    "objectiveIds": [
+      "AZ305-4.2.4",
+      "AZ305-4.2.5",
+      "AZ305-4.2.6"
+    ],
+    "overview": "Tailwind Traders runs a multi-tenant storefront service for 300 small shops. It runs on Azure App Service in East US 2 and West Europe behind Azure Front Door. Product pages are slow on sale days, and each release causes a short outage.",
+    "existing": [
+      "Web front end: ASP.NET Core on App Service Premium v3, 4 instances in each region. Session state is kept in the memory of each instance.",
+      "Product data is in Azure SQL Database. Each product page runs 12 queries.",
+      "Settings are in appsettings.json files in each of 6 repositories. One file contains a database connection string with a password.",
+      "Releases: developers run a script from their laptops that deploys straight to production at 22:00, using a stored publish password.",
+      "Every new feature goes live for all tenants at the same time."
+    ],
+    "requirements": [
+      "Product pages must be served from a cache. Price changes must appear within 60 seconds.",
+      "Shoppers must stay signed in and keep their basket if an instance restarts or scales in.",
+      "Settings shared by the 6 services must be managed in one place, per environment, and change without a redeploy. Secrets must not be stored in the settings store.",
+      "New features must be turned on for selected tenants first.",
+      "Settings must stay readable if one region fails.",
+      "Deployments must cause no downtime, allow rollback in under 1 minute, and use no stored deployment passwords."
+    ],
+    "constraints": [
+      "Use managed identities for service-to-service access.",
+      "Keep code changes in the web tier small."
+    ]
+  },
+  {
+    "id": "az305-cs-d4-woodgrove-risk",
+    "title": "Woodgrove Bank: nightly risk runs",
+    "objectiveIds": [
+      "AZ305-4.1.5",
+      "AZ305-4.2.2",
+      "AZ305-4.2.6"
+    ],
+    "overview": "Woodgrove Bank in Dubai calculates market risk every night. It is moving from an on-premises compute grid to the Azure region UAE North.",
+    "existing": [
+      "RiskGrid: 50,000 Monte Carlo tasks each night. Each task takes 2-10 minutes and needs 4 vCPUs. Tasks don't talk to each other.",
+      "A few stress tests are tightly coupled MPI (Message Passing Interface) jobs that run across 16 nodes.",
+      "After all risk tasks finish, a summary task builds the totals.",
+      "Market data files arrive in a storage account at random times between 18:00 and 23:00.",
+      "Code is in Azure Repos. The current test environment was built by hand in the Azure portal."
+    ],
+    "requirements": [
+      "Risk tasks must use the cheapest compute, but the run must finish by 05:00 even when cheap capacity is low.",
+      "The summary task must start only after all risk tasks succeed.",
+      "Every software install on the nodes must be repeatable and automatic.",
+      "Processing must start when a market data file arrives. Every file must be processed, even if the processing app is offline for up to 2 days during maintenance.",
+      "Test and production must be deployed the same way from code, with changes reviewed in pull requests, and protected from manual deletion."
+    ],
+    "constraints": [
+      "Admins must not run their own job scheduler or manage VMs one by one.",
+      "Pipelines must not store long-lived secrets."
+    ]
+  },
+  {
+    "id": "az305-cs-d4b-contoso-dc-exit",
+    "title": "Contoso Pharma: leaving the Dubai datacenter",
+    "objectiveIds": [
+      "AZ305-4.3.1",
+      "AZ305-4.3.2",
+      "AZ305-4.3.3"
+    ],
+    "overview": "Contoso Pharma rents a datacenter in Dubai. The lease ends in 14 months. Leadership has decided to move to Azure, region UAE North. You are the solution architect for the migration.",
+    "existing": [
+      "420 VMware vSphere 7 VMs (virtual machines) on 3 clusters, managed by one vCenter Server. About 60 run Linux. The rest run Windows Server 2016 to 2022.",
+      "20 physical Windows servers run older line-of-business apps.",
+      "An ASP.NET 4.8 intranet runs on 12 IIS web server VMs. It has no unusual dependencies.",
+      "LabTrack, a vendor lab-results app, runs on 4 Windows VMs. The vendor now sells the same product as software as a service (SaaS), hosted in the UAE.",
+      "FaxGate, an old fax server app, has had no users for 2 years.",
+      "There is no Azure landing zone yet. A developer created one test subscription with no policies.",
+      "Nobody has a full list of which servers talk to each other."
+    ],
+    "requirements": [
+      "Discover every server and collect at least 30 days of performance data before sizing.",
+      "Find the network dependencies between servers, so that dependent servers move in the same wave.",
+      "Show leadership a 5-year cost comparison of staying on premises versus moving to Azure.",
+      "Move the intranet to a managed platform with no code changes.",
+      "Reduce the number of servers the IT team must patch."
+    ],
+    "constraints": [
+      "Security does not allow new agents on production servers during discovery.",
+      "The IT team has 6 people. Minimise administrative effort.",
+      "All data must stay in the UAE."
+    ]
+  },
+  {
+    "id": "az305-cs-d4b-fabrikam-data-move",
+    "title": "Fabrikam Retail: moving databases and files",
+    "objectiveIds": [
+      "AZ305-4.3.4",
+      "AZ305-4.3.5"
+    ],
+    "overview": "Fabrikam Retail has 120 stores in the UAE. It is moving its databases and file data from its head office server room to Azure (UAE North). The servers are already rehosted; this project covers the data.",
+    "existing": [
+      "SalesDB: SQL Server 2019 Enterprise, 3 TB, busy all day. It uses SQL Server Agent jobs, CLR assemblies and cross-database queries to StockDB.",
+      "StockDB: 400 GB, on the same SQL Server instance as SalesDB.",
+      "WebCatalog: SQL Server 2017, 60 GB. It is a single database used by one web app. It uses no instance-level features.",
+      "FS01: a Windows file server with 30 TB of documents on SMB shares. Staff change about 200 GB each week. Files have NTFS permissions.",
+      "An old NAS (network-attached storage) holds 380 TB of CCTV video. It is rarely read but must be kept for 7 years.",
+      "Internet link: 500 Mbps. About half is free in business hours; all of it is free from 22:00 to 06:00. There is no ExpressRoute."
+    ],
+    "requirements": [
+      "SalesDB and StockDB: move to platform as a service (PaaS). Downtime at cutover must be 10 minutes or less.",
+      "WebCatalog: move to the lowest-cost PaaS option that fits. A 2-hour outage at night is acceptable.",
+      "FS01: move to Azure Files. Keep NTFS permissions. Run and track the copy jobs centrally from the Azure portal. After cutover, no file server stays on premises.",
+      "CCTV archive: move to Blob Storage (archive tier) within 6 weeks."
+    ],
+    "constraints": [
+      "Do not buy new network links.",
+      "Minimise administrative effort and cost."
+    ]
+  },
+  {
+    "id": "az305-cs-d4b-litware-global-web",
+    "title": "Litware Media: global web platform",
+    "objectiveIds": [
+      "AZ305-4.4.3",
+      "AZ305-4.4.4",
+      "AZ305-4.4.5"
+    ],
+    "overview": "Litware Media runs a video catalogue website and a live chat service. Users are in the Middle East, Europe and Asia. Litware is moving from one region to active-active in UAE North and West Europe.",
+    "existing": [
+      "The website runs on Azure App Service (Premium v3) in each region. Today the UAE North app has a public endpoint.",
+      "Video thumbnails (about 2 million small images) are in a storage account in UAE North.",
+      "The chat service uses TCP port 5222. It runs on VMs behind a Standard public load balancer in each region.",
+      "Users in Asia say thumbnails load slowly."
+    ],
+    "requirements": [
+      "One global HTTPS entry point. Send users to the closest healthy region. Fail over automatically.",
+      "Cache static content close to users.",
+      "Protect the website against SQL injection and bad bots with managed rules.",
+      "The App Service apps must not be reachable directly from the internet.",
+      "Chat clients must use one static global IP address. Traffic goes to the closest healthy region. The client IP address must reach the chat VMs."
+    ],
+    "constraints": [
+      "Use Azure-native services only.",
+      "Minimise administrative effort."
+    ]
+  },
+  {
+    "id": "az305-cs-d4b-tailwind-hybrid",
+    "title": "Tailwind Traders: hybrid network",
+    "objectiveIds": [
+      "AZ305-4.4.1",
+      "AZ305-4.4.2",
+      "AZ305-4.4.4"
+    ],
+    "overview": "Tailwind Traders is a logistics company with its head office (HQ) in Dubai. It runs a hub-and-spoke network in Azure UAE North and is adding a second hub in West Europe for European customers.",
+    "existing": [
+      "HQ connects to Azure through a 1 Gbps ExpressRoute circuit (Standard SKU) from a connectivity provider at the Dubai peering location. Private peering links the circuit to vnet-hub-uaen.",
+      "vnet-hub-uaen has an ExpressRoute gateway (ErGw1AZ) and Azure Firewall Standard. Six spoke VNets (virtual networks) are peered to the hub. A route table on each spoke sends 0.0.0.0/0 to the firewall.",
+      "vnet-hub-weu is a new hub in West Europe with its own spokes. It is not connected to anything yet.",
+      "Azure Storage accounts and Azure SQL Database servers use public endpoints today.",
+      "At peak times, Azure Firewall logs show SNAT (source network address translation) port exhaustion for outbound internet traffic.",
+      "HQ uses its own DNS servers (Windows Server)."
+    ],
+    "requirements": [
+      "If the ExpressRoute circuit fails, HQ must still reach Azure automatically.",
+      "HQ must reach the West Europe VNets through the existing ExpressRoute circuit.",
+      "Storage and SQL must not be reachable from the internet. HQ apps must reach them over private IP addresses through ExpressRoute, using the normal service names.",
+      "Outbound internet traffic from spokes must still pass through Azure Firewall. Partners allow-list a small, fixed set of Tailwind source IPs.",
+      "Fix the SNAT port exhaustion."
+    ],
+    "constraints": [
+      "Keep costs low. Do not order a second ExpressRoute circuit this year.",
+      "Do not change the connectivity provider.",
+      "Minimise administrative effort."
+    ]
+  }
+]

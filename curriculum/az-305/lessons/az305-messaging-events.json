@@ -8,7 +8,7 @@
     "AZ305-4.2.3"
   ],
   "estimatedMinutes": 45,
-  "learningObjective": "Recommend a messaging architecture, an event-driven architecture and an API integration solution.",
+  "learningObjective": "Recommend a messaging design, an event-driven design and an API integration solution. Match each requirement to the right service.",
   "prerequisites": [
     {
       "text": "Serverless and batch compute",
@@ -21,9 +21,19 @@
     "Queues and Service Bus carry messages; Event Grid and Event Hubs carry events. API Management puts a safe, managed front door on your APIs."
   ],
   "engineer": [
-    "Messaging: Azure Queue Storage (simple, very large queues over 80 GB, at-least-once delivery, no ordering guarantees) and Azure Service Bus (enterprise broker: queues and topics with subscriptions and filters, FIFO through sessions, duplicate detection, dead-lettering, transactions, scheduled messages; Premium tier for VNet isolation, predictable performance and messages up to 100 MB). Patterns: competing consumers, queue-based load levelling, publish-subscribe.",
-    "Events: Event Grid (discrete events, push delivery to handlers, filtering, retries and dead-lettering; system topics for Azure resources, custom topics, namespaces with MQTT); Event Hubs (high-throughput event streaming with partitions, consumer groups, retention, Capture to storage and a Kafka endpoint). Event-driven styles: simple event processing (Event Grid → Function), stream processing (Event Hubs → Stream Analytics/Databricks), event sourcing.",
-    "APIs: Azure API Management (gateway with policies for authentication, rate limiting, caching and transformation; products and subscriptions; versions and revisions; developer portal; tiers from Consumption to Premium v2, with self-hosted gateways for hybrid). Combine with Application Gateway or Front Door for WAF, and private endpoints or VNet injection for internal APIs."
+    "Message or event? A message is a command: someone must process it (\"charge this order\"). An event is a fact: something happened (\"a file was uploaded\"). The sender doesn't care who reacts.",
+    "Azure Queue Storage: a simple, cheap queue in a storage account. Messages up to 64 KB. A queue can hold millions of messages, up to the storage account limit. At-least-once delivery. No ordering guarantee.",
+    "Azure Service Bus: an enterprise message broker. Queues for one receiver. Topics with subscriptions and filters for many receivers (publish-subscribe).",
+    "Service Bus features: first-in, first-out (FIFO) order through sessions; duplicate detection; dead-letter queue for failed messages; transactions; scheduled messages.",
+    "Service Bus sizes: a queue holds 1 GB to 80 GB. Messages up to 256 KB (Standard) or up to 100 MB (Premium). Premium also gives fixed capacity and private network access.",
+    "Messaging patterns: competing consumers (many workers share one queue), queue-based load levelling (the queue absorbs peaks), publish-subscribe (one message, many subscribers).",
+    "Azure Event Grid: routes discrete events and pushes them to handlers. It filters, retries and dead-letters. System topics carry events from Azure resources (for example blob created, resource created). Custom topics carry your own events. Namespaces add MQTT for devices.",
+    "Azure Event Hubs: event streaming for very high volume. Producers write into partitions. Consumers pull and read at their own pace. Consumer groups let several apps read the same stream. Events are kept for a retention period.",
+    "Event Hubs extras: Capture saves the stream to Blob Storage or Data Lake automatically. A Kafka endpoint lets Kafka apps connect without code changes.",
+    "Event-driven styles: simple event processing (Event Grid → Azure Functions); stream processing (Event Hubs → Azure Stream Analytics or Databricks); event sourcing (store every change as an event).",
+    "Azure API Management (APIM): one gateway in front of your APIs. Policies handle sign-in, rate limits, quotas, caching and changes to requests. Products and subscription keys group APIs for partners. Versions and revisions manage change. A developer portal gives self-service docs.",
+    "APIM tiers: Consumption (serverless, pay per call), classic Developer, Basic, Standard and Premium, and v2 tiers (Basic v2, Standard v2, Premium v2). Self-hosted gateways for on-premises or other clouds need Developer or Premium.",
+    "Secure APIs: put Azure Application Gateway or Azure Front Door with a web application firewall (WAF) in front. Use private endpoints or virtual network (VNet) injection for internal APIs."
   ],
   "animation": {
     "id": "az305-messaging-sim",
@@ -136,8 +146,9 @@
   "example": {
     "title": "Order processing at an online retailer",
     "body": [
-      "Orders go onto a Service Bus topic; billing, shipping and email services each have a subscription with filters, and sessions keep each customer's orders in sequence.",
-      "Storage uploads raise Event Grid events to functions; clickstream data flows through Event Hubs to analytics; partners call order APIs through API Management with keys and rate limits."
+      "Simple case: a web app puts image-resize jobs on a Queue Storage queue. Three worker instances take jobs from the same queue. If traffic spikes, jobs wait in the queue instead of crashing the workers.",
+      "Realistic design: Northwind Shop in North Europe takes 50,000 orders a day. Each order goes to a Service Bus Premium topic. Billing, shipping and email each have a subscription with a filter. Sessions keep each customer's orders in order. Duplicate detection drops repeated sends. Failed messages go to the dead-letter queue for review.",
+      "Blob uploads raise Event Grid events that start a function. Clickstream data (2 million events an hour) flows into Event Hubs. Capture writes it to Data Lake, and Stream Analytics builds live dashboards. Partners call the order API through API Management, with subscription keys and a quota of 1,000 calls per hour each."
     ]
   },
   "configuration": {
@@ -145,10 +156,13 @@
       "An Azure subscription; most design reviews need only Reader access"
     ],
     "permissions": [
-      "Reader to review existing resources; Contributor or Owner to build the design"
+      "Reader to review existing resources; Contributor or Owner to build the design",
+      "Data roles for apps, such as Azure Service Bus Data Sender / Data Receiver"
     ],
     "limits": [
-      "Check service limits and regional availability for each component"
+      "Queue Storage: 64 KB per message; queue size limited only by the storage account",
+      "Service Bus: queue 1–80 GB; message 256 KB (Standard) or up to 100 MB (Premium)",
+      "API Management self-hosted gateway: Developer or Premium tier"
     ],
     "portal": [
       "Service Bus namespace > Topics > Subscriptions and filters; queue properties (sessions, duplicate detection).",
@@ -187,39 +201,73 @@
   "troubleshooting": [
     {
       "symptom": "Messages are processed twice after retries.",
-      "cause": "At-least-once delivery without idempotency.",
-      "fix": "Make handlers idempotent and enable Service Bus duplicate detection."
+      "cause": "At-least-once delivery, and the handler isn't idempotent.",
+      "fix": "Make handlers safe to run twice, and turn on Service Bus duplicate detection."
     },
     {
       "symptom": "Partners overload the backend API.",
-      "cause": "No throttling.",
-      "fix": "Add API Management rate-limit and quota policies."
+      "cause": "Nothing limits how often they call.",
+      "fix": "Add API Management rate-limit and quota policies per subscription."
+    },
+    {
+      "symptom": "Messages pile up in the dead-letter queue.",
+      "cause": "Processing failed more than the maximum delivery count, or messages expired.",
+      "fix": "Read the dead-letter reason, fix the handler, then resubmit the messages."
+    },
+    {
+      "symptom": "A new analytics app reading Event Hubs makes the old app miss events.",
+      "cause": "Both apps share one consumer group.",
+      "fix": "Give each app its own consumer group."
     }
   ],
   "comparisons": [
     {
       "service": "Service Bus vs Queue Storage",
-      "difference": "Service Bus: FIFO, transactions, topics, dead-letter; Queue Storage: simple, cheap, huge queues."
+      "difference": "Service Bus: FIFO sessions, topics, transactions, duplicate detection, dead-letter; queue up to 80 GB. Queue Storage: simple and cheap; 64 KB messages; can grow far beyond 80 GB."
     },
     {
       "service": "Event Grid vs Event Hubs",
-      "difference": "Event Grid: discrete events pushed to handlers; Event Hubs: high-volume streams read by consumers."
+      "difference": "Event Grid: discrete events pushed to handlers, pay per operation. Event Hubs: high-volume streams kept for a time and pulled by consumers."
+    },
+    {
+      "service": "Event Hubs vs Service Bus",
+      "difference": "Event Hubs: telemetry and logs, many readers, replay. Service Bus: business commands that must be processed once, in order, with transactions."
+    },
+    {
+      "service": "API Management vs Application Gateway",
+      "difference": "API Management: API products, keys, quotas, versions, portal. Application Gateway: regional layer 7 load balancing and WAF. They are often used together."
     }
   ],
   "misconceptions": [
     {
-      "myth": "Events and messages are the same.",
-      "reality": "A message expects processing; an event announces a fact."
+      "myth": "Events and messages are the same thing.",
+      "reality": "No. A message expects someone to process it. An event only says something happened."
     },
     {
       "myth": "Event Hubs pushes events to subscribers.",
-      "reality": "Consumers pull from partitions."
+      "reality": "No. Consumers pull from partitions. Event Grid is the service that pushes."
+    },
+    {
+      "myth": "Queue Storage keeps messages in order.",
+      "reality": "No. It has no ordering guarantee. For FIFO, use Service Bus sessions."
+    },
+    {
+      "myth": "Event Grid is good for high-volume telemetry streams.",
+      "reality": "No. Event Grid is for discrete events. Use Event Hubs for streams you need to replay or read many times."
+    },
+    {
+      "myth": "Application Gateway can replace API Management.",
+      "reality": "No. Application Gateway routes and protects web traffic. It has no products, keys, quotas or developer portal."
     }
   ],
   "architectureDecisions": [
-    "Messages → Service Bus (or Queue Storage when simple).",
-    "Discrete events → Event Grid; streams → Event Hubs.",
-    "Expose APIs through API Management."
+    "Simple, huge, cheap queue; no order needed → Queue Storage.",
+    "Order, duplicate detection, transactions or dead-lettering → Service Bus queue.",
+    "One message to many receivers with filters → Service Bus topic.",
+    "React to discrete events, such as Azure resource changes → Event Grid.",
+    "Millions of events, replay, several readers, Kafka → Event Hubs.",
+    "Publish APIs with keys, quotas, versions and a portal → API Management.",
+    "Trade-off: Service Bus Premium costs more but gives fixed capacity, private access and large messages."
   ],
   "docs": [
     {

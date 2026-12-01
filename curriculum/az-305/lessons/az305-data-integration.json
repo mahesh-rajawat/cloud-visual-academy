@@ -7,7 +7,7 @@
     "AZ305-2.3.2"
   ],
   "estimatedMinutes": 40,
-  "learningObjective": "Recommend a solution for data integration (Data Factory, Synapse pipelines, Fabric Data Factory, Event Hubs, Stream Analytics) and for data analysis (Synapse, Fabric, Databricks, Data Explorer, Power BI).",
+  "learningObjective": "Pick the right service to move data, to process live streams, and to analyse data: Data Factory, Fabric, Event Hubs, Stream Analytics, Synapse, Databricks, Data Explorer or Power BI.",
   "prerequisites": [
     {
       "text": "Non-relational storage",
@@ -21,9 +21,15 @@
     "Pick tools by the job: scheduled batch copies, real-time streams, big-data processing or interactive dashboards."
   ],
   "engineer": [
-    "Integration: Azure Data Factory (and Synapse pipelines) orchestrate ETL/ELT with 90+ connectors; integration runtimes: Azure IR (cloud), self-hosted IR (on-premises or private networks), Azure-SSIS IR (lift-and-shift SSIS packages); mapping data flows for code-free transformation. Microsoft Fabric includes Data Factory pipelines and dataflows in a SaaS platform. Streaming ingestion: Event Hubs (Kafka-compatible) and IoT Hub; Azure Stream Analytics for windowed SQL-like queries on streams.",
-    "Analysis: Azure Synapse Analytics (dedicated SQL pools for an MPP data warehouse, serverless SQL to query files in the lake, Apache Spark pools); Azure Databricks (Spark lakehouse for data engineering, data science and ML, Delta Lake); Microsoft Fabric (unified SaaS analytics on OneLake: lakehouse, warehouse, real-time intelligence, Power BI); Azure Data Explorer (fast KQL analytics on logs, telemetry and time series); Power BI for reports and dashboards.",
-    "Architecture patterns: medallion lakehouse (bronze, silver, gold layers in Data Lake Storage or OneLake), Lambda/Kappa for streaming plus batch, and Microsoft Purview for data catalogue, lineage and governance."
+    "Azure Data Factory (ADF) moves and transforms data. It runs pipelines on a schedule or on an event. It copies data between many sources and targets with built-in connectors. Extract, transform, load (ETL) and extract, load, transform (ELT) are both possible.",
+    "Data Factory needs an integration runtime (IR): the compute that does the work. There are three types. Azure IR runs in the cloud. Self-hosted IR runs on your own server, so it can reach on-premises or private networks. Azure-SSIS IR runs existing SQL Server Integration Services (SSIS) packages with few changes.",
+    "Mapping data flows let you transform data without code. Synapse pipelines are almost the same as Data Factory pipelines, but they support only the Azure IR and the self-hosted IR, not Azure-SSIS.",
+    "Microsoft says Data Factory in Microsoft Fabric is the next generation of Azure Data Factory. For a new project, Microsoft suggests starting with Fabric Data Factory. Existing ADF workloads keep working and can be upgraded.",
+    "Live (streaming) data: Azure Event Hubs takes in millions of events per second. It also speaks the Apache Kafka protocol, so Kafka apps can send to it. Azure IoT Hub is the entry point for devices. Azure Stream Analytics runs SQL-like queries on the live stream, for example a 1-minute average, and sends the result to an output.",
+    "Analysis: Azure Synapse Analytics has dedicated SQL pools (a massively parallel processing (MPP) data warehouse), serverless SQL (query files in the lake, pay per query) and Apache Spark pools. Azure Databricks is a Spark platform for data engineering, data science and machine learning (ML) on Delta Lake tables.",
+    "Microsoft Fabric is one software as a service (SaaS) analytics platform. Everything sits on OneLake: lakehouse, warehouse, pipelines, Real-Time Intelligence and Power BI. You pay for a shared capacity, not for each service.",
+    "Azure Data Explorer runs fast Kusto Query Language (KQL) queries on logs, telemetry and time series. Power BI builds reports and dashboards for business users.",
+    "Common patterns: the medallion lakehouse keeps raw data in a bronze layer, cleaned data in silver and business-ready data in gold. Microsoft Purview catalogues the data and shows its lineage (where it came from)."
   ],
   "animation": {
     "id": "az305-data-int-sim",
@@ -123,18 +129,23 @@
   "example": {
     "title": "A retailer's analytics platform",
     "body": [
-      "Data Factory copies nightly sales from on-premises SQL Server (self-hosted integration runtime) and SAP into the lake's bronze layer; Databricks cleans and joins it into silver and gold tables.",
-      "Store sensors stream through Event Hubs into Stream Analytics for real-time alerts; Power BI dashboards read the gold layer; Purview catalogues every dataset."
+      "Simple version: a shop has one SQL Server in its office. Every night, Data Factory copies yesterday's sales to Azure Data Lake Storage. A self-hosted integration runtime on a small office server makes the connection, so the database needs no public endpoint. Power BI reads the result each morning.",
+      "Realistic design: a retailer has 400 stores and runs Azure in West Europe. Data Factory copies sales from on-premises SQL Server (through a self-hosted IR on 2 servers for high availability) and from SAP into the bronze layer at 01:00. Azure Databricks cleans and joins the data into silver and gold Delta tables by 04:00. Each store's fridge sensors send a reading every 10 seconds to Event Hubs (Standard tier, 4 throughput units). Stream Analytics computes a 5-minute average and raises an alert within seconds if a fridge gets warm. Power BI dashboards read the gold layer, and Microsoft Purview catalogues every dataset.",
+      "Why this design: batch copy and streaming are different problems, so they use different services. Data Factory is good at scheduled copies with retries and monitoring. Stream Analytics is good at answers within seconds. Databricks does the heavy transformation and ML."
     ]
   },
   "configuration": {
     "prerequisites": [
-      "An Azure subscription; most design reviews need only Reader access"
+      "An Azure subscription; most design reviews need only Reader access",
+      "For on-premises sources: a Windows server that can reach the source, for the self-hosted integration runtime"
     ],
     "permissions": [
-      "Reader to review existing resources; Contributor or Owner to build the design"
+      "Reader to review existing resources; Contributor or Owner to build the design",
+      "Data Factory Contributor to create and manage data factories"
     ],
     "limits": [
+      "Data Factory has three integration runtime types: Azure, self-hosted and Azure-SSIS",
+      "Synapse pipelines support only the Azure and self-hosted integration runtimes",
       "Check service limits and regional availability for each component"
     ],
     "portal": [
@@ -173,40 +184,68 @@
   },
   "troubleshooting": [
     {
-      "symptom": "Data Factory cannot reach an on-premises database.",
-      "cause": "Azure IR has no network path.",
-      "fix": "Install a self-hosted integration runtime on-premises."
+      "symptom": "Data Factory can't reach an on-premises database.",
+      "cause": "The Azure integration runtime has no network path to your office.",
+      "fix": "Install a self-hosted integration runtime on a server that can reach the database. Install it on two servers for high availability."
     },
     {
-      "symptom": "Real-time alerts arrive minutes late.",
-      "cause": "Batch pipelines used for streaming data.",
-      "fix": "Use Event Hubs + Stream Analytics."
+      "symptom": "Real-time alerts arrive minutes or hours late.",
+      "cause": "A scheduled batch pipeline is used for live data.",
+      "fix": "Send the data to Event Hubs and process it with Stream Analytics."
+    },
+    {
+      "symptom": "SSIS packages fail when you try to run them in a Synapse pipeline.",
+      "cause": "Synapse pipelines don't support the Azure-SSIS integration runtime.",
+      "fix": "Run the packages on an Azure-SSIS IR in Azure Data Factory."
     }
   ],
   "comparisons": [
     {
       "service": "Data Factory vs Databricks",
-      "difference": "Data Factory orchestrates and copies; Databricks runs heavy Spark transformations and ML."
+      "difference": "Data Factory orchestrates and copies data, with little or no code. Databricks runs heavy Spark code for transformation and ML. Many designs use both: Data Factory calls Databricks notebooks."
     },
     {
       "service": "Synapse vs Fabric",
-      "difference": "Synapse is PaaS you configure; Fabric is SaaS with OneLake and capacity-based billing."
+      "difference": "Synapse is PaaS: you create and size each pool yourself. Fabric is SaaS: all workloads share OneLake and one capacity that you buy. For new projects, Microsoft points to Fabric."
+    },
+    {
+      "service": "Stream Analytics vs Data Factory",
+      "difference": "Stream Analytics gives results in seconds from live events. Data Factory runs batch jobs on a schedule, so results come minutes or hours later."
+    },
+    {
+      "service": "Data Explorer vs Synapse dedicated SQL pool",
+      "difference": "Data Explorer is for fast KQL on logs and time series. A dedicated SQL pool is a classic SQL data warehouse for business reporting."
     }
   ],
   "misconceptions": [
     {
       "myth": "Data Factory is a database.",
-      "reality": "It moves and transforms data; it doesn't store it."
+      "reality": "No. It moves and transforms data. It does not store it. The data lands in a lake, a database or a warehouse."
     },
     {
-      "myth": "Stream Analytics stores data long-term.",
-      "reality": "It processes streams and writes to outputs."
+      "myth": "Stream Analytics keeps the data for later.",
+      "reality": "No. It processes the stream and writes results to an output, such as a database, storage or Power BI."
+    },
+    {
+      "myth": "The Azure integration runtime can reach a database inside my office network.",
+      "reality": "No. For a private or on-premises source, install a self-hosted integration runtime on a machine that can reach it."
+    },
+    {
+      "myth": "Synapse pipelines can run SSIS packages.",
+      "reality": "No. Synapse pipelines support only the Azure IR and the self-hosted IR. For SSIS, use the Azure-SSIS IR in Azure Data Factory."
+    },
+    {
+      "myth": "Event Hubs and Event Grid do the same job.",
+      "reality": "No. Event Hubs takes in big streams of data (telemetry). Event Grid routes small notifications that something happened. Neither one copies whole datasets."
     }
   ],
   "architectureDecisions": [
-    "Data Factory for orchestration and copy (self-hosted IR for on-premises).",
-    "Databricks or Fabric for lakehouse processing; Synapse dedicated pools for MPP warehouses.",
-    "Event Hubs + Stream Analytics for real-time."
+    "Need to copy data on a schedule with retries and monitoring? Use Data Factory (or Fabric Data Factory). Add a self-hosted IR for on-premises or private sources.",
+    "Have many SSIS packages? Use the Azure-SSIS IR in Data Factory. It lifts and shifts them with few changes.",
+    "Need answers within seconds from live data? Use Event Hubs or IoT Hub to take the data in, and Stream Analytics to process it.",
+    "Need Spark, notebooks and ML on a lakehouse? Use Azure Databricks (or Fabric).",
+    "Want one SaaS platform with little to manage? Use Microsoft Fabric. Want separate Azure resources you configure yourself (PaaS)? Use Synapse, Data Factory and Databricks.",
+    "Need fast KQL on billions of log or telemetry rows? Use Azure Data Explorer (or Fabric Real-Time Intelligence)."
   ],
   "docs": [
     {

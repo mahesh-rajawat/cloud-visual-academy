@@ -1,0 +1,1663 @@
+{
+  "az305-x-1.1.1-1": {
+    "explanation": "A Log Analytics workspace stores its data in its own Azure region. The rule says EU logs must stay in the EU. So you need a workspace in an EU region for EU data, and one for US data. Microsoft's workspace design guide gives exactly this case.",
+    "options": {
+      "a": "Correct. One workspace per geography keeps EU data in the EU. It is still only two workspaces.",
+      "b": "A single US workspace stores EU logs in the US. That breaks the residency rule.",
+      "c": "A workspace per app adds cost and complexity. It also doesn't say where the data is stored.",
+      "d": "Storage only gives an archive. You lose KQL queries and log alerts."
+    },
+    "memory": "Residency rule → one workspace per geography. Otherwise, one workspace.",
+    "from": "0d7cd5f8b961"
+  },
+  "az305-x-1.1.1-2": {
+    "explanation": "Step 1: no alerts and only occasional queries, so you don't need the Analytics plan. Step 2: the Basic plan has cheaper ingestion and is made for troubleshooting logs. Step 3: set total retention to 2 years. Basic data older than 30 days is read with a search job. Check that the firewall table supports the Basic plan.",
+    "options": {
+      "a": "Correct. Basic costs less per GB and suits big logs used only for investigations. Long-term retention keeps them 2 years cheaply.",
+      "b": "Analytics with 2 years of interactive retention is the most expensive way to keep rarely used data.",
+      "c": "Not collecting them breaks the investigation need.",
+      "d": "Application Insights is for application telemetry, not firewall logs."
+    },
+    "memory": "Alert on it → Analytics. Investigate it sometimes → Basic. Just keep it → Auxiliary.",
+    "from": "62cc1eb6eeb9"
+  },
+  "az305-x-1.1.1-3": {
+    "explanation": "With resource-context access, a user who queries logs sees only records from resources they can read in Azure RBAC. So one shared workspace still keeps each team's logs separate. Table-level access can add finer control.",
+    "options": {
+      "a": "Correct. Resource-context access uses each team's existing Azure roles on their resources.",
+      "b": "Separate workspaces work, but they aren't needed just for access. They add cost and make cross-team queries harder.",
+      "c": "Workspace keys are for old agents sending data. They don't limit what a person can query.",
+      "d": "Azure Policy checks resource settings. It doesn't decide who reads log records."
+    },
+    "memory": "Shared workspace + resource-context access = each team sees its own logs.",
+    "from": "5d665a30ee3d"
+  },
+  "az305-x-1.1.2-1": {
+    "explanation": "Diagnostic settings can send resource logs to an event hub as they arrive. Third-party SIEM tools read from Event Hubs. That gives near-real-time streaming to a tool outside Azure.",
+    "options": {
+      "a": "Correct. Event Hubs is the streaming destination for outside tools such as a third-party SIEM.",
+      "b": "A storage account is a cheap archive. It isn't a live stream to another tool.",
+      "c": "A weekly export is far from near real time.",
+      "d": "Application Insights collects app telemetry. It doesn't forward resource logs to a SIEM."
+    },
+    "memory": "Query → workspace. Archive → storage. Stream out → Event Hubs.",
+    "from": "c51ec5b9809f"
+  },
+  "az305-x-1.1.2-2": {
+    "explanation": "DeployIfNotExists checks each key vault for a diagnostic setting. If it is missing, the policy deploys it. Assign it at a management group so all 30 subscriptions, and new ones, are covered. Run a remediation task for vaults that already exist.",
+    "options": {
+      "a": "Correct. A DeployIfNotExists policy at a management group adds the setting to every new vault automatically.",
+      "b": "A manual monthly script isn't automatic. New vaults stay unlogged until the next run.",
+      "c": "A resource lock stops changes or deletion. It doesn't create anything.",
+      "d": "Data collection rules are for the Azure Monitor Agent and some ingestion paths. Resource logs from key vaults use diagnostic settings."
+    },
+    "memory": "Missing setting everywhere, automatically → DeployIfNotExists at a management group.",
+    "from": "6cfa9038120c"
+  },
+  "az305-x-1.1.2-3": {
+    "explanation": "Windows event logs come from inside the guest OS. Diagnostic settings can't read them. The Azure Monitor Agent collects them, and a data collection rule chooses which logs and levels to send and to which workspace.",
+    "options": {
+      "a": "Correct. The agent plus a DCR can select only System and Application events at Error and Warning level.",
+      "b": "A diagnostic setting covers platform logs and metrics. It can't read guest OS event logs.",
+      "c": "The legacy Log Analytics agent is retired. Use the Azure Monitor Agent.",
+      "d": "Boot diagnostics give a screenshot and serial log for start-up problems. They don't send event logs."
+    },
+    "memory": "Inside the VM → Azure Monitor Agent + DCR.",
+    "from": "a2e8544c7b1d"
+  },
+  "az305-x-1.1.3-1": {
+    "explanation": "The question is about each request and its calls to a database or API. Application Insights records requests and their dependency calls with timings. Distributed tracing links them across services, so you see which call is slow.",
+    "options": {
+      "a": "Correct. Application Insights shows each request and the time of every dependency call.",
+      "b": "VM insights shows VM performance and connections. It can't see individual requests.",
+      "c": "Network Watcher diagnoses network paths and flows, not application calls.",
+      "d": "The activity log records control-plane actions, such as creating resources. It has no request data."
+    },
+    "memory": "Slow request, which call? → Application Insights.",
+    "from": "e0041c7787d3"
+  },
+  "az305-x-1.1.3-2": {
+    "explanation": "The need has two parts: correlate security events from many sources, and respond automatically. That is a SIEM plus SOAR. Microsoft Sentinel does both. It runs on a Log Analytics workspace and uses playbooks for automated response.",
+    "options": {
+      "a": "Correct. Sentinel connects Azure, Microsoft 365 and on-premises sources, and its playbooks automate response.",
+      "b": "Workbooks show data in charts. They don't correlate threats or respond.",
+      "c": "Azure Advisor gives best-practice recommendations. It isn't a security tool for events.",
+      "d": "Azure Policy checks resource configuration. It doesn't analyse security events."
+    },
+    "memory": "Correlate + respond to security events → Sentinel (SIEM + SOAR).",
+    "from": "aa8c83218710"
+  },
+  "az305-x-1.1.3-3": {
+    "explanation": "For Azure Kubernetes Service (AKS), Microsoft's monitoring stack is Container insights for logs, and Azure Monitor managed service for Prometheus for metrics, often shown in Azure Managed Grafana.",
+    "options": {
+      "a": "Correct. Container insights collects container logs and inventory from AKS.",
+      "b": "Correct. Managed Prometheus collects cluster and workload metrics from AKS.",
+      "c": "VM insights is made for VMs. It doesn't map each pod.",
+      "d": "The Advisor score rates recommendations. It doesn't monitor clusters."
+    },
+    "memory": "AKS: logs → Container insights; metrics → managed Prometheus (+ Grafana).",
+    "from": "6d6b890596a0"
+  },
+  "az305-x-1.2.1-1": {
+    "explanation": "Two requirements. Sign-in must work without the datacenter: with password hash sync, Entra ID checks the password in the cloud. Leaked passwords must be found: ID Protection's leaked-credential detection needs password hash sync. Only PHS meets both.",
+    "options": {
+      "a": "Correct. PHS has no on-premises dependency at sign-in and enables leaked-credential detection.",
+      "b": "Pass-through authentication needs on-premises agents and domain controllers for every sign-in.",
+      "c": "AD FS federation needs on-premises servers for every sign-in.",
+      "d": "Cloud-only accounts would drop the AD identities the users already have."
+    },
+    "memory": "Survive on-premises outage + leaked passwords → password hash sync.",
+    "from": "5cc33b05ec96"
+  },
+  "az305-x-1.2.1-2": {
+    "explanation": "Blocking unmanaged devices needs a device condition. Only Conditional Access can combine user, app and device: 'for admins, for the Azure portal, require MFA and a compliant device'. It needs Entra ID P1.",
+    "options": {
+      "a": "Correct. Conditional Access can require MFA and a compliant or hybrid joined device for the Azure portal.",
+      "b": "Security defaults turn on basic MFA. They can't check devices.",
+      "c": "Per-user MFA asks for a second factor. It has no device or app conditions.",
+      "d": "Azure Policy governs resource settings. It doesn't control sign-in."
+    },
+    "memory": "If user + app + device → Conditional Access (P1).",
+    "from": "87f33ec077dc"
+  },
+  "az305-x-1.2.1-3": {
+    "explanation": "Shared kiosk PCs rule out methods tied to one device. FIDO2 security keys are phishing-resistant and passwordless, and users carry them from PC to PC. Windows Hello for Business is tied to one user's own device.",
+    "options": {
+      "a": "Correct. A FIDO2 key is phishing-resistant and works on any shared PC.",
+      "b": "SMS codes can be phished or intercepted, and they aren't passwordless.",
+      "c": "Windows Hello for Business is set up on one personal device. It doesn't suit shared kiosks.",
+      "d": "Security questions are weak and are used only for password reset, not sign-in."
+    },
+    "memory": "Shared PC + phishing-resistant → FIDO2 security key.",
+    "from": "f8cc477c717e"
+  },
+  "az305-x-1.2.2-1": {
+    "explanation": "This is customer identity: millions of consumers, sign-up, email and social accounts. Microsoft Entra External ID in an external tenant is made for this. Azure AD B2C is no longer sold to new customers (since May 2025).",
+    "options": {
+      "a": "Correct. External ID gives customer sign-up and sign-in with email or Google, in a separate tenant.",
+      "b": "B2B collaboration is for business partners in your workforce tenant, not millions of consumers.",
+      "c": "Member users are for employees. Creating them for customers mixes customers into your staff directory.",
+      "d": "Managed identities are for Azure resources, not people."
+    },
+    "memory": "Partners → B2B. Customers → External ID.",
+    "from": "086856d2ec62"
+  },
+  "az305-x-1.2.2-2": {
+    "explanation": "Workload identity federation lets Entra ID trust GitHub's OpenID Connect token. You add a federated credential to an app registration or a user-assigned managed identity. GitHub gets a short-lived token at run time, so no secret is stored.",
+    "options": {
+      "a": "Correct. Federated credentials remove the client secret completely.",
+      "b": "A 2-year client secret is exactly the long-lived secret security forbids.",
+      "c": "A user account for a pipeline can't do interactive MFA, and it is a person's identity used by a robot.",
+      "d": "A storage account key only works for that storage account, and it is a long-lived secret too."
+    },
+    "memory": "Pipeline outside Azure, no secrets → workload identity federation.",
+    "from": "e132b9d840b2"
+  },
+  "az305-x-1.2.2-3": {
+    "explanation": "Two clues: one identity shared by several apps, and it must survive if one app is deleted. A user-assigned managed identity is its own Azure resource. You attach it to many apps, and deleting an app doesn't delete it.",
+    "options": {
+      "a": "Correct. A user-assigned identity is standalone, shareable and independent of any one app.",
+      "b": "A system-assigned identity belongs to one app and is deleted with it, so it can't be shared.",
+      "c": "A SQL login in app settings is a password to store and rotate.",
+      "d": "B2B guests are for external people, not for apps."
+    },
+    "memory": "Shared and survives → user-assigned. One resource, same life → system-assigned.",
+    "from": "e0c0b1abf651"
+  },
+  "az305-x-1.2.3-1": {
+    "explanation": "Requirements: access only when needed, at most 4 hours, with a reason. That is just-in-time access. Privileged Identity Management makes Contributor 'eligible'. Engineers activate it with a justification for a set time. PIM needs Entra ID P2 or ID Governance.",
+    "options": {
+      "a": "Correct. PIM eligible assignments give time-bound activation with justification and optional approval.",
+      "b": "A permanent role is standing access. A review only checks it later.",
+      "c": "A resource lock prevents delete or change. It doesn't give access.",
+      "d": "Azure Policy controls resource settings. It doesn't give permissions."
+    },
+    "memory": "Only when needed, for X hours → PIM eligible.",
+    "from": "aa878e0a2473"
+  },
+  "az305-x-1.2.3-2": {
+    "explanation": "Step 1: no built-in role is only start, stop and restart. Step 2: create a custom role with read, start, restart, powerOff and deallocate actions on virtual machines. Step 3: assign it to the support group, scoped to that one resource group.",
+    "options": {
+      "a": "Correct. A custom role with only those actions, given to a group at the resource group, is least privilege.",
+      "b": "Virtual Machine Contributor can also create, change and delete VMs. That is too broad.",
+      "c": "Owner can do everything, including giving access. A lock doesn't fix that.",
+      "d": "Azure Policy can block settings, but it never grants actions."
+    },
+    "memory": "No built-in fits → custom role, to a group, at the smallest scope.",
+    "from": "66af50f43509"
+  },
+  "az305-x-1.2.3-3": {
+    "explanation": "Attribute-based access control (ABAC) adds a condition to a role assignment. Give Storage Blob Data Reader with a condition: the blob index tag Project must equal the user's project. Then one container can serve many projects.",
+    "options": {
+      "a": "Correct. A data role plus an ABAC condition on blob index tags filters reads per project.",
+      "b": "One SAS per user is hard to manage and to revoke. It isn't based on Entra identity.",
+      "c": "Contributor is a control-plane role. It doesn't read blob data with Entra sign-in, and it is too broad.",
+      "d": "Separate storage accounts per user add cost and work. The container is meant to stay shared."
+    },
+    "memory": "Filter data access by tag → data role + ABAC condition.",
+    "from": "493e74fd8d39"
+  },
+  "az305-x-1.2.4-1": {
+    "explanation": "Microsoft Entra application proxy uses a connector inside the network. The connector makes outbound connections only, so no inbound ports open. Entra signs users in first, so Conditional Access can require MFA.",
+    "options": {
+      "a": "Correct. Outbound-only connectors plus Entra pre-authentication with MFA.",
+      "b": "A public IP needs inbound firewall ports, and it exposes the site directly.",
+      "c": "Entra Domain Services is a managed domain for apps in Azure. It doesn't give remote access.",
+      "d": "B2B collaboration invites external people. It doesn't publish internal sites."
+    },
+    "memory": "On-premises web app + no inbound ports → application proxy.",
+    "from": "2265a8a6b074"
+  },
+  "az305-x-1.2.4-2": {
+    "explanation": "The app needs LDAP and Kerberos, and nobody wants to patch domain controllers. Microsoft Entra Domain Services gives a managed domain with LDAP, Kerberos and NTLM. Microsoft runs and patches the domain controllers.",
+    "options": {
+      "a": "Correct. Entra Domain Services is a managed domain that legacy apps can join.",
+      "b": "Domain controllers on Azure VMs work, but you must patch and manage them. That breaks the requirement.",
+      "c": "Application proxy publishes web apps. It doesn't provide LDAP or Kerberos.",
+      "d": "Conditional Access controls sign-in. It isn't a directory."
+    },
+    "memory": "Legacy LDAP/Kerberos, no DCs to patch → Entra Domain Services.",
+    "from": "e1cbb46c28d8"
+  },
+  "az305-x-1.2.4-3": {
+    "explanation": "The company wants to replace the VPN, reach private apps on several TCP ports, and use Conditional Access per app. Microsoft Entra Private Access (part of Global Secure Access) does exactly this. Application proxy covers web apps only.",
+    "options": {
+      "a": "Correct. Private Access gives per-app Zero Trust access on any port, with Conditional Access.",
+      "b": "Point-to-site VPN is the thing being replaced. It gives access to whole networks.",
+      "c": "Application proxy publishes HTTP and HTTPS web apps only.",
+      "d": "Azure Bastion gives RDP and SSH to Azure VMs. It isn't for user apps."
+    },
+    "memory": "Replace VPN, any port, per app → Entra Private Access.",
+    "from": "d4695f4fac5c"
+  },
+  "az305-x-1.2.5-1": {
+    "explanation": "The need is HSM-protected keys at the lowest cost, without dedicated hardware. Key Vault Premium adds HSM-protected keys in shared, multi-tenant HSMs (FIPS 140-3 Level 3). Managed HSM is single-tenant and costs more.",
+    "options": {
+      "a": "Correct. Premium gives HSM-protected keys at a small extra cost per key.",
+      "b": "Standard keeps keys in software, not HSMs.",
+      "c": "Managed HSM is a dedicated single-tenant pool. It costs more than needed here.",
+      "d": "App Configuration stores settings, not encryption keys."
+    },
+    "memory": "Software keys → Standard. Shared HSM → Premium. Own HSM → Managed HSM.",
+    "from": "d1f6e33b8dc3"
+  },
+  "az305-x-1.2.5-2": {
+    "explanation": "Turn on a managed identity for the web app. Give that identity Key Vault Secrets User on the vault (RBAC model). The app gets a token from Entra ID automatically, so no credential is stored anywhere.",
+    "options": {
+      "a": "Correct. Managed identity plus the Key Vault Secrets User data role is the standard pattern.",
+      "b": "Key Vault has no shared access key. Any stored credential would also be a secret to protect.",
+      "c": "Owner is far more than needed. Least privilege means read secrets only.",
+      "d": "Public network access doesn't grant permission. Every call still needs authorization."
+    },
+    "memory": "App reads a secret → managed identity + Key Vault Secrets User.",
+    "from": "99fa1299db8b"
+  },
+  "az305-x-1.2.5-3": {
+    "explanation": "Soft delete keeps a deleted key recoverable for 7 to 90 days. Purge protection stops anyone, even an admin, from permanently deleting it during that time. Together they stop a malicious admin from destroying the key. Soft delete is now on by default and can't be turned off.",
+    "options": {
+      "a": "Correct. Soft delete lets you recover a deleted key during the retention period.",
+      "b": "Correct. Purge protection blocks permanent deletion until the retention period ends.",
+      "c": "The Standard tier is about software keys. It doesn't protect against deletion.",
+      "d": "Access policies are just the older permission model. They don't stop purging."
+    },
+    "memory": "Soft delete = recycle bin. Purge protection = no emptying the bin early.",
+    "from": "3db95bbeb7a8"
+  },
+  "az305-x-1.3.1-1": {
+    "explanation": "A policy assigned to a management group applies to every subscription under it. New subscriptions placed there get it automatically. A production management group keeps the rule away from non-production.",
+    "options": {
+      "a": "Correct. New production subscriptions inherit the rule when they are placed in the group.",
+      "b": "Per-subscription assignments miss new subscriptions until someone adds them.",
+      "c": "Resource group assignments are too granular and miss new groups and subscriptions.",
+      "d": "The tenant root group also covers non-production, which the rule doesn't target."
+    },
+    "memory": "Rule for many subscriptions, including future ones → management group.",
+    "from": "71d866e8dda9"
+  },
+  "az305-x-1.3.1-2": {
+    "explanation": "Tags are not inherited by default. The built-in policy 'Inherit a tag from the resource group' uses the Modify effect to copy CostCenter to resources. New resources get it at once. A remediation task fixes existing ones.",
+    "options": {
+      "a": "Correct. Modify adds the tag; remediation fixes resources that already exist.",
+      "b": "Resources don't inherit tags from their resource group automatically.",
+      "c": "New subscriptions per cost center is a big change just for reporting.",
+      "d": "Resource locks stop deletes or changes. They don't touch tags."
+    },
+    "memory": "Tags don't flow down; Modify policy makes them.",
+    "from": "8102a8e08a27"
+  },
+  "az305-x-1.3.1-3": {
+    "explanation": "The Azure landing zone design groups subscriptions by the policy and access they need: Platform (Identity, Management, Connectivity), Landing zones (Corp, Online), Sandbox and Decommissioned. It is shallow and doesn't copy the org chart.",
+    "options": {
+      "a": "Correct. This is the Azure landing zone management group hierarchy.",
+      "b": "Org charts change often. Management groups should follow policy needs.",
+      "c": "The limit is six levels below the root, and shallow is better.",
+      "d": "Without management groups, you repeat policy on every subscription. It doesn't scale."
+    },
+    "memory": "Landing zone: Platform, Landing zones (Corp/Online), Sandbox, Decommissioned.",
+    "from": "2bb05b0610e2"
+  },
+  "az305-x-1.3.2-1": {
+    "explanation": "Auditors need proof against a regulatory standard. The Defender for Cloud regulatory compliance dashboard maps checks to PCI DSS controls and shows pass or fail per control. It can export reports.",
+    "options": {
+      "a": "Correct. Add the PCI DSS standard in Defender for Cloud and use its compliance dashboard.",
+      "b": "Azure Advisor gives best-practice tips. It doesn't map to PCI DSS controls.",
+      "c": "Resource locks prevent changes. They produce no report.",
+      "d": "Cost Management reports spending, not compliance."
+    },
+    "memory": "Report against a regulation → Defender for Cloud compliance dashboard.",
+    "from": "b99c30f8d9e0"
+  },
+  "az305-x-1.3.2-2": {
+    "explanation": "Azure Blueprints is being retired. Its phased retirement began on 31 July 2026 and ends on 31 January 2027. Microsoft says to move to template specs and deployment stacks, with Azure Policy for rules.",
+    "options": {
+      "a": "Correct. Template specs and deployment stacks replace Blueprints; Azure Policy enforces the rules.",
+      "b": "Blueprints retires on 31 January 2027, so new work shouldn't depend on it.",
+      "c": "Manual portal deployments aren't repeatable or auditable.",
+      "d": "Locks only protect resources. They don't deploy anything."
+    },
+    "memory": "Blueprints → template specs + deployment stacks + Policy.",
+    "from": "0a5f89249b08"
+  },
+  "az305-x-1.3.2-3": {
+    "explanation": "A policy exemption removes one scope from an assignment without changing it for others. Choose the Waiver category and set an expiry date, so the block returns on its own.",
+    "options": {
+      "a": "Correct. An exemption on the sandbox scope with an expiry keeps everyone else blocked.",
+      "b": "Deleting the assignment removes the rule for everyone.",
+      "c": "Changing to Audit everywhere stops blocking for all teams.",
+      "d": "Owner can't bypass Azure Policy. RBAC and Policy are separate checks."
+    },
+    "memory": "One justified exception → exemption with an expiry date.",
+    "from": "7c40589c8429"
+  },
+  "az305-x-1.3.3-1": {
+    "explanation": "Access reviews ask owners on a schedule, here every quarter, to confirm each guest. With 'auto apply results', guests who are denied or not reviewed lose access automatically. Access reviews need Microsoft Entra ID Governance licences (some features work with P2).",
+    "options": {
+      "a": "Correct. Recurring access reviews with auto-apply remove unconfirmed guests.",
+      "b": "PIM gives admin roles just in time. It doesn't certify guest access.",
+      "c": "Conditional Access controls sign-in conditions, not whether access is still needed.",
+      "d": "Dynamic groups add members by rules. Nobody reviews or confirms anything."
+    },
+    "memory": "Confirm access on a schedule → access reviews.",
+    "from": "b013a587edbe"
+  },
+  "az305-x-1.3.3-2": {
+    "explanation": "Entitlement management access packages bundle groups, apps and sites. A contractor requests the package. The policy asks the manager to approve. The assignment expires after 6 months and access is removed.",
+    "options": {
+      "a": "Correct. Access packages give a bundle, an approval step and an expiry.",
+      "b": "Dynamic groups have no request, approval or expiry.",
+      "c": "B2B invitations add a guest. They don't bundle access or expire it.",
+      "d": "Administrative units delegate admin work. They don't handle access requests."
+    },
+    "memory": "Request + approve + expire → access package.",
+    "from": "9ec0c71b22de"
+  },
+  "az305-x-1.3.3-3": {
+    "explanation": "Lifecycle workflows run tasks when an HR attribute, such as the last working day, is reached. A leaver workflow can disable the account and remove group memberships. It needs Microsoft Entra ID Governance licences.",
+    "options": {
+      "a": "Correct. A leaver lifecycle workflow is triggered by the HR date.",
+      "b": "Access reviews run on a schedule and need people to decide. They don't react to a last day.",
+      "c": "Password expiry doesn't disable the account or remove group access.",
+      "d": "PIM manages admin role activation, not leavers."
+    },
+    "memory": "HR event → lifecycle workflow.",
+    "from": "420e4993a305"
+  },
+  "az305-x-2.1.1-1": {
+    "explanation": "SQL Agent jobs, cross-database queries and Database Mail are instance-level features. Azure SQL Managed Instance keeps them, and it is still platform as a service (PaaS). So it is the managed option that needs the fewest changes.",
+    "options": {
+      "a": "Correct. Managed Instance is PaaS and keeps SQL Agent, cross-database queries and Database Mail.",
+      "b": "SQL Database single databases have no SQL Agent and no cross-database queries, so the apps would need changes.",
+      "c": "A SQL Server VM runs everything, but it is infrastructure as a service (IaaS), not PaaS. You patch and back it up yourself.",
+      "d": "Cosmos DB is not SQL Server. The apps would need a full rewrite."
+    },
+    "memory": "Instance features + PaaS = Managed Instance.",
+    "from": "b5c5f28f60fe"
+  },
+  "az305-x-2.1.1-2": {
+    "explanation": "Reporting Services on the same server and a backup agent on the operating system both need OS access. Only SQL Server on an Azure VM gives you the OS.",
+    "options": {
+      "a": "Correct. A VM gives full OS access, so you can install SSRS and the third-party agent on the same server.",
+      "b": "Managed Instance is PaaS. You get no OS access, so you can't install agents or SSRS on it.",
+      "c": "SQL Database is PaaS with no OS access, and it can't host SSRS.",
+      "d": "Azure Database for MySQL is a different database engine and gives no OS access."
+    },
+    "memory": "Need the OS? Use a VM.",
+    "from": "c5e4de1e21fc"
+  },
+  "az305-x-2.1.1-3": {
+    "explanation": "For one new cloud app, Azure SQL Database is the most managed relational choice. Microsoft runs patching, backups and high availability. You need no instance features here.",
+    "options": {
+      "a": "Correct. SQL Database is fully managed and fits a single new cloud database best.",
+      "b": "Managed Instance works, but it is built for lift-and-shift of many databases. It costs more and needs a dedicated subnet.",
+      "c": "A SQL Server VM needs the most administration: OS patching, backups and high availability.",
+      "d": "Table Storage is a key-value store, not a relational database."
+    },
+    "memory": "New app, one database, least admin = SQL Database.",
+    "from": "b1d4a2d5e1ce"
+  },
+  "az305-x-2.1.2-1": {
+    "explanation": "General Purpose and Business Critical single databases stop at 4 TB. Hyperscale grows up to 128 TB and scales compute fast, because compute and storage are separate.",
+    "options": {
+      "a": "Correct. Hyperscale supports up to 128 TB and fast compute scaling.",
+      "b": "General Purpose stops at 4 TB, so a 45 TB database doesn't fit.",
+      "c": "Business Critical also stops at 4 TB.",
+      "d": "Basic (DTU) is a very small tier, only up to 2 GB."
+    },
+    "memory": "Over 4 TB = Hyperscale (up to 128 TB).",
+    "from": "204d02c4aa53"
+  },
+  "az305-x-2.1.2-2": {
+    "explanation": "An elastic pool lets many databases share one set of resources. Tenants peak at different times, so the pool needs far less capacity than 250 separate databases. Each tenant still has its own database.",
+    "options": {
+      "a": "Correct. Databases in a pool share vCores or eDTUs, which cuts cost when peaks don't overlap.",
+      "b": "250 Business Critical databases would cost a lot, and each one is sized for its own peak.",
+      "c": "One database for all tenants removes the per-tenant database isolation the vendor has now.",
+      "d": "One VM means you manage the OS, patching and high availability yourself."
+    },
+    "memory": "Many small databases, different peaks = elastic pool.",
+    "from": "c43a825ddd67"
+  },
+  "az305-x-2.1.2-3": {
+    "explanation": "Steps: 1) The database is used about 2 hours a day, at unpredictable times. 2) Serverless bills compute per second only while it runs. 3) Auto-pause stops compute billing when idle; you pay only for storage. 4) Auto-pause is generally available in General Purpose (in Hyperscale it is still preview).",
+    "options": {
+      "a": "Correct. General Purpose serverless with auto-pause pays for compute only while the database is used.",
+      "b": "Business Critical provisioned runs and bills all day. It is also the most expensive tier.",
+      "c": "Hyperscale with named replicas adds more running compute. That costs more, not less.",
+      "d": "DTU Premium bills a fixed size every hour, even when no one uses it."
+    },
+    "memory": "Idle most of the day = serverless + auto-pause (General Purpose).",
+    "from": "ec1c44c02d44"
+  },
+  "az305-x-2.1.3-1": {
+    "explanation": "Business Critical already has a readable replica, included at no extra cost. Add ApplicationIntent=ReadOnly to the report connection string. Reports then run on the replica and stop slowing the primary.",
+    "options": {
+      "a": "Correct. Read scale-out uses the free readable replica in Business Critical.",
+      "b": "Doubling vCores costs more. The requirement is no extra cost.",
+      "c": "A nightly copy gives stale data, adds work and needs another database that you pay for.",
+      "d": "Named replicas need a move to Hyperscale and are billed separately."
+    },
+    "memory": "Business Critical + reports = ApplicationIntent=ReadOnly.",
+    "from": "20bd8289edf7"
+  },
+  "az305-x-2.1.3-2": {
+    "explanation": "When data will outgrow any one database, scale out. Sharding puts groups of tenants in different databases. The elastic database tools keep a shard map, and can move a tenant's data between shards.",
+    "options": {
+      "a": "Correct. Sharding by tenant with the elastic database tools keeps each tenant together and lets you move it.",
+      "b": "Even the largest Business Critical database has a size limit (4 TB), so it will still run out.",
+      "c": "Read scale-out only helps reads. It doesn't add storage or write capacity.",
+      "d": "Indexes speed up queries, but they don't make one database hold more data."
+    },
+    "memory": "Outgrows one database = shard (shard map).",
+    "from": "12c147ab18b9"
+  },
+  "az305-x-2.1.3-3": {
+    "explanation": "Hyperscale supports up to 30 named replicas. Each one can have its own size and serve its own read workload.",
+    "options": {
+      "a": "Correct. Hyperscale allows up to 30 named replicas.",
+      "b": "General Purpose has no replicas, so it has no read scale-out.",
+      "c": "Business Critical has one built-in readable replica that you can use, not named replicas.",
+      "d": "Basic has no readable replicas."
+    },
+    "memory": "Named replicas (up to 30) = Hyperscale.",
+    "from": "96075af981e4"
+  },
+  "az305-x-2.1.4-1": {
+    "explanation": "Always Encrypted encrypts the column inside the client driver. The database engine and DBAs only see encrypted values. The app has the key, so it still reads the real numbers.",
+    "options": {
+      "a": "Correct. Always Encrypted keeps plain values away from the database engine and DBAs.",
+      "b": "TDE protects files at rest. Anyone who can query the table, including DBAs, sees plain values.",
+      "c": "Dynamic data masking doesn't stop admins. Server admins, db_owner and users with UNMASK see real values.",
+      "d": "Firewall rules control network access. They don't hide data from people who can connect."
+    },
+    "memory": "Hide data from DBAs = Always Encrypted.",
+    "from": "23cd1d6fda29"
+  },
+  "az305-x-2.1.4-2": {
+    "explanation": "Row-level security (RLS) uses a security predicate to filter rows for each user. Each manager queries the same table but sees only their region's orders.",
+    "options": {
+      "a": "Correct. Row-level security filters rows per user in the same table.",
+      "b": "Dynamic data masking hides parts of values. It doesn't hide whole rows.",
+      "c": "A database per region duplicates data and adds work. RLS solves it in one table.",
+      "d": "TDE encrypts files at rest. It doesn't filter what users see."
+    },
+    "memory": "Same table, different rows per user = RLS.",
+    "from": "7b7318ea0ae4"
+  },
+  "az305-x-2.1.4-3": {
+    "explanation": "Auditing records database events to storage, Log Analytics or Event Hubs. Microsoft Defender for SQL detects threats, such as SQL injection, and raises alerts. Together they record and detect suspicious activity.",
+    "options": {
+      "a": "Correct. Auditing records who did what in the database.",
+      "b": "Correct. Defender for SQL detects threats and sends alerts.",
+      "c": "Dynamic data masking hides values in results. It doesn't record or detect activity.",
+      "d": "Elastic pools share resources between databases. They have nothing to do with security monitoring."
+    },
+    "memory": "Record = Auditing. Detect = Defender for SQL.",
+    "from": "88721e1c5d99"
+  },
+  "az305-x-2.2.1-1": {
+    "explanation": "Azure Cosmos DB for MongoDB speaks the MongoDB wire protocol. The app keeps its MongoDB drivers and tools. Note: the vCore-based version is now called Azure DocumentDB, and it also keeps MongoDB drivers.",
+    "options": {
+      "a": "Correct. Cosmos DB for MongoDB keeps the MongoDB drivers working.",
+      "b": "API for NoSQL uses different SDKs and queries, so the code would change.",
+      "c": "Table Storage is a key-value store with a different API. The app would need a rewrite.",
+      "d": "SQL Database is relational. The documents would need a new schema and code."
+    },
+    "memory": "Keep MongoDB drivers = Cosmos DB for MongoDB (or Azure DocumentDB).",
+    "from": "1d65e0e08b5e"
+  },
+  "az305-x-2.2.1-2": {
+    "explanation": "Steps: 1) /country has few values, and most users share one. 2) So most writes go to one logical partition (a hot partition). 3) More RU/s is spread over all partitions, so the hot one is still throttled. 4) Fix: a key with many values, such as /userId, or a hierarchical key such as /country then /userId.",
+    "options": {
+      "a": "Correct. A high-cardinality key, or a hierarchical key, spreads the writes evenly.",
+      "b": "More RU/s is shared across partitions. The hot partition still gets too many requests.",
+      "c": "Consistency doesn't change where writes go. Strong consistency only adds latency.",
+      "d": "More regions copy the same partition layout. The hot partition stays hot."
+    },
+    "memory": "Throttled on one partition = fix the partition key, not RU/s.",
+    "from": "82188e9095be"
+  },
+  "az305-x-2.2.1-3": {
+    "explanation": "Session is the default consistency level in Cosmos DB. Inside one session, a user always reads their own writes. It gives good latency with a guarantee most apps need.",
+    "options": {
+      "a": "Correct. Session is the default and gives read-your-writes within a session.",
+      "b": "Strong is the strongest level but adds latency. It is not the default.",
+      "c": "Eventual is the weakest level, with no read-your-writes guarantee.",
+      "d": "Bounded staleness lets reads lag by a set time or number of versions. It is not the default."
+    },
+    "memory": "Default = Session = read your own writes.",
+    "from": "b14b2d14d03c"
+  },
+  "az305-x-2.2.2-1": {
+    "explanation": "Data Lake Storage is Blob Storage with a hierarchical namespace. It has real folders, POSIX-style ACLs and fast folder renames. Spark jobs need these.",
+    "options": {
+      "a": "Correct. The hierarchical namespace gives real folders, ACLs and fast renames.",
+      "b": "With a flat namespace, folders are just part of the name. A rename copies every blob, and there are no POSIX ACLs.",
+      "c": "Azure Files gives SMB or NFS shares, not an analytics lake for Spark.",
+      "d": "Cosmos DB is a database for items, not a file store for analytics."
+    },
+    "memory": "Spark + folders + ACLs = Data Lake Storage.",
+    "from": "881713fc43cc"
+  },
+  "az305-x-2.2.2-2": {
+    "explanation": "Azure Files gives managed SMB shares. With identity-based access (AD DS, Entra Domain Services or Entra Kerberos), Windows (NTFS) permissions keep working. It replaces file servers with the least extra cost.",
+    "options": {
+      "a": "Correct. Azure Files with identity-based access keeps SMB and NTFS permissions.",
+      "b": "Blob Storage is object storage. It doesn't offer SMB shares.",
+      "c": "NetApp Files can serve SMB, but Ultra is a high-performance tier. It costs more than this need.",
+      "d": "Table Storage stores key-value data, not files."
+    },
+    "memory": "Replace Windows file servers = Azure Files + identity.",
+    "from": "e9a58459d623"
+  },
+  "az305-x-2.2.2-3": {
+    "explanation": "SAP HANA needs shared NFS with very low latency and very high throughput. Azure NetApp Files is the enterprise NAS service made for this, and it is supported for SAP HANA.",
+    "options": {
+      "a": "Correct. Azure NetApp Files gives sub-millisecond latency and high throughput for SAP HANA.",
+      "b": "Standard (HDD) Azure Files doesn't give the latency SAP HANA needs.",
+      "c": "Blob Storage is object storage, not a shared NFS file system for databases.",
+      "d": "Data Lake Storage is built for analytics, not for database files."
+    },
+    "memory": "SAP HANA shared storage = Azure NetApp Files.",
+    "from": "03f4f05456cc"
+  },
+  "az305-x-2.2.3-1": {
+    "explanation": "A lifecycle management policy moves and deletes blobs by age with no manual work. Hot for 14 days, then Cool, then delete at 365 days. Cool keeps the data online and has a 30-day minimum, which 351 days easily meets.",
+    "options": {
+      "a": "Correct. Lifecycle rules tier to Cool after 14 days and delete after 365, automatically.",
+      "b": "Keeping everything in Hot costs more, and manual deletion breaks the 'no manual effort' rule.",
+      "c": "Archive is offline. The logs are read often in the first 2 weeks, so they must stay online.",
+      "d": "Premium block blob costs more and can't be tiered by lifecycle rules."
+    },
+    "memory": "Age-based move and delete = lifecycle rules.",
+    "from": "2719b2e39246"
+  },
+  "az305-x-2.2.3-2": {
+    "explanation": "Millions of small writes per hour need many transactions at low latency. A Premium block blob account uses SSDs and has lower transaction costs, made for this pattern.",
+    "options": {
+      "a": "Correct. Premium block blob gives SSD speed and low latency for many small writes.",
+      "b": "Cool has higher transaction costs and isn't made for constant writes.",
+      "c": "Archive is offline. New data can't be read until it is rehydrated.",
+      "d": "Azure Files is a file share service, not the best fit for millions of small objects."
+    },
+    "memory": "Many small writes, low latency = Premium block blob.",
+    "from": "b506c04480b7"
+  },
+  "az305-x-2.2.3-3": {
+    "explanation": "Steps: 1) Almost never read, 15-hour wait is fine: Archive is the cheapest tier. 2) Archive works only with LRS, GRS and RA-GRS. 3) Geo-redundancy is required. So: Archive on GRS.",
+    "options": {
+      "a": "Correct. Archive is supported on GRS, which also gives geo-redundancy.",
+      "b": "Archive isn't supported on GZRS (or ZRS and RA-GZRS).",
+      "c": "Cold is online and costs more to store than Archive. ZRS also isn't geo-redundant.",
+      "d": "Hot on RA-GZRS has the highest storage price. It wastes money on data that is almost never read."
+    },
+    "memory": "Archive = LRS, GRS or RA-GRS only.",
+    "from": "3a2f96a08245"
+  },
+  "az305-x-2.2.4-1": {
+    "explanation": "A time-based retention policy makes blobs write once, read many (WORM). When the policy is locked, no one, not even an administrator, can change or delete the data, or shorten the period.",
+    "options": {
+      "a": "Correct. A locked time-based retention policy blocks changes and deletes for the whole period.",
+      "b": "Soft delete only lets you undelete. Data can still be overwritten, and admins can turn soft delete off.",
+      "c": "A CanNotDelete lock protects the account resource, not the blob data. An admin can also remove the lock.",
+      "d": "RA-GZRS gives durability and availability. Changes and deletes are copied too, so it isn't WORM."
+    },
+    "memory": "Can't change or delete, even admins = locked immutability policy.",
+    "from": "7106c5c3bceb"
+  },
+  "az305-x-2.2.4-2": {
+    "explanation": "Vaulted backup copies blob data to a Backup vault, outside the storage account. If an attacker deletes the whole account, the copy in the vault survives.",
+    "options": {
+      "a": "Correct. Vaulted backup keeps the copy in a separate Backup vault.",
+      "b": "Soft delete and versioning live inside the account. If the account is deleted, they are gone too.",
+      "c": "GRS copies are part of the same account. Deleting the account removes both copies.",
+      "d": "Lifecycle management moves or deletes blobs. It doesn't make backups."
+    },
+    "memory": "Survive account deletion = vaulted backup.",
+    "from": "dd8661113535"
+  },
+  "az305-x-2.2.4-3": {
+    "explanation": "Survive a zone failure: zones in the first region (GZRS). Survive a region outage: a second region. Read the second region at any time: read access (RA). So the answer is RA-GZRS.",
+    "options": {
+      "a": "Correct. RA-GZRS = zones + a second region + read access at all times.",
+      "b": "ZRS survives a zone failure but stays in one region.",
+      "c": "GRS uses one datacenter in the first region, and the second region isn't readable until failover.",
+      "d": "LRS keeps all copies in one datacenter."
+    },
+    "memory": "Zone + region + always readable = RA-GZRS.",
+    "from": "49f3bc372794"
+  },
+  "az305-x-2.3.1-1": {
+    "explanation": "Data Factory orchestrates copies with schedules, retries and monitoring. The server has no public endpoint, so install a self-hosted integration runtime on a machine that can reach it.",
+    "options": {
+      "a": "Correct. Data Factory gives orchestration, and the self-hosted IR reaches the private server.",
+      "b": "Stream Analytics processes live event streams. It doesn't run nightly batch copies.",
+      "c": "AzCopy copies files, but gives no orchestration, retries or monitoring dashboard, and doesn't read SQL tables.",
+      "d": "Event Grid routes event notifications. It doesn't copy data."
+    },
+    "memory": "Private source + orchestration = Data Factory + self-hosted IR.",
+    "from": "c968dd90db5f"
+  },
+  "az305-x-2.3.1-2": {
+    "explanation": "The Azure-SSIS integration runtime in Azure Data Factory runs existing SSIS packages in Azure with few changes. This is a lift-and-shift. Note: Synapse pipelines don't support the Azure-SSIS IR.",
+    "options": {
+      "a": "Correct. The Azure-SSIS IR runs existing SSIS packages with minimal changes.",
+      "b": "Rewriting hundreds of packages in Databricks is a big project, not a minimal change.",
+      "c": "Logic Apps is a workflow tool. It can't run SSIS packages.",
+      "d": "Elastic jobs run T-SQL on databases. They don't run SSIS packages."
+    },
+    "memory": "SSIS in Azure = Azure-SSIS IR (Data Factory).",
+    "from": "73d686ebdc0a"
+  },
+  "az305-x-2.3.1-3": {
+    "explanation": "Event Hubs takes in the readings as a live stream. Stream Analytics computes a 1-minute window average on the stream and sends an alert within seconds.",
+    "options": {
+      "a": "Correct. Event Hubs ingests the stream, and Stream Analytics computes windowed averages in real time.",
+      "b": "An hourly pipeline is batch processing, far slower than seconds.",
+      "c": "A dedicated SQL pool is a data warehouse for queries on stored data, not live alerts.",
+      "d": "Lifecycle rules move or delete blobs. They don't process data."
+    },
+    "memory": "Live stream + window average in seconds = Event Hubs + Stream Analytics.",
+    "from": "2b8afd82cf2b"
+  },
+  "az305-x-2.3.2-1": {
+    "explanation": "Azure Databricks is a Spark platform with notebooks. It is built for data engineering and ML on Delta Lake, at petabyte scale.",
+    "options": {
+      "a": "Correct. Databricks gives Spark, notebooks and ML on Delta Lake.",
+      "b": "Data Factory orchestrates and copies data. It isn't a notebook and ML platform.",
+      "c": "Power BI builds reports. It doesn't build ML features with Spark.",
+      "d": "SQL Database is a relational database, not a Spark engine for petabytes."
+    },
+    "memory": "Spark + notebooks + ML = Databricks.",
+    "from": "c889f2384482"
+  },
+  "az305-x-2.3.2-2": {
+    "explanation": "Microsoft Fabric is one software as a service (SaaS) platform. Data engineering, warehousing, Real-Time Intelligence and Power BI share OneLake and one capacity. There is little infrastructure to manage.",
+    "options": {
+      "a": "Correct. Fabric covers all these workloads as SaaS on OneLake.",
+      "b": "VMs with open-source tools mean you manage servers, patches and upgrades yourself.",
+      "c": "Data Explorer covers log and telemetry analytics only, not warehousing or Power BI.",
+      "d": "Table Storage is a key-value store, not an analytics platform."
+    },
+    "memory": "One SaaS for all analytics = Microsoft Fabric.",
+    "from": "fbca46b530dd"
+  },
+  "az305-x-2.3.2-3": {
+    "explanation": "Azure Data Explorer is built for fast Kusto Query Language (KQL) queries on huge volumes of logs, telemetry and time series. Results come back in seconds, even over billions of records.",
+    "options": {
+      "a": "Correct. Data Explorer runs fast ad-hoc KQL on billions of telemetry rows.",
+      "b": "A dedicated SQL pool is a SQL data warehouse. It doesn't use KQL.",
+      "c": "SQL Database isn't built for log analytics on billions of rows, and doesn't use KQL.",
+      "d": "Data Factory moves data. It doesn't run queries for analysis."
+    },
+    "memory": "KQL on billions of telemetry rows = Data Explorer.",
+    "from": "823a44b55634"
+  },
+  "az305-x-3.1.1-1": {
+    "explanation": "Read the targets. RTO is a few hours and RPO is a few minutes, for a regional outage. Azure Site Recovery replicates VMs to another region continuously, with recovery points every few minutes. A recovery plan starts the VMs there in order. Backup alone loses up to a day; zones don't cover a region.",
+    "options": {
+      "a": "Correct. Site Recovery replicates continuously to a second region. RPO is minutes, and failover takes minutes to hours.",
+      "b": "Daily backups can lose up to 24 hours of data. Restoring in another region is also slower.",
+      "c": "Availability zones are all in one region. A regional outage takes all of them down.",
+      "d": "Same-region snapshots are lost or unreachable when the region is down."
+    },
+    "memory": "Minutes of RPO + another region = Site Recovery.",
+    "from": "7bbf86d714b3"
+  },
+  "az305-x-3.1.1-2": {
+    "explanation": "RPO 24 hours means losing one day of data is fine. RTO 48 hours means two days to recover is fine. Daily Azure Backup meets both at the lowest cost. Replication or a second live region would cost far more than these targets need.",
+    "options": {
+      "a": "Correct. One backup a day meets a 24-hour RPO, and a restore fits in 48 hours. It is the cheapest option that works.",
+      "b": "Active-active runs the app in two regions all the time. That is far more cost than these relaxed targets need.",
+      "c": "Site Recovery gives minutes of RPO. You would pay for continuous replication you don't need.",
+      "d": "With no protection, a failure loses everything. It doesn't meet any target."
+    },
+    "memory": "Relaxed RPO/RTO = backup only. Pay for replication only when targets are tight.",
+    "from": "00f1e267bb94"
+  },
+  "az305-x-3.1.1-3": {
+    "explanation": "A Site Recovery test failover creates VMs from a recovery point in a network you choose. Microsoft recommends a non-production, isolated network. Production keeps running and replication continues. Afterwards you clean up the test VMs.",
+    "options": {
+      "a": "Correct. Test failover proves the plan in an isolated network. Production and replication aren't affected.",
+      "b": "A real planned failover moves production. Doing that every quarter causes downtime and risk.",
+      "c": "Restoring into the production VNet can cause IP and name conflicts with the running servers.",
+      "d": "Reading the runbook isn't a test. It doesn't prove the recovery works."
+    },
+    "memory": "Prove DR without harm = Site Recovery test failover into an isolated VNet.",
+    "from": "07ebd31dae72"
+  },
+  "az305-x-3.1.2-1": {
+    "explanation": "Ransomware is a data problem, not an outage. Replication copies the encrypted data within minutes, so the replica is damaged too. A backup recovery point from two days ago still has clean data. Restore it as a new VM or replace the disks.",
+    "options": {
+      "a": "Correct. A backup recovery point from before the attack has clean disks. Restore the VM or its disks from it.",
+      "b": "Site Recovery replicates every change. Its recovery points may already contain encrypted data, and they don't go back two days by default.",
+      "c": "An availability set protects against rack failures. It can't bring back old data.",
+      "d": "Redeploy moves the VM to a new host. It keeps the same, encrypted disks."
+    },
+    "memory": "Corruption or ransomware = restore from backup, not failover.",
+    "from": "ab77e20b1ead"
+  },
+  "az305-x-3.1.2-2": {
+    "explanation": "The threat is an admin who goes rogue, or an attacker with admin rights. Immutable vault stops anyone from deleting recovery points early or cutting retention. Locked immutability can't be turned off. Soft delete keeps deleted backups for a while. Multi-user authorization with Resource Guard needs a second person to approve critical changes.",
+    "options": {
+      "a": "Correct. Immutability, soft delete and Resource Guard together stop even admins from destroying backups alone.",
+      "b": "An admin with enough rights can just remove the lock first, then delete.",
+      "c": "Another subscription doesn't help if the same attacker can delete there too. Nothing makes the backups immutable.",
+      "d": "Site Recovery is replication for disaster recovery. It doesn't protect backup data from deletion."
+    },
+    "memory": "Protect backups from admins = immutable vault + soft delete + Resource Guard (MUA).",
+    "from": "e8a71871fb84"
+  },
+  "az305-x-3.1.2-3": {
+    "explanation": "The MARS agent (Microsoft Azure Recovery Services agent) installs on each Windows server. It backs up files, folders and system state straight to a Recovery Services vault. No extra backup server is needed.",
+    "options": {
+      "a": "Correct. MARS backs up chosen files and folders directly to Azure, with no extra server.",
+      "b": "Site Recovery replicates whole machines for disaster recovery. It isn't a file-level backup.",
+      "c": "Azure Backup Server can do this, but it needs its own dedicated server. The question says no extra servers.",
+      "d": "AzCopy copies files. It has no schedule, retention or recovery points, so it isn't a backup."
+    },
+    "memory": "Files and folders, no extra server = MARS agent.",
+    "from": "e3243d4151a6"
+  },
+  "az305-x-3.1.3-1": {
+    "explanation": "Two needs: a second region with an RPO of seconds, and no connection string changes. Failover groups replicate asynchronously to another region (RPO near zero, typically seconds). They give a read-write listener name that always points to the current primary.",
+    "options": {
+      "a": "Correct. A failover group replicates to another region, and its listener name stays the same after failover.",
+      "b": "Geo-restore rebuilds from backups. RTO and RPO are minutes to hours.",
+      "c": "Long-term retention keeps old backups for compliance. It isn't a fast failover.",
+      "d": "Zone redundancy protects against a zone outage inside one region, not a regional outage."
+    },
+    "memory": "Regional DR + same connection string = failover group listener.",
+    "from": "ddd7e3266233"
+  },
+  "az305-x-3.1.3-2": {
+    "explanation": "Point-in-time restore covers at most 35 days. Long-term retention (LTR) keeps weekly, monthly or yearly full backups for up to 10 years. A yearly backup kept 7 years is a simple LTR policy.",
+    "options": {
+      "a": "Correct. An LTR policy can keep one yearly backup for 7 years (up to 10 are allowed).",
+      "b": "PITR retention is 1 to 35 days. It can't reach 7 years.",
+      "c": "Geo-replication keeps a live copy for disaster recovery. It doesn't keep old versions.",
+      "d": "Manual BACPAC exports work but depend on someone remembering. They are error-prone and not transactionally consistent unless done carefully."
+    },
+    "memory": "Years of SQL backups = LTR (up to 10 years). PITR = up to 35 days.",
+    "from": "a4c7f2a64b35"
+  },
+  "az305-x-3.1.3-3": {
+    "explanation": "The deletion happened 30 minutes ago, inside the PITR window. Restore the database to a time just before the deletion. The restore creates a new database. Then copy the missing rows back into production. Replicas already contain the deletion.",
+    "options": {
+      "a": "Correct. PITR to a new database just before the mistake, then copy the rows back.",
+      "b": "The geo-secondary has already received the delete. Failing over doesn't bring the rows back.",
+      "c": "LTR backups are weekly or less often. You'd lose all changes since then.",
+      "d": "Geo-restore uses the latest geo-replicated backup, which may be older and is slower. It is for regional outages."
+    },
+    "memory": "Recent human mistake = point-in-time restore to a new database.",
+    "from": "d785cc4130fb"
+  },
+  "az305-x-3.1.4-1": {
+    "explanation": "Two mistakes need two features. Blob versioning keeps the old version when a blob is overwritten. Blob soft delete keeps deleted blobs for the days you set (here 30). Both are switches on the storage account.",
+    "options": {
+      "a": "Correct. Versioning recovers overwrites, and soft delete recovers deletions, for 30 days.",
+      "b": "GRS copies every change to the secondary, including the mistakes.",
+      "c": "Archive is a cheap storage tier for rarely read data. It doesn't protect against changes.",
+      "d": "A daily copy loses up to a day and needs scripts. It costs more effort than built-in features."
+    },
+    "memory": "Overwrite = versioning. Delete = soft delete.",
+    "from": "b3c2b6fcbf0a"
+  },
+  "az305-x-3.1.4-2": {
+    "explanation": "Azure Backup for Azure Files uses share snapshots on a schedule, with daily, weekly, monthly and yearly retention. Admins can restore the whole share or single files. A vaulted tier can also keep copies outside the storage account.",
+    "options": {
+      "a": "Correct. Azure Backup schedules share snapshots with retention and lets you restore single files.",
+      "b": "Blob soft delete protects blobs, not Azure file shares.",
+      "c": "Site Recovery replicates VMs for disaster recovery. It doesn't back up file shares.",
+      "d": "Object replication copies block blobs between accounts. It doesn't work on file shares."
+    },
+    "memory": "Azure Files backup = Azure Backup (snapshot or vaulted tier).",
+    "from": "5bfe69ad1f5a"
+  },
+  "az305-x-3.1.4-3": {
+    "explanation": "Operational backup and soft delete live inside the storage account, so deleting the account removes them. Vaulted backup copies the blobs to a Backup vault, which is a separate resource. If the vault uses geo-redundant storage, Azure keeps a copy of the backup data in the paired region.",
+    "options": {
+      "a": "Correct. Vaulted backup stores copies in a separate Backup vault. A geo-redundant vault also keeps them in another region.",
+      "b": "Operational backup keeps data in the source account. It is lost with the account.",
+      "c": "Soft delete is a setting of the account. Deleting the account removes it too.",
+      "d": "RA-GZRS copies the account's data, but deleting the account deletes every copy."
+    },
+    "memory": "Must survive account deletion = vaulted backup (separate vault).",
+    "from": "d0debac42eb3"
+  },
+  "az305-x-3.2.1-1": {
+    "explanation": "Availability zones are separate datacenters in one region. A scale set spread across zones 1, 2 and 3, behind a zone-redundant Standard Load Balancer, keeps serving if one zone fails.",
+    "options": {
+      "a": "Correct. Instances in three zones behind a zone-redundant load balancer survive the loss of one datacenter.",
+      "b": "An availability set spreads VMs across racks in one datacenter. That datacenter can still fail.",
+      "c": "One VM is a single point of failure, however big it is.",
+      "d": "One zone is one datacenter. Both VMs fail together."
+    },
+    "memory": "Datacenter failure = availability zones, not availability sets.",
+    "from": "52d0ed48a942"
+  },
+  "az305-x-3.2.1-2": {
+    "explanation": "Three needs: survive a region loss, near-zero downtime, and serve users from the nearest region. Active-active in two regions handles the first two. Azure Front Door routes each user to the closest healthy region and moves traffic automatically when health probes fail.",
+    "options": {
+      "a": "Correct. Both regions serve traffic. Front Door routes to the nearest healthy one and fails over on its own.",
+      "b": "A manual DNS change is slow. DNS caching adds more delay, so downtime isn't near zero.",
+      "c": "Zones are in one region. A regional outage stops all of them.",
+      "d": "Restoring from backups takes hours. That isn't near-zero downtime."
+    },
+    "memory": "Region loss + near-zero downtime + nearest region = active-active behind Front Door.",
+    "from": "ce70a31898b5"
+  },
+  "az305-x-3.2.1-3": {
+    "explanation": "Steps: 1) The app needs both parts, so they are in series. 2) Multiply: 0.9995 × 0.9999 = 0.99940. 3) That is about 99.94%, lower than either part.",
+    "options": {
+      "a": "Correct. 0.9995 × 0.9999 ≈ 0.9994, so about 99.94%.",
+      "b": "This takes only the best part. Parts needed together always lower the total.",
+      "c": "This ignores the database. If the database is down, the app is down too.",
+      "d": "Adding parts in series makes the total lower, never higher."
+    },
+    "memory": "In series: multiply. The total is always below the weakest part.",
+    "from": "a4525a21e569"
+  },
+  "az305-x-3.2.2-1": {
+    "explanation": "Zone redundancy puts the database's replicas in different availability zones of the same region. Failover is automatic, with no data loss and RTO typically under 30 seconds. It is available in General Purpose, Business Critical, Hyperscale and Premium.",
+    "options": {
+      "a": "Correct. Zone redundancy survives a zone outage in the same region with zero data loss.",
+      "b": "Active geo-replication is for regional outages. It is asynchronous, so some data can be lost.",
+      "c": "Long-term retention keeps old backups. It doesn't keep the database running.",
+      "d": "An elastic pool shares compute between databases. It doesn't add zone resilience by itself."
+    },
+    "memory": "Zone outage, same region, no data loss = zone-redundant SQL.",
+    "from": "4f201ff33357"
+  },
+  "az305-x-3.2.2-2": {
+    "explanation": "SQL Server on VMs is IaaS, so you build HA yourself. An Always On availability group keeps copies on VMs in different zones and fails over automatically.",
+    "options": {
+      "a": "Correct. An availability group with replicas in different zones survives a zone failure and fails over automatically.",
+      "b": "Fast disks don't fix a single point of failure. If that VM or zone fails, SQL is down.",
+      "c": "Backup restores data later. It isn't automatic failover.",
+      "d": "Failover groups are for Azure SQL Database and Managed Instance, not SQL Server on VMs."
+    },
+    "memory": "SQL on VMs HA = Always On availability group across zones.",
+    "from": "8ed7e9579191"
+  },
+  "az305-x-3.2.2-3": {
+    "explanation": "SQL Managed Instance uses failover groups for cross-region replication. A failover group covers all user databases on the instance. It has a read-write listener and a read-only listener, so reports can read from the secondary.",
+    "options": {
+      "a": "Correct. An MI failover group replicates to another region and gives a read-only listener for reports.",
+      "b": "Active geo-replication isn't available for SQL Managed Instance. MI uses failover groups.",
+      "c": "Zone redundancy stays in one region. It doesn't survive a regional outage.",
+      "d": "Geo-restore rebuilds from backups, with an RTO of hours and no readable secondary."
+    },
+    "memory": "Managed Instance cross-region = failover group (no active geo-replication).",
+    "from": "b5c25d648b0a"
+  },
+  "az305-x-3.2.3-1": {
+    "explanation": "The app must write in every region, even during an outage. Cosmos DB with multi-region writes lets every region accept writes. If one region fails, the others keep accepting writes. Conflicts are handled by a conflict-resolution policy.",
+    "options": {
+      "a": "Correct. Multi-region writes let every region write, so writes continue during a regional outage.",
+      "b": "With one write region, writes stop until a read region is promoted.",
+      "c": "Table Storage with GRS has one writable region. The secondary is read-only, and only after failover.",
+      "d": "Geo-replication has one writable primary. The secondaries are read-only."
+    },
+    "memory": "Writes everywhere, always = Cosmos DB multi-region writes.",
+    "from": "5cbbedee64cc"
+  },
+  "az305-x-3.2.3-2": {
+    "explanation": "Two needs: survive a zone failure, and read during a regional outage without failover. GZRS covers zones in the primary region plus a secondary region. The RA- (read-access) version lets apps read the secondary at any time.",
+    "options": {
+      "a": "Correct. RA-GZRS spreads data across zones and lets you read the secondary region without failover.",
+      "b": "GZRS has the same copies, but the secondary isn't readable until a failover.",
+      "c": "ZRS survives a zone failure but has no second region.",
+      "d": "LRS keeps all copies in one datacenter. It survives neither need."
+    },
+    "memory": "Read during a region outage = RA-. Zone failure = Z. Both = RA-GZRS.",
+    "from": "c15e6abf5302"
+  },
+  "az305-x-3.2.3-3": {
+    "explanation": "Service-managed failover is for Cosmos DB accounts with one write region and other read regions. If the write region fails, Cosmos DB promotes a read region in your priority order. It can take an hour or more. It can't be on together with multi-region writes.",
+    "options": {
+      "a": "Correct. Service-managed failover promotes a read region by priority when the write region fails.",
+      "b": "Session consistency decides what reads can see. It has nothing to do with failover.",
+      "c": "Autoscale changes throughput (RU/s) with load. It doesn't move the write region.",
+      "d": "The analytical store is for analytics. It doesn't affect failover."
+    },
+    "memory": "One write region + automatic promotion = service-managed failover.",
+    "from": "dcd78f382595"
+  },
+  "az305-x-4.3.1-1": {
+    "explanation": "The Ready phase builds the Azure landing zone before workloads arrive. That means management groups, identity, the hub network, policy and management. Strategy and Plan come before it; migration comes after.",
+    "options": {
+      "a": "Correct. Ready deploys the landing zone: management groups, network, identity and policies.",
+      "b": "Strategy is about why you move: motivations, outcomes and the business case.",
+      "c": "Plan is about the inventory, rationalisation (the Rs), skills and the adoption plan.",
+      "d": "Adopt (now the Migration scenario) moves workloads. It needs the landing zone to exist first."
+    },
+    "memory": "Landing zone before migration = Ready.",
+    "from": "32bccfff81d5"
+  },
+  "az305-x-4.3.1-2": {
+    "explanation": "Strategy is the first CAF phase. Leaders agree on motivations and business outcomes and build the business case. Technical work comes later.",
+    "options": {
+      "a": "Correct. Strategy defines motivations, business outcomes and the business case.",
+      "b": "Ready is technical: it builds the landing zone.",
+      "c": "Manage is about running workloads in Azure after they move.",
+      "d": "Govern sets policies and guardrails. It doesn't build the business case."
+    },
+    "memory": "Why move + business case = Strategy.",
+    "from": "7f3ea554c25c"
+  },
+  "az305-x-4.3.1-3": {
+    "explanation": "Replatform means small changes so the app runs on managed services. For example: the web app moves to App Service and the database to SQL Managed Instance. It is quick, and you stop managing servers.",
+    "options": {
+      "a": "Correct. Replatforming makes small changes to use PaaS such as App Service and SQL Managed Instance.",
+      "b": "Rehost keeps the app on VMs. You still manage the operating system, so it doesn't use managed services.",
+      "c": "Rebuilding takes a long time and a lot of effort. The team wants to move quickly.",
+      "d": "Retain keeps the app on-premises. It doesn't move at all."
+    },
+    "memory": "Small changes to use PaaS = replatform.",
+    "from": "180ee4383ecb"
+  },
+  "az305-x-4.3.2-1": {
+    "explanation": "Azure Migrate is now named Azure Catalyst. Its appliance runs on-premises and discovers VMware VMs without agents on them. It collects configuration and performance data. Performance-based assessments then give Azure VM sizes and monthly costs.",
+    "options": {
+      "a": "Correct. The appliance discovers agentlessly and collects performance data for right-sized assessments.",
+      "b": "Site Recovery replicates machines for DR. It doesn't assess size or cost.",
+      "c": "Azure Advisor only advises on resources already running in Azure.",
+      "d": "Spreadsheets for 400 VMs are slow, error-prone and have no performance data."
+    },
+    "memory": "Discover + size + cost on-premises = Azure Catalyst (Azure Migrate) appliance.",
+    "optionText": {
+      "a": "The Azure Catalyst (formerly Azure Migrate) appliance with performance-based assessments"
+    },
+    "docs": [
+      "https://learn.microsoft.com/azure/migrate/migrate-services-overview"
+    ],
+    "from": "6ec0c05d2b21"
+  },
+  "az305-x-4.3.2-2": {
+    "explanation": "Dependency analysis records network connections between servers. Servers that talk to each other go in the same wave, so nothing breaks after the move. The agentless method is recommended and works for VMware, Hyper-V, physical servers and other clouds.",
+    "options": {
+      "a": "Correct. Dependency analysis maps which servers talk to each other, so you can group them.",
+      "b": "Network Watcher diagnoses Azure networks. It can't map on-premises server connections.",
+      "c": "Azure Monitor alerts react to metrics and logs. They don't build a dependency map for migration.",
+      "d": "Cost Management shows Azure costs. It knows nothing about server connections."
+    },
+    "memory": "Move together = dependency analysis (agentless preferred).",
+    "optionText": {
+      "a": "Azure Catalyst (formerly Azure Migrate) dependency analysis"
+    },
+    "from": "d9fbc80ca02e"
+  },
+  "az305-x-4.3.2-3": {
+    "explanation": "The business case uses discovered data to compare on-premises total cost of ownership (TCO) with Azure. It shows year-by-year cash flow and savings. That is what leaders need before deciding.",
+    "options": {
+      "a": "Correct. The business case compares on-premises and Azure TCO over the years, using discovered data.",
+      "b": "A VM assessment gives Azure size and cost per server. It doesn't compare with on-premises costs.",
+      "c": "The pricing calculator prices Azure only. It doesn't use discovery data or on-premises costs.",
+      "d": "Azure Advisor covers resources already in Azure."
+    },
+    "memory": "On-premises vs Azure over years = business case.",
+    "optionText": {
+      "a": "The Azure Catalyst (formerly Azure Migrate) business case"
+    },
+    "from": "a20c55bdbe0b"
+  },
+  "az305-x-4.3.3-1": {
+    "explanation": "No code changes and a fast timeline mean rehost. The Migration and modernization tool replicates VMware VMs without agents. You run a test migration, then cut over.",
+    "options": {
+      "a": "Correct. Agentless VMware migration replicates the VMs and supports test migrations before cutover.",
+      "b": "Rebuilding 300 apps as microservices would take years, and it changes code.",
+      "c": "Uploading VHDs by hand for 300 VMs is slow and error-prone. There is no test migration.",
+      "d": "Azure Batch runs large parallel compute jobs. It isn't a migration tool."
+    },
+    "memory": "Fast, no code change = rehost with agentless migration + test migration.",
+    "optionText": {
+      "a": "Azure Catalyst (formerly Azure Migrate) agentless server migration (rehost) with test migrations"
+    },
+    "from": "1d1b2e41d4a1"
+  },
+  "az305-x-4.3.3-2": {
+    "explanation": "Azure VMware Solution runs VMware vSphere on dedicated Azure hosts. VMs move without conversion, and admins keep vCenter and their vSphere tools.",
+    "options": {
+      "a": "Correct. AVS runs VMware natively on Azure, so VMs aren't converted and vSphere tools stay.",
+      "b": "Rehosting converts each VMware VM into an Azure VM. You lose vSphere tools.",
+      "c": "AKS runs containers. It would mean rebuilding the apps.",
+      "d": "Azure Stack HCI (now called Azure Local) runs in your own datacenter. It doesn't move anything to Azure."
+    },
+    "memory": "Keep VMware, no conversion = Azure VMware Solution.",
+    "optionText": {
+      "b": "Azure Catalyst (formerly Azure Migrate) rehost to Azure VMs",
+      "d": "Azure Local (formerly Azure Stack HCI)"
+    },
+    "from": "9a439f06a6ca"
+  },
+  "az305-x-4.3.3-3": {
+    "explanation": "Replatform to App Service. Azure Catalyst (formerly Azure Migrate) can assess ASP.NET web apps on IIS and migrate them to App Service at scale, without agents. You stop managing web servers, with little code change.",
+    "options": {
+      "a": "Correct. Web app assessment and migration move ASP.NET apps from IIS to App Service with minimal change.",
+      "b": "Rehosting keeps IIS on VMs. You still patch and manage the servers.",
+      "c": "Rewriting as Functions is a big code change.",
+      "d": "These are custom apps with no SaaS product to replace them."
+    },
+    "memory": "IIS web apps, little change = replatform to App Service.",
+    "optionText": {
+      "a": "Replatform to Azure App Service using Azure Catalyst (formerly Azure Migrate) web app migration"
+    },
+    "from": "083e3e0cdfe0"
+  },
+  "az305-x-4.3.4-1": {
+    "explanation": "15 minutes of downtime rules out offline methods for 2 TB. An online migration copies the data while the source stays live, then keeps syncing changes. Cutover takes only minutes. The Managed Instance link is another online option.",
+    "options": {
+      "a": "Correct. DMS online migration keeps syncing until a short cutover.",
+      "b": "Offline backup and restore needs downtime for the whole 2 TB backup and restore.",
+      "c": "BACPAC export and import is slow and offline. It suits small databases.",
+      "d": "You can't attach MDF files to Managed Instance. It isn't a supported migration method."
+    },
+    "memory": "Little downtime = online migration (DMS online or MI link).",
+    "from": "f1e99d17e22d"
+  },
+  "az305-x-4.3.4-2": {
+    "explanation": "Cross-database queries, CLR and SQL Agent are instance-level features. Azure SQL Database doesn't support them in the same way. SQL Managed Instance does, and it is PaaS. Migrate with DMS or the Managed Instance link.",
+    "options": {
+      "a": "Correct. Managed Instance supports these features, and DMS or the MI link migrate with little downtime.",
+      "b": "Azure SQL Database doesn't support SQL Agent, CLR or cross-database queries like SQL Server.",
+      "c": "Cosmos DB is a NoSQL database. The app would need a rewrite.",
+      "d": "SQL Server on VMs supports the features, but it is IaaS, not PaaS. Data Box isn't a database migration tool either."
+    },
+    "memory": "Instance features + PaaS = SQL Managed Instance.",
+    "from": "dc84f63a79e5"
+  },
+  "az305-x-4.3.4-3": {
+    "explanation": "The SQL assessment in Azure Catalyst (formerly Azure Migrate) checks SQL Server instances and databases. It reports readiness, blocking issues, the recommended target (SQL Database, Managed Instance or SQL on VMs) and the size.",
+    "options": {
+      "a": "Correct. The SQL assessment reports compatibility issues, readiness and the best Azure SQL target.",
+      "b": "Azure Advisor only advises on resources already running in Azure.",
+      "c": "Azure Monitor collects metrics and logs. It doesn't check migration compatibility.",
+      "d": "Storage Explorer manages storage accounts. It has nothing to do with SQL compatibility."
+    },
+    "memory": "SQL compatibility check before migration = SQL assessment.",
+    "optionText": {
+      "a": "Azure Catalyst (formerly Azure Migrate) (SQL assessment)"
+    },
+    "from": "835b0fff5fea"
+  },
+  "az305-x-4.3.5-1": {
+    "explanation": "Steps: 1) 200 Mbps is about 2 TB a day at full speed. 2) 600 TB would take about 300 days, and the link is busy in the day. 3) Data Box ships the data on a device (current devices hold 120 TB or 525 TB). It suits more than about 40 TB with limited network.",
+    "options": {
+      "a": "Correct. Data Box moves hundreds of TB offline when the network is too slow.",
+      "b": "At 200 Mbps, AzCopy would take most of a year, and it competes with daytime traffic.",
+      "c": "File Sync keeps local caches of Azure file shares. It isn't for bulk upload to Blob Storage.",
+      "d": "A new ExpressRoute circuit takes weeks to set up and costs a lot for a one-time copy."
+    },
+    "memory": "Lots of data + slow link = Data Box.",
+    "from": "a63bb1c20622"
+  },
+  "az305-x-4.3.5-2": {
+    "explanation": "Azure File Sync keeps the master copy in Azure Files. A Windows Server in each branch caches the files people use most. Cloud tiering keeps cold files only in Azure.",
+    "options": {
+      "a": "Correct. Azure Files holds the master copy, and File Sync caches hot files on branch servers.",
+      "b": "Data Box is a one-time transfer. It gives no ongoing local access.",
+      "c": "Blob Storage with AzCopy gives no SMB file share and no local cache.",
+      "d": "Azure NetApp Files is a high-performance file service in Azure. It has no branch caching."
+    },
+    "memory": "Local cache + Azure master copy = Azure File Sync.",
+    "from": "65eaf0ea3d07"
+  },
+  "az305-x-4.3.5-3": {
+    "explanation": "Azure Storage Mover is a managed migration service. You manage all jobs from Azure. It moves SMB and NFS shares into Azure Files and Blob Storage, with agents or (for some paths) agentless.",
+    "options": {
+      "a": "Correct. Storage Mover migrates SMB and NFS shares to Azure Files and Blob, managed from Azure.",
+      "b": "With a good network, shipping a device adds days and effort for no gain. (Data Box Heavy is also retired.)",
+      "c": "Azure Backup protects data. It isn't a migration service.",
+      "d": "Site Recovery replicates VMs. It doesn't migrate file shares."
+    },
+    "memory": "File share migration over the network, managed from Azure = Storage Mover.",
+    "optionText": {
+      "b": "Azure Data Box (ship devices offline)"
+    },
+    "from": "cd53ddc6501c"
+  },
+  "az305-x-4.1.1-1": {
+    "explanation": "The team wants slots, custom domains and autoscale with the least operations. App Service has all three built in. You don't manage servers or a cluster. The decision tree starts at the most managed option and goes down only for a reason.",
+    "options": {
+      "a": "Correct. App Service is a managed web platform. Slots, custom domains and autoscale are built in.",
+      "b": "AKS can run the API, but the team must run a cluster. That is more operations than needed.",
+      "c": "VMs mean patching the OS and building slots and scaling yourself. That is the most operations.",
+      "d": "Azure Batch runs parallel batch jobs. It doesn't host a web API."
+    },
+    "memory": "Web app + least ops → App Service.",
+    "from": "e40d2723c08a"
+  },
+  "az305-x-4.1.1-2": {
+    "explanation": "The rule is 'hardware not shared with any other customer'. Only Azure Dedicated Host gives you a whole physical server. You still run normal VMs on it, so you keep VM flexibility.",
+    "options": {
+      "a": "Correct. Dedicated Host gives single-tenant physical servers for your VMs.",
+      "b": "Spot VMs run on shared hardware and can be evicted. They don't meet the compliance rule.",
+      "c": "Availability sets spread VMs across fault domains, but on shared hosts.",
+      "d": "An Isolated App Service plan runs App Service apps, not any VM you like."
+    },
+    "memory": "Not shared with other customers → Dedicated Host.",
+    "from": "675feddf117f"
+  },
+  "az305-x-4.1.1-3": {
+    "explanation": "The Azure compute decision tree first asks: are you migrating an existing app as-is (lift-and-shift), or building or modernising a cloud-optimised app? The answer sends you to different branches. Region, VM size and networking come later.",
+    "options": {
+      "a": "Correct. The tree branches first on lift-and-shift versus cloud-optimised or new.",
+      "b": "Region and price matter, but you pick them after you choose the type of compute.",
+      "c": "VM size only matters if the tree leads you to VMs.",
+      "d": "The load balancer is a networking choice. It comes after compute."
+    },
+    "memory": "Decision tree, step 1: migrate as-is or modernise?",
+    "from": "5ff986c940ca"
+  },
+  "az305-x-4.1.2-1": {
+    "explanation": "The job can be stopped and restarted, and cost must be lowest. Spot VMs use spare Azure capacity at a deep discount. Azure can evict them, but this job can cope with that.",
+    "options": {
+      "a": "Correct. Spot VMs are the cheapest compute, and the job can survive eviction.",
+      "b": "Reservations discount steady 24/7 use for 1 or 3 years. A rendering job isn't steady.",
+      "c": "Dedicated Host is for compliance and is among the most expensive options.",
+      "d": "Premium SSD v2 is a disk type. It doesn't lower compute cost."
+    },
+    "memory": "Can be interrupted + cheapest → Spot.",
+    "from": "fc275a1b6f50"
+  },
+  "az305-x-4.1.2-2": {
+    "explanation": "Step 1: the VM runs 24/7 for three years, so a 3-year reservation or savings plan gives a big discount on compute. Step 2: you already own Windows Server and SQL Server licences with Software Assurance, so Azure Hybrid Benefit removes the licence cost. The two discounts stack.",
+    "options": {
+      "a": "Correct. Steady 24/7 use for three years fits a reservation or savings plan.",
+      "b": "Correct. Hybrid Benefit lets you reuse licences that have Software Assurance.",
+      "c": "Spot VMs can be evicted at any time. That is wrong for a database.",
+      "d": "A bigger VM costs more. It doesn't save money."
+    },
+    "memory": "Steady use → reserve. Own licences with SA → Hybrid Benefit. Use both.",
+    "from": "bfc628490b86"
+  },
+  "az305-x-4.1.2-3": {
+    "explanation": "Staff need a managed Windows desktop and company apps, from home, on their own devices. Azure Virtual Desktop delivers desktops and apps to any device, with central management and no RDP open to the internet.",
+    "options": {
+      "a": "Correct. Azure Virtual Desktop gives managed desktops and apps on any device.",
+      "b": "RDP open to the internet is unsafe, and one VM per user is hard to manage.",
+      "c": "Azure Bastion gives admins secure access to VMs. It isn't a desktop service for users.",
+      "d": "App Service hosts web apps. It can't deliver a Windows desktop."
+    },
+    "memory": "User desktops on any device → Azure Virtual Desktop.",
+    "from": "eb4cb2fdf849"
+  },
+  "az305-x-4.1.3-1": {
+    "explanation": "Needs: many microservices, scale on HTTP and on Service Bus queue length, scale to zero, no cluster to manage. Container Apps does this with KEDA scale rules, and Microsoft runs the cluster for you.",
+    "options": {
+      "a": "Correct. Container Apps scales on HTTP and events (KEDA), down to zero, with no cluster to run.",
+      "b": "AKS can do it, but the team must manage the cluster. They don't want that.",
+      "c": "ACI runs single container groups. It has no built-in autoscale or service discovery.",
+      "d": "Scale sets run VMs. You would still need to build container hosting yourself."
+    },
+    "memory": "Microservices + scale to zero + no cluster → Container Apps.",
+    "from": "f1c211e11023"
+  },
+  "az305-x-4.1.3-2": {
+    "explanation": "Custom resource definitions (CRDs), operators and a service mesh all need direct access to the Kubernetes API. Only AKS gives you the full Kubernetes API.",
+    "options": {
+      "a": "Correct. AKS exposes the full Kubernetes API for CRDs, operators and mesh.",
+      "b": "Container Apps runs on Kubernetes but hides the API. You can't install operators or CRDs.",
+      "c": "ACI has no orchestration and no Kubernetes API.",
+      "d": "App Service is a web platform. It isn't Kubernetes."
+    },
+    "memory": "Need the Kubernetes API → AKS.",
+    "from": "bdab7b2f8338"
+  },
+  "az305-x-4.1.3-3": {
+    "explanation": "Two needs: replicas in three regions, and private endpoints. In Azure Container Registry both geo-replication and private endpoints need the Premium tier.",
+    "options": {
+      "a": "Correct. ACR Premium adds geo-replication and private endpoints.",
+      "b": "ACR Basic has no geo-replication and no private endpoints.",
+      "c": "A public Docker Hub repository isn't private and has no private endpoints.",
+      "d": "Blob Storage isn't a container registry. Docker clients can't pull images from it."
+    },
+    "memory": "ACR geo-replication or private link → Premium.",
+    "from": "5e2147ee93bd"
+  },
+  "az305-x-4.1.4-1": {
+    "explanation": "Resize within seconds, and volume goes from zero to thousands a minute. Event Grid pushes a 'blob created' event at once. A function on Flex Consumption scales out fast and scales to zero, so you pay only when images arrive.",
+    "options": {
+      "a": "Correct. Event Grid + Functions on Flex Consumption is event-driven, fast and scales from zero.",
+      "b": "A polling VM is slow (up to a minute late) and costs money even when idle.",
+      "c": "Azure Batch is for large batch jobs, not per-file reactions within seconds.",
+      "d": "A timer polls on a schedule. It isn't event-driven, so it adds delay."
+    },
+    "memory": "React to each upload → Event Grid + Functions (Flex Consumption).",
+    "from": "f86a6ee7607b"
+  },
+  "az305-x-4.1.4-2": {
+    "explanation": "The workflow calls three services in order, then waits up to 5 days and continues. Durable Functions keeps state between steps. The orchestration waits for an external event (the approval) without using compute while it waits.",
+    "options": {
+      "a": "Correct. A Durable Functions orchestration chains steps and waits for an external event.",
+      "b": "A sleeping function wastes compute and hits time limits. Its state is lost if it restarts.",
+      "c": "Azure Batch runs parallel compute jobs, not approval workflows.",
+      "d": "Event Hubs ingests event streams. It doesn't run workflows."
+    },
+    "memory": "Steps in order + long wait → Durable Functions.",
+    "from": "9e705e26b058"
+  },
+  "az305-x-4.1.4-3": {
+    "explanation": "Analysts, little code, SharePoint and Salesforce. Logic Apps has a visual designer and 1,400+ prebuilt connectors, including both.",
+    "options": {
+      "a": "Correct. Logic Apps gives a low-code designer with SharePoint and Salesforce connectors.",
+      "b": "Functions are code first. Analysts would need to write and maintain code.",
+      "c": "AKS is a container platform. Far too much for a simple workflow.",
+      "d": "Azure Batch runs parallel compute jobs, not integration workflows."
+    },
+    "memory": "Low code + SaaS connectors → Logic Apps.",
+    "from": "25db456a24cf"
+  },
+  "az305-x-4.1.5-1": {
+    "explanation": "20,000 independent tasks on hundreds of cores is a parallel batch workload. Azure Batch creates pools, schedules tasks and autoscales. Spot nodes make it cheapest; if a node is pre-empted, Batch puts the task back in the queue.",
+    "options": {
+      "a": "Correct. Batch with Spot nodes runs many parallel tasks at the lowest cost.",
+      "b": "One VM is slow for 20,000 tasks and is a single point of failure.",
+      "c": "Functions aren't built for hundreds of cores of long, CPU-heavy simulations. The Consumption plan is also legacy now.",
+      "d": "WebJobs run background tasks for a web app. They don't schedule HPC work across pools."
+    },
+    "memory": "Many parallel tasks + low cost → Batch with Spot.",
+    "optionText": {
+      "a": "Azure Batch with Spot nodes"
+    },
+    "from": "cbcc0cee30f9"
+  },
+  "az305-x-4.1.5-2": {
+    "explanation": "A container that runs 20 minutes each night, with no VM pools. A scheduled Container Apps job starts on a cron schedule, runs, and stops. You pay only while it runs.",
+    "options": {
+      "a": "Correct. A scheduled Container Apps job runs the container and stops when done.",
+      "b": "Batch would work, but you must manage a pool. The requirement says no pools.",
+      "c": "An always-on VM costs money 24/7 for 20 minutes of work.",
+      "d": "Event Grid routes events. It doesn't run containers."
+    },
+    "memory": "Container on a schedule, no pools → Container Apps job.",
+    "from": "c43f0d57445e"
+  },
+  "az305-x-4.1.5-3": {
+    "explanation": "Step 1: tightly coupled jobs (MPI) need a very fast link between nodes, so pick HPC VMs with InfiniBand (RDMA). Step 2: manage them as a cluster with Azure Batch or Azure CycleCloud. Step 3: they need fast shared storage, so add Azure Managed Lustre.",
+    "options": {
+      "a": "Correct. HPC VMs with InfiniBand, a cluster manager and Managed Lustre fit tightly coupled MPI jobs.",
+      "b": "B-series VMs are burstable and have no InfiniBand.",
+      "c": "Functions can't run MPI jobs that need nodes to talk to each other.",
+      "d": "The Archive tier is offline storage. Reading it can take hours."
+    },
+    "memory": "Tightly coupled HPC → InfiniBand VMs + Managed Lustre.",
+    "from": "161ba9460dd8"
+  },
+  "az305-x-4.2.1-1": {
+    "explanation": "Three needs: order per customer, drop duplicates, keep failed messages. Service Bus does all three. Sessions (with the customer ID as session ID) give first-in, first-out (FIFO) per customer. Duplicate detection drops repeats. The dead-letter queue keeps failed messages.",
+    "options": {
+      "a": "Correct. Sessions, duplicate detection and dead-lettering are all Service Bus features.",
+      "b": "Queue Storage has no ordering guarantee and no duplicate detection.",
+      "c": "Event Grid routes events. It has no FIFO order.",
+      "d": "Event Hubs is for streams of telemetry, not payment commands that must be processed once."
+    },
+    "memory": "Order + no duplicates + dead-letter → Service Bus.",
+    "from": "a51031142bd8"
+  },
+  "az305-x-4.2.1-2": {
+    "explanation": "One message must reach three services, each wanting only some order types. That is publish-subscribe with filters. The sender writes once to a Service Bus topic. Each service has its own subscription with a filter.",
+    "options": {
+      "a": "Correct. A topic with filtered subscriptions gives one-to-many delivery.",
+      "b": "The sender would need to know every receiver. Adding a new one means changing the sender.",
+      "c": "Queue Storage has no topics, so no publish-subscribe.",
+      "d": "A shared table isn't messaging. Services must poll and can clash."
+    },
+    "memory": "One to many + filters → Service Bus topic.",
+    "from": "2195fd4e0370"
+  },
+  "az305-x-4.2.1-3": {
+    "explanation": "Queue Storage is the simple, cheap choice. It fits when the queue may grow beyond 80 GB (the Service Bus queue limit) and you don't need FIFO, topics, transactions or duplicate detection.",
+    "options": {
+      "a": "Correct. Queue Storage can grow far beyond 80 GB and fits simple needs.",
+      "b": "Ordered (FIFO) delivery needs Service Bus sessions.",
+      "c": "Topics are a Service Bus feature.",
+      "d": "Duplicate detection is a Service Bus feature."
+    },
+    "memory": "Simple + huge → Queue Storage. Any enterprise feature → Service Bus.",
+    "from": "e77f263d91bb"
+  },
+  "az305-x-4.2.2-1": {
+    "explanation": "Azure resource changes are published as events. An Event Grid system topic for the subscription pushes 'resource created' events to a function within seconds.",
+    "options": {
+      "a": "Correct. Event Grid system topics deliver Azure resource events to handlers.",
+      "b": "Event Hubs ingests streams. Azure doesn't send resource events there by itself.",
+      "c": "An hourly scan is up to an hour late. 'Within seconds' fails.",
+      "d": "Azure doesn't publish resource events to a Service Bus queue by itself."
+    },
+    "memory": "React to Azure resource changes → Event Grid.",
+    "from": "5220effbf134"
+  },
+  "az305-x-4.2.2-2": {
+    "explanation": "Millions of devices, every few seconds: that is a high-volume stream. Event Hubs takes it in through partitions. Each analytics app gets its own consumer group, so each reads the whole stream at its own pace.",
+    "options": {
+      "a": "Correct. Event Hubs scales ingestion; consumer groups let apps read independently.",
+      "b": "Event Grid is for discrete events, not high-volume streams to replay.",
+      "c": "Service Bus is for business messages, not this telemetry volume.",
+      "d": "Queue Storage lets one consumer take each message. Others can't read the same data."
+    },
+    "memory": "Huge stream + many readers → Event Hubs + consumer groups.",
+    "from": "6f89a0aaba8d"
+  },
+  "az305-x-4.2.2-3": {
+    "explanation": "Two needs: Kafka without code changes, and data in a data lake automatically. Event Hubs has a Kafka endpoint, so you only change the connection settings. Capture writes the stream to Blob Storage or Data Lake.",
+    "options": {
+      "a": "Correct. Event Hubs supports the Kafka protocol, and Capture saves data to storage.",
+      "b": "Event Grid doesn't speak the Kafka protocol.",
+      "c": "Service Bus has no Kafka endpoint.",
+      "d": "IoT Hub is for managing devices. It doesn't give a Kafka endpoint for an existing producer."
+    },
+    "memory": "Kafka + auto-save to lake → Event Hubs (Kafka + Capture).",
+    "from": "287d30d634f2"
+  },
+  "az305-x-4.2.3-1": {
+    "explanation": "Keys, per-partner quotas, versions and self-service docs are all API Management features. Products and subscriptions give keys, policies set quotas, versions handle change, and the developer portal gives docs.",
+    "options": {
+      "a": "Correct. API Management has products, keys, quotas, versions and a developer portal.",
+      "b": "Application Gateway routes web traffic. It has no keys, quotas or developer portal.",
+      "c": "Front Door is a global edge for web traffic, not an API product platform.",
+      "d": "Event Grid delivers events. It doesn't publish APIs."
+    },
+    "memory": "Publish APIs to partners → API Management.",
+    "from": "6b73bade5f2d"
+  },
+  "az305-x-4.2.3-2": {
+    "explanation": "APIs are on-premises and in Azure, with one control plane. API Management self-hosted gateways run in your datacenters as containers. They get policies from the one APIM instance in Azure. Self-hosted gateways need the Developer or Premium tier.",
+    "options": {
+      "a": "Correct. Self-hosted gateways run APIM policies on-premises with one control plane in Azure.",
+      "b": "Separate gateways means separate policies. There's no central control.",
+      "c": "Microsoft Entra application proxy publishes web apps to users. It doesn't manage API policies.",
+      "d": "Traffic Manager only answers DNS. It has no API policies."
+    },
+    "memory": "One APIM, gateways everywhere → self-hosted gateway (Developer/Premium).",
+    "from": "d3f6ad2f91c4"
+  },
+  "az305-x-4.2.3-3": {
+    "explanation": "The limit is per partner, and the backend can't change. API Management policies run in the gateway. A rate-limit-by-key or quota-by-key policy, keyed on the subscription, caps each partner at 1,000 calls per hour.",
+    "options": {
+      "a": "Correct. APIM rate-limit and quota policies limit each subscription with no backend change.",
+      "b": "Coding limits into every backend breaks the 'no code change' rule.",
+      "c": "NSGs work at layer 3–4. They can't count API calls per partner.",
+      "d": "Azure Policy checks resource settings. It doesn't control live traffic."
+    },
+    "memory": "Per-partner call limits → APIM rate-limit/quota policy.",
+    "from": "7689b60bb7f7"
+  },
+  "az305-x-4.2.4-1": {
+    "explanation": "Reads are many and the data changes hourly. Cache-aside: the app reads Azure Managed Redis first; on a miss it reads the database and stores the result with a time to live (TTL), for example one hour. Most reads never touch the database.",
+    "options": {
+      "a": "Correct. Cache-aside with Managed Redis and a TTL removes repeated reads from the database.",
+      "b": "A huge database costs much more and still serves the same repeated reads.",
+      "c": "Archive is offline storage. Reading it takes hours.",
+      "d": "More web servers send even more reads to the database."
+    },
+    "memory": "Many reads, few changes → cache-aside + TTL.",
+    "from": "d0de18a8c401"
+  },
+  "az305-x-4.2.4-2": {
+    "explanation": "The problem is distance. Front Door caches images and scripts at edge sites around the world, so users get them from a nearby location.",
+    "options": {
+      "a": "Correct. Front Door caches static content at edge sites near users.",
+      "b": "A cache in the origin region is still far from users.",
+      "c": "A bigger plan doesn't shorten the distance to users.",
+      "d": "ExpressRoute links your own sites to Azure. It doesn't help public users."
+    },
+    "memory": "Slow for far users → edge cache (Front Door).",
+    "from": "1a1f4e5a1b64"
+  },
+  "az305-x-4.2.4-3": {
+    "explanation": "Any server must read the session. So the session must live outside the servers, in a shared store. A distributed cache such as Azure Managed Redis is fast and shared by all instances.",
+    "options": {
+      "a": "Correct. A distributed cache lets every instance read the same session state.",
+      "b": "In-process memory lives on one server. Other servers can't see it.",
+      "c": "Sticky sessions lose the session when that server fails or scales in.",
+      "d": "Table Storage has no Archive tier, and storage is too slow for session state anyway."
+    },
+    "memory": "Shared session state → Redis.",
+    "from": "00e8ceaabb73"
+  },
+  "az305-x-4.2.5-1": {
+    "explanation": "Thirty services, settings that change without redeploy, and a feature for 10% of users. App Configuration stores the settings in one place, with dynamic refresh. Feature flags with a percentage filter turn the feature on for 10%.",
+    "options": {
+      "a": "Correct. App Configuration gives central settings, dynamic refresh and feature flags with filters.",
+      "b": "Environment variables need a redeploy or restart for every change.",
+      "c": "Key Vault is for secrets. It has no feature flags.",
+      "d": "A file in Blob Storage has no feature management or refresh built in."
+    },
+    "memory": "Shared settings + feature flags → App Configuration.",
+    "from": "1520aef76511"
+  },
+  "az305-x-4.2.5-2": {
+    "explanation": "Secrets belong in Key Vault. App Configuration can hold a Key Vault reference instead of the value. The app reads the reference and then gets the secret from Key Vault with its managed identity.",
+    "options": {
+      "a": "Correct. Passwords stay in Key Vault; App Configuration only points to them.",
+      "b": "Encrypted or not, the secret would still live in the wrong store.",
+      "c": "Never put passwords in code. They leak through source control.",
+      "d": "A second App Configuration store is still not a secret store."
+    },
+    "memory": "Secrets → Key Vault. App Configuration → Key Vault reference.",
+    "from": "5af20adf3721"
+  },
+  "az305-x-4.2.5-3": {
+    "explanation": "One store, one key, a different value per environment: that is what labels do. Each key-value can have a label such as dev, test or prod. The app asks for its own label.",
+    "options": {
+      "a": "Correct. Labels let one key hold different values per environment.",
+      "b": "Separate subscriptions are far too much just to vary settings.",
+      "c": "Feature flags turn features on or off. They don't hold per-environment values.",
+      "d": "Tags label the Azure resource itself, not each key-value."
+    },
+    "memory": "Same key, different environment → label.",
+    "from": "e17d4e22c5ea"
+  },
+  "az305-x-4.2.6-1": {
+    "explanation": "Deploy to a staging slot, warm it up, then swap. Users never see downtime. If something is wrong, swap back at once.",
+    "options": {
+      "a": "Correct. Slot swap gives zero downtime and instant rollback.",
+      "b": "Stopping the app causes downtime.",
+      "c": "A new region each time is costly and doesn't give instant rollback.",
+      "d": "Editing production files is unsafe and can't be rolled back easily."
+    },
+    "memory": "Zero downtime + rollback → staging slot + swap.",
+    "from": "3d7f0dd741bf"
+  },
+  "az305-x-4.2.6-2": {
+    "explanation": "Identical environments and pull-request review need infrastructure as code (IaC). Bicep or Terraform files in Git are reviewed by pull request. A CI/CD pipeline deploys the same files to every environment.",
+    "options": {
+      "a": "Correct. IaC in Git, deployed by pipelines, is repeatable and reviewed.",
+      "b": "Portal clicks can't be repeated exactly. A wiki isn't code.",
+      "c": "Hand-edited exported templates drift apart between environments.",
+      "d": "Locks stop deletes or changes. They don't deploy anything."
+    },
+    "memory": "Same every time + reviewed → IaC + CI/CD.",
+    "from": "6318d3afe564"
+  },
+  "az305-x-4.2.6-3": {
+    "explanation": "Old answer: Azure Deployment Environments. It retires on 22 February 2027, so it isn't a good recommendation any more. Microsoft's retirement guide points to Bicep or ARM templates (for example Azure Verified Modules) run by GitHub Actions or Azure DevOps pipelines. Developers start a pipeline with approved templates; Azure Policy and budgets give the guardrails.",
+    "options": {
+      "a": "Correct. Approved Bicep templates run by a self-service pipeline, with Policy and budgets, give governed self-service without tickets.",
+      "b": "Owner on a shared subscription gives no guardrails and no cost limits.",
+      "c": "Azure Blueprints is in phased retirement (ending 31 January 2027). Use deployment stacks and template specs.",
+      "d": "Azure Deployment Environments retires on 22 February 2027. Don't recommend it for new designs."
+    },
+    "memory": "Self-service environments now → approved Bicep + pipelines + Policy + budgets.",
+    "stem": "Developers need to create short-lived environments from approved templates without raising tickets, with cost limits. Which approach do you recommend for a new design today?",
+    "optionText": {
+      "a": "Approved Bicep templates (for example Azure Verified Modules) run by a self-service GitHub Actions or Azure DevOps pipeline, with Azure Policy and budgets",
+      "c": "Azure Blueprints",
+      "d": "Azure Deployment Environments"
+    },
+    "correct": [
+      "a"
+    ],
+    "docs": [
+      "https://learn.microsoft.com/azure/deployment-environments/deployment-environments-retirement-guide",
+      "https://learn.microsoft.com/azure/azure-resource-manager/bicep/deployment-stacks"
+    ],
+    "from": "dfc68f35247f"
+  },
+  "az305-x-4.4.1-1": {
+    "explanation": "The VMs have no public IPs and need two fixed source IPs. Attach a NAT gateway with two static public IPs to the subnet. All outbound traffic leaves from those IPs, and SNAT ports scale with it.",
+    "options": {
+      "a": "Correct. A NAT gateway gives fixed, scalable outbound IPs for the whole subnet.",
+      "b": "Private subnets get no default outbound access, and default outbound IPs can change without notice.",
+      "c": "A public IP on each VM means many IPs to allow-list and more exposure.",
+      "d": "ExpressRoute is a private link to your own network. It isn't internet egress."
+    },
+    "memory": "Fixed outbound IPs → NAT gateway.",
+    "from": "35dff33b9f04"
+  },
+  "az305-x-4.4.1-2": {
+    "explanation": "Three needs: WAF, global load balancing across two regions, and caching. Front Door does all three at the edge. Premium adds managed WAF rule sets and Private Link to origins.",
+    "options": {
+      "a": "Correct. Front Door Premium gives global routing, caching and WAF in one service.",
+      "b": "Application Gateway is regional. It can't route between regions or cache content.",
+      "c": "Traffic Manager only routes by DNS. It has no WAF or caching.",
+      "d": "A public Load Balancer works at layer 4 in one region. No WAF, no caching."
+    },
+    "memory": "Global web + WAF + cache → Front Door.",
+    "from": "89ce6b55cf35"
+  },
+  "az305-x-4.4.1-3": {
+    "explanation": "FQDN filtering and central logging point to Azure Firewall. Put it in the hub. In each spoke, a user-defined route sends 0.0.0.0/0 to the firewall's private IP, so all internet traffic goes through it.",
+    "options": {
+      "a": "Correct. Azure Firewall in the hub filters by FQDN and logs all spoke egress centrally.",
+      "b": "A NAT gateway translates addresses only. It can't filter by FQDN.",
+      "c": "NSGs filter by IP, port and service tag, not by FQDN. Logs stay spread out.",
+      "d": "Front Door handles inbound web traffic, not outbound."
+    },
+    "memory": "Filter outbound by FQDN + central logs → Azure Firewall in the hub.",
+    "from": "70561076e40a"
+  },
+  "az305-x-4.4.2-1": {
+    "explanation": "10 Gbps, predictable latency and no public internet: that is ExpressRoute. Provider circuits go up to 10 Gbps; ExpressRoute Direct offers 10, 100 or 400 Gbps ports.",
+    "options": {
+      "a": "Correct. ExpressRoute is a private, high-bandwidth, predictable link.",
+      "b": "Site-to-site VPN runs over the public internet, so latency isn't predictable.",
+      "c": "Point-to-site VPN connects single devices, not a datacenter.",
+      "d": "VNet peering connects Azure VNets only."
+    },
+    "memory": "Private + predictable + high bandwidth → ExpressRoute.",
+    "from": "bf05c96cbace"
+  },
+  "az305-x-4.4.2-2": {
+    "explanation": "ExpressRoute and site-to-site VPN can share one VNet. Set up the VPN as a backup for ExpressRoute private peering. If the circuit fails, traffic moves to the VPN. VPN costs much less than a second circuit.",
+    "options": {
+      "a": "Correct. A site-to-site VPN is the lower-cost backup path for ExpressRoute private peering.",
+      "b": "A second VNet isn't a network path to on-premises.",
+      "c": "Point-to-site VPN connects single devices, not a whole site.",
+      "d": "Traffic Manager routes DNS for apps. It doesn't carry site traffic."
+    },
+    "memory": "Cheap ExpressRoute backup → site-to-site VPN.",
+    "from": "d69516db2f30"
+  },
+  "az305-x-4.4.2-3": {
+    "explanation": "Eighty branches, three regions, any-to-any, little routing work. Azure Virtual WAN gives Microsoft-managed hubs in each region. Branches, VNets and hubs connect with automatic routing.",
+    "options": {
+      "a": "Correct. Virtual WAN hubs give managed any-to-any routing at scale.",
+      "b": "Self-managed hubs need user-defined routes everywhere. That is a lot of admin work.",
+      "c": "VNet peering connects VNets only, not branch offices.",
+      "d": "Point-to-site VPN connects single users, not branches."
+    },
+    "memory": "Many branches + regions + low admin → Virtual WAN.",
+    "from": "3db9771b0ff0"
+  },
+  "az305-x-4.4.3-1": {
+    "explanation": "Two things lower latency between VMs. A proximity placement group puts them physically close. Accelerated networking (SR-IOV) skips the host's virtual switch, which cuts latency and jitter.",
+    "options": {
+      "a": "Correct. A proximity placement group keeps VMs physically close.",
+      "b": "Correct. Accelerated networking lowers latency, jitter and CPU use.",
+      "c": "Spreading VMs across regions adds distance and latency.",
+      "d": "Traffic Manager routes DNS for users. It doesn't affect VM-to-VM latency."
+    },
+    "memory": "Low VM-to-VM latency → placement group + accelerated networking.",
+    "from": "eaa8f1a13e4c"
+  },
+  "az305-x-4.4.3-2": {
+    "explanation": "Both offices already use ExpressRoute. Global Reach links the two circuits, so the offices talk over Microsoft's backbone. Across geopolitical regions (different continents) both circuits need the Premium SKU.",
+    "options": {
+      "a": "Correct. Global Reach links ExpressRoute circuits so sites talk over Microsoft's network.",
+      "b": "A site-to-site VPN between offices uses the internet.",
+      "c": "VNet peering connects Azure VNets, not on-premises offices.",
+      "d": "Front Door is for public web traffic, not site-to-site links."
+    },
+    "memory": "Office to office over ExpressRoute → Global Reach (Premium across geopolitical regions).",
+    "from": "bd7c8417b946"
+  },
+  "az305-x-4.4.3-3": {
+    "explanation": "Users are far from one region. Static content is the slow part. Front Door caches it at edge sites close to users, which removes the long round trip.",
+    "options": {
+      "a": "Correct. Front Door caching serves static content from the edge near users.",
+      "b": "A bigger plan makes the server faster, not closer.",
+      "c": "Accelerated networking speeds up VM networking inside Azure, not the trip to users.",
+      "d": "An internal load balancer is private and regional. It doesn't reduce distance."
+    },
+    "memory": "Far users + static files → Front Door caching.",
+    "from": "7e6398383648"
+  },
+  "az305-x-4.4.4-1": {
+    "explanation": "To see malware inside HTTPS, traffic must be decrypted. Azure Firewall Premium has TLS inspection and intrusion detection and prevention (IDPS). Standard has neither.",
+    "options": {
+      "a": "Correct. Firewall Premium decrypts outbound TLS and inspects it with IDPS.",
+      "b": "Firewall Standard has threat intelligence and FQDN rules, but no TLS inspection or IDPS.",
+      "c": "Flow logs only record traffic. They block nothing. Also, NSG flow logs are retiring; new designs use virtual network flow logs.",
+      "d": "A WAF protects inbound web apps. It doesn't inspect outbound traffic."
+    },
+    "memory": "Decrypt + inspect outbound → Firewall Premium.",
+    "from": "d9effa0a6c65"
+  },
+  "az305-x-4.4.4-2": {
+    "explanation": "SQL injection and other OWASP top 10 attacks are layer 7 web attacks. A web application firewall (WAF) with managed rule sets blocks them. Put it on Front Door or Application Gateway.",
+    "options": {
+      "a": "Correct. WAF managed rules cover OWASP threats such as SQL injection.",
+      "b": "NSGs filter by IP and port. They can't see SQL injection in a request.",
+      "c": "DDoS Protection stops traffic floods, not malicious web requests.",
+      "d": "Azure Bastion gives admins secure VM access. It doesn't protect websites."
+    },
+    "memory": "OWASP / SQL injection → WAF.",
+    "from": "717d460d387c"
+  },
+  "az305-x-4.4.4-3": {
+    "explanation": "The rule must hold even if a team adds an NSG allow rule. Azure Virtual Network Manager security admin rules are checked before NSGs. A Deny admin rule blocks the traffic, whatever the NSG says.",
+    "options": {
+      "a": "Correct. Security admin rules are evaluated before NSGs, and teams can't override a Deny.",
+      "b": "Teams can edit their own NSGs and add an allow rule.",
+      "c": "An audit policy only reports. It doesn't block traffic.",
+      "d": "Locks protect resources from change or delete. They don't filter traffic."
+    },
+    "memory": "Rules teams can't override → Virtual Network Manager security admin rules.",
+    "from": "0cf52f7667d0"
+  },
+  "az305-x-4.4.5-1": {
+    "explanation": "Two questions: global or regional? HTTP or not? Here it is regional and TCP. That is Azure Load Balancer, with health probes.",
+    "options": {
+      "a": "Correct. Load Balancer handles regional TCP/UDP traffic with health probes.",
+      "b": "Application Gateway only handles HTTP(S).",
+      "c": "Front Door is global and HTTP(S) only.",
+      "d": "Traffic Manager is DNS-based and global, not a regional load balancer."
+    },
+    "memory": "Regional + TCP/UDP → Load Balancer.",
+    "from": "5a87348aa6af"
+  },
+  "az305-x-4.4.5-2": {
+    "explanation": "Regional, path-based routing (/api, /images), TLS termination and WAF. All are layer 7 features of Application Gateway.",
+    "options": {
+      "a": "Correct. Application Gateway gives regional layer 7 path routing, TLS termination and WAF.",
+      "b": "Load Balancer works at layer 4. It can't read URL paths.",
+      "c": "Traffic Manager works at DNS level. It can't route by URL path.",
+      "d": "NAT gateway is for outbound traffic only."
+    },
+    "memory": "Regional + HTTP paths + WAF → Application Gateway.",
+    "from": "5b62296f43f3"
+  },
+  "az305-x-4.4.5-3": {
+    "explanation": "Global and non-HTTP, with failover from primary to secondary. Traffic Manager works with any protocol because it routes by DNS. Priority routing sends clients to the primary and switches when probes fail.",
+    "options": {
+      "a": "Correct. Traffic Manager priority routing gives DNS-based failover for any protocol.",
+      "b": "Front Door only handles HTTP(S).",
+      "c": "Application Gateway is regional and HTTP(S) only.",
+      "d": "An internal Load Balancer is regional and private."
+    },
+    "memory": "Global + any protocol + failover → Traffic Manager priority.",
+    "from": "02ccfceb87a3"
+  }
+}

@@ -43,7 +43,7 @@
     },
     {
       "service": "Azure App Service / Container Apps",
-      "difference": "PaaS: run apps without managing an operating system. VMs are IaaS."
+      "difference": "Platform as a service (PaaS): run apps without managing an operating system. VMs are infrastructure as a service (IaaS)."
     }
   ],
   "troubleshooting": [
@@ -93,5 +93,10 @@
     "configuration.limits": "d893cf3a9060",
     "configuration.permissions": "c7491b6dee46",
     "configuration.prerequisites": "542722f3abab"
+  },
+  "previous": {
+    "comparisons": [
+      "6aa5b88146e8"
+    ]
   }
 }

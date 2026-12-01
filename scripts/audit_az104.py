@@ -6,11 +6,12 @@ abbreviations are never expanded, how many examples, traps and practice items th
 per objective, and duplicates. It does NOT judge technical accuracy: that comes from expert review notes in
 docs/az104-upgrade/review-notes.json, merged into the report when present. A passing audit is not proof of accuracy.
 
-Usage: python scripts/audit_az104.py   (writes docs/az104-upgrade/audit.json and audit.md)
+Usage: python scripts/audit_az104.py [az-104|az-305]   (writes docs/<exam>-upgrade/audit.json and audit.md)
 """
 from __future__ import annotations
 
 import json
+import sys
 import re
 from collections import Counter, defaultdict
 from datetime import date
@@ -18,8 +19,10 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CUR = ROOT / "curriculum" / "az-104"
-OUT = ROOT / "docs" / "az104-upgrade"
+# Exam to audit: python scripts/audit_az104.py [az-104|az-305]. Records live in docs/<exam without dash>-upgrade/.
+EXAM = next((a for a in sys.argv[1:] if a.startswith("az-")), "az-104")
+CUR = ROOT / "curriculum" / EXAM
+OUT = ROOT / "docs" / f"{EXAM.replace('-', '')}-upgrade"
 
 # Abbreviations a learner meets in AZ-104 lessons, with the expansion the lesson should give at least once.
 KNOWN = {
@@ -28,7 +31,7 @@ KNOWN = {
     "MFA": "multifactor authentication", "DNS": "Domain Name System", "CIDR": "Classless Inter-Domain Routing", "NIC": "network interface",
     "LRS": "locally redundant storage", "ZRS": "zone-redundant storage", "GRS": "geo-redundant storage", "GZRS": "geo-zone-redundant storage",
     "RPO": "recovery point objective", "RTO": "recovery time objective", "KQL": "Kusto Query Language", "DCR": "data collection rule",
-    "AMA": "Azure Monitor Agent", "ARM": "Azure Resource Manager", "VMSS": "virtual machine scale set", "ACR": "Azure Container Registry",
+    "AMA": "Azure Monitor Agent", "RTO": "recovery time objective", "SQL MI": "", "PaaS": "platform as a service", "IaaS": "infrastructure as a service", "SaaS": "software as a service", "WAF": "web application firewall", "CDN": "content delivery network", "HA": "", "DR": "disaster recovery", "AKS": "Azure Kubernetes Service", "API": "", "SLA": "service-level agreement", "ARM": "Azure Resource Manager", "VMSS": "virtual machine scale set", "ACR": "Azure Container Registry",
     "ACI": "Azure Container Instances", "PIM": "Privileged Identity Management", "CMK": "customer-managed key", "SLA": "service-level agreement",
     "HTTPS": "", "TLS": "Transport Layer Security", "SMB": "Server Message Block", "NFS": "Network File System", "UPN": "user principal name",
     "SKU": "", "IaC": "infrastructure as code", "CLI": "command-line interface", "VPN": "virtual private network", "BGP": "Border Gateway Protocol",
@@ -201,7 +204,7 @@ def main() -> None:
     }
     (OUT / "audit.json").write_text(json.dumps({"summary": summary, "lessons": rows}, indent=2, ensure_ascii=False, default=dict) + "\n")
 
-    md = [f"# AZ-104 audit: automated measurements ({summary['date']})", "",
+    md = [f"# {EXAM.upper()} audit: automated measurements ({summary['date']})", "",
           f"Outline: skills measured as of {summary['outline']}. {len(objectives)} objectives, {len(rows)} lessons, {len(qs)} questions, {len(labs)} sandbox labs.",
           "", "These numbers come from `scripts/audit_az104.py`. They measure structure and language, not technical accuracy.", "",
           "## Lessons", "", "| Lesson | Avg words/sentence | Long sentences | Unexplained abbreviations | Missing sections | Questions | Objectives <6 Q |", "|---|---|---|---|---|---|---|"]

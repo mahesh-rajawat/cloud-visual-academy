@@ -1,5 +1,5 @@
 {
-  "learningObjective": "Set up service endpoints and private endpoints for Azure PaaS services, including firewall rules and private Domain Name System (DNS) zones, and choose between them.",
+  "learningObjective": "Set up service endpoints and private endpoints for Azure platform as a service (PaaS) services, including firewall rules and private Domain Name System (DNS) zones, and choose between them.",
   "engineer": [
     "Service endpoints, how to set up: turn one on for a subnet and a service (Microsoft.Storage, Microsoft.Sql, Microsoft.KeyVault…). Then add a virtual network rule on the service's firewall.",
     "Service endpoints, what changes: the service now sees the VM's private IP as the source. So old IP rules for your public IPs stop matching for those VMs. Open connections to the service are closed once when you turn the endpoint on.",
@@ -97,7 +97,8 @@
       "57e4a3924881"
     ],
     "learningObjective": [
-      "ec4e92c6968d"
+      "ec4e92c6968d",
+      "be88bce2550b"
     ],
     "example": [
       "08d2e9add9a6"

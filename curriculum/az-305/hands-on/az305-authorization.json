@@ -1,0 +1,76 @@
+{
+  "lessonId": "az305-authorization",
+  "learningObjective": "You can write a least-privilege Azure custom role in JSON, limit where it can be assigned, and explain how it differs from a built-in role such as Virtual Machine Contributor.",
+  "permissions": [
+    "Owner or User Access Administrator on rg-az305-lab. Creating or deleting a custom role needs Microsoft.Authorization/roleDefinitions/write on every scope in AssignableScopes.",
+    "Contributor is not enough: it cannot create roles or role assignments.",
+    "Contributor on the subscription only if you must create rg-az305-lab yourself."
+  ],
+  "prerequisites": [
+    "Any Azure subscription (free or pay-as-you-go).",
+    "Azure Cloud Shell (Bash) in the portal. The first start asks for a storage account, or you can use Cloud Shell without storage.",
+    "No Microsoft Entra ID P1 or P2 licence is needed for Azure role-based access control (Azure RBAC)."
+  ],
+  "tiers": [
+    "Azure RBAC, custom roles and role assignments are free. No service tier to choose.",
+    "The lab creates no VM, so there is no compute cost."
+  ],
+  "regionQuota": [
+    "Role definitions are not tied to a region.",
+    "A tenant can have up to 5,000 custom roles. Delete lab roles when you are done so they don't build up."
+  ],
+  "expected": [
+    "az role definition create returns JSON with \"roleType\": \"CustomRole\" and three actions.",
+    "rg-az305-lab > Access control (IAM) > Roles lists 'VM Operator (lab)' with type CustomRole.",
+    "The role's Permissions view shows only read, start and restart for Microsoft.Compute/virtualMachines.",
+    "The role does not appear when you open Access control (IAM) on a different resource group, because AssignableScopes is only rg-az305-lab."
+  ],
+  "failures": [
+    {
+      "problem": "az role definition create fails with 'The scope ... is not valid' or shows /subscriptions//resourceGroups/.",
+      "fix": "The $SUB variable was empty when you wrote the file. Run SUB=$(az account show --query id -o tsv) again, re-create vm-operator.json, and check it with cat vm-operator.json."
+    },
+    {
+      "problem": "The new role doesn't show in the portal yet.",
+      "fix": "Custom roles can take a few minutes to appear everywhere. Refresh the Roles tab after a short wait."
+    },
+    {
+      "problem": "az role definition delete fails because the role is in use.",
+      "fix": "Remove every role assignment that uses the role first (az role assignment list --role \"VM Operator (lab)\" --all), then delete the role."
+    },
+    {
+      "problem": "AuthorizationFailed when you create the role.",
+      "fix": "You need Owner or User Access Administrator on rg-az305-lab. Ask the subscription Owner, or use your own free subscription."
+    }
+  ],
+  "challenge": {
+    "goal": "The night shift team must also be able to deallocate VMs in the lab resource group to save money, but still not delete or resize them.",
+    "requirements": [
+      "Update 'VM Operator (lab)' or create a new custom role; do not use a built-in role.",
+      "The role must allow read, start, restart and deallocate on VMs, and nothing else.",
+      "Assign the role to a Microsoft Entra group (for example grp-nightshift-lab), not to a single user, at rg-az305-lab scope."
+    ],
+    "successCriteria": [
+      "az role definition list --name \"VM Operator (lab)\" --query \"[].permissions[].actions\" shows exactly four actions, including Microsoft.Compute/virtualMachines/deallocate/action.",
+      "az role assignment list -g rg-az305-lab --query \"[?roleDefinitionName=='VM Operator (lab)'].principalName\" -o tsv shows the group.",
+      "The role's Permissions view in the portal does not list delete or write actions."
+    ]
+  },
+  "troubleshoot": {
+    "scenario": "A colleague says: 'I want to give the VM Operator (lab) role on rg-az305-lab2, but it is not in the list of roles there.'",
+    "breakIt": [
+      "Create a second resource group: az group create -n rg-az305-lab2 -l uaenorth",
+      "Open rg-az305-lab2 > Access control (IAM) > Add role assignment and search for 'VM Operator (lab)'."
+    ],
+    "hints": [
+      "Look at the role definition JSON. Which scopes can this role be assigned at?",
+      "The role is offered only where AssignableScopes allows it."
+    ],
+    "solution": [
+      "AssignableScopes lists only rg-az305-lab, so the role is not offered on rg-az305-lab2.",
+      "Add the second resource group's ID to AssignableScopes and run az role definition update --role-definition @vm-operator.json (include the role's id or name in the file). Delete rg-az305-lab2 when done."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

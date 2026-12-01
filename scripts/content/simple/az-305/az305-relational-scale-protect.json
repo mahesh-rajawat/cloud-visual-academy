@@ -1,0 +1,115 @@
+{
+  "learningObjective": "Recommend how a relational database grows (scale up, read scale-out, elastic pools, sharding, Hyperscale) and how its data is protected (encryption, masking, row-level security, auditing, threat protection).",
+  "engineer": [
+    "Scale up (vertical): change the vCores or service objective. It happens online, with a short reconnect at the end.",
+    "Read scale-out: send read-only connections to a readable replica. Add ApplicationIntent=ReadOnly to the connection string. It is on by default and free in Premium and Business Critical. Only one read-only replica is used at a time there. Basic, Standard and General Purpose have no replicas, so read scale-out isn't available; a geo-replica can give a similar result.",
+    "Hyperscale: 0 to 4 high-availability replicas, and up to 30 named replicas. Named replicas have their own size and serve separate read workloads, such as reports for one team.",
+    "Elastic pools share resources between many databases. Sharding (horizontal scale) spreads data across many databases. The elastic database tools keep a shard map that says which database holds which tenant.",
+    "Geo-replicas in another region can also serve reads and help with disaster recovery.",
+    "Encryption at rest: Transparent data encryption (TDE) is on by default. It uses a service-managed key, or your own key in Azure Key Vault. TDE protects the files, but anyone who can query the table sees plain data.",
+    "Encryption in transit: Transport Layer Security (TLS) protects data on the network.",
+    "Always Encrypted encrypts chosen columns inside the client driver. The database engine and database administrators (DBAs) never see the plain values. Secure enclaves allow richer queries on encrypted columns.",
+    "Dynamic data masking hides part of a value in query results, such as XXX-XX-1234. It is not encryption. Admins (server admin, Microsoft Entra admin, db_owner) and users with the UNMASK permission see real values.",
+    "Row-level security (RLS) filters rows with a security predicate, so each user sees only their rows. Ledger tables make changes tamper-evident.",
+    "Use Microsoft Entra authentication for users and managed identities, instead of SQL passwords.",
+    "Auditing writes database events to a storage account, a Log Analytics workspace or Event Hubs. Microsoft Defender for SQL adds vulnerability assessment and alerts on threats, such as SQL injection. Data discovery and classification labels sensitive columns.",
+    "Network: use private endpoints and turn off public network access."
+  ],
+  "example": {
+    "title": "Scaling and securing a payments database",
+    "body": [
+      "Simple version: reports make an online shop slow. The database is Business Critical. The report tool adds ApplicationIntent=ReadOnly to its connection string. Reports now run on the free readable replica, and the shop is fast again.",
+      "Realistic design: a payments company in UAE North runs a 2 TB Business Critical database (16 vCores). Reports go to the readable replica. The company scales up to 24 vCores for month-end only. Card numbers use Always Encrypted with keys in Azure Key Vault, so DBAs never see them. Support staff see masked phone numbers. Row-level security limits each of 1,200 merchants to its own rows. Auditing goes to a Log Analytics workspace. Defender for SQL alerts on injection attempts. Public access is off, and apps connect through a private endpoint.",
+      "Why this design: route reads to a replica before paying for more vCores. Use the strongest protection only where needed: Always Encrypted for card numbers, masking for less sensitive data."
+    ]
+  },
+  "architectureDecisions": [
+    "Too many reads? Use the readable replica (Business Critical or Premium) or named replicas (Hyperscale) before scaling up.",
+    "Data won't fit in one database? Shard by tenant with the elastic database tools, or move to Hyperscale (up to 128 TB).",
+    "DBAs must not see a column? Use Always Encrypted. TDE and masking don't stop them.",
+    "Users must see only their own rows? Use row-level security.",
+    "For production: auditing plus Microsoft Defender for SQL, Entra authentication and private endpoints."
+  ],
+  "misconceptions": [
+    {
+      "myth": "Dynamic data masking encrypts data.",
+      "reality": "No. It only changes what non-privileged users see in results. The stored data is not changed."
+    },
+    {
+      "myth": "Scaling up is the only way to handle more load.",
+      "reality": "No. Read scale-out, named replicas, elastic pools and sharding also help."
+    },
+    {
+      "myth": "TDE stops a DBA from reading card numbers.",
+      "reality": "No. TDE protects the files at rest. Anyone who can query the table sees plain data. Use Always Encrypted."
+    },
+    {
+      "myth": "General Purpose has a free readable replica.",
+      "reality": "No. Read scale-out is in Premium, Business Critical and Hyperscale. General Purpose has no replicas."
+    },
+    {
+      "myth": "Auditing blocks attacks.",
+      "reality": "No. Auditing records what happened. Defender for SQL detects and alerts. Neither one blocks queries."
+    }
+  ],
+  "comparisons": [
+    {
+      "service": "TDE vs Always Encrypted",
+      "difference": "TDE protects files at rest and needs no app change. Always Encrypted protects chosen columns from anyone without the client key, including DBAs. It needs driver support."
+    },
+    {
+      "service": "Dynamic data masking vs row-level security",
+      "difference": "Masking hides part of a value in results. RLS hides whole rows."
+    },
+    {
+      "service": "Read scale-out vs Hyperscale named replicas",
+      "difference": "Read scale-out: one free readable replica in Business Critical or Premium. Named replicas: up to 30 in Hyperscale, each with its own size, billed separately."
+    },
+    {
+      "service": "Auditing vs Defender for SQL",
+      "difference": "Auditing records events for review and compliance. Defender for SQL finds weaknesses and alerts on threats."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Reports still hit the primary after enabling read scale-out.",
+      "cause": "The connection string doesn't have ApplicationIntent=ReadOnly.",
+      "fix": "Add ApplicationIntent=ReadOnly to the reporting connection string."
+    },
+    {
+      "symptom": "A DBA can still see credit card numbers.",
+      "cause": "Only TDE (at rest) is used, or the DBA is exempt from masking.",
+      "fix": "Use Always Encrypted for those columns."
+    },
+    {
+      "symptom": "A General Purpose database has no readable replica for reports.",
+      "cause": "General Purpose has no replicas.",
+      "fix": "Move to Business Critical or Hyperscale, or add a geo-replica for reads."
+    }
+  ],
+  "configuration.limits": [
+    "Business Critical and Premium: one readable replica used at a time, at no extra cost",
+    "Hyperscale: 0 to 4 high-availability replicas and up to 30 named replicas",
+    "Check service limits and regional availability for each component"
+  ],
+  "configuration.permissions": [
+    "Reader to review existing resources; Contributor or Owner to build the design",
+    "SQL Security Manager to manage auditing and security policies"
+  ],
+  "configuration.prerequisites": [
+    "An Azure subscription; most design reviews need only Reader access",
+    "For a customer-managed TDE key: an Azure Key Vault with soft delete and purge protection on"
+  ],
+  "from": {
+    "learningObjective": "fc540d5a8a7e",
+    "engineer": "316349c61bce",
+    "example": "f0882a393d7a",
+    "architectureDecisions": "eed9ff9ffa71",
+    "misconceptions": "a28153f55153",
+    "comparisons": "70a740cfcd59",
+    "troubleshooting": "2dce98a7088c",
+    "configuration.limits": "58626185b8f8",
+    "configuration.permissions": "1a3e78195ba9",
+    "configuration.prerequisites": "0ebe62e9615b"
+  }
+}

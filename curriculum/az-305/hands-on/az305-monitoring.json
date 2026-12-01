@@ -1,0 +1,70 @@
+{
+  "lessonId": "az305-monitoring",
+  "learningObjective": "You can route the subscription activity log to a Log Analytics workspace with a diagnostic setting, query it with KQL, and explain where the other destinations (storage, Event Hubs) would fit.",
+  "permissions": [
+    "Contributor on rg-az305-lab to create the Log Analytics workspace.",
+    "Owner, Contributor or Monitoring Contributor on the subscription to create the activity log diagnostic setting, because it is set at subscription scope.",
+    "Log Analytics Reader (or higher) on the workspace to run queries."
+  ],
+  "prerequisites": [
+    "Any Azure subscription (free or pay-as-you-go).",
+    "No extra licence is needed."
+  ],
+  "tiers": [
+    "Log Analytics workspace on the pay-as-you-go pricing tier. The workspace itself has no fixed fee.",
+    "The AzureActivity table is free from ingestion charges and keeps data for 90 days at no charge, so this lab costs almost nothing."
+  ],
+  "regionQuota": [
+    "Create the workspace in your lab region, for example UAE North.",
+    "A resource (here, the subscription's activity log) can have at most 5 diagnostic settings."
+  ],
+  "expected": [
+    "Monitor > Activity log > Export Activity Logs lists the setting to-law with destination law-az305.",
+    "After 5 to 10 minutes, the AzureActivity query returns rows for your tag change, with your account in the Caller column.",
+    "law-az305 > Tables shows AzureActivity with its plan and retention."
+  ],
+  "failures": [
+    {
+      "problem": "The query returns no rows.",
+      "fix": "Ingestion is not instant. Wait 10 more minutes and make one more change, such as editing a tag. Check that the setting includes the Administrative category."
+    },
+    {
+      "problem": "You can't save the diagnostic setting (authorization error).",
+      "fix": "The setting is created on the subscription. You need Owner, Contributor or Monitoring Contributor at subscription scope, not only on the resource group."
+    },
+    {
+      "problem": "Error that the maximum number of diagnostic settings is reached.",
+      "fix": "The activity log already has 5 settings. Add the workspace to an existing setting or delete an unused one."
+    }
+  ],
+  "challenge": {
+    "goal": "The operations team wants an email within minutes whenever someone deletes a resource group in the subscription.",
+    "requirements": [
+      "Use an activity log alert, not a log search alert.",
+      "Send the email through an action group named ag-az305-lab.",
+      "Test it by creating and deleting an empty resource group, then remove the alert and action group."
+    ],
+    "successCriteria": [
+      "Monitor > Alerts > Alert rules shows a rule with signal 'Delete Resource Group' (Microsoft.Resources/subscriptions/resourceGroups/delete) and action group ag-az305-lab.",
+      "You receive an alert email after deleting the test resource group.",
+      "Monitor > Alerts lists a fired alert for the delete operation."
+    ]
+  },
+  "troubleshoot": {
+    "scenario": "A teammate says: 'The diagnostic setting exists, but my AzureActivity query never returns any rows.'",
+    "breakIt": [
+      "Edit the to-law setting and untick every category except Recommendation. Save.",
+      "Make a tag change on rg-az305-lab and wait 10 minutes."
+    ],
+    "hints": [
+      "The setting exists, but what does it send?",
+      "Resource writes and deletes are in one specific activity log category."
+    ],
+    "solution": [
+      "Only the Recommendation category was being sent. Resource changes are in the Administrative category.",
+      "Tick Administrative (and Policy if needed) in the setting and save. New events appear after a few minutes."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

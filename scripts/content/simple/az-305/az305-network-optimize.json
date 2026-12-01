@@ -1,0 +1,121 @@
+{
+  "learningObjective": "Recommend ways to make networks faster and safer, and pick the right load-balancing and routing service.",
+  "engineer": [
+    "Lower latency between VMs: turn on accelerated networking. It uses single root I/O virtualization (SR-IOV) on supported VM sizes. It cuts latency, jitter and CPU use. You can enable it only when the VM is stopped and deallocated.",
+    "Keep chatty VMs close: put them in one proximity placement group, or in the same availability zone.",
+    "Lower latency for users: pick regions close to them, and cache content at the edge with Azure Front Door.",
+    "Faster hybrid links: ExpressRoute FastPath skips the gateway on the data path. Global Reach links your sites over Microsoft's backbone.",
+    "Faster VNet-to-VNet traffic: use VNet peering, not virtual private network (VPN) gateways. Private endpoints give private, low-latency access to platform services.",
+    "Security works in layers (defence in depth). Edge: Azure DDoS Protection (Network Protection or IP Protection) for public IPs, and a web application firewall (WAF) on Front Door or Application Gateway.",
+    "Azure Firewall in the hub. Basic: small sites, up to 250 Mbps. Standard: layer 3–7 rules, FQDN filtering, threat intelligence, web categories. Premium: adds Transport Layer Security (TLS) inspection, intrusion detection and prevention (IDPS) and full URL filtering.",
+    "Inside VNets: network security groups (NSGs) and application security groups (ASGs) for micro-segmentation.",
+    "Organisation-wide rules: Azure Virtual Network Manager security admin rules are checked before NSGs. 'Deny' and 'Always allow' rules can't be changed by NSG rules.",
+    "Platform services: use Private Link and turn off public network access. Admin access: Azure Bastion, so VMs need no public IP.",
+    "Visibility: Network Watcher and virtual network flow logs. NSG flow logs can't be created any more and retire on 30 September 2027.",
+    "Load-balancer choice: global + HTTP(S) → Front Door. Global + any protocol → Traffic Manager (Domain Name System (DNS)-based) or cross-region Load Balancer.",
+    "Regional + HTTP(S) → Application Gateway (path routing, TLS termination, WAF), or Application Gateway for Containers for Azure Kubernetes Service (AKS). Regional + TCP/UDP → Load Balancer (public or internal; HA ports for network virtual appliances; Gateway Load Balancer for inline appliances).",
+    "Services can be chained: Front Door → Application Gateway → internal Load Balancer."
+  ],
+  "example": {
+    "title": "A secure, fast global storefront",
+    "body": [
+      "Simple case: a website in one region is slow for users in Asia. Put Front Door in front of it and cache images and scripts. Users now get those files from an edge site near them.",
+      "Realistic design: Tailwind Traders runs in West Europe and East US. Front Door Premium with WAF fronts the site. In each region, Application Gateway sends /api to the API pool and /static to the web pool. An internal Load Balancer spreads TCP traffic to the order service. DDoS Network Protection covers the public IPs.",
+      "Spoke subnets send outbound traffic to Azure Firewall Premium in the hub, which inspects TLS. NSGs and ASGs split web, app and data tiers. Azure SQL uses a private endpoint with public access off. Trading VMs use accelerated networking in one proximity placement group. A Virtual Network Manager rule always denies RDP from the internet."
+    ]
+  },
+  "architectureDecisions": [
+    "Lowest VM-to-VM latency → accelerated networking + proximity placement group.",
+    "Slow content for far users → Front Door caching.",
+    "Protect web apps from SQL injection and other OWASP attacks → WAF on Front Door or Application Gateway.",
+    "Inspect encrypted outbound traffic → Azure Firewall Premium (TLS inspection, IDPS).",
+    "Rules teams can't override → Virtual Network Manager security admin rules.",
+    "Pick the load balancer with two questions: global or regional? HTTP(S) or any protocol?",
+    "Trade-off: each extra layer adds cost and a little latency. Add layers the requirements ask for."
+  ],
+  "misconceptions": [
+    {
+      "myth": "One security control is enough.",
+      "reality": "No. Use layers: DDoS, WAF, firewall, NSGs and private access."
+    },
+    {
+      "myth": "Traffic Manager sees and forwards your traffic.",
+      "reality": "No. It only answers DNS queries. Clients then connect straight to the endpoint."
+    },
+    {
+      "myth": "DDoS Protection stops SQL injection.",
+      "reality": "No. DDoS Protection stops floods of traffic. SQL injection needs a WAF."
+    },
+    {
+      "myth": "Azure Firewall Standard can inspect inside HTTPS traffic.",
+      "reality": "No. TLS inspection and IDPS need Azure Firewall Premium."
+    },
+    {
+      "myth": "A team's NSG allow rule can open a port a central admin denied.",
+      "reality": "No. Virtual Network Manager security admin rules are checked first. A Deny there wins."
+    }
+  ],
+  "comparisons": [
+    {
+      "service": "Azure Firewall vs NSG",
+      "difference": "Firewall: central, stateful, FQDN filtering, threat intelligence, costs more. NSG: free, layer 3–4 allow or deny on a subnet or network interface card (NIC)."
+    },
+    {
+      "service": "Front Door vs Traffic Manager",
+      "difference": "Front Door: global HTTP(S) proxy with WAF and caching. Traffic Manager: DNS only, any protocol, no WAF or caching."
+    },
+    {
+      "service": "Application Gateway vs Load Balancer",
+      "difference": "Application Gateway: regional layer 7, path routing, TLS termination, WAF. Load Balancer: regional layer 4, any TCP/UDP, very low latency."
+    },
+    {
+      "service": "WAF vs DDoS Protection",
+      "difference": "WAF blocks bad web requests (layer 7). DDoS Protection absorbs traffic floods against public IPs (layers 3–4)."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Latency between app and database VMs jumps around.",
+      "cause": "The VMs are far apart, and accelerated networking is off.",
+      "fix": "Use a proximity placement group, and enable accelerated networking (stop and deallocate first)."
+    },
+    {
+      "symptom": "A website is hit by SQL injection attempts.",
+      "cause": "No WAF in front of it.",
+      "fix": "Turn on WAF managed rules on Front Door or Application Gateway."
+    },
+    {
+      "symptom": "Users still reach a failed region for minutes after failover.",
+      "cause": "Traffic Manager works through DNS, and clients cache old answers.",
+      "fix": "Lower the DNS time to live (TTL) and tune probes, or use Front Door for HTTP(S)."
+    },
+    {
+      "symptom": "You can't create new NSG flow logs.",
+      "cause": "NSG flow logs are retiring (30 September 2027) and no longer accept new ones.",
+      "fix": "Use virtual network flow logs instead."
+    }
+  ],
+  "configuration.limits": [
+    "Azure Firewall Basic: up to 250 Mbps",
+    "Accelerated networking: supported VM sizes only; enable while the VM is deallocated",
+    "NSG flow logs retire 30 September 2027; use virtual network flow logs"
+  ],
+  "configuration.permissions": [
+    "Reader to review existing resources; Network Contributor, Contributor or Owner to build the design"
+  ],
+  "configuration.prerequisites": [
+    "An Azure subscription; most design reviews need only Reader access"
+  ],
+  "from": {
+    "learningObjective": "2c270541ea7e",
+    "engineer": "b9ae0b4bf9ed",
+    "example": "9be0a0b08cc1",
+    "architectureDecisions": "de0aa0065026",
+    "misconceptions": "b18eaf9d8a4f",
+    "comparisons": "94bee393f950",
+    "troubleshooting": "2ecf0b4559d0",
+    "configuration.limits": "58626185b8f8",
+    "configuration.permissions": "1a3e78195ba9",
+    "configuration.prerequisites": "0ebe62e9615b"
+  }
+}

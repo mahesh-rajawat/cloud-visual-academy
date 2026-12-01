@@ -1,0 +1,115 @@
+{
+  "learningObjective": "Turn workload requirements into compute choices. Recommend a virtual machine (VM) solution or a container solution, and explain the trade-offs.",
+  "engineer": [
+    "Start with the requirements. Ask: code or container? Which operating system and runtime? How does load change (steady, bursty, event-driven, down to zero)? Does it keep state? Does it need a private network, zones or regions? Any compliance rules? What cost model?",
+    "The Azure compute decision tree (Azure Architecture Center) asks first: lift-and-shift migration, or a new or modernised app? Lift-and-shift often lands on VMs. New apps start at the most managed service.",
+    "Move down only for a reason: App Service or Azure Functions → Azure Container Apps → Azure Kubernetes Service (AKS) → VMs. Each step down gives more control and more work.",
+    "VM size families: B burstable, D general purpose, E memory, F compute, L storage, M very large memory, N graphics processing unit (GPU), H high-performance computing (HPC).",
+    "VM security: Trusted Launch (secure boot and virtual TPM) and confidential VMs (data encrypted while in use).",
+    "VM scale and availability: Virtual Machine Scale Sets in Flexible mode for scale-out. Spread VMs across availability zones. Proximity placement groups keep VMs close for low latency.",
+    "Single-tenant hardware: Azure Dedicated Host gives you physical servers that no other customer uses.",
+    "VM cost: Spot VMs use spare capacity at a big discount but can be evicted. Reservations or savings plans cut the price of steady use. Azure Hybrid Benefit reuses Windows Server and SQL Server licences that have Software Assurance.",
+    "Special cases: Azure Virtual Desktop gives users managed Windows desktops and apps on any device. Azure VMware Solution runs VMware workloads on Azure without changing them.",
+    "Azure Container Apps: serverless containers. It scales on HTTP or events (KEDA), down to zero. It has revisions, Dapr and jobs. No cluster to manage.",
+    "AKS: the full Kubernetes API, node pools, operators, custom resource definitions and service mesh. AKS Automatic sets up and runs much of the cluster for you.",
+    "Azure Container Instances (ACI): run one container group on demand. No orchestration. Good for simple or short tasks.",
+    "App Service can run web apps from a container image. Azure Container Registry stores images. Its Premium tier adds geo-replication and private endpoints."
+  ],
+  "example": {
+    "title": "Choosing compute for a logistics platform",
+    "body": [
+      "Simple case: a team has a Java web API. It needs deployment slots, a custom domain and autoscale, and the team is small. App Service fits: it is managed, and slots and domains are built in.",
+      "Realistic design: Fabrikam Logistics runs in West Europe across three availability zones. The customer portal runs on App Service. Ten microservices run on Container Apps and scale on Azure Service Bus queue length, down to zero at night. The routing engine needs custom Kubernetes operators, so it runs on AKS. Images live in Container Registry Premium, replicated to North Europe.",
+      "A legacy Windows app moves as-is to VMs in a zone-spread Flexible scale set. It runs 24/7, so it uses a 3-year reservation plus Azure Hybrid Benefit. Nightly route re-optimisation runs on Spot VMs and saves its progress often. 300 dispatchers get desktops from Azure Virtual Desktop."
+    ]
+  },
+  "architectureDecisions": [
+    "Least operations for a web app → App Service. Why: slots, domains, scaling are built in.",
+    "Microservices that scale to zero, no cluster work → Container Apps. Why: serverless, KEDA scaling.",
+    "Need the Kubernetes API (operators, CRDs, mesh) → AKS. Why: full control.",
+    "Lift-and-shift or special OS needs → VMs. Why: fastest path, full control of the OS.",
+    "Hardware not shared with other customers → Dedicated Host. Why: single-tenant physical servers.",
+    "Cost: steady 24/7 use → reservation or savings plan + Hybrid Benefit. Work that can stop and restart → Spot."
+  ],
+  "misconceptions": [
+    {
+      "myth": "Containers always need Kubernetes.",
+      "reality": "No. Container Apps, ACI and App Service run containers without a cluster to manage."
+    },
+    {
+      "myth": "VMs are the best answer for every migration.",
+      "reality": "VMs are the fastest path. But platform as a service (PaaS) often costs less to run over time. The exam wants the most managed option that meets the requirements."
+    },
+    {
+      "myth": "Spot VMs are fine for a database if you want low cost.",
+      "reality": "No. Spot VMs can be evicted at any time and have no service-level agreement (SLA). Use them only for work that can stop and restart."
+    },
+    {
+      "myth": "Availability sets or zones give you hardware no one else uses.",
+      "reality": "No. They spread VMs for resilience on shared hosts. Single-tenant hardware needs Azure Dedicated Host."
+    },
+    {
+      "myth": "Container Apps gives you the Kubernetes API.",
+      "reality": "No. It runs on Kubernetes but hides it. If you need operators or CRDs, pick AKS."
+    }
+  ],
+  "comparisons": [
+    {
+      "service": "Container Apps vs AKS",
+      "difference": "Container Apps: serverless, scales to zero, no cluster to run. AKS: full Kubernetes control, but you own upgrades, node pools and add-ons (less with AKS Automatic)."
+    },
+    {
+      "service": "Container Apps vs Azure Container Instances",
+      "difference": "Container Apps: autoscale, revisions, service discovery, jobs. ACI: one container group on demand, no orchestration."
+    },
+    {
+      "service": "Reservations vs savings plans vs Spot",
+      "difference": "Reservation: biggest discount for one fixed VM size and region. Savings plan: discount on an hourly spend, flexible across sizes and regions. Spot: deepest discount, but evictable."
+    },
+    {
+      "service": "Dedicated Host vs normal VMs",
+      "difference": "Dedicated Host: you rent the whole physical server, for compliance. Normal VMs share hosts with other customers and cost less."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "Spot VM workloads stop without warning.",
+      "cause": "Azure evicted the Spot VMs because it needed the capacity.",
+      "fix": "Use Spot only for work that can be interrupted, and save progress (checkpoints) often."
+    },
+    {
+      "symptom": "A small team is overwhelmed by AKS upgrades and node management.",
+      "cause": "They have more control than they need.",
+      "fix": "Move to Container Apps, or use AKS Automatic."
+    },
+    {
+      "symptom": "A region runs out of the chosen VM size during scale-out.",
+      "cause": "Capacity for that size is limited in that region or zone.",
+      "fix": "Allow several VM sizes in a Flexible scale set, or reserve capacity with an on-demand capacity reservation."
+    }
+  ],
+  "configuration.limits": [
+    "Spot VMs have no SLA and can be evicted at any time",
+    "Container Registry geo-replication and private endpoints need the Premium tier",
+    "Check each service's limits and region availability before you design"
+  ],
+  "configuration.permissions": [
+    "Reader to review existing resources; Contributor or Owner to build the design"
+  ],
+  "configuration.prerequisites": [
+    "An Azure subscription; most design reviews need only Reader access",
+    "Enough vCPU quota for the chosen VM family in the target region"
+  ],
+  "from": {
+    "learningObjective": "f3dae29b446d",
+    "engineer": "d552be3f5d39",
+    "example": "07173ddb7db8",
+    "architectureDecisions": "00415dcd6fcd",
+    "misconceptions": "64ca267b7103",
+    "comparisons": "f677bcf381e4",
+    "troubleshooting": "39320bb26717",
+    "configuration.limits": "58626185b8f8",
+    "configuration.permissions": "1a3e78195ba9",
+    "configuration.prerequisites": "0ebe62e9615b"
+  }
+}

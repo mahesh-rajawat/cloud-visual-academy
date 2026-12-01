@@ -15,7 +15,7 @@
   ],
   "foundation": [
     "Azure Backup stores recovery points in a vault, a management container with its own storage.",
-    "There are two vault types: Recovery Services vaults (VMs, SQL in VMs, Azure Files, on-premises, and Site Recovery) and Backup vaults (newer workloads such as blobs, disks, PostgreSQL and AKS)."
+    "There are two vault types: Recovery Services vaults (VMs, SQL in VMs, Azure Files, on-premises, and Site Recovery) and Backup vaults (newer workloads such as blobs, disks, PostgreSQL and Azure Kubernetes Service (AKS))."
   ],
   "engineer": [
     "Where to create the vault: in the same region as what it protects. (Site Recovery is different: any region except the source region, usually the target region.)",

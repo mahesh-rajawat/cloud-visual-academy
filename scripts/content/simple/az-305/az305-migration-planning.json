@@ -1,0 +1,99 @@
+{
+  "learningObjective": "Evaluate a migration approach that uses the Microsoft Cloud Adoption Framework (CAF). Evaluate on-premises servers, data and applications before they move to Azure.",
+  "engineer": [
+    "CAF is Microsoft's guide for moving to Azure. Its foundation phases are: Strategy (why move, business outcomes, business case), Plan (inventory, skills, adoption plan), Ready (build the Azure landing zone: identity, network, governance, management, security), then Govern, Secure and Manage for the long run. On top of that, CAF has adoption scenarios such as Migration and Modernization. Older CAF versions called the moving step 'Adopt'. The exam may still use that word.",
+    "Move in waves. Group workloads by dependency and risk. Start with low-risk workloads, so the team learns before the critical ones move.",
+    "Decide what to do with each workload (the Rs). Retire: switch it off. Retain: keep it where it is (Azure Arc can manage it). Rehost: lift and shift to VMs, no code change. Replatform: small changes to use managed services, such as App Service or SQL Managed Instance. Refactor: improve code structure. Rearchitect: redesign, for example into microservices. Rebuild: write it again. Replace: buy software as a service (SaaS).",
+    "Azure Migrate is now called Azure Catalyst. It is free. It discovers servers with a lightweight appliance (no agents on the servers), with a Collector for restricted networks, or from a CSV import. It works for VMware, Hyper-V, physical servers and other clouds.",
+    "Assessments give Azure readiness, right-sizing and monthly cost estimates. Performance-based sizing uses real CPU and memory use. It usually recommends smaller sizes than the current servers. There are assessments for servers, SQL Server (SQL Database, SQL Managed Instance or SQL Server on VMs), web apps, and Azure VMware Solution (AVS).",
+    "Dependency analysis shows which servers talk to each other, so they can move in the same wave. Agentless analysis is the recommended way. It works for VMware, Hyper-V, physical servers and other clouds. Agent-based analysis is only in the classic view, which is being retired at the end of 2026.",
+    "The business case compares on-premises total cost of ownership (TCO) with Azure, year by year. It uses the discovered data. Use it in the Strategy phase to get leadership approval."
+  ],
+  "example": {
+    "title": "Leaving a datacenter in 18 months",
+    "body": [
+      "Simple version: a company has 20 servers in a closet. They run the Azure Catalyst (formerly Azure Migrate) appliance for a month, then get right-sized VM recommendations and a monthly cost. Two old servers nobody uses are retired.",
+      "Realistic version: Contoso's datacenter lease in Dubai ends in 18 months. Strategy: leadership wants to cut run costs by 20%. The business case compares 5-year on-premises TCO with Azure. Plan: the appliance discovers 600 VMware VMs. Dependency analysis groups them into 12 waves. Each app gets a decision: 380 rehost, 120 replatform, 40 replace with SaaS, 60 retire.",
+      "Ready: the platform team deploys the landing zone with Bicep in UAE North: management groups, a hub network, Azure Policy and Microsoft Entra ID. Only then does wave 1 start, with low-risk internal apps."
+    ]
+  },
+  "architectureDecisions": [
+    "Follow CAF: Strategy and Plan first, then a Ready landing zone, then migrate.",
+    "Discover and assess with Azure Catalyst (formerly Azure Migrate). Use performance data and dependency analysis.",
+    "Move in waves, low risk first.",
+    "Pick an R per workload. Rehost for speed; replatform where effort is low and value is high."
+  ],
+  "misconceptions": [
+    {
+      "myth": "Migration starts with moving servers.",
+      "reality": "No. It starts with strategy, a plan and a landing zone (the Ready phase)."
+    },
+    {
+      "myth": "Assessments size Azure VMs to match the on-premises servers.",
+      "reality": "Only 'as on-premises' sizing does that. Performance-based sizing uses real usage and usually picks smaller, cheaper sizes."
+    },
+    {
+      "myth": "You must install agents on every server to discover it.",
+      "reality": "No. The appliance discovers servers and dependencies without agents on them."
+    },
+    {
+      "myth": "The Azure pricing calculator gives the same answer as the business case.",
+      "reality": "No. The calculator only prices Azure. The business case compares on-premises and Azure TCO using discovered data."
+    }
+  ],
+  "comparisons": [
+    {
+      "service": "Rehost vs replatform vs rearchitect",
+      "difference": "Rehost: fastest, no code change, you still manage VMs. Replatform: small changes to use platform as a service (PaaS) (App Service, SQL Managed Instance), less admin. Rearchitect: biggest effort and time, most cloud benefit."
+    },
+    {
+      "service": "Ready vs migration (Adopt)",
+      "difference": "Ready builds the landing zone. The migration scenario (older name: Adopt) moves the workloads into it."
+    },
+    {
+      "service": "Assessment vs business case",
+      "difference": "Assessment: readiness, sizing and Azure cost per server or app. Business case: whole-estate on-premises vs Azure TCO and savings over years."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A migrated app breaks because a server it needs stayed on-premises.",
+      "cause": "No dependency analysis.",
+      "fix": "Run dependency analysis and move dependent servers in the same wave."
+    },
+    {
+      "symptom": "Azure costs are much higher than expected after rehosting.",
+      "cause": "Over-sized servers were copied as they were.",
+      "fix": "Use performance-based assessments and right-size."
+    },
+    {
+      "symptom": "Wave 1 is blocked on networking and access.",
+      "cause": "The landing zone wasn't ready.",
+      "fix": "Finish the Ready phase (identity, network, policy) before migrating."
+    }
+  ],
+  "configuration.limits": [
+    "Collect performance data for at least a few weeks so sizing reflects peaks",
+    "Agent-based dependency analysis is only in the classic view (retiring end of 2026); use agentless"
+  ],
+  "configuration.permissions": [
+    "Azure Catalyst (Azure Migrate) built-in roles, or Contributor on the project's resource group",
+    "Read-only credentials on vCenter, Hyper-V hosts or servers for discovery"
+  ],
+  "configuration.prerequisites": [
+    "An Azure subscription and a project",
+    "A server on-premises to host the appliance, with outbound access to Azure"
+  ],
+  "from": {
+    "learningObjective": "006010082fd6",
+    "engineer": "55d890f8c419",
+    "example": "d8cf634a1f3b",
+    "architectureDecisions": "18150c819c49",
+    "misconceptions": "9b442f95599c",
+    "comparisons": "bafa0e9657c0",
+    "troubleshooting": "0b718775c506",
+    "configuration.limits": "58626185b8f8",
+    "configuration.permissions": "1a3e78195ba9",
+    "configuration.prerequisites": "0ebe62e9615b"
+  }
+}

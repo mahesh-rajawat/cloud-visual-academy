@@ -7,7 +7,7 @@
     "AZ305-4.4.2"
   ],
   "estimatedMinutes": 45,
-  "learningObjective": "Recommend connectivity between Azure resources and the internet (inbound and outbound) and between Azure and on-premises networks.",
+  "learningObjective": "Recommend how Azure resources connect to the internet (inbound and outbound) and to on-premises networks. Say why each choice fits the requirements.",
   "prerequisites": [
     {
       "text": "Virtual networks (AZ-104)",
@@ -22,12 +22,24 @@
   ],
   "foundation": [
     "Connectivity design answers three questions: how do users reach the app, how does the app reach the internet, and how does Azure reach the office?",
-    "Inbound web traffic goes through a protected front door. Outbound traffic should leave through a known exit. Offices connect over a VPN or a private ExpressRoute line."
+    "Inbound web traffic goes through a protected front door. Outbound traffic should leave through a known exit. Offices connect over a virtual private network (VPN) or a private ExpressRoute line."
   ],
   "engineer": [
-    "Internet inbound: Azure Front Door (global HTTP(S), WAF, caching), Application Gateway (regional HTTP(S), WAF), public Standard Load Balancer for non-HTTP, all with DDoS Protection on public IPs; Azure Firewall DNAT for controlled inbound to private services. Outbound: new VNets use private subnets (no default outbound access), so give explicit outbound with NAT gateway (static IPs, scalable SNAT), Azure Firewall (filtered egress in a hub) or load balancer outbound rules.",
-    "Hybrid: site-to-site VPN (IPsec over the internet, VPN gateway active-active and zone-redundant SKUs, BGP), point-to-site VPN for users, ExpressRoute (private connection through a provider; private peering to VNets and Microsoft peering to Microsoft 365/PaaS public endpoints; Global Reach to connect sites through Microsoft's backbone; FastPath to bypass the gateway for performance; ExpressRoute Direct for 10/100 Gbps ports), ExpressRoute with site-to-site VPN as failover, and Azure Virtual WAN for large global hub-and-spoke designs with branches, VPN, ExpressRoute and secured hubs.",
-    "Topology: hub-and-spoke with shared services (gateways, firewall, Bastion, DNS) in the hub and gateway transit to spokes, or Virtual WAN managed hubs; Azure Virtual Network Manager to manage connectivity and security admin rules at scale."
+    "Inbound web traffic from the internet: Azure Front Door for global HTTP(S), with web application firewall (WAF) and caching. Azure Application Gateway for regional HTTP(S), with WAF.",
+    "Inbound non-HTTP traffic: a public Standard Load Balancer. Azure Firewall destination network address translation (NAT) (DNAT) gives controlled inbound access to private services.",
+    "Protect public IP addresses with Azure DDoS Protection.",
+    "Outbound traffic: since the API versions released after 31 March 2026, new virtual networks (VNets) use private subnets. VMs there get no default outbound access. You must add an explicit outbound method.",
+    "Explicit outbound options: NAT gateway (fixed public IPs, scales source NAT ports); Azure Firewall in a hub (filters by fully qualified domain name (FQDN) and logs centrally); load balancer outbound rules; or a public IP on the VM.",
+    "Existing VNets keep their old default. Microsoft still recommends explicit outbound, because default outbound IPs can change without notice.",
+    "Site-to-site VPN: an encrypted IPsec tunnel over the internet. Use active-active gateways and zone-redundant (AZ) gateway SKUs. Border Gateway Protocol (BGP) shares routes. Point-to-site VPN connects single user devices.",
+    "Azure ExpressRoute: a private connection through a connectivity provider. It doesn't use the public internet. Bandwidth is predictable, up to 10 Gbps for provider circuits.",
+    "ExpressRoute peering: private peering reaches your VNets. Microsoft peering reaches Microsoft 365 and Azure public services.",
+    "ExpressRoute add-ons: Global Reach links your sites through Microsoft's backbone (Premium SKU needed across geopolitical regions). FastPath sends traffic straight to VMs, past the gateway. ExpressRoute Direct gives your own 10, 100 or 400 Gbps ports (400 Gbps only in some locations).",
+    "ExpressRoute isn't encrypted by default. Add MACsec on ExpressRoute Direct, or run IPsec VPN over ExpressRoute.",
+    "Resilience: a site-to-site VPN can be the backup path for ExpressRoute private peering.",
+    "Topology: hub-and-spoke puts shared services (gateways, firewall, Azure Bastion, Domain Name System (DNS)) in a hub VNet. Spokes peer to the hub and use its gateway (gateway transit).",
+    "Azure Virtual WAN: Microsoft-managed hubs with built-in any-to-any routing for branches, VPN, ExpressRoute and users. Secured hubs add Azure Firewall. Good for many sites and regions.",
+    "Azure Virtual Network Manager manages connectivity and security admin rules for many VNets at once."
   ],
   "animation": {
     "id": "az305-net-connect-sim",
@@ -139,19 +151,23 @@
   "example": {
     "title": "Connecting a manufacturer",
     "body": [
-      "Head office and two factories connect to the Azure hub with ExpressRoute; a site-to-site VPN is the backup path. Forty small sales offices join through Virtual WAN with SD-WAN partners.",
-      "Public web apps sit behind Front Door with WAF. Spoke subnets reach the internet only through Azure Firewall in the hub, and batch VMs that call a partner API use a NAT gateway with two static IPs the partner allow-lists."
+      "Simple case: VMs in a new VNet must download updates, but they have no public IPs. The subnet is private, so they can't reach the internet. Add a NAT gateway to the subnet, and outbound traffic works through its fixed public IP.",
+      "Realistic design: Litware Manufacturing has a head office and two factories. They connect to a hub VNet in West Europe with a 1 Gbps ExpressRoute circuit. A site-to-site VPN is the backup path. Forty small sales offices connect through Azure Virtual WAN with SD-WAN partner devices.",
+      "Public web apps sit behind Front Door with WAF. Spoke subnets reach the internet only through Azure Firewall in the hub (a 0.0.0.0/0 route). Batch VMs that call a partner API use a NAT gateway with two static public IPs, which the partner allow-lists."
     ]
   },
   "configuration": {
     "prerequisites": [
-      "An Azure subscription; most design reviews need only Reader access"
+      "An Azure subscription; most design reviews need only Reader access",
+      "Non-overlapping IP address ranges for Azure and on-premises"
     ],
     "permissions": [
-      "Reader to review existing resources; Contributor or Owner to build the design"
+      "Reader to review existing resources; Network Contributor, Contributor or Owner to build the design"
     ],
     "limits": [
-      "Check service limits and regional availability for each component"
+      "Provider ExpressRoute circuits: 50 Mbps to 10 Gbps; ExpressRoute Direct ports: 10, 100 or 400 Gbps",
+      "Global Reach across geopolitical regions needs ExpressRoute Premium",
+      "Check each service's limits and region availability before you design"
     ],
     "portal": [
       "Virtual network gateway: VPN or ExpressRoute, SKU, active-active, zone-redundant.",
@@ -193,38 +209,67 @@
     {
       "symptom": "VMs in a new VNet can't reach the internet.",
       "cause": "Private subnets have no default outbound access.",
-      "fix": "Add a NAT gateway, firewall route or public IP."
+      "fix": "Add a NAT gateway, a route to a firewall, or a public IP."
     },
     {
-      "symptom": "Partner rejects calls because the source IP keeps changing.",
-      "cause": "No defined outbound IP.",
+      "symptom": "A partner rejects calls because the source IP keeps changing.",
+      "cause": "No explicit outbound IP is set.",
       "fix": "Use a NAT gateway with static public IPs."
+    },
+    {
+      "symptom": "Traffic doesn't fail over to VPN when ExpressRoute goes down.",
+      "cause": "Routes aren't set up so ExpressRoute is preferred and VPN takes over.",
+      "fix": "Advertise the same prefixes over both, and check BGP route preference."
+    },
+    {
+      "symptom": "Spokes can't reach on-premises through the hub gateway.",
+      "cause": "Gateway transit isn't enabled on the peering.",
+      "fix": "Turn on 'use remote gateway' on the spoke and 'gateway transit' on the hub."
     }
   ],
   "comparisons": [
     {
-      "service": "VPN vs ExpressRoute",
-      "difference": "VPN: encrypted over the internet, quick and cheap; ExpressRoute: private, predictable, higher bandwidth and cost."
+      "service": "Site-to-site VPN vs ExpressRoute",
+      "difference": "VPN: encrypted, over the internet, quick to set up, cheaper, less predictable. ExpressRoute: private, predictable, higher bandwidth, higher cost, needs a provider."
     },
     {
       "service": "Hub-and-spoke vs Virtual WAN",
-      "difference": "Self-managed hub VNets vs Microsoft-managed hubs with built-in any-to-any routing at scale."
+      "difference": "Hub-and-spoke: you build and run the hub VNet and routes. Virtual WAN: Microsoft runs the hubs, with any-to-any routing at scale."
+    },
+    {
+      "service": "NAT gateway vs Azure Firewall for outbound",
+      "difference": "NAT gateway: fixed IPs and many source network address translation (SNAT) ports, low cost, no filtering. Azure Firewall: filters by FQDN, logs centrally, costs more."
     }
   ],
   "misconceptions": [
     {
       "myth": "ExpressRoute traffic is encrypted by default.",
-      "reality": "It is private but not encrypted; add MACsec (Direct) or IPsec over ExpressRoute if required."
+      "reality": "No. It is private, not encrypted. Add MACsec (ExpressRoute Direct) or IPsec over ExpressRoute if you need encryption."
     },
     {
       "myth": "VMs always have internet access.",
-      "reality": "New VNets use private subnets by default."
+      "reality": "Not any more. New VNets use private subnets by default. Add NAT gateway, a firewall route or a public IP."
+    },
+    {
+      "myth": "VNet peering connects on-premises sites.",
+      "reality": "No. Peering links Azure VNets only. On-premises needs VPN or ExpressRoute."
+    },
+    {
+      "myth": "A NAT gateway can filter traffic by domain name.",
+      "reality": "No. It only translates addresses. For FQDN filtering, use Azure Firewall."
+    },
+    {
+      "myth": "Point-to-site VPN is a good backup for a whole office.",
+      "reality": "No. It connects single devices. Back up a site with a site-to-site VPN."
     }
   ],
   "architectureDecisions": [
-    "Front Door/App Gateway + WAF for inbound web.",
-    "Explicit outbound: NAT gateway or firewall.",
-    "ExpressRoute (with VPN backup) for critical hybrid; Virtual WAN for many sites."
+    "Inbound global web → Front Door + WAF. Inbound regional web → Application Gateway + WAF. Why: layer 7 routing plus attack protection.",
+    "Outbound with fixed IPs → NAT gateway. Outbound with FQDN filtering and central logs → Azure Firewall in the hub.",
+    "Critical hybrid traffic, predictable latency, no internet → ExpressRoute, with site-to-site VPN as backup.",
+    "Fast, cheap hybrid link, encrypted → site-to-site VPN.",
+    "Many branches and regions, little routing work → Virtual WAN.",
+    "Trade-off: ExpressRoute costs more and takes weeks to order. VPN is quick and cheap but shares the internet."
   ],
   "docs": [
     {

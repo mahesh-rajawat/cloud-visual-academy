@@ -8,7 +8,7 @@
     "AZ305-3.2.3"
   ],
   "estimatedMinutes": 45,
-  "learningObjective": "Recommend high availability for compute, relational data and semi-structured and unstructured data, and calculate composite SLAs.",
+  "learningObjective": "Recommend high availability for compute, relational data, and semi-structured and unstructured data. Calculate a composite service-level agreement (SLA) and find single points of failure.",
   "prerequisites": [
     {
       "text": "Availability sets and zones (AZ-104)",
@@ -21,10 +21,14 @@
     "Every service has an SLA. When an app needs several services at once, their SLAs multiply, so the whole is less available than each part. Redundant copies raise availability again."
   ],
   "engineer": [
-    "Compute: spread VMs or VM Scale Sets (Flexible orchestration) across availability zones behind a zone-redundant Standard Load Balancer or Application Gateway v2; use zone-redundant App Service plans, Container Apps environments, AKS node pools across zones and Functions on zone-redundant plans. Availability sets only for regions without zones. Multi-region: active-passive (warm or cold standby) or active-active behind Front Door or Traffic Manager, with health probes and automated failover.",
-    "Relational data: Azure SQL Database and Managed Instance include built-in HA; enable zone redundancy for zone failures; use active geo-replication or failover groups for regional resilience and readable secondaries. SQL Server on VMs: Always On availability groups across zones or regions. PostgreSQL and MySQL flexible server: zone-redundant HA with a standby replica.",
-    "Semi-structured and unstructured data: Cosmos DB with availability zones and multiple regions (service-managed failover; multi-region writes for the highest availability, with conflict resolution); storage redundancy ZRS, GZRS or RA-GZRS; RA- endpoints let apps read during a regional outage.",
-    "Composite SLA: services needed in series multiply (99.95% × 99.99% ≈ 99.94%). N independent copies in parallel: 1 − (1 − SLA)^N. Add the global router's SLA in series. Use the Well-Architected Framework reliability pillar to set targets, find single points of failure and design health modelling."
+    "High availability (HA) keeps the app running through failures. Know the three failure sizes. A rack fails: availability sets help. A datacenter (zone) fails: availability zones help. A whole region fails: you need a second region.",
+    "Compute: spread VMs or Virtual Machine Scale Sets (Flexible orchestration) across zones 1, 2 and 3. Put a zone-redundant Standard Load Balancer or Application Gateway v2 in front. Platform services can be zone-redundant too: App Service plans, Container Apps environments, Azure Kubernetes Service (AKS) node pools and Functions plans. Use availability sets only in regions without zones.",
+    "Multi-region compute: active-passive or active-active. Active-passive keeps a warm or cold standby: cheaper, but a longer recovery time objective (RTO). Active-active serves from both regions: costs more, near-zero failover. Azure Front Door or Traffic Manager routes users with health probes.",
+    "Azure SQL Database and SQL Managed Instance have built-in HA in every tier. Turn on zone redundancy to survive a zone outage. Its RTO is typically under 30 seconds with zero data loss. Zone redundancy works in General Purpose, Business Critical, Hyperscale and Premium. It isn't available in Basic and Standard (DTU). For a regional outage, add failover groups or active geo-replication.",
+    "SQL Server on VMs: use Always On availability groups with replicas in different zones or regions. Azure Database for PostgreSQL and MySQL flexible servers: turn on zone-redundant HA, which adds a standby replica in another zone.",
+    "Azure Cosmos DB: add availability zones and more regions. With one write region, service-managed failover promotes a read region if the write region fails. This can take an hour or more. Multi-region writes let every region accept writes, with conflict resolution. These two are separate settings. Cosmos DB gives its highest SLA (99.999% for reads and writes) with multi-region writes.",
+    "Storage redundancy: locally redundant storage (LRS) keeps 3 copies in one datacenter. Zone-redundant storage (ZRS) spreads them across zones. Geo-redundant storage (GRS) and geo-zone-redundant storage (GZRS) add a copy in the paired region. The secondary is readable only after failover. The read-access versions (RA-GRS, RA-GZRS) let apps read the secondary at any time.",
+    "Composite SLA: if the app needs every service, multiply their SLAs. 99.95% × 99.99% ≈ 99.94%. Two independent copies in parallel: 1 − (1 − SLA)². Then multiply by the global router's SLA, because it sits in series. Published SLAs cover only what the SLA text says. The Well-Architected Framework tells you to set your own service-level objective (SLO) with that in mind."
   ],
   "animation": {
     "id": "az305-ha-sim",
@@ -124,21 +128,26 @@
     ]
   },
   "example": {
-    "title": "99.99% for an online shop",
+    "title": "Aiming for 99.99% for an online shop",
     "body": [
-      "Single region: App Service (zone-redundant), SQL Database (zone-redundant) and a cache give about 99.84% composite — below target. The architect deploys the stack in two regions, active-active behind Front Door.",
-      "Two regions raise the stack to about 99.9997% before the router; multiplied by Front Door's SLA the design clears 99.99%. Product data uses Cosmos DB with multi-region writes; images use RA-GZRS storage."
+      "Simple version: a web app runs on one VM. If the VM's host fails, the shop is down. Two VMs in two zones behind a zone-redundant load balancer remove that single point of failure.",
+      "Realistic version: Tailwind Traders needs 99.99%. In one region, App Service (99.95%) and Azure SQL Database (99.99%) give about 0.9995 × 0.9999 ≈ 99.94%. That's below target. So the architect deploys the full stack in East US 2 and Central US, active-active.",
+      "Two regions in parallel: 1 − (0.0006)² ≈ 99.99996%. Azure Front Door (99.99%) sits in front, in series. The result is about 99.99%: the router is now the limit. Product data moves to Cosmos DB with multi-region writes. Images use RA-GZRS storage, so they stay readable if East US 2 goes down. (SLA figures are examples: check the current SLA page.)"
     ]
   },
   "configuration": {
     "prerequisites": [
-      "An Azure subscription; most design reviews need only Reader access"
+      "An availability target agreed with the business",
+      "A list of every service the critical user flow depends on"
     ],
     "permissions": [
-      "Reader to review existing resources; Contributor or Owner to build the design"
+      "Reader to review existing resources",
+      "Contributor (or service-specific roles such as SQL Server Contributor) to change redundancy settings"
     ],
     "limits": [
-      "Check service limits and regional availability for each component"
+      "Zone redundancy needs a region with availability zones",
+      "Azure SQL zone redundancy: General Purpose, Business Critical, Hyperscale and Premium only",
+      "Cosmos DB: service-managed failover and multi-region writes can't be on at the same time"
     ],
     "portal": [
       "App Service plan > Zone redundancy; VM Scale Set > Availability zones.",
@@ -190,40 +199,66 @@
   },
   "troubleshooting": [
     {
-      "symptom": "Downtime during a zone outage even though VMs were in a scale set.",
-      "cause": "Scale set not spread across zones.",
+      "symptom": "The app went down in a zone outage, even though its VMs were in a scale set.",
+      "cause": "The scale set wasn't spread across zones.",
       "fix": "Deploy the scale set across zones 1, 2 and 3 with a zone-redundant load balancer."
     },
     {
       "symptom": "Composite availability is lower than every single service's SLA.",
-      "cause": "Dependencies multiply.",
-      "fix": "Remove dependencies, add redundancy or a second region."
+      "cause": "Dependencies in series multiply.",
+      "fix": "Remove dependencies, add redundancy, or add a second region."
+    },
+    {
+      "symptom": "Users can't read images during a regional outage.",
+      "cause": "The storage account uses GRS or GZRS, so the secondary isn't readable before failover.",
+      "fix": "Switch to RA-GZRS and let the app read from the secondary endpoint."
     }
   ],
   "comparisons": [
     {
       "service": "Active-active vs active-passive",
-      "difference": "Active-active serves from both regions (higher cost, near-zero failover); active-passive keeps a standby (lower cost, longer RTO)."
+      "difference": "Active-active serves from both regions: higher cost, near-zero failover, needs multi-write or sync data. Active-passive keeps a standby: lower cost, longer RTO."
     },
     {
       "service": "Zone-redundant vs geo-redundant",
-      "difference": "Zones: one region, survives a datacenter outage; geo: another region, survives a regional outage."
+      "difference": "Zone-redundant: one region, survives a datacenter outage, low latency, no data loss. Geo-redundant: second region, survives a regional outage, usually asynchronous (some data loss possible)."
+    },
+    {
+      "service": "Availability set vs availability zones",
+      "difference": "Availability set: racks in one datacenter. Availability zones: separate datacenters with their own power, cooling and network. Prefer zones."
+    },
+    {
+      "service": "Cosmos DB service-managed failover vs multi-region writes",
+      "difference": "Service-managed failover: one write region, automatic promotion of a read region (can take an hour or more). Multi-region writes: every region writes, highest availability, conflicts must be resolved, higher cost."
     }
   ],
   "misconceptions": [
     {
-      "myth": "A 99.99% database makes the app 99.99%.",
-      "reality": "The app's availability is the product of everything it depends on."
+      "myth": "A 99.99% database makes the whole app 99.99%.",
+      "reality": "No. The app's availability is the product of everything it needs. It is always lower than the weakest part."
     },
     {
-      "myth": "Availability sets protect against datacenter failure.",
-      "reality": "They protect against rack failures inside one datacenter."
+      "myth": "Availability sets protect against a datacenter failure.",
+      "reality": "No. They spread VMs across racks (fault domains) in one datacenter. Use availability zones for datacenter failures."
+    },
+    {
+      "myth": "With GRS you can read from the secondary region at any time.",
+      "reality": "No. Only RA-GRS and RA-GZRS give read access before a failover."
+    },
+    {
+      "myth": "Every Azure SQL tier supports zone redundancy.",
+      "reality": "No. Basic and Standard (DTU) don't. Use General Purpose, Business Critical, Hyperscale or Premium."
+    },
+    {
+      "myth": "Adding a second region always raises the SLA a lot.",
+      "reality": "Only if failover works and the global router is counted. The router's SLA can become the limit."
     }
   ],
   "architectureDecisions": [
-    "Zone-redundant by default where available.",
-    "Second region only when RTO/SLA needs it.",
-    "Calculate composite SLA and remove single points of failure."
+    "Use zone-redundant options by default where the region has zones.",
+    "Add a second region only when the SLA or RTO requires it. It doubles cost and adds data-consistency work.",
+    "Calculate the composite SLA. Remove single points of failure before adding more nines.",
+    "Choose data services that match: zone-redundant SQL for zones, failover groups or multi-region Cosmos DB for regions."
   ],
   "docs": [
     {

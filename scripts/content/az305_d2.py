@@ -16,7 +16,7 @@ L(
     objective="Recommend a relational data platform (SQL Database, SQL Managed Instance, SQL Server on VMs, open-source databases) and the right purchasing model, service tier and compute tier.",
     prereqs=["Basic SQL Server or relational database concepts"],
     foundation=[
-        "Relational data (tables, rows, transactions) has three Azure SQL homes: SQL Database (most managed), SQL Managed Instance (most compatible PaaS) and SQL Server on a VM (most control).",
+        "Relational data (tables, rows, transactions) has three Azure SQL homes: SQL Database (most managed), SQL Managed Instance (most compatible platform as a service (PaaS)) and SQL Server on a VM (most control).",
         "Pick the most managed option that still runs the app. Then pick a tier: how fast, how big, how highly available.",
         "PostgreSQL and MySQL apps use Azure Database for PostgreSQL or MySQL flexible server.",
     ],

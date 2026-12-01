@@ -1,0 +1,57 @@
+{
+  "lessonId": "az305-governance",
+  "learningObjective": "You can assign a built-in Azure Policy with the Deny effect at a small scope, prove that it blocks a non-compliant deployment, and read its compliance result.",
+  "permissions": [
+    "Resource Policy Contributor (or Owner) on rg-az305-lab to create and delete the policy assignment.",
+    "Contributor on rg-az305-lab to create the test storage account.",
+    "Contributor on the subscription only if you must create rg-az305-lab yourself."
+  ],
+  "prerequisites": [
+    "Any Azure subscription (free or pay-as-you-go).",
+    "No extra licence is needed. Azure Policy is free for Azure resources."
+  ],
+  "tiers": [
+    "Azure Policy assignments and compliance scans have no charge for Azure resources.",
+    "Test storage account: Standard performance, locally redundant storage (LRS). An empty account costs almost nothing; delete it at the end."
+  ],
+  "regionQuota": [
+    "Use one lab region, for example UAE North, as the only allowed location.",
+    "Storage account names must be globally unique, 3 to 24 lowercase letters and numbers.",
+    "The Allowed locations policy does not check resources whose location is 'global', and it does not check resource groups themselves (there is a separate built-in policy for resource group locations)."
+  ],
+  "expected": [
+    "Policy > Assignments shows 'Allowed locations' with scope rg-az305-lab.",
+    "Creating a storage account in another region fails validation with RequestDisallowedByPolicy and names the assignment.",
+    "Creating the storage account in the allowed region succeeds.",
+    "Policy > Compliance shows the assignment, with the storage account as compliant after the scan runs."
+  ],
+  "failures": [
+    {
+      "problem": "The out-of-region storage account is created anyway.",
+      "fix": "A new assignment can take up to about 30 minutes to take effect. Wait, then try again with a new name."
+    },
+    {
+      "problem": "Compliance shows 'Not started' or no resources.",
+      "fix": "Compliance scans run after a delay. Wait, or start an on-demand scan with az policy state trigger-scan -g rg-az305-lab."
+    },
+    {
+      "problem": "Your own deployment in the lab region is also blocked.",
+      "fix": "Check the assignment's parameters. The allowed list must contain the exact region you deploy to, for example uaenorth."
+    }
+  ],
+  "challenge": {
+    "goal": "Finance wants every resource group in the lab to carry a CostCenter tag, and every resource to copy that tag from its resource group.",
+    "requirements": [
+      "Use built-in policy definitions only, assigned at rg-az305-lab or at the subscription if you are allowed.",
+      "Resources without the tag must get the resource group's CostCenter value automatically, including one storage account that already exists.",
+      "Remove the assignments when finished."
+    ],
+    "successCriteria": [
+      "Policy > Assignments shows 'Inherit a tag from the resource group if missing' with parameter CostCenter and a managed identity.",
+      "A remediation task for that assignment shows Succeeded.",
+      "az resource list -g rg-az305-lab --query \"[].{name:name, cc:tags.CostCenter}\" -o table shows the CostCenter value on every resource."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

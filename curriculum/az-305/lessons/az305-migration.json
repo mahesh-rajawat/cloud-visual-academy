@@ -8,7 +8,7 @@
     "AZ305-4.3.5"
   ],
   "estimatedMinutes": 45,
-  "learningObjective": "Recommend solutions for migrating workloads to IaaS and PaaS, migrating databases, and migrating unstructured data.",
+  "learningObjective": "Recommend how to migrate workloads to infrastructure as a service (IaaS) and platform as a service (PaaS). Recommend how to migrate databases and unstructured data.",
   "prerequisites": [
     {
       "text": "Migration planning",
@@ -21,9 +21,14 @@
     "Online migrations keep the source running and sync until a short cutover. Offline migrations stop the source while copying — simpler, but longer downtime."
   ],
   "engineer": [
-    "Workloads: Azure Migrate server migration (agentless for VMware and Hyper-V, agent-based for physical servers and other clouds) with test migrations and cutover; App Service migration for ASP.NET and Java web apps; Azure VMware Solution to move VMware estates without converting VMs; containerise apps to AKS or Container Apps when refactoring.",
-    "Databases: choose the target first (SQL Database, SQL Managed Instance, SQL Server on VMs, PostgreSQL or MySQL flexible server, Cosmos DB); assess compatibility with Azure Migrate; migrate with Azure Database Migration Service (online for minimal downtime or offline), Managed Instance link (near-real-time replication to MI), log replay service, or backup and restore to SQL Server on VMs. Native tools for open-source databases (DMS, pg_dump, MySQL replication).",
-    "Unstructured data: AzCopy (scriptable network copy), Azure Storage Mover (managed migration of file shares to Azure Files and Blob), Azure File Sync (keep local caches while centralising in Azure Files), Azure Data Box family (offline transfer for tens to hundreds of TB or more, when the network is slow), Data Factory for scheduled copies from other clouds or SaaS."
+    "Servers: use the Migration and modernization tool in Azure Catalyst (formerly Azure Migrate). VMware VMs: agentless (it uses the discovery appliance) or agent-based. Hyper-V VMs: a provider agent on each Hyper-V host, nothing inside the VMs. Physical servers and VMs in other clouds: agent-based, with a replication appliance. Always run a test migration before cutover.",
+    "Web apps: Azure Catalyst can assess web apps and migrate ASP.NET apps from IIS servers on VMware to Azure App Service at scale, without agents. Web apps can also go to Azure Kubernetes Service (AKS). Refactoring into containers suits AKS or Azure Container Apps.",
+    "VMware estates: Azure VMware Solution (AVS) runs VMware vSphere on dedicated Azure hosts. VMs move without conversion, and teams keep their vSphere tools. It is the fastest path for large VMware estates.",
+    "Databases: pick the target first. Azure SQL Database suits single databases. SQL Managed Instance suits apps that need instance features: SQL Agent, cross-database queries, common language runtime (CLR). SQL Server on VMs suits apps that need the operating system or unsupported features. Open-source options: Azure Database for PostgreSQL or MySQL flexible server, and Cosmos DB for NoSQL.",
+    "SQL Managed Instance migration tools: the Managed Instance link replicates in near real time with Always On technology. It gives the shortest downtime and is the only true online path to the Business Critical tier. Log Replay Service (LRS) restores backup files from Blob Storage. Native backup and restore is simplest but offline. Azure Database Migration Service (DMS) runs online or offline migrations from the portal, PowerShell or the Azure command-line interface (CLI).",
+    "Online vs offline: online keeps syncing changes until a short cutover (minutes of downtime). Offline stops writes for the whole copy. Azure Data Studio, once a common migration tool, was retired in February 2026.",
+    "Unstructured data over the network: AzCopy for scripted copies. Azure Storage Mover for managed migrations of Server Message Block (SMB) and Network File System (NFS) shares to Azure Files and Blob Storage. It also moves data from AWS S3 to Blob. Azure File Sync keeps a local cache on Windows Server while the main copy lives in Azure Files. Azure Data Factory for scheduled copies from other clouds or software as a service (SaaS).",
+    "Unstructured data offline: Azure Data Box ships a device to you. It suits more than about 40 TB when the network is slow or busy. Current devices hold 120 TB or 525 TB. Data Box Heavy is retired. Data Box Disk suits smaller amounts. After the bulk copy, sync the changes online."
   ],
   "animation": {
     "id": "az305-migrate-sim",
@@ -152,19 +157,24 @@
   "example": {
     "title": "Wave 3: the finance system",
     "body": [
-      "The app servers are rehosted with Azure Migrate (agentless VMware) after a test migration; the web front end is replatformed to App Service.",
-      "The 3 TB SQL Server database moves to SQL Managed Instance with an online DMS migration and a 10-minute cutover. 400 TB of scanned archives ship on Data Box; branch file shares move to Azure Files with Azure File Sync caching."
+      "Simple version: a team has one IIS web server and one SQL Server. They move the website to App Service and the database to Azure SQL Database. Now they don't patch servers any more.",
+      "Realistic version: Contoso's finance system runs on VMware. The 8 app servers are rehosted with agentless migration after a test migration. The ASP.NET front end is replatformed to App Service.",
+      "The 3 TB SQL Server database uses SQL Agent jobs and cross-database queries, so the target is SQL Managed Instance (Business Critical). The Managed Instance link replicates it for two weeks; cutover takes 10 minutes. 400 TB of scanned archives ship on one 525 TB Data Box device because the 500 Mbps link is busy. Branch file shares move to Azure Files, with Azure File Sync caching hot files on a small server in each branch."
     ]
   },
   "configuration": {
     "prerequisites": [
-      "An Azure subscription; most design reviews need only Reader access"
+      "A finished assessment and a landing zone",
+      "Network connectivity to Azure (VPN or ExpressRoute) for online migrations"
     ],
     "permissions": [
-      "Reader to review existing resources; Contributor or Owner to build the design"
+      "Contributor on the target resource group to create VMs, databases and storage",
+      "Rights on the source (vCenter, SQL Server sysadmin) for replication and migration"
     ],
     "limits": [
-      "Check service limits and regional availability for each component"
+      "Data Box (current devices): 120 TB or 525 TB usable; Data Box Heavy is retired",
+      "Data Box suits more than about 40 TB with little or no network",
+      "Storage Mover: SMB 1.x sources aren't supported"
     ],
     "portal": [
       "Azure Migrate > Migration and modernization > Replicate / Test migration / Migrate.",
@@ -204,39 +214,65 @@
   "troubleshooting": [
     {
       "symptom": "Database cutover takes hours.",
-      "cause": "Offline migration of a large database.",
-      "fix": "Use an online migration (DMS or MI link) and cut over after sync."
+      "cause": "An offline migration of a large database.",
+      "fix": "Use an online migration (Managed Instance link or DMS online) and cut over after the sync."
     },
     {
-      "symptom": "File copy will take months over the WAN.",
-      "cause": "Network bandwidth too low for the volume.",
-      "fix": "Use Azure Data Box for the bulk, then sync the delta online."
+      "symptom": "A file copy will take months over the WAN.",
+      "cause": "Bandwidth is too low for the volume.",
+      "fix": "Ship the bulk on Azure Data Box, then sync the changes online."
+    },
+    {
+      "symptom": "The migrated database fails because SQL Agent jobs are missing.",
+      "cause": "The target was Azure SQL Database, which has no SQL Agent.",
+      "fix": "Use SQL Managed Instance, or move the jobs to Elastic Jobs or Azure Automation."
     }
   ],
   "comparisons": [
     {
       "service": "Online vs offline database migration",
-      "difference": "Online syncs changes until cutover (minutes of downtime); offline stops writes during the copy."
+      "difference": "Online syncs changes until cutover (minutes of downtime). Offline stops writes during the whole copy (hours for big databases) but is simpler."
     },
     {
-      "service": "Storage Mover vs File Sync",
-      "difference": "Storage Mover migrates shares to Azure; File Sync keeps on-premises caches of Azure file shares."
+      "service": "Storage Mover vs Azure File Sync",
+      "difference": "Storage Mover: managed, one-time (or repeated) migration of shares into Azure. File Sync: ongoing hybrid, keeps local caches of Azure file shares on Windows Server."
+    },
+    {
+      "service": "Rehost to Azure VMs vs Azure VMware Solution",
+      "difference": "Rehost: converts VMs, pay per VM, more cloud-native later. AVS: no conversion, keep vSphere skills, pay for whole dedicated hosts."
+    },
+    {
+      "service": "Managed Instance link vs Database Migration Service",
+      "difference": "MI link: near real-time replication, read-only access during migration, best for Business Critical and minimum downtime. DMS: guided online or offline migrations, also moves logins and SQL Agent jobs (offline)."
     }
   ],
   "misconceptions": [
     {
       "myth": "Lift and shift is always cheapest.",
-      "reality": "Rehosting is fastest, but PaaS often costs less to run."
+      "reality": "It is fastest. But PaaS often costs less to run and needs less admin work."
     },
     {
       "myth": "Data Box is only for petabytes.",
-      "reality": "It suits tens of TB when bandwidth is limited too."
+      "reality": "No. It suits tens of terabytes too (more than about 40 TB) when bandwidth is limited."
+    },
+    {
+      "myth": "Azure SQL Database runs anything SQL Server runs.",
+      "reality": "No. SQL Agent, CLR and cross-database queries need SQL Managed Instance or SQL Server on VMs."
+    },
+    {
+      "myth": "Azure VMware Solution converts VMware VMs into Azure VMs.",
+      "reality": "No. AVS runs VMware on Azure hosts. VMs stay VMware VMs. Azure Catalyst rehosting is what converts them."
+    },
+    {
+      "myth": "Azure File Sync is a migration tool that ends when the copy finishes.",
+      "reality": "No. File Sync keeps running to cache files on-premises. Storage Mover is the one-time migration service."
     }
   ],
   "architectureDecisions": [
-    "Rehost fast; replatform where effort is low and value high.",
-    "Online database migration for production.",
-    "Network copy when bandwidth allows; Data Box when it doesn't."
+    "Rehost for speed. Replatform where effort is low and value is high.",
+    "Choose the database target by features first, then the tool by allowed downtime.",
+    "Use online database migration for production systems.",
+    "Copy over the network when bandwidth allows. Use Data Box when it doesn't, then sync the delta."
   ],
   "docs": [
     {

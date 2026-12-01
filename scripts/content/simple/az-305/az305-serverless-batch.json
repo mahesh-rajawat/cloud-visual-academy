@@ -1,0 +1,119 @@
+{
+  "learningObjective": "Recommend serverless solutions (Azure Functions, Durable Functions, Azure Logic Apps, Azure Container Apps) and batch solutions (Azure Batch, Container Apps jobs, Spot capacity).",
+  "engineer": [
+    "Azure Functions runs small pieces of code when something happens. Triggers include HTTP, timers, queues, Event Grid, Event Hubs and the Cosmos DB change feed.",
+    "Flex Consumption plan: the recommended serverless plan. Fast scale, scale to zero, virtual network (VNet) integration, and optional always-ready instances.",
+    "The old Consumption plan is now legacy. Linux Consumption is retired. Windows Consumption still works, but new apps should use Flex Consumption.",
+    "Premium plan: always-ready instances, so no cold start, plus VNet integration. Dedicated plan: runs on an App Service plan you already pay for. Functions can also run on Container Apps, for custom images or GPUs.",
+    "Time limits: on Flex Consumption, Premium and Dedicated, the default timeout is 30 minutes and there is no fixed maximum. But an HTTP-triggered function must answer within 230 seconds.",
+    "Durable Functions add state to Functions. Patterns: function chaining, fan-out/fan-in, async HTTP APIs, monitors, and human interaction (wait days for an approval).",
+    "Azure Logic Apps: low-code workflows in a visual designer, with 1,400+ prebuilt connectors (Microsoft 365, SharePoint, SAP, Salesforce).",
+    "Logic Apps Consumption: multitenant, pay per action. Logic Apps Standard: single-tenant, VNet integration, stateful and stateless workflows, many workflows in one app.",
+    "Azure Batch runs large parallel and high-performance computing (HPC) jobs on pools of VMs. It schedules jobs and tasks, and autoscales pools with formulas.",
+    "Batch pools can use dedicated nodes or Spot nodes. Spot is cheap but can be pre-empted; Batch puts interrupted tasks back in the queue. Low-priority nodes are being replaced by Spot.",
+    "Azure Container Apps jobs run containers that start, finish and stop. Triggers: manual, a schedule (cron), or events such as queue messages. No VM pools to manage.",
+    "Tightly coupled HPC (for example computational fluid dynamics with MPI): H-series or other HPC VMs with InfiniBand, in Batch or Azure CycleCloud, with Azure Managed Lustre as a fast parallel file system."
+  ],
+  "example": {
+    "title": "An insurance claims pipeline",
+    "body": [
+      "Simple case: every photo uploaded to Blob Storage must be resized. Event Grid raises a 'blob created' event. A function on Flex Consumption resizes the image. When no photos arrive, nothing runs and nothing is billed for compute.",
+      "Realistic design: Woodgrove Insurance in West Europe gets 5,000 claims a day. A function classifies each claim photo. A Durable Functions orchestration calls fraud check, pricing and payment in order. It waits up to 5 days for an assessor's approval, then pays out.",
+      "A Logic App Standard posts approved claims to Microsoft Teams and creates records in the finance SAP system, using built-in connectors inside the VNet. Every month, 20,000 risk simulations run on Azure Batch with Spot nodes. A Container Apps job cleans old files every night for 20 minutes."
+    ]
+  },
+  "architectureDecisions": [
+    "Event-driven code that scales from zero → Functions on Flex Consumption. Why: pay for use, fast scale, VNet support.",
+    "Long waits, steps in order, fan-out → Durable Functions. Why: it keeps state between steps.",
+    "Integration built by analysts with software as a service (SaaS) connectors → Logic Apps. Why: low code, 1,400+ connectors.",
+    "Thousands of parallel CPU tasks, lowest cost → Azure Batch with Spot nodes.",
+    "Short containerised tasks on a schedule or event, no pools → Container Apps jobs.",
+    "Trade-off: Spot saves money but can be interrupted. Use it only for work that can restart."
+  ],
+  "misconceptions": [
+    {
+      "myth": "Serverless means no limits.",
+      "reality": "No. Plans have limits on time, scale and memory. For example, HTTP functions must answer within 230 seconds."
+    },
+    {
+      "myth": "Logic Apps can't run in a VNet.",
+      "reality": "Logic Apps Standard supports VNet integration."
+    },
+    {
+      "myth": "A function can just sleep while it waits days for an approval.",
+      "reality": "No. That wastes compute and hits timeouts. Use a Durable Functions orchestration that waits for an external event."
+    },
+    {
+      "myth": "New serverless apps should use the Consumption plan.",
+      "reality": "No. It is legacy. Microsoft recommends Flex Consumption for new apps."
+    },
+    {
+      "myth": "Azure Functions is a good fit for tightly coupled HPC jobs.",
+      "reality": "No. Those need HPC VMs with InfiniBand in Batch or CycleCloud."
+    }
+  ],
+  "comparisons": [
+    {
+      "service": "Functions vs Logic Apps",
+      "difference": "Functions: code first, for developers. Logic Apps: designer first, with prebuilt connectors. They work well together."
+    },
+    {
+      "service": "Azure Batch vs Container Apps jobs",
+      "difference": "Batch: large VM pools, HPC sizes, job and task scheduling. Container Apps jobs: containerised tasks, no pools to manage."
+    },
+    {
+      "service": "Flex Consumption vs Premium",
+      "difference": "Flex Consumption: scales to zero, pay per use, optional always-ready instances. Premium: always at least one warm instance, no cold start, higher fixed cost."
+    },
+    {
+      "service": "Logic Apps Consumption vs Standard",
+      "difference": "Consumption: multitenant, pay per action, one workflow per resource. Standard: single-tenant, fixed plan, VNet integration, many workflows."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "A function times out while it waits for an external approval.",
+      "cause": "A normal function is short-lived and keeps no state.",
+      "fix": "Use a Durable Functions orchestration that waits for an external event."
+    },
+    {
+      "symptom": "Batch jobs take too long to start each night.",
+      "cause": "The pool scales up from zero when the job arrives.",
+      "fix": "Use an autoscale formula that adds nodes before the job window."
+    },
+    {
+      "symptom": "An HTTP function returns a timeout after about 4 minutes.",
+      "cause": "HTTP functions must respond within 230 seconds.",
+      "fix": "Use the Durable Functions async HTTP pattern, or queue the work and reply at once."
+    },
+    {
+      "symptom": "Batch tasks restart again and again on Spot nodes.",
+      "cause": "Spot nodes were pre-empted, and the tasks don't save progress.",
+      "fix": "Add checkpoints, or mix in some dedicated nodes."
+    }
+  ],
+  "configuration.limits": [
+    "HTTP-triggered functions: must respond within 230 seconds",
+    "Flex Consumption, Premium, Dedicated: default timeout 30 minutes, no fixed maximum",
+    "Spot nodes have no SLA and can be pre-empted at any time"
+  ],
+  "configuration.permissions": [
+    "Reader to review existing resources; Contributor or Owner to build the design"
+  ],
+  "configuration.prerequisites": [
+    "An Azure subscription; most design reviews need only Reader access",
+    "Batch: enough core quota for dedicated and Spot nodes in the Batch account"
+  ],
+  "from": {
+    "learningObjective": "e3ea7e00b4d5",
+    "engineer": "d6eb6feb7a07",
+    "example": "ac8eb7bafb1d",
+    "architectureDecisions": "b0f2344deb7b",
+    "misconceptions": "7ae7e7780c58",
+    "comparisons": "e744fdcf4858",
+    "troubleshooting": "e93bacc35d9c",
+    "configuration.limits": "58626185b8f8",
+    "configuration.permissions": "1a3e78195ba9",
+    "configuration.prerequisites": "0ebe62e9615b"
+  }
+}

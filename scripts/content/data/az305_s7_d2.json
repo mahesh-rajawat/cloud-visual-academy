@@ -1,0 +1,3554 @@
+{
+  "caseStudies": [
+    {
+      "id": "az305-cs-d2-fabrikam-insurance",
+      "title": "Fabrikam Insurance: move the claims databases to Azure",
+      "objectiveIds": [
+        "AZ305-2.1.1",
+        "AZ305-2.1.2",
+        "AZ305-2.1.4"
+      ],
+      "overview": "Fabrikam Insurance runs its claims platform in a datacenter in Dubai. The lease ends next year. The company will move the platform to Azure, with UAE North as the main region and UAE Central for disaster recovery.",
+      "existing": [
+        "One SQL Server 2016 instance, SQLCLAIMS01, hosts six databases (3.5 TB in total). The largest, ClaimsDB, is 2.8 TB.",
+        "The databases use SQL Server Agent jobs, cross-database queries between ClaimsDB and PolicyDB, and Database Mail.",
+        "A reporting tool runs heavy read-only queries every hour in business hours. While it runs, claim entry becomes slow.",
+        "PolicyDB has a column with Emirates ID numbers. Today the database administrators (DBAs) can read it in clear text.",
+        "Monthly full backups go to tape. Tapes are kept for 10 years."
+      ],
+      "requirements": [
+        "Use a platform as a service (PaaS) database. Fabrikam staff must not patch an operating system.",
+        "Make as few code changes as possible.",
+        "If UAE North fails, the databases must run in UAE Central within 1 hour and lose only a few seconds of data.",
+        "Applications must not change their connection strings after a regional failover.",
+        "The hourly reports must not slow down claim entry, and must not add extra compute cost.",
+        "DBAs must never see Emirates ID numbers in clear text. The claims app must still read them.",
+        "Keep one backup per month for 10 years."
+      ],
+      "constraints": [
+        "Minimize administrative effort.",
+        "The budget allows the Business Critical service tier for production."
+      ]
+    },
+    {
+      "id": "az305-cs-d2-litware-saas",
+      "title": "Litware: a multi-tenant HR SaaS on Azure SQL Database",
+      "objectiveIds": [
+        "AZ305-2.1.1",
+        "AZ305-2.1.2",
+        "AZ305-2.1.3"
+      ],
+      "overview": "Litware sells a human resources (HR) software as a service (SaaS) app. Each customer (tenant) has its own Azure SQL database. Litware wants lower costs and plans a new analytics product called Litware Insights.",
+      "existing": [
+        "400 tenant databases, each a single database at the S2 (DTU) size on logical server sql-litware-weu in West Europe.",
+        "Most tenants use their database about 2 hours a day. Busy times differ because tenants are in different time zones. Average DTU use is 8%.",
+        "Three enterprise tenants have databases of about 900 GB. They grow by 40 GB a month and need predictable performance.",
+        "The app finds each tenant's database from a hard-coded list in a configuration file.",
+        "Litware Insights will store event history. It will start at 60 TB in one database."
+      ],
+      "requirements": [
+        "Cut the cost of the small tenant databases without code changes.",
+        "Large tenants must not be slowed down by other tenants (no 'noisy neighbours').",
+        "The Insights database must grow to 100 TB and scale compute quickly.",
+        "Each of three data science teams needs its own read-only copy of Insights, sized for its own workload.",
+        "The app must find a tenant's database by tenant ID, and Litware must be able to move a tenant to another database later."
+      ],
+      "constraints": [
+        "Stay on Azure SQL Database. The team knows T-SQL and does not want to manage servers.",
+        "Minimize administrative effort."
+      ]
+    },
+    {
+      "id": "az305-cs-d2-tailwind-catalog",
+      "title": "Tailwind Traders: a global online store",
+      "objectiveIds": [
+        "AZ305-2.2.1",
+        "AZ305-2.2.2",
+        "AZ305-2.2.3"
+      ],
+      "overview": "Tailwind Traders sells home goods online to customers in North America, Europe and Southeast Asia. Its store runs in one datacenter in the United States. It will move to Azure and serve every region with low latency.",
+      "existing": [
+        "The product catalog has 12 million products in MongoDB on virtual machines. Products have different attributes (a sofa has a fabric, a lamp has a wattage).",
+        "Shopping carts are stored as JSON documents. A shopper may add items from a phone in one region and a laptop in another.",
+        "Traffic is ten times higher during sales events than on normal days, and very low at night.",
+        "40 TB of product images are on a network-attached storage (NAS) device. About 70% of the images are older than 1 year and are rarely viewed."
+      ],
+      "requirements": [
+        "Keep the MongoDB drivers and queries in the app.",
+        "Catalog reads and cart writes must be fast in all three geographies.",
+        "A shopper must always see their own cart changes at once.",
+        "The database must keep running if one Azure region fails.",
+        "Images must be served over HTTPS to users worldwide.",
+        "Rarely viewed images must cost as little as possible, but must still open immediately when a user asks for one."
+      ],
+      "constraints": [
+        "No large rewrite of the app.",
+        "Minimize cost."
+      ]
+    },
+    {
+      "id": "az305-cs-d2-woodgrove-records",
+      "title": "Woodgrove Bank: keep records safe and cheap",
+      "objectiveIds": [
+        "AZ305-2.2.2",
+        "AZ305-2.2.3",
+        "AZ305-2.2.4"
+      ],
+      "overview": "Woodgrove Bank stores customer statements and trade records in Azure, and runs file servers in 30 branches. After ransomware hit another bank, the board wants stronger protection and lower storage cost.",
+      "existing": [
+        "Storage account stwgrecords: Standard general-purpose v2, locally redundant storage (LRS), West Europe.",
+        "Container statements: 200 TB of PDF statements. Customers read statements from the last 2 years often. Older statements are almost never read.",
+        "Container trades: trade confirmations that regulators require to be kept unchanged.",
+        "Each branch has a Windows file server with about 2 TB of files, protected by NTFS permissions from Active Directory Domain Services (AD DS).",
+        "Two storage administrators have the Owner role on the subscription."
+      ],
+      "requirements": [
+        "Trade confirmations must be write once, read many (WORM) for 7 years. No one, including administrators, may change or delete them.",
+        "Statements from the last 2 years must stay readable during a zone failure and during a full regional outage, without waiting for a failover.",
+        "Statements older than 2 years must use the cheapest storage. A retrieval time of up to 15 hours is fine.",
+        "Keep a copy of the blob data that survives even if an attacker with Owner rights deletes the storage account.",
+        "Branch files must be stored centrally in Azure, keep NTFS permissions, and stay fast to open in each branch."
+      ],
+      "constraints": [
+        "Minimize administrative effort.",
+        "Minimize cost."
+      ]
+    },
+    {
+      "id": "az305-cs-d2-contoso-manufacturing",
+      "title": "Contoso Manufacturing: factory data platform",
+      "objectiveIds": [
+        "AZ305-2.3.1",
+        "AZ305-2.3.2"
+      ],
+      "overview": "Contoso Manufacturing has 14 factories. It wants one data platform for production reports, real-time machine alerts and analytics in Power BI.",
+      "existing": [
+        "Each factory runs a manufacturing execution system (MES) on SQL Server 2019. The servers are behind a firewall with no inbound internet access.",
+        "Machine sensors send about 50,000 events per second. The producers use the Apache Kafka protocol to send events to an on-premises Kafka cluster.",
+        "Azure Data Lake Storage Gen2 account dlcontoso already exists in West Europe.",
+        "Analysts build Power BI reports from Excel exports, which are often out of date."
+      ],
+      "requirements": [
+        "Load the MES tables into dlcontoso every night, with retries, scheduling and monitoring. Do not open inbound ports in the factories.",
+        "Move the sensor stream to Azure. The Kafka producers may only change their configuration, not their code.",
+        "Keep the raw sensor stream in dlcontoso so it can be replayed later, without writing code.",
+        "Raise an alert within 10 seconds when a machine's average temperature for any one-minute period is above 90 °C.",
+        "Analysts need one software as a service (SaaS) analytics platform with Power BI. They must use the data in dlcontoso without copying it again."
+      ],
+      "constraints": [
+        "Minimize administrative effort.",
+        "Prefer managed and serverless services."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "az305-q-s7-d2-001",
+      "objectiveId": "AZ305-2.1.1",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "You need to recommend a database service for the six claims databases. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure SQL Managed Instance",
+          "explanation": "Correct. SQL Managed Instance supports SQL Server Agent, cross-database queries and Database Mail, and it is PaaS."
+        },
+        {
+          "id": "b",
+          "text": "Azure SQL Database single databases",
+          "explanation": "Single databases do not support cross-database queries in the same way, and they have no SQL Server Agent or Database Mail."
+        },
+        {
+          "id": "c",
+          "text": "SQL Server on Azure Virtual Machines",
+          "explanation": "This would work technically, but it is infrastructure as a service (IaaS). Fabrikam would patch the operating system."
+        },
+        {
+          "id": "d",
+          "text": "Azure SQL Database Hyperscale in an elastic pool",
+          "explanation": "Hyperscale solves size, not features. Instance features such as SQL Server Agent are still missing."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Look for instance-level features in the case: SQL Server Agent jobs, cross-database queries and Database Mail. Azure SQL Managed Instance gives near 100% SQL Server compatibility as PaaS. A virtual machine also has the features but fails the 'no OS patching' requirement.",
+      "memory": "Instance features + PaaS = SQL Managed Instance.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/managed-instance/sql-managed-instance-paas-overview",
+        "https://learn.microsoft.com/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview"
+      ],
+      "caseStudy": "az305-cs-d2-fabrikam-insurance"
+    },
+    {
+      "id": "az305-q-s7-d2-002",
+      "objectiveId": "AZ305-2.1.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You need to choose the service tier for the production managed instance. The tier must meet the reporting requirement. What should you choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Business Critical, and connect the reporting tool with ApplicationIntent=ReadOnly",
+          "explanation": "Correct. Business Critical includes a built-in read-only replica (read scale-out) at no extra cost."
+        },
+        {
+          "id": "b",
+          "text": "General Purpose, and connect the reporting tool with ApplicationIntent=ReadOnly",
+          "explanation": "General Purpose has no built-in readable replica, so the reports would still run on the primary."
+        },
+        {
+          "id": "c",
+          "text": "General Purpose, and add a second managed instance for reports",
+          "explanation": "A second instance adds extra compute cost, which the case does not allow."
+        },
+        {
+          "id": "d",
+          "text": "Business Critical, and run the reports on the primary at a lower priority",
+          "explanation": "The reports would still use the primary's CPU and memory and slow down claim entry."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Business Critical keeps extra replicas for high availability. One of them can serve read-only connections when the connection string has ApplicationIntent=ReadOnly. This moves the hourly reports off the primary with no extra charge. General Purpose has no such replica.",
+      "memory": "Free read replica = Business Critical + ApplicationIntent=ReadOnly.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/read-scale-out",
+        "https://learn.microsoft.com/azure/azure-sql/database/service-tiers-sql-database-vcore"
+      ],
+      "caseStudy": "az305-cs-d2-fabrikam-insurance"
+    },
+    {
+      "id": "az305-q-s7-d2-003",
+      "objectiveId": "AZ305-2.1.4",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "You need to meet the disaster recovery requirement for the managed instance. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A failover group between instances in UAE North and UAE Central, and apps that use the read-write listener",
+          "explanation": "Correct. Failover groups replicate all databases and give a listener name that follows the primary after failover."
+        },
+        {
+          "id": "b",
+          "text": "Active geo-replication for each database",
+          "explanation": "Active geo-replication is for Azure SQL Database. SQL Managed Instance uses failover groups instead."
+        },
+        {
+          "id": "c",
+          "text": "Geo-restore from geo-redundant backups",
+          "explanation": "Geo-restore can lose up to about 1 hour of data and can take hours. It does not meet 'a few seconds'."
+        },
+        {
+          "id": "d",
+          "text": "Long-term retention backups copied to UAE Central",
+          "explanation": "Long-term retention is for keeping backups for years, not for fast regional recovery."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A failover group replicates the databases asynchronously to the secondary region, so data loss is usually a few seconds. The read-write listener (<fog-name>.<zone>.database.windows.net) always points at the current primary. After failover, apps reconnect with the same connection string.",
+      "memory": "MI disaster recovery = failover group + listener.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/managed-instance/failover-group-sql-mi",
+        "https://learn.microsoft.com/azure/azure-sql/database/failover-group-sql-db"
+      ],
+      "caseStudy": "az305-cs-d2-fabrikam-insurance"
+    },
+    {
+      "id": "az305-q-s7-d2-004",
+      "objectiveId": "AZ305-2.1.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You need to protect the Emirates ID column. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Always Encrypted on the column, with the column master key in Azure Key Vault that only the claims app can use",
+          "explanation": "Correct. Data is encrypted in the client driver. The database engine and the DBAs only see ciphertext."
+        },
+        {
+          "id": "b",
+          "text": "Transparent data encryption (TDE) with a customer-managed key",
+          "explanation": "TDE encrypts data at rest on disk. Anyone who can query the table still sees clear text."
+        },
+        {
+          "id": "c",
+          "text": "Dynamic data masking on the column",
+          "explanation": "Masking only hides values in query results for some users. Administrators always see the real values."
+        },
+        {
+          "id": "d",
+          "text": "Row-level security on the table",
+          "explanation": "Row-level security filters rows, not columns. It does not hide the value from DBAs."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Always Encrypted protects data from people who manage the database. The keys stay outside the database engine, for example in Azure Key Vault. Only clients with access to the column master key can decrypt the data. TDE and masking do not stop a DBA.",
+      "memory": "Hide data from DBAs = Always Encrypted.",
+      "docs": [
+        "https://learn.microsoft.com/sql/relational-databases/security/encryption/always-encrypted-database-engine",
+        "https://learn.microsoft.com/azure/azure-sql/database/dynamic-data-masking-overview"
+      ],
+      "caseStudy": "az305-cs-d2-fabrikam-insurance"
+    },
+    {
+      "id": "az305-q-s7-d2-005",
+      "objectiveId": "AZ305-2.1.2",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "multiple",
+      "stem": "You need to meet the cost and noisy-neighbour requirements for the tenant databases. Which TWO actions should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Move the small tenant databases into one or more elastic pools",
+          "explanation": "Correct. The databases are busy at different times, so they can share one pool of resources at a lower total cost."
+        },
+        {
+          "id": "b",
+          "text": "Keep the three enterprise tenants as single databases with their own compute size",
+          "explanation": "Correct. A single database has its own resources, so other tenants cannot slow it down."
+        },
+        {
+          "id": "c",
+          "text": "Put all 400 databases, including the enterprise ones, in one elastic pool",
+          "explanation": "The enterprise tenants would share resources with everyone else and could suffer from noisy neighbours."
+        },
+        {
+          "id": "d",
+          "text": "Change every small tenant database to Business Critical",
+          "explanation": "Business Critical costs more. It does not reduce cost for lightly used databases."
+        },
+        {
+          "id": "e",
+          "text": "Merge all small tenants into one database",
+          "explanation": "This needs code changes and removes the isolation between tenants."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "Small databases with low average use and different peak times are the classic case for an elastic pool. Databases that need predictable performance stay as single databases, so their resources are not shared.",
+      "memory": "Many small, different peaks = pool. Big and predictable = single.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/elastic-pool-overview"
+      ],
+      "caseStudy": "az305-cs-d2-litware-saas"
+    },
+    {
+      "id": "az305-q-s7-d2-006",
+      "objectiveId": "AZ305-2.1.1",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "You need to recommend where to store Litware Insights. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Azure SQL Database in the Hyperscale service tier",
+          "explanation": "Correct. Hyperscale grows up to 128 TB and scales compute quickly, and it is still Azure SQL Database."
+        },
+        {
+          "id": "b",
+          "text": "An Azure SQL Database in the Business Critical service tier",
+          "explanation": "Business Critical single databases are limited to a few terabytes, far below 100 TB."
+        },
+        {
+          "id": "c",
+          "text": "Azure SQL Managed Instance General Purpose",
+          "explanation": "This breaks the constraint to stay on Azure SQL Database, and its storage limit is well below 100 TB."
+        },
+        {
+          "id": "d",
+          "text": "Azure Cosmos DB for NoSQL",
+          "explanation": "The team wants T-SQL and Azure SQL Database. Cosmos DB is a different, non-relational service."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Hyperscale separates compute from storage. Storage grows automatically up to 128 TB. Compute can scale up or down in minutes because no data is copied. This fits a 60 TB database that will reach 100 TB.",
+      "memory": "Over a few TB in Azure SQL Database = Hyperscale.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/service-tier-hyperscale"
+      ],
+      "caseStudy": "az305-cs-d2-litware-saas"
+    },
+    {
+      "id": "az305-q-s7-d2-007",
+      "objectiveId": "AZ305-2.1.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You need to meet the requirement for the data science teams. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Three Hyperscale named replicas, each with its own compute size",
+          "explanation": "Correct. Named replicas are read-only, each can have its own size, and you can have up to 30."
+        },
+        {
+          "id": "b",
+          "text": "Increase the number of Hyperscale high-availability replicas to three",
+          "explanation": "High-availability replicas share one service level objective with the primary. You cannot size them per team."
+        },
+        {
+          "id": "c",
+          "text": "Three active geo-replicas in other regions",
+          "explanation": "Geo-replicas are for disaster recovery and add cross-region replication. They are not the right tool for per-team read copies in the same region."
+        },
+        {
+          "id": "d",
+          "text": "Three database copies made every night",
+          "explanation": "Copies are not kept in sync and use full storage. Named replicas share the same storage."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Hyperscale named replicas read from the same page servers as the primary. Each one has its own compute size and its own connection endpoint. This isolates each team's read workload. High-availability replicas are mainly for failover.",
+      "memory": "Per-team read copy in Hyperscale = named replica.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/service-tier-hyperscale-replicas"
+      ],
+      "caseStudy": "az305-cs-d2-litware-saas"
+    },
+    {
+      "id": "az305-q-s7-d2-008",
+      "objectiveId": "AZ305-2.1.3",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "You need to meet the requirement to find and move tenant databases. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Elastic Database client library with a shard map that maps tenant IDs to databases",
+          "explanation": "Correct. The shard map routes each tenant ID to its database, and the split-merge tool can move tenant data later."
+        },
+        {
+          "id": "b",
+          "text": "Keep the configuration file and update it by hand",
+          "explanation": "This does not scale and needs a redeploy for every move. It is the problem the case wants to fix."
+        },
+        {
+          "id": "c",
+          "text": "One failover group per tenant",
+          "explanation": "Failover groups are for disaster recovery, not for routing tenants to databases."
+        },
+        {
+          "id": "d",
+          "text": "Azure Front Door routing by tenant ID",
+          "explanation": "Front Door routes HTTP traffic to web endpoints. It cannot route database connections."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The Elastic Database tools keep a shard map in a central database. Data-dependent routing opens a connection to the right database for a given key, such as tenant ID. The split-merge tool moves data between shards and updates the map.",
+      "memory": "Tenant ID to database = shard map (Elastic Database tools).",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/elastic-scale-introduction",
+        "https://learn.microsoft.com/azure/azure-sql/database/elastic-scale-shard-map-management"
+      ],
+      "caseStudy": "az305-cs-d2-litware-saas"
+    },
+    {
+      "id": "az305-q-s7-d2-009",
+      "objectiveId": "AZ305-2.2.1",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "You deploy Azure Cosmos DB for MongoDB (RU) with regions in East US, West Europe and Southeast Asia. Carts must be writable in every region. Which configuration should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Multi-region writes with Session consistency",
+          "explanation": "Correct. Every region accepts writes, and Session gives each shopper read-your-own-writes."
+        },
+        {
+          "id": "b",
+          "text": "Multi-region writes with Strong consistency",
+          "explanation": "Not possible. Cosmos DB accounts with multiple write regions cannot use Strong consistency."
+        },
+        {
+          "id": "c",
+          "text": "A single write region with Eventual consistency",
+          "explanation": "Writes from Europe and Asia would travel to one region, and Eventual does not guarantee read-your-own-writes."
+        },
+        {
+          "id": "d",
+          "text": "Multi-region writes with Bounded staleness",
+          "explanation": "Microsoft calls Bounded staleness with multi-region writes an anti-pattern. It adds no value when apps read where they write."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Multi-region writes let each region accept writes locally, which keeps cart writes fast. Session consistency guarantees that a client reads its own writes inside its session. It is also the most widely used level. Strong consistency is not allowed with multiple write regions.",
+      "memory": "Write everywhere + see my own changes = multi-region writes + Session.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cosmos-db/consistency-levels",
+        "https://learn.microsoft.com/azure/cosmos-db/distribute-data-globally"
+      ],
+      "caseStudy": "az305-cs-d2-tailwind-catalog"
+    },
+    {
+      "id": "az305-q-s7-d2-010",
+      "objectiveId": "AZ305-2.2.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You need to choose a throughput model for the catalog and cart containers. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Provisioned throughput with autoscale",
+          "explanation": "Correct. Autoscale scales RU/s between 10% and 100% of a maximum you set, and it works with many regions."
+        },
+        {
+          "id": "b",
+          "text": "Serverless",
+          "explanation": "A serverless account can run in only one Azure region, so it fails the multi-region requirement."
+        },
+        {
+          "id": "c",
+          "text": "Standard (manual) provisioned throughput set for the sales-event peak",
+          "explanation": "You would pay for peak RU/s all the time, even at night. This is not the lowest cost."
+        },
+        {
+          "id": "d",
+          "text": "Standard (manual) provisioned throughput set for a normal day",
+          "explanation": "Requests would be throttled (HTTP 429) during sales events."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Autoscale changes the throughput instantly within a range, from 10% of the maximum RU/s up to the maximum. You are billed for the highest RU/s used each hour. Serverless is cheap for spiky traffic but is limited to one region.",
+      "memory": "Spiky + multi-region = autoscale. Serverless = one region only.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cosmos-db/provision-throughput-autoscale",
+        "https://learn.microsoft.com/azure/cosmos-db/serverless"
+      ],
+      "caseStudy": "az305-cs-d2-tailwind-catalog"
+    },
+    {
+      "id": "az305-q-s7-d2-011",
+      "objectiveId": "AZ305-2.2.2",
+      "difficulty": 1,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "You need to recommend where to store the 40 TB of product images. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Blob Storage in a general-purpose v2 account, delivered through Azure Front Door",
+          "explanation": "Correct. Blob Storage is built for large amounts of unstructured data, and Front Door caches it close to users."
+        },
+        {
+          "id": "b",
+          "text": "Azure Files premium shares",
+          "explanation": "Azure Files is for file shares mounted over SMB or NFS. It costs more and is not meant for public web delivery."
+        },
+        {
+          "id": "c",
+          "text": "Inside the Cosmos DB product documents",
+          "explanation": "Large binary files in Cosmos DB documents are expensive and hit the item size limit. Store a URL instead."
+        },
+        {
+          "id": "d",
+          "text": "Azure NetApp Files",
+          "explanation": "Azure NetApp Files is high-performance file storage for enterprise apps. It is costly for web images."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Images are unstructured objects read over HTTPS. Blob Storage is the cheapest fit and supports access tiers. A content delivery network such as Azure Front Door caches images near users worldwide. The catalog stores only the image URL.",
+      "memory": "Web images = Blob Storage + Front Door.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/storage-blobs-introduction",
+        "https://learn.microsoft.com/azure/frontdoor/front-door-overview"
+      ],
+      "caseStudy": "az305-cs-d2-tailwind-catalog"
+    },
+    {
+      "id": "az305-q-s7-d2-012",
+      "objectiveId": "AZ305-2.2.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You need to meet the cost requirement for rarely viewed images. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable last access time tracking and add a lifecycle rule that moves blobs to the Cold tier 365 days after the last access",
+          "explanation": "Correct. Cold is an online tier with lower storage cost, so images still open at once."
+        },
+        {
+          "id": "b",
+          "text": "A lifecycle rule that moves blobs to the Archive tier 365 days after the last modification",
+          "explanation": "Archive is offline. A user's request would wait hours for rehydration."
+        },
+        {
+          "id": "c",
+          "text": "Move all images to the Cool tier today",
+          "explanation": "Popular images would pay higher access costs, and the oldest images could go to a cheaper tier."
+        },
+        {
+          "id": "d",
+          "text": "Change the account to Premium performance",
+          "explanation": "Premium costs more per GB. It is for low latency, not for low cost."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Cool, Cold and Archive lower the storage price. Cool and Cold are online, so reads are immediate. Archive must be rehydrated first, which can take up to 15 hours. Rules based on last access time move only images that people no longer view.",
+      "memory": "Cheap but instant = Cool or Cold. Archive = wait hours.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-overview",
+        "https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview"
+      ],
+      "caseStudy": "az305-cs-d2-tailwind-catalog"
+    },
+    {
+      "id": "az305-q-s7-d2-013",
+      "objectiveId": "AZ305-2.2.3",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "You need to meet the requirements for recent and old statements. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep recent statements in an RA-GZRS account. Move older statements to a separate RA-GRS account and set them to the Archive tier",
+          "explanation": "Correct. Archive is not supported on GZRS or RA-GZRS accounts, so old statements need an LRS, GRS or RA-GRS account."
+        },
+        {
+          "id": "b",
+          "text": "Change stwgrecords to RA-GZRS and set old statements to the Archive tier in the same account",
+          "explanation": "The archive tier is not supported on ZRS, GZRS or RA-GZRS accounts, so this design fails."
+        },
+        {
+          "id": "c",
+          "text": "Change stwgrecords to GZRS and move old statements to the Cold tier",
+          "explanation": "GZRS secondary data is not readable until a failover, and Cold costs more than Archive."
+        },
+        {
+          "id": "d",
+          "text": "Keep stwgrecords on LRS and set all statements to the Cool tier",
+          "explanation": "LRS does not survive a zone or regional outage, and Cool is not the cheapest tier."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Read-access geo-zone-redundant storage (RA-GZRS) survives a zone failure and lets apps read from the secondary region at any time. But only LRS, GRS and RA-GRS accounts support the archive tier. So old statements must live in a second account that uses one of those redundancy options.",
+      "memory": "Archive tier: LRS, GRS, RA-GRS only. Never ZRS or GZRS.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview",
+        "https://learn.microsoft.com/azure/storage/common/storage-redundancy"
+      ],
+      "caseStudy": "az305-cs-d2-woodgrove-records"
+    },
+    {
+      "id": "az305-q-s7-d2-014",
+      "objectiveId": "AZ305-2.2.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You need to meet the requirement for trade confirmations. Solution: You enable blob soft delete with 365 days of retention and add a CanNotDelete lock on stwgrecords. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Soft delete and a lock do not make the blobs WORM. Users can still overwrite blobs, and an Owner can remove the lock."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. Soft delete keeps deleted data only for its retention period, and an Owner can remove a resource lock. Use a locked time-based retention policy instead."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "WORM means no change and no delete for a fixed time. Only immutable storage gives this: a time-based retention policy, locked, for 7 years. Soft delete and resource locks are useful, but administrators can turn them off.",
+      "memory": "WORM = locked time-based retention policy. Locks and soft delete are not WORM.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/immutable-storage-overview",
+        "https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview"
+      ],
+      "caseStudy": "az305-cs-d2-woodgrove-records"
+    },
+    {
+      "id": "az305-q-s7-d2-015",
+      "objectiveId": "AZ305-2.2.4",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "multiple",
+      "stem": "You need to meet the requirement to survive deletion of the storage account by an attacker with Owner rights. Which TWO actions should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Configure vaulted backup for the blobs in an Azure Backup vault, and lock the vault's immutability setting",
+          "explanation": "Correct. Vaulted backup copies data out of the account, and an immutable vault stops anyone from deleting recovery points early."
+        },
+        {
+          "id": "b",
+          "text": "Protect the Backup vault with multi-user authorization (MUA) by using a Resource Guard in a separate tenant or subscription",
+          "explanation": "Correct. Critical changes to backup protection then need a second approval that the attacker does not have."
+        },
+        {
+          "id": "c",
+          "text": "Configure object replication to another account in the same subscription",
+          "explanation": "An attacker with Owner rights on the subscription can delete the destination account too."
+        },
+        {
+          "id": "d",
+          "text": "Change the account to RA-GZRS",
+          "explanation": "Redundancy copies are part of the same account. Deleting the account deletes all copies."
+        },
+        {
+          "id": "e",
+          "text": "Enable blob versioning",
+          "explanation": "Versions live inside the account. If the account is deleted, the versions go with it."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "Redundancy, versions and soft delete all live inside the storage account. To survive account deletion you need an offsite copy: vaulted backup in a Backup vault. Locking the vault as immutable and adding multi-user authorization stop a single compromised admin from removing the backups.",
+      "memory": "Survive account deletion = vaulted backup + immutable vault + MUA.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/blob-backup-overview",
+        "https://learn.microsoft.com/azure/backup/backup-azure-immutable-vault-concept",
+        "https://learn.microsoft.com/azure/backup/multi-user-authorization-concept"
+      ],
+      "caseStudy": "az305-cs-d2-woodgrove-records"
+    },
+    {
+      "id": "az305-q-s7-d2-016",
+      "objectiveId": "AZ305-2.2.2",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "You need to recommend a solution for the branch file servers. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Files shares, with Azure File Sync and cloud tiering on a Windows Server in each branch",
+          "explanation": "Correct. Files live centrally in Azure, keep NTFS permissions, and hot files are cached in the branch."
+        },
+        {
+          "id": "b",
+          "text": "Azure Blob Storage containers with a lifecycle policy",
+          "explanation": "Blob Storage does not keep NTFS permissions or give users an SMB file share."
+        },
+        {
+          "id": "c",
+          "text": "Azure Files only, with users mapping the share over the internet",
+          "explanation": "Opening files over the WAN from every branch would be slow, and many networks block port 445."
+        },
+        {
+          "id": "d",
+          "text": "Azure NetApp Files in West Europe",
+          "explanation": "Azure NetApp Files is costly for 30 branches of general office files and has no branch cache."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure File Sync turns a branch Windows Server into a fast cache of an Azure file share. Cloud tiering keeps only frequently used files on the local disk. NTFS access control lists (ACLs) are kept, and the share can use identity-based authentication with AD DS.",
+      "memory": "Central files + fast branch access = Azure Files + File Sync.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/file-sync/file-sync-planning",
+        "https://learn.microsoft.com/azure/storage/file-sync/file-sync-cloud-tiering-overview"
+      ],
+      "caseStudy": "az305-cs-d2-woodgrove-records"
+    },
+    {
+      "id": "az305-q-s7-d2-017",
+      "objectiveId": "AZ305-2.3.1",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "You need to recommend a service to receive the sensor stream. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Event Hubs, using its Apache Kafka endpoint",
+          "explanation": "Correct. Kafka clients can send to Event Hubs by changing only their configuration (endpoint and authentication)."
+        },
+        {
+          "id": "b",
+          "text": "Azure Event Grid",
+          "explanation": "Event Grid routes discrete events to handlers. It is not a Kafka-compatible stream for 50,000 events per second."
+        },
+        {
+          "id": "c",
+          "text": "Azure Service Bus queues",
+          "explanation": "Service Bus is for business messages with ordering and transactions. It does not speak the Kafka protocol."
+        },
+        {
+          "id": "d",
+          "text": "Azure Queue Storage",
+          "explanation": "Queue Storage is a simple queue. It has no Kafka endpoint and is not built for high-volume streaming."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Event Hubs is a big-data streaming service. It offers an Apache Kafka endpoint, so existing Kafka producers only change the bootstrap server and the connection settings. Kafka support is available in the Standard tier and above, not Basic.",
+      "memory": "Kafka producers to Azure, config only = Event Hubs Kafka endpoint.",
+      "docs": [
+        "https://learn.microsoft.com/azure/event-hubs/azure-event-hubs-apache-kafka-overview",
+        "https://learn.microsoft.com/azure/event-hubs/event-hubs-about"
+      ],
+      "caseStudy": "az305-cs-d2-contoso-manufacturing"
+    },
+    {
+      "id": "az305-q-s7-d2-018",
+      "objectiveId": "AZ305-2.3.1",
+      "difficulty": 1,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "You need to keep the raw sensor stream in dlcontoso for replay. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable Event Hubs Capture to write the stream to dlcontoso",
+          "explanation": "Correct. Capture writes the stream to Data Lake Storage or Blob Storage automatically, with no code."
+        },
+        {
+          "id": "b",
+          "text": "Write an Azure Function that reads each event and saves it to dlcontoso",
+          "explanation": "This works but needs code and operations work. Capture does the same with a setting."
+        },
+        {
+          "id": "c",
+          "text": "Increase the Event Hubs retention period to the maximum",
+          "explanation": "Retention is limited to days (or up to 90 days in Premium and Dedicated). It is not long-term storage in the lake."
+        },
+        {
+          "id": "d",
+          "text": "Use Azure Data Factory to copy from Event Hubs every night",
+          "explanation": "Data Factory is batch-oriented. It is not the simple, built-in way to land a continuous stream."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Event Hubs Capture saves streaming data to an Azure Data Lake Storage or Blob Storage account on a time or size window. It writes Apache Avro files by default. No code is needed, and the files can be replayed or processed later.",
+      "memory": "Stream to lake, no code = Event Hubs Capture.",
+      "docs": [
+        "https://learn.microsoft.com/azure/event-hubs/event-hubs-capture-overview"
+      ],
+      "caseStudy": "az305-cs-d2-contoso-manufacturing"
+    },
+    {
+      "id": "az305-q-s7-d2-019",
+      "objectiveId": "AZ305-2.3.2",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "You use Azure Stream Analytics for the temperature alert. Which window function should the query use to average each machine's temperature over fixed, non-overlapping one-minute periods?",
+      "code": "SELECT machineId, AVG(temperature) AS avgTemp\nINTO alerts\nFROM sensors TIMESTAMP BY eventTime\nGROUP BY machineId, ???\nHAVING AVG(temperature) > 90",
+      "options": [
+        {
+          "id": "a",
+          "text": "TumblingWindow(minute, 1)",
+          "explanation": "Correct. A tumbling window is a fixed-size, non-overlapping, contiguous time window."
+        },
+        {
+          "id": "b",
+          "text": "HoppingWindow(minute, 5, 1)",
+          "explanation": "A hopping window overlaps: here a 5-minute window starts every minute. That is not a one-minute average."
+        },
+        {
+          "id": "c",
+          "text": "SessionWindow(minute, 1, 10)",
+          "explanation": "A session window groups events that arrive close together. Its size changes with the traffic."
+        },
+        {
+          "id": "d",
+          "text": "SnapshotWindow()",
+          "explanation": "A snapshot window groups events with the same timestamp only. It does not average over a minute."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Stream Analytics groups events in time windows. Tumbling windows split time into equal, back-to-back segments with no overlap. GROUP BY machineId, TumblingWindow(minute, 1) with HAVING AVG(temperature) > 90 meets the rule, and results are produced within seconds.",
+      "memory": "Fixed and no overlap = tumbling.",
+      "docs": [
+        "https://learn.microsoft.com/azure/stream-analytics/stream-analytics-window-functions",
+        "https://learn.microsoft.com/azure/stream-analytics/stream-analytics-introduction"
+      ],
+      "caseStudy": "az305-cs-d2-contoso-manufacturing"
+    },
+    {
+      "id": "az305-q-s7-d2-020",
+      "objectiveId": "AZ305-2.3.2",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "You need to recommend an analytics platform for the analysts. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Microsoft Fabric, with a OneLake shortcut that points to dlcontoso",
+          "explanation": "Correct. Fabric is SaaS with Power BI built in, and a shortcut reads the data in place without copying it."
+        },
+        {
+          "id": "b",
+          "text": "Azure Synapse Analytics with a dedicated SQL pool loaded from dlcontoso",
+          "explanation": "A dedicated SQL pool copies data into the warehouse and needs more administration."
+        },
+        {
+          "id": "c",
+          "text": "Azure Databricks with a nightly export to Excel",
+          "explanation": "This keeps the out-of-date Excel problem and is not one SaaS platform with Power BI."
+        },
+        {
+          "id": "d",
+          "text": "Microsoft Fabric, with a pipeline that copies dlcontoso into OneLake every night",
+          "explanation": "This works, but it copies the data again. The case says not to copy it."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Microsoft Fabric is a SaaS analytics platform. It includes data engineering, warehousing, real-time analytics and Power BI. OneLake shortcuts point to data in other places, such as Azure Data Lake Storage Gen2, so it can be used without moving or copying it.",
+      "memory": "Use lake data in Fabric without copying = OneLake shortcut.",
+      "docs": [
+        "https://learn.microsoft.com/fabric/fundamentals/microsoft-fabric-overview",
+        "https://learn.microsoft.com/fabric/onelake/onelake-shortcuts"
+      ],
+      "caseStudy": "az305-cs-d2-contoso-manufacturing"
+    },
+    {
+      "id": "az305-q-s7-d2-021",
+      "objectiveId": "AZ305-2.1.1",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A mapping app uses PostgreSQL with the PostGIS extension. The company wants a managed service, high availability across availability zones, and control over the maintenance window. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Database for PostgreSQL flexible server",
+          "explanation": "Correct. It is managed PostgreSQL, supports extensions such as PostGIS, zone-redundant high availability and a custom maintenance window."
+        },
+        {
+          "id": "b",
+          "text": "Azure SQL Database",
+          "explanation": "Azure SQL Database runs the SQL Server engine. The app would need a rewrite for T-SQL."
+        },
+        {
+          "id": "c",
+          "text": "Azure Cosmos DB for NoSQL",
+          "explanation": "Cosmos DB for NoSQL is a document database. It does not run PostgreSQL queries or PostGIS."
+        },
+        {
+          "id": "d",
+          "text": "PostgreSQL on an Azure virtual machine",
+          "explanation": "This works but is not managed. You would patch the OS, the database and build high availability yourself."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "When an app already uses an open-source engine, keep the engine and choose its managed Azure service. Azure Database for PostgreSQL flexible server supports common extensions, zone-redundant high availability and a customer-chosen maintenance window.",
+      "memory": "Keep the engine: PostgreSQL app = Azure Database for PostgreSQL flexible server.",
+      "docs": [
+        "https://learn.microsoft.com/azure/postgresql/flexible-server/overview"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d2-022",
+      "objectiveId": "AZ305-2.1.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A company has SQL Server Enterprise licences with Software Assurance. It moves 20 databases to Azure SQL Database and wants to use those licences to lower cost. It also wants to choose compute and storage separately. Which purchasing model should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The vCore-based purchasing model, with Azure Hybrid Benefit",
+          "explanation": "Correct. vCore lets you choose compute and storage separately, and Azure Hybrid Benefit applies to it."
+        },
+        {
+          "id": "b",
+          "text": "The DTU-based purchasing model",
+          "explanation": "DTU bundles compute, memory and I/O together, and Azure Hybrid Benefit does not apply to it."
+        },
+        {
+          "id": "c",
+          "text": "The DTU-based model with reserved capacity",
+          "explanation": "Reserved capacity is for vCore resources. DTU still cannot use your SQL Server licences."
+        },
+        {
+          "id": "d",
+          "text": "Serverless compute in the DTU model",
+          "explanation": "Serverless is a vCore compute tier. It does not exist in the DTU model."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The vCore model lets you pick the number of vCores, memory and storage separately. It also supports Azure Hybrid Benefit, so you pay a lower rate when you bring SQL Server licences with Software Assurance. The DTU model is a simple bundle with no licence benefit.",
+      "memory": "Bring your licence = vCore + Azure Hybrid Benefit.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/purchasing-models",
+        "https://learn.microsoft.com/azure/azure-sql/azure-hybrid-benefit"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d2-023",
+      "objectiveId": "AZ305-2.1.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A General Purpose Azure SQL Database serves an order app. Heavy reports slow it down. You must move the reports off the primary with the least cost and only a connection string change. Solution: You add ApplicationIntent=ReadOnly to the reporting tool's connection string. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "General Purpose has no built-in read-only replica, so the connection still goes to the primary."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. Read scale-out is not available in the Basic, Standard and General Purpose tiers. The reports keep running on the primary."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Read scale-out uses a built-in replica in Premium, Business Critical and Hyperscale (with at least one secondary replica). In General Purpose the setting has nothing to route to. Options are a geo-replica, moving to a tier with a replica, or scaling up.",
+      "memory": "ApplicationIntent=ReadOnly needs a replica: Premium, Business Critical or Hyperscale.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/read-scale-out"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d2-024",
+      "objectiveId": "AZ305-2.1.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Auditors must be able to prove that nobody has changed rows in a payments table, not even a database administrator. They want cryptographic proof. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Make the table a ledger table in Azure SQL Database",
+          "explanation": "Correct. Ledger keeps a hash-chained history of changes, so any tampering can be detected and proven."
+        },
+        {
+          "id": "b",
+          "text": "Enable auditing to a storage account",
+          "explanation": "Auditing records who ran which statements, but it is not cryptographic proof that the data is unchanged."
+        },
+        {
+          "id": "c",
+          "text": "Enable transparent data encryption",
+          "explanation": "TDE encrypts files at rest. It does not detect changes made through normal queries."
+        },
+        {
+          "id": "d",
+          "text": "Use dynamic data masking",
+          "explanation": "Masking hides values in results. It does nothing to prove data integrity."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The ledger feature stores a cryptographic hash of every change. Database digests can be stored outside the database, for example in immutable storage. Auditors can then verify that the data was not tampered with.",
+      "memory": "Prove no tampering = ledger.",
+      "docs": [
+        "https://learn.microsoft.com/sql/relational-databases/security/ledger/ledger-overview"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d2-025",
+      "objectiveId": "AZ305-2.2.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An app stores user session documents in Azure Cosmos DB for NoSQL. Each document must be removed 24 hours after its last update. You want the least code and no extra delete requests from the app. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Set time to live (TTL) on the container to 86,400 seconds",
+          "explanation": "Correct. Cosmos DB deletes expired items automatically, using leftover request units."
+        },
+        {
+          "id": "b",
+          "text": "Run an Azure Function every hour that deletes old documents",
+          "explanation": "This needs code and spends request units on queries and deletes."
+        },
+        {
+          "id": "c",
+          "text": "Use the change feed to delete old documents",
+          "explanation": "The change feed reports changes. It does not delete items on a timer."
+        },
+        {
+          "id": "d",
+          "text": "Switch the container to the analytical store",
+          "explanation": "The analytical store is for analytics on the data. It does not expire sessions in the main store."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Time to live is set in seconds on a container or item. An item expires when the time since its last modification is greater than the TTL. Deletion runs in the background with request units that are not used by user requests.",
+      "memory": "Auto-delete in Cosmos DB = TTL.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cosmos-db/time-to-live"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d2-026",
+      "objectiveId": "AZ305-2.2.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A Linux high-performance computing app reads and writes large files with the NFS 3.0 protocol. The data is 500 TB and cost matters more than the lowest latency. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Blob Storage with NFS 3.0 enabled (hierarchical namespace on)",
+          "explanation": "Correct. Blob Storage can be mounted over NFS 3.0 and is the cheapest option for very large amounts of data."
+        },
+        {
+          "id": "b",
+          "text": "Azure NetApp Files Ultra service level",
+          "explanation": "This gives very low latency but costs much more for 500 TB. Cost matters more here."
+        },
+        {
+          "id": "c",
+          "text": "Azure Files premium SMB shares",
+          "explanation": "The app needs NFS, not SMB, and premium file shares cost more per GB."
+        },
+        {
+          "id": "d",
+          "text": "Azure Managed Disks shared between the nodes",
+          "explanation": "Shared disks are block storage for clustered apps. They are not an NFS file system."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Blob Storage supports the NFS 3.0 protocol on accounts with a hierarchical namespace. Linux clients can mount a container like a file system. For large data where cost is the main driver, it is cheaper than Azure NetApp Files.",
+      "memory": "Huge data + NFS + low cost = Blob NFS 3.0.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/network-file-system-protocol-support",
+        "https://learn.microsoft.com/azure/azure-netapp-files/azure-netapp-files-introduction"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d2-027",
+      "objectiveId": "AZ305-2.2.3",
+      "difficulty": 2,
+      "type": "matching",
+      "answerMode": "matching",
+      "stem": "Match each requirement to the storage account option that fits it best.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Standard general-purpose v2 with hot, cool, cold and archive tiers",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "b",
+          "text": "Premium block blob account",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "c",
+          "text": "Premium file shares account",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "d",
+          "text": "Standard general-purpose v2 with hierarchical namespace",
+          "explanation": "One of the items to match."
+        }
+      ],
+      "correct": [],
+      "pairs": [
+        {
+          "left": "Mixed data with costs lowered by moving old data to cheaper tiers",
+          "answer": "a"
+        },
+        {
+          "left": "Millions of small writes per hour with low, steady latency",
+          "answer": "b"
+        },
+        {
+          "left": "A high-IOPS SMB share for a database app",
+          "answer": "c"
+        },
+        {
+          "left": "A data lake for Spark jobs with folder-level access control",
+          "answer": "d"
+        }
+      ],
+      "explanation": "General-purpose v2 is the default for most data and supports access tiers. Premium block blob accounts use SSDs for low, steady latency with many small transactions. Premium file shares are for high-IOPS SMB or NFS shares. A hierarchical namespace turns the account into Azure Data Lake Storage for analytics.",
+      "memory": "Tiers = GPv2. Low latency blobs = premium block blob. Fast shares = premium files. Analytics = HNS.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-account-overview",
+        "https://learn.microsoft.com/azure/storage/blobs/storage-blob-block-blob-premium",
+        "https://learn.microsoft.com/azure/storage/blobs/data-lake-storage-introduction"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d2-028",
+      "objectiveId": "AZ305-2.2.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A script overwrote and deleted 10,000 block blobs in a container three days ago. The account is Standard general-purpose v2 without a hierarchical namespace. You want to return the whole container to its state before the script ran, with the least effort. Which feature should have been enabled?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Point-in-time restore for block blobs",
+          "explanation": "Correct. It restores a set of block blobs to an earlier state in one operation."
+        },
+        {
+          "id": "b",
+          "text": "Object replication",
+          "explanation": "Object replication copies changes, including bad ones, to another account. It is not a restore tool."
+        },
+        {
+          "id": "c",
+          "text": "Read-access geo-redundant storage (RA-GRS)",
+          "explanation": "Geo-redundancy copies the overwrites and deletes to the secondary too."
+        },
+        {
+          "id": "d",
+          "text": "Container soft delete only",
+          "explanation": "Container soft delete protects against deleting the container, not against changes to blobs inside it."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Point-in-time restore builds on blob soft delete, blob versioning and change feed. It can return block blobs in a container or the whole account to a chosen time within the retention period. It works only in Standard general-purpose v2 accounts without a hierarchical namespace.",
+      "memory": "Undo many blob changes at once = point-in-time restore.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/point-in-time-restore-overview"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d2-029",
+      "objectiveId": "AZ305-2.3.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An Azure SQL Database holds order data. Analysts need the data in Microsoft Fabric OneLake, kept up to date in near real time. You want no extract, transform and load (ETL) pipelines to build or run. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mirror the database into Microsoft Fabric",
+          "explanation": "Correct. Mirroring replicates the data into OneLake in near real time without pipelines."
+        },
+        {
+          "id": "b",
+          "text": "An Azure Data Factory copy pipeline that runs every 15 minutes",
+          "explanation": "This is an ETL pipeline you must build and run, and the data is up to 15 minutes old."
+        },
+        {
+          "id": "c",
+          "text": "Export a BACPAC file every night",
+          "explanation": "A BACPAC is a full export for moving databases. It is slow and the data is a day old."
+        },
+        {
+          "id": "d",
+          "text": "Active geo-replication to a second server",
+          "explanation": "A geo-replica is another SQL database for disaster recovery. It does not put data in OneLake."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Mirroring in Fabric continuously replicates data from supported sources, such as Azure SQL Database, into OneLake in Delta format. You do not build or schedule pipelines. The mirrored data is ready for Spark, SQL and Power BI.",
+      "memory": "Near-real-time copy into Fabric, no ETL = mirroring.",
+      "docs": [
+        "https://learn.microsoft.com/fabric/mirroring/overview"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d2-030",
+      "objectiveId": "AZ305-2.3.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Analysts want to run occasional SQL queries over Parquet files in Azure Data Lake Storage Gen2. They do not want to load the data or manage a cluster, and they want to pay only for the data each query processes. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The serverless SQL pool in Azure Synapse Analytics",
+          "explanation": "Correct. It queries files in the lake with T-SQL, with no infrastructure, and you pay per TB processed."
+        },
+        {
+          "id": "b",
+          "text": "A dedicated SQL pool in Azure Synapse Analytics",
+          "explanation": "A dedicated pool needs the data loaded and is billed for reserved compute, even when idle."
+        },
+        {
+          "id": "c",
+          "text": "Azure SQL Database Hyperscale",
+          "explanation": "You would have to load the files into the database first."
+        },
+        {
+          "id": "d",
+          "text": "An Azure HDInsight cluster",
+          "explanation": "You would manage a cluster and pay while it runs."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The serverless SQL pool is always available in a Synapse workspace. It reads CSV, Parquet and Delta files in place with OPENROWSET or external tables. Billing is based on the amount of data processed, which suits occasional, ad-hoc queries.",
+      "memory": "Ad-hoc SQL on lake files, pay per query = serverless SQL pool.",
+      "docs": [
+        "https://learn.microsoft.com/azure/synapse-analytics/sql/on-demand-workspace-overview"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d2-031",
+      "objectiveId": "AZ305-2.1.1",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An online shop runs on MySQL 8.0. It needs a managed service with automatic failover to a standby in another availability zone. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Database for MySQL flexible server with zone-redundant high availability",
+          "explanation": "Correct. It keeps a standby server in another zone and fails over automatically."
+        },
+        {
+          "id": "b",
+          "text": "Azure SQL Database with zone redundancy",
+          "explanation": "Azure SQL Database runs SQL Server, not MySQL. The app would need changes."
+        },
+        {
+          "id": "c",
+          "text": "MySQL on two Azure virtual machines in different zones",
+          "explanation": "This is not managed. You would build and run replication and failover yourself."
+        },
+        {
+          "id": "d",
+          "text": "Azure Database for MySQL flexible server without high availability, plus daily backups",
+          "explanation": "Backups help recovery but there is no automatic failover. Recovery would take much longer."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Database for MySQL flexible server offers zone-redundant high availability. A standby replica runs in a different availability zone and data is replicated synchronously. If the primary fails, the service fails over automatically.",
+      "memory": "MySQL app + zone failover = MySQL flexible server, zone-redundant HA.",
+      "docs": [
+        "https://learn.microsoft.com/azure/mysql/flexible-server/overview",
+        "https://learn.microsoft.com/azure/mysql/flexible-server/concepts-high-availability"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d2-032",
+      "objectiveId": "AZ305-2.1.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A document management app stores files inside SQL Server by using FILESTREAM. You must move it to Azure with no app changes. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "SQL Server on Azure Virtual Machines",
+          "explanation": "Correct. A full SQL Server on a VM supports FILESTREAM, like on-premises."
+        },
+        {
+          "id": "b",
+          "text": "Azure SQL Managed Instance",
+          "explanation": "SQL Managed Instance does not support FILESTREAM or FileTable."
+        },
+        {
+          "id": "c",
+          "text": "Azure SQL Database",
+          "explanation": "Azure SQL Database does not support FILESTREAM."
+        },
+        {
+          "id": "d",
+          "text": "Azure SQL Database Hyperscale",
+          "explanation": "Hyperscale is still Azure SQL Database and has no FILESTREAM support."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Some SQL Server features need access to the file system of the server. FILESTREAM is one of them. Neither Azure SQL Database nor SQL Managed Instance supports it, so SQL Server on a virtual machine is the answer when the app cannot change.",
+      "memory": "Needs the server's file system (FILESTREAM) = SQL Server on a VM.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/managed-instance/transact-sql-tsql-differences-sql-server",
+        "https://learn.microsoft.com/azure/azure-sql/azure-sql-iaas-vs-paas-what-is-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d2-033",
+      "objectiveId": "AZ305-2.1.1",
+      "difficulty": 1,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "An order system needs transactions that update several tables at once, foreign keys and complex joins. Which data store should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure SQL Database",
+          "explanation": "Correct. A relational database gives ACID transactions across tables, foreign keys and joins."
+        },
+        {
+          "id": "b",
+          "text": "Azure Table Storage",
+          "explanation": "Table Storage is a key-value store. It has no joins, foreign keys or multi-table transactions."
+        },
+        {
+          "id": "c",
+          "text": "Azure Blob Storage",
+          "explanation": "Blob Storage stores files, not related rows."
+        },
+        {
+          "id": "d",
+          "text": "Azure Cosmos DB for NoSQL",
+          "explanation": "Cosmos DB transactions are limited to one logical partition, and it has no joins across containers."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Relational data with strong rules between tables belongs in a relational database. Azure SQL Database supports full atomic, consistent, isolated and durable (ACID) transactions, constraints such as foreign keys, and joins.",
+      "memory": "Joins + multi-table transactions = relational (Azure SQL).",
+      "docs": [
+        "https://learn.microsoft.com/azure/architecture/guide/technology-choices/data-store-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d2-034",
+      "objectiveId": "AZ305-2.1.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "You migrate 25 SQL Server databases to a PaaS service. The databases use Service Broker between databases and cross-database queries. Solution: You recommend Azure SQL Database single databases in an elastic pool. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "An elastic pool only shares resources. The databases are still separate single databases without instance features."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. Azure SQL Database does not support Service Broker or cross-database queries like an instance does. Use SQL Managed Instance."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Elastic pools save cost but do not turn single databases into one instance. Service Broker across databases and cross-database queries need an instance. SQL Managed Instance gives these features as PaaS.",
+      "memory": "Instance features need an instance: SQL Managed Instance.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/managed-instance/sql-managed-instance-paas-overview",
+        "https://learn.microsoft.com/azure/azure-sql/database/elastic-pool-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d2-035",
+      "objectiveId": "AZ305-2.1.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A new AI feature stores text embeddings next to product rows in PostgreSQL by using the pgvector extension. The team wants a managed service and no change of database engine. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Database for PostgreSQL flexible server with the vector extension enabled",
+          "explanation": "Correct. The flexible server supports the pgvector extension, so vectors stay in the same database."
+        },
+        {
+          "id": "b",
+          "text": "Azure SQL Managed Instance",
+          "explanation": "This changes the database engine from PostgreSQL to SQL Server."
+        },
+        {
+          "id": "c",
+          "text": "Azure Table Storage",
+          "explanation": "Table Storage cannot run vector similarity queries."
+        },
+        {
+          "id": "d",
+          "text": "Azure Blob Storage with one file per embedding",
+          "explanation": "Files cannot be queried by similarity and lose the link to the product rows."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Database for PostgreSQL flexible server supports extensions that you allow in the server settings, including vector (pgvector). The team keeps PostgreSQL and gets a managed service.",
+      "memory": "PostgreSQL + extension = flexible server (allow the extension).",
+      "docs": [
+        "https://learn.microsoft.com/azure/postgresql/flexible-server/overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d2-036",
+      "objectiveId": "AZ305-2.1.2",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A developer needs a small Azure SQL database (5 GB) for a proof of concept. It is used a few hours a week. The goal is to pay nothing if possible. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Azure SQL Database free offer (General Purpose serverless)",
+          "explanation": "Correct. Each subscription can have up to 10 free databases with 100,000 vCore seconds and 32 GB of data per month each."
+        },
+        {
+          "id": "b",
+          "text": "A Business Critical database with 2 vCores",
+          "explanation": "Business Critical is the most expensive tier and is billed all the time."
+        },
+        {
+          "id": "c",
+          "text": "A Hyperscale database",
+          "explanation": "Hyperscale is for very large or fast-scaling databases and is not free."
+        },
+        {
+          "id": "d",
+          "text": "SQL Server Developer edition on an Azure VM",
+          "explanation": "The licence is free, but you still pay for the VM and its disks while it runs."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The Azure SQL Database free offer gives a monthly allowance for each database: 100,000 vCore seconds, 32 GB of data and 32 GB of backup storage. It uses General Purpose serverless. Up to 10 free databases are allowed per subscription.",
+      "memory": "Small proof of concept = free offer.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/free-tier"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d2-037",
+      "objectiveId": "AZ305-2.1.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An OLTP database needs the lowest storage latency and high resilience. The team also wants a built-in readable replica. The database is 1 TB. Which service tier should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Business Critical",
+          "explanation": "Correct. Business Critical uses local SSD storage and keeps several replicas, one of which can serve reads."
+        },
+        {
+          "id": "b",
+          "text": "General Purpose",
+          "explanation": "General Purpose uses remote storage, so I/O latency is higher, and it has no built-in readable replica."
+        },
+        {
+          "id": "c",
+          "text": "Basic (DTU)",
+          "explanation": "Basic is for very small, light workloads and is limited to 2 GB."
+        },
+        {
+          "id": "d",
+          "text": "Standard (DTU)",
+          "explanation": "Standard uses remote storage and has no built-in readable replica."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Business Critical uses the local storage availability model. Compute and storage are on the same node with local SSD, and data is replicated to extra nodes. This gives the lowest I/O latency and a free read-only replica for read scale-out.",
+      "memory": "Lowest latency + free read replica = Business Critical.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/service-tiers-sql-database-vcore",
+        "https://learn.microsoft.com/azure/azure-sql/database/high-availability-sla-local-zone-redundancy"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d2-038",
+      "objectiveId": "AZ305-2.1.2",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A General Purpose serverless database is idle every night. At 08:00 users sign in, and the first queries must never fail or wait for the database to resume. You still want to save compute cost at night. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Keep serverless but disable auto-pause, with a low minimum vCores setting",
+          "explanation": "Correct. Compute still scales down to the minimum vCores at night, but the database is always online."
+        },
+        {
+          "id": "b",
+          "text": "Keep serverless with a 15-minute auto-pause delay",
+          "explanation": "After a pause, the first connection waits for the resume and can fail with an error."
+        },
+        {
+          "id": "c",
+          "text": "Move to Hyperscale with auto-pause",
+          "explanation": "Hyperscale auto-pause is a preview feature and would cause the same resume delay."
+        },
+        {
+          "id": "d",
+          "text": "Move to a Basic DTU database",
+          "explanation": "Basic is limited in size and performance, and does not scale automatically."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "When a serverless database is paused, the next login triggers a resume, and that login may fail until the database is online. Disabling auto-pause keeps the database online. Serverless still scales compute between the minimum and maximum vCores, so you pay less when it is quiet.",
+      "memory": "No resume delay allowed = serverless with auto-pause off.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/serverless-tier-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d2-039",
+      "objectiveId": "AZ305-2.1.2",
+      "difficulty": 2,
+      "type": "matching",
+      "answerMode": "matching",
+      "stem": "Match each workload to the Azure SQL Database option that fits it best.",
+      "options": [
+        {
+          "id": "a",
+          "text": "General Purpose serverless",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "b",
+          "text": "Elastic pool",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "c",
+          "text": "Business Critical provisioned",
+          "explanation": "One of the items to match."
+        },
+        {
+          "id": "d",
+          "text": "Hyperscale",
+          "explanation": "One of the items to match."
+        }
+      ],
+      "correct": [],
+      "pairs": [
+        {
+          "left": "One database with unpredictable use and long idle periods",
+          "answer": "a"
+        },
+        {
+          "left": "150 small databases that are busy at different times",
+          "answer": "b"
+        },
+        {
+          "left": "A steady OLTP workload that needs the lowest I/O latency",
+          "answer": "c"
+        },
+        {
+          "left": "A 70 TB database that must scale compute in minutes",
+          "answer": "d"
+        }
+      ],
+      "explanation": "Serverless fits one database with unpredictable use. Elastic pools fit many databases that peak at different times. Business Critical fits steady, latency-sensitive OLTP. Hyperscale fits very large databases and fast compute scaling.",
+      "memory": "One spiky = serverless. Many spiky = pool. Fast I/O = Business Critical. Huge = Hyperscale.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/service-tiers-sql-database-vcore",
+        "https://learn.microsoft.com/azure/azure-sql/database/elastic-pool-overview",
+        "https://learn.microsoft.com/azure/azure-sql/database/serverless-tier-overview",
+        "https://learn.microsoft.com/azure/azure-sql/database/service-tier-hyperscale"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d2-040",
+      "objectiveId": "AZ305-2.1.2",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A small internal app needs a 2 GB database with simple, fixed monthly pricing. The company has no SQL Server licences to reuse. It wants the lowest cost. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A DTU-based Basic or Standard database",
+          "explanation": "Correct. The DTU model is a simple bundle of compute, memory and I/O, with low entry prices."
+        },
+        {
+          "id": "b",
+          "text": "A vCore Business Critical database",
+          "explanation": "This costs far more than a tiny internal app needs."
+        },
+        {
+          "id": "c",
+          "text": "A Hyperscale database with four named replicas",
+          "explanation": "Named replicas add cost and are not needed for a small app."
+        },
+        {
+          "id": "d",
+          "text": "SQL Managed Instance General Purpose",
+          "explanation": "A managed instance has a much higher minimum cost than a single small database."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The DTU model bundles resources into fixed sizes with simple prices. For a small, steady app with no licences to reuse, Basic or Standard is usually the cheapest choice. The vCore model is better when you need flexibility or Azure Hybrid Benefit.",
+      "memory": "Small + simple fixed price = DTU Basic/Standard.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/service-tiers-dtu",
+        "https://learn.microsoft.com/azure/azure-sql/database/purchasing-models"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d2-041",
+      "objectiveId": "AZ305-2.1.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An Azure SQL Database primary runs in West Europe. A reporting team in Southeast Asia needs fast read-only access to the same data. The design must also give a disaster recovery copy. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An active geo-replication secondary in Southeast Asia, used by the reports",
+          "explanation": "Correct. Geo-secondaries are readable, so the reports run close to the team and the copy also serves for disaster recovery."
+        },
+        {
+          "id": "b",
+          "text": "Read scale-out on the primary",
+          "explanation": "The built-in read replica is in the same region as the primary, so reports from Asia stay slow."
+        },
+        {
+          "id": "c",
+          "text": "A second database loaded by a nightly copy",
+          "explanation": "The data would be up to a day old and it is not a disaster recovery replica."
+        },
+        {
+          "id": "d",
+          "text": "Increase the vCores of the primary",
+          "explanation": "More vCores do not reduce network latency from Asia to Europe."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Active geo-replication creates up to four readable secondaries in other regions. Read-only workloads can use a nearby secondary. The same secondary can become primary during a regional outage.",
+      "memory": "Far-away readers + DR = readable geo-secondary.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/active-geo-replication-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d2-042",
+      "objectiveId": "AZ305-2.1.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A 10 TB Azure SQL database has peaks a few times a month. During a peak you must add compute within minutes, no matter how big the data is. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Hyperscale",
+          "explanation": "Correct. Hyperscale scales compute without moving data, so the time does not depend on database size."
+        },
+        {
+          "id": "b",
+          "text": "Business Critical",
+          "explanation": "Scaling Business Critical can mean copying data to new nodes, so it takes longer for big databases."
+        },
+        {
+          "id": "c",
+          "text": "General Purpose provisioned",
+          "explanation": "General Purpose single databases top out at a few TB, so 10 TB does not fit."
+        },
+        {
+          "id": "d",
+          "text": "An elastic pool",
+          "explanation": "A pool shares resources between many databases. It does not help one 10 TB database scale fast."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Hyperscale separates compute from page servers that hold the data. Scaling compute up or down takes about the same short time whatever the data size. Storage also grows automatically up to 128 TB.",
+      "memory": "Scale compute fast regardless of size = Hyperscale.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/service-tier-hyperscale"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d2-043",
+      "objectiveId": "AZ305-2.1.3",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A SaaS app keeps tenants in sharded Azure SQL databases managed with the Elastic Database client library. One shard is full. You must move some tenants to a new shard and keep routing correct with the least effort. Solution: You use the split-merge tool from the Elastic Database tools. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Correct. Split-merge moves the data for a range or list of shard keys and updates the shard map."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "This is a supported tool for exactly this job, so 'No' is wrong."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The split-merge tool moves tenant data between shards. It also updates the shard map, so data-dependent routing sends each tenant to the new place. You do not have to change the app.",
+      "memory": "Move tenants between shards = split-merge.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/elastic-scale-overview-split-and-merge",
+        "https://learn.microsoft.com/azure/azure-sql/database/elastic-scale-introduction"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d2-044",
+      "objectiveId": "AZ305-2.1.3",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An app uses SQL Managed Instance General Purpose in a failover group. You want to move read-only reports off the primary without paying for a new instance. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Point the reports at the failover group's read-only listener",
+          "explanation": "Correct. The read-only listener connects to the geo-secondary, which already exists for disaster recovery."
+        },
+        {
+          "id": "b",
+          "text": "Set ApplicationIntent=ReadOnly against the primary instance",
+          "explanation": "General Purpose has no built-in read-only replica, so the reports still run on the primary."
+        },
+        {
+          "id": "c",
+          "text": "Add Hyperscale named replicas",
+          "explanation": "Named replicas belong to Azure SQL Database Hyperscale, not to SQL Managed Instance."
+        },
+        {
+          "id": "d",
+          "text": "Turn on read scale-out in the instance settings",
+          "explanation": "Read scale-out needs the Business Critical tier on a managed instance."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "In General Purpose, there is no local readable replica. The failover group's secondary instance is readable, and the read-only listener always points to it. This reuses the disaster recovery copy for reports.",
+      "memory": "GP + failover group = use the read-only listener for reports.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/read-scale-out",
+        "https://learn.microsoft.com/azure/azure-sql/managed-instance/failover-group-sql-mi"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d2-045",
+      "objectiveId": "AZ305-2.1.3",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A Hyperscale database needs a readable replica for light reports. The same replica must also be a target for automatic failover if the primary fails. What should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A high-availability (HA) replica, reached with ApplicationIntent=ReadOnly",
+          "explanation": "Correct. HA replicas are hot standbys for failover and can also serve read-only connections."
+        },
+        {
+          "id": "b",
+          "text": "A named replica",
+          "explanation": "Named replicas are for read scale-out only. They are not failover targets."
+        },
+        {
+          "id": "c",
+          "text": "A geo-replica in the same region",
+          "explanation": "Geo-replicas are meant for other regions and need a manual or failover group failover."
+        },
+        {
+          "id": "d",
+          "text": "A database copy",
+          "explanation": "A copy is a separate database and is not kept in sync."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Hyperscale has two replica types in the same region. High-availability replicas (0 to 4) are failover targets and readable. Named replicas (up to 30) are for isolated read workloads but never become the primary.",
+      "memory": "Failover + read = HA replica. Read only, own size = named replica.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/service-tier-hyperscale-replicas"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d2-046",
+      "objectiveId": "AZ305-2.1.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An Azure SQL Database must survive the loss of one datacenter in its region with automatic failover. A second region is not needed. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable zone redundancy on the database",
+          "explanation": "Correct. Replicas are placed in different availability zones, so a zone failure causes an automatic failover."
+        },
+        {
+          "id": "b",
+          "text": "Active geo-replication to a paired region",
+          "explanation": "This protects against a regional outage, which the case does not need, and costs more."
+        },
+        {
+          "id": "c",
+          "text": "Long-term retention backups",
+          "explanation": "Backups need a restore, which is not an automatic failover."
+        },
+        {
+          "id": "d",
+          "text": "Locally redundant backup storage",
+          "explanation": "This only changes where backups are kept. It gives no failover."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Zone-redundant configuration spreads database replicas across availability zones in one region. If one zone fails, the service fails over to a replica in another zone automatically. It is available for General Purpose, Business Critical and Hyperscale (vCore) and Premium (DTU).",
+      "memory": "Survive a zone = zone redundancy.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/high-availability-sla-local-zone-redundancy"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d2-047",
+      "objectiveId": "AZ305-2.1.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A low-priority Azure SQL database needs disaster recovery at the lowest cost. The business accepts up to 1 hour of data loss and up to 12 hours to recover. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Geo-restore from geo-redundant backup storage",
+          "explanation": "Correct. Geo-redundant backups are the default and allow a restore to any region, with no extra replica cost."
+        },
+        {
+          "id": "b",
+          "text": "Active geo-replication",
+          "explanation": "This gives seconds of data loss but you pay for a full secondary database."
+        },
+        {
+          "id": "c",
+          "text": "A failover group",
+          "explanation": "Failover groups also need a paid secondary database."
+        },
+        {
+          "id": "d",
+          "text": "Locally redundant backup storage",
+          "explanation": "With LRS or ZRS backup storage, geo-restore is not available."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Geo-restore creates a new database from geo-replicated backups in any region. Its data loss can be up to about 1 hour, and recovery can take hours. It needs backup storage set to GRS or GZRS. It is the cheapest regional DR option.",
+      "memory": "Cheap DR, hours are OK = geo-restore (geo-redundant backups).",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/automated-backups-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d2-048",
+      "objectiveId": "AZ305-2.1.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Security policy says the company must be able to make an Azure SQL database unreadable at any time by withdrawing access to its encryption key. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Transparent data encryption (TDE) with a customer-managed key in Azure Key Vault",
+          "explanation": "Correct. If you remove the server's access to the key, the database becomes inaccessible."
+        },
+        {
+          "id": "b",
+          "text": "TDE with a service-managed key",
+          "explanation": "Microsoft manages the key, so you cannot withdraw it."
+        },
+        {
+          "id": "c",
+          "text": "Always Encrypted on every column",
+          "explanation": "Always Encrypted protects chosen columns from DBAs. It is not a way to switch off the whole database."
+        },
+        {
+          "id": "d",
+          "text": "Dynamic data masking",
+          "explanation": "Masking only hides values in results. The data is not encrypted."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "With TDE customer-managed keys (bring your own key), the TDE protector is in Azure Key Vault. The key vault needs soft delete and purge protection. If you revoke the key, the database becomes inaccessible until access is restored.",
+      "memory": "Control and revoke the key = TDE with customer-managed key.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/transparent-data-encryption-byok-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d2-049",
+      "objectiveId": "AZ305-2.1.4",
+      "difficulty": 1,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Regulations require one Azure SQL Database backup per month to be kept for 10 years. What should you configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A long-term retention (LTR) policy with monthly backups kept for 10 years",
+          "explanation": "Correct. LTR keeps weekly, monthly or yearly full backups for up to 10 years."
+        },
+        {
+          "id": "b",
+          "text": "Point-in-time restore retention of 35 days",
+          "explanation": "Point-in-time restore keeps backups for at most 35 days."
+        },
+        {
+          "id": "c",
+          "text": "Active geo-replication",
+          "explanation": "Geo-replication is a live copy, not a 10-year backup."
+        },
+        {
+          "id": "d",
+          "text": "A database copy every month",
+          "explanation": "This works by hand, but you pay for running databases and must manage them yourself."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Short-term retention for point-in-time restore is 1 to 35 days (Basic: up to 7). For longer needs, configure long-term retention. LTR keeps full backups for up to 10 years with a weekly, monthly and yearly schedule.",
+      "memory": "Over 35 days = long-term retention (up to 10 years).",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/long-term-retention-overview",
+        "https://learn.microsoft.com/azure/azure-sql/database/automated-backups-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d2-050",
+      "objectiveId": "AZ305-2.1.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Support agents must see only the last four digits of credit card numbers in a support app. A few managers must see the full number. Security against DBAs is not required. You want no app changes. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dynamic data masking with a partial mask, and UNMASK permission for the managers",
+          "explanation": "Correct. Masking hides most of the value in query results for users without UNMASK."
+        },
+        {
+          "id": "b",
+          "text": "Always Encrypted",
+          "explanation": "Always Encrypted hides the whole value and needs client driver changes. It cannot show the last four digits."
+        },
+        {
+          "id": "c",
+          "text": "Row-level security",
+          "explanation": "Row-level security filters rows, not parts of a column."
+        },
+        {
+          "id": "d",
+          "text": "Transparent data encryption",
+          "explanation": "TDE encrypts files on disk. Query results show the full number."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Dynamic data masking changes what non-privileged users see in results, for example XXXX-XXXX-XXXX-1234. Users with UNMASK see real values. Masking does not encrypt data and does not stop administrators. Use it for convenience, not as strong security.",
+      "memory": "Show part of a value = dynamic data masking.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/dynamic-data-masking-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d2-051",
+      "objectiveId": "AZ305-2.1.4",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A column with national ID numbers is protected with Always Encrypted. The app now needs LIKE pattern searches on that column inside the database, and DBAs must still never see clear text. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Always Encrypted with secure enclaves",
+          "explanation": "Correct. Secure enclaves let the engine run rich queries, such as pattern matching, on encrypted data inside a protected memory area."
+        },
+        {
+          "id": "b",
+          "text": "Change to deterministic encryption without enclaves",
+          "explanation": "Deterministic encryption supports equality searches only, not LIKE."
+        },
+        {
+          "id": "c",
+          "text": "Remove Always Encrypted and use dynamic data masking",
+          "explanation": "DBAs could then see clear text, which breaks the requirement."
+        },
+        {
+          "id": "d",
+          "text": "Use TDE with a customer-managed key",
+          "explanation": "TDE does not protect data from DBAs who can query the table."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Without enclaves, Always Encrypted supports only equality comparisons on deterministic columns. Always Encrypted with secure enclaves runs computations, such as pattern matching and range comparisons, inside a secure enclave on the server. The data stays protected from DBAs.",
+      "memory": "Rich queries on encrypted columns = Always Encrypted with secure enclaves.",
+      "docs": [
+        "https://learn.microsoft.com/sql/relational-databases/security/encryption/always-encrypted-enclaves",
+        "https://learn.microsoft.com/sql/relational-databases/security/encryption/always-encrypted-database-engine"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d2-052",
+      "objectiveId": "AZ305-2.2.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A payments ledger in Azure Cosmos DB for NoSQL uses two regions with one write region. After a regional outage, no committed write may be lost (RPO 0). Which consistency level should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Strong",
+          "explanation": "Correct. With a single write region and two or more regions, Strong gives an RPO of zero."
+        },
+        {
+          "id": "b",
+          "text": "Session",
+          "explanation": "With Session, replication to other regions is asynchronous, so recent writes can be lost (RPO under 15 minutes)."
+        },
+        {
+          "id": "c",
+          "text": "Eventual",
+          "explanation": "Eventual is the weakest level, with asynchronous replication and possible data loss."
+        },
+        {
+          "id": "d",
+          "text": "Strong, with multi-region writes enabled",
+          "explanation": "Accounts with multiple write regions cannot use Strong consistency."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "With Strong consistency, a write is committed only after all regions confirm it. So when a region fails, no committed data is lost. The cost is higher write latency. Strong is not allowed with multiple write regions.",
+      "memory": "RPO 0 in Cosmos DB = Strong + single write region.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cosmos-db/consistency-levels"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d2-053",
+      "objectiveId": "AZ305-2.2.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An app uses Azure Table Storage for key-value data. It now needs global distribution, guaranteed single-digit-millisecond latency and automatic indexing of all properties, without code changes. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Cosmos DB for Table",
+          "explanation": "Correct. It uses the same Table API, so code works as before, and adds global distribution, latency SLAs and automatic indexing."
+        },
+        {
+          "id": "b",
+          "text": "Azure Table Storage with RA-GZRS",
+          "explanation": "RA-GZRS adds a readable secondary region, but not latency guarantees, secondary indexes or many write regions."
+        },
+        {
+          "id": "c",
+          "text": "Azure SQL Database",
+          "explanation": "This needs a rewrite to a relational model and T-SQL."
+        },
+        {
+          "id": "d",
+          "text": "Azure Cache for Redis",
+          "explanation": "Redis is an in-memory cache, not a durable, globally distributed key-value database."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Apps written for Azure Table Storage can move to Azure Cosmos DB for Table with no code changes. Cosmos DB adds turnkey global distribution, single-digit-millisecond latency SLAs and automatic secondary indexes on all properties.",
+      "memory": "Table Storage, but premium and global = Cosmos DB for Table.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cosmos-db/table/introduction",
+        "https://learn.microsoft.com/azure/storage/tables/table-storage-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d2-054",
+      "objectiveId": "AZ305-2.2.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "When an order document in Azure Cosmos DB changes, a function must update a search index and send an email. You want a reliable, event-driven design with the least code. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use the Cosmos DB change feed with an Azure Functions Cosmos DB trigger",
+          "explanation": "Correct. The change feed lists inserts and updates in order, and the Functions trigger reads it for you."
+        },
+        {
+          "id": "b",
+          "text": "Poll the container every minute with a query on a timestamp",
+          "explanation": "Polling costs request units, adds delay and needs more code."
+        },
+        {
+          "id": "c",
+          "text": "Use time to live (TTL)",
+          "explanation": "TTL deletes old items. It does not react to changes."
+        },
+        {
+          "id": "d",
+          "text": "Enable the analytical store",
+          "explanation": "The analytical store is for analytics queries. It does not trigger functions."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The change feed is a persistent record of changes to a container, in the order they happened. The Azure Functions trigger for Cosmos DB reads the change feed and runs your function for each batch of changes. Note: deletes do not appear in the default change feed mode.",
+      "memory": "React to Cosmos DB changes = change feed (+ Functions trigger).",
+      "docs": [
+        "https://learn.microsoft.com/azure/cosmos-db/change-feed"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d2-055",
+      "objectiveId": "AZ305-2.2.1",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A multi-tenant app in Cosmos DB for NoSQL uses /tenantId as the partition key. Some large tenants are near the 20 GB limit for one logical partition. Queries are usually for one tenant. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use hierarchical partition keys, for example /tenantId then /userId",
+          "explanation": "Correct. A tenant's data can then spread over many physical partitions, while tenant queries still target a subset."
+        },
+        {
+          "id": "b",
+          "text": "Change the partition key to /id",
+          "explanation": "Every tenant query would become a cross-partition query, which costs more."
+        },
+        {
+          "id": "c",
+          "text": "Increase the container's RU/s",
+          "explanation": "More throughput does not raise the 20 GB limit of a logical partition."
+        },
+        {
+          "id": "d",
+          "text": "Create one Cosmos DB account per small tenant",
+          "explanation": "This is about isolation, not about the size limit of large tenants, and it adds management work."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A logical partition can hold up to 20 GB. Hierarchical partition keys (subpartitioning) let you use up to three levels of keys. A large tenant can then go beyond 20 GB, and queries that include the tenant ID still go only to the relevant partitions.",
+      "memory": "Tenant too big for one partition = hierarchical partition keys.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cosmos-db/hierarchical-partition-keys",
+        "https://learn.microsoft.com/azure/cosmos-db/partitioning-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d2-056",
+      "objectiveId": "AZ305-2.2.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A fraud team needs to find rings of accounts that share devices, phone numbers and addresses, by walking many relationships quickly. Which data store should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Cosmos DB for Apache Gremlin",
+          "explanation": "Correct. A graph database stores vertices and edges and is built for traversing relationships."
+        },
+        {
+          "id": "b",
+          "text": "Azure Blob Storage",
+          "explanation": "Blob Storage stores files and cannot query relationships."
+        },
+        {
+          "id": "c",
+          "text": "Azure Table Storage",
+          "explanation": "Table Storage is key-value. Traversing many links would need many separate lookups."
+        },
+        {
+          "id": "d",
+          "text": "Azure Cosmos DB for Table",
+          "explanation": "It is still a key-value model, not a graph."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Graph data has entities (vertices) and relationships (edges). Questions like 'who is connected to whom through shared devices' are graph traversals. Azure Cosmos DB for Apache Gremlin stores graphs and runs Gremlin traversal queries.",
+      "memory": "Many-to-many relationships to walk = graph (Gremlin).",
+      "docs": [
+        "https://learn.microsoft.com/azure/cosmos-db/gremlin/introduction",
+        "https://learn.microsoft.com/azure/architecture/guide/technology-choices/data-store-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d2-057",
+      "objectiveId": "AZ305-2.2.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A team uses Azure Cosmos DB for NoSQL. They must be able to restore a container to any second within the last 5 days after an accidental delete. They want no extra charge for backup storage. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Continuous backup, 7-day tier",
+          "explanation": "Correct. It allows point-in-time restore within 7 days, and the 7-day tier has no backup storage charge."
+        },
+        {
+          "id": "b",
+          "text": "Continuous backup, 30-day tier",
+          "explanation": "This works, but the 30-day tier is charged for backup storage."
+        },
+        {
+          "id": "c",
+          "text": "Periodic backup with the default settings",
+          "explanation": "Periodic backup takes snapshots on an interval and does not restore to any second."
+        },
+        {
+          "id": "d",
+          "text": "Add a second region",
+          "explanation": "A second region copies deletes too. It is not a backup."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Continuous backup gives point-in-time restore. The retention is 7, 30 or 35 days, depending on the tier. The 7-day tier has no charge for backup storage; restores are always charged. A restore of a deleted container can go to the existing account.",
+      "memory": "Restore to any second, cheap = continuous 7-day tier.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cosmos-db/continuous-backup-restore-introduction"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d2-058",
+      "objectiveId": "AZ305-2.2.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A Windows app runs in Azure Kubernetes Service (AKS) pods on several nodes. All pods must read and write the same files over SMB. You want a managed service. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Files, mounted through the Azure Files CSI driver",
+          "explanation": "Correct. Azure Files gives a shared SMB file system that many pods can mount at the same time (ReadWriteMany)."
+        },
+        {
+          "id": "b",
+          "text": "Azure Disks",
+          "explanation": "A standard Azure disk attaches to one node at a time, so pods on other nodes cannot share it."
+        },
+        {
+          "id": "c",
+          "text": "Azure Blob Storage with the Blob CSI driver over NFS",
+          "explanation": "Blob NFS does not give SMB, which the Windows app needs."
+        },
+        {
+          "id": "d",
+          "text": "A file share on a VM that you build",
+          "explanation": "This is not a managed service, and you must patch and protect the VM."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Files offers fully managed SMB and NFS shares. In AKS, the Azure Files container storage interface (CSI) driver mounts a share in many pods across nodes. Azure Disks are single-node block storage.",
+      "memory": "Shared SMB for many pods = Azure Files.",
+      "docs": [
+        "https://learn.microsoft.com/azure/aks/azure-files-csi",
+        "https://learn.microsoft.com/azure/storage/files/storage-files-planning"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d2-059",
+      "objectiveId": "AZ305-2.2.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A company must move 300 TB of archived video to Azure Blob Storage within a month. Its internet link is 100 Mbps and is busy during the day. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Data Box",
+          "explanation": "Correct. Microsoft ships a rugged device, you copy data locally, and Microsoft uploads it in the Azure datacenter."
+        },
+        {
+          "id": "b",
+          "text": "AzCopy over the internet",
+          "explanation": "At 100 Mbps, 300 TB would take about 9 months even at full speed."
+        },
+        {
+          "id": "c",
+          "text": "Azure File Sync",
+          "explanation": "File Sync is for syncing file servers with Azure Files over the network. It does not speed up a one-off bulk move."
+        },
+        {
+          "id": "d",
+          "text": "Azure Storage Explorer upload",
+          "explanation": "This still uses the slow internet link."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "When the network cannot move the data in time, use offline transfer. Azure Data Box devices hold large amounts of data. You copy the data on-premises and ship the device back. Microsoft then loads the data into your storage account.",
+      "memory": "Lots of data + slow link = Data Box.",
+      "docs": [
+        "https://learn.microsoft.com/azure/databox/data-box-overview",
+        "https://learn.microsoft.com/azure/storage/common/storage-choose-data-transfer-solution"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d2-060",
+      "objectiveId": "AZ305-2.2.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Hundreds of web servers write log lines to one blob per day. Each write adds new lines at the end, and old lines never change. Which blob type should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Append blob",
+          "explanation": "Correct. Append blobs are optimized for adding data at the end, which fits logging."
+        },
+        {
+          "id": "b",
+          "text": "Block blob uploaded again with each line",
+          "explanation": "Rewriting a block blob for each line is slow and wastes transactions."
+        },
+        {
+          "id": "c",
+          "text": "Page blob",
+          "explanation": "Page blobs are for random read and write, such as virtual machine disks."
+        },
+        {
+          "id": "d",
+          "text": "Azure Files share",
+          "explanation": "File shares work, but this is not the Blob Storage type designed for appending."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Blob Storage has three blob types. Block blobs are for most files. Append blobs are made of blocks that can only be added at the end, which is ideal for logs. Page blobs support random read and write and back virtual machine disks.",
+      "memory": "Add to the end only = append blob.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/storage-blobs-introduction"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d2-061",
+      "objectiveId": "AZ305-2.2.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An app stores millions of scanned invoices in Blob Storage. Users must find blobs by key-value attributes such as customer ID and status, and the attributes change over time. You want a built-in way with no extra database. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Blob index tags, and the Find Blobs by Tags operation",
+          "explanation": "Correct. Index tags are key-value attributes that Blob Storage indexes and lets you search across containers."
+        },
+        {
+          "id": "b",
+          "text": "Blob metadata",
+          "explanation": "Metadata is stored with the blob but is not indexed. You cannot search by it across an account."
+        },
+        {
+          "id": "c",
+          "text": "A folder for each customer ID",
+          "explanation": "Folders cannot handle several attributes that change, such as status."
+        },
+        {
+          "id": "d",
+          "text": "Azure Table Storage to hold the attributes",
+          "explanation": "This works but adds a second store to keep in sync. The case wants a built-in way."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Blob index tags are key-value pairs on a blob. Blob Storage indexes them, so you can find blobs that match a tag query across containers. Tags can be changed without rewriting the blob, and lifecycle rules can also filter on them.",
+      "memory": "Search blobs by attributes = blob index tags.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/storage-manage-find-blobs"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d2-062",
+      "objectiveId": "AZ305-2.2.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Branch users need fast access to an Azure file share. Their internet provider blocks outbound TCP port 445, so they cannot mount the share directly. Solution: You deploy Azure File Sync to a Windows Server in the branch and let users connect to that server. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Correct. Users use the local server over the LAN, and File Sync talks to Azure over HTTPS (port 443)."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "This does work: Azure File Sync uses HTTPS to sync, so the port 445 block does not matter."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure File Sync caches the Azure file share on a local Windows Server. Users connect over SMB on the local network. The server syncs with Azure over port 443, so a block on port 445 does not stop it.",
+      "memory": "Port 445 blocked = local File Sync server (syncs on 443).",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/file-sync/file-sync-planning"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d2-063",
+      "objectiveId": "AZ305-2.2.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A SQL Server on an Azure VM needs a data disk with sub-millisecond latency. The team wants to change IOPS and throughput later without changing the disk size. Cost should be lower than Ultra Disk. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Premium SSD v2",
+          "explanation": "Correct. Premium SSD v2 gives sub-millisecond latency and lets you set capacity, IOPS and throughput separately."
+        },
+        {
+          "id": "b",
+          "text": "Premium SSD (v1)",
+          "explanation": "Premium SSD v1 ties performance to the disk size you choose."
+        },
+        {
+          "id": "c",
+          "text": "Standard SSD",
+          "explanation": "Standard SSD has lower and less steady performance than a SQL Server data disk needs."
+        },
+        {
+          "id": "d",
+          "text": "Standard HDD",
+          "explanation": "HDD is for backups and rarely used data, not database files."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Premium SSD v2 lets you change capacity, IOPS and throughput independently. It suits SQL Server and other databases at a lower price than Ultra Disk. Premium SSD v1 performance depends on the size tier.",
+      "memory": "Tune IOPS without resizing, below Ultra cost = Premium SSD v2.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-machines/disks-types"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d2-064",
+      "objectiveId": "AZ305-2.2.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Reports are read about once a quarter but must open in milliseconds when needed. They are kept at least 6 months. You want the lowest storage price that meets this. Which access tier should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cold",
+          "explanation": "Correct. Cold is online, so reads are immediate, and the 90-day minimum is met by the 6-month retention."
+        },
+        {
+          "id": "b",
+          "text": "Archive",
+          "explanation": "Archive is cheaper but offline. A read needs rehydration that can take hours."
+        },
+        {
+          "id": "c",
+          "text": "Hot",
+          "explanation": "Hot has the highest storage price. It is for data read often."
+        },
+        {
+          "id": "d",
+          "text": "Cool",
+          "explanation": "Cool works, but Cold has a lower storage price for data read this rarely."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Online tiers from most to least expensive storage are Hot, Cool and Cold. Cold has a recommended minimum of 90 days, and Archive 180 days. Archive is offline, so it fails the millisecond requirement.",
+      "memory": "Rare but instant = Cold. Rare and can wait = Archive.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d2-065",
+      "objectiveId": "AZ305-2.2.3",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "A storage account has the lifecycle policy below. A blob in container logs was last modified 200 days ago. Where is the blob now?",
+      "code": "{\n  \"rules\": [{\n    \"name\": \"logs-rule\",\n    \"enabled\": true,\n    \"type\": \"Lifecycle\",\n    \"definition\": {\n      \"filters\": { \"blobTypes\": [\"blockBlob\"], \"prefixMatch\": [\"logs/\"] },\n      \"actions\": { \"baseBlob\": {\n        \"tierToCool\":    { \"daysAfterModificationGreaterThan\": 30 },\n        \"tierToArchive\": { \"daysAfterModificationGreaterThan\": 180 },\n        \"delete\":        { \"daysAfterModificationGreaterThan\": 2555 }\n      } }\n    }\n  }]\n}",
+      "options": [
+        {
+          "id": "a",
+          "text": "In the Archive tier",
+          "explanation": "Correct. 200 days is more than 180, so the archive action applies, and it is less than 2,555 days, so the blob is not deleted."
+        },
+        {
+          "id": "b",
+          "text": "In the Cool tier",
+          "explanation": "The blob passed the 30-day Cool rule, but the 180-day Archive rule also applies now."
+        },
+        {
+          "id": "c",
+          "text": "Deleted",
+          "explanation": "Delete happens after 2,555 days (about 7 years), not 200."
+        },
+        {
+          "id": "d",
+          "text": "In the Hot tier, because lifecycle rules only use last access time",
+          "explanation": "This rule uses daysAfterModificationGreaterThan, which is the last modified time."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Lifecycle management runs the actions whose conditions are true. When several actions match, the most cost-saving one wins: delete, then archive, then cool. At 200 days the archive condition (180) is true and the delete condition is not.",
+      "memory": "Lifecycle: the cheapest action that matches wins.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d2-066",
+      "objectiveId": "AZ305-2.2.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A lawyer urgently needs a 2 GB contract from the Archive tier, within the hour. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rehydrate the blob with High priority",
+          "explanation": "Correct. High priority can finish in under one hour for objects smaller than 10 GB."
+        },
+        {
+          "id": "b",
+          "text": "Rehydrate the blob with Standard priority",
+          "explanation": "Standard priority can take up to 15 hours."
+        },
+        {
+          "id": "c",
+          "text": "Add a lifecycle rule to move the blob to Hot",
+          "explanation": "Lifecycle management cannot rehydrate archived blobs."
+        },
+        {
+          "id": "d",
+          "text": "Read the blob directly from Archive",
+          "explanation": "Archived blobs are offline and cannot be read until they are rehydrated."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "To read an archived blob, rehydrate it to an online tier by changing its tier or copying it. Standard priority can take up to 15 hours. High priority costs more and can finish in under an hour for objects under 10 GB.",
+      "memory": "Archive urgently = High priority rehydration.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/archive-rehydrate-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d2-067",
+      "objectiveId": "AZ305-2.2.3",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A company keeps a steady 500 TB in the Hot tier of Blob Storage and expects this for 3 years. It wants to lower the storage bill without changing the data. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Buy Azure Storage reserved capacity for 3 years",
+          "explanation": "Correct. Reserved capacity gives a discount on storage for a 1-year or 3-year commitment."
+        },
+        {
+          "id": "b",
+          "text": "Move everything to the Archive tier",
+          "explanation": "The data is used, so Archive would make it offline. This changes how the data works."
+        },
+        {
+          "id": "c",
+          "text": "Change to Premium performance",
+          "explanation": "Premium costs more per GB."
+        },
+        {
+          "id": "d",
+          "text": "Change from LRS to GRS",
+          "explanation": "GRS costs more, not less."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Storage reserved capacity discounts the capacity price for Blob Storage and Azure Data Lake Storage Gen2 data. You commit to units of 100 TiB or 1 PiB for 1 or 3 years. It fits large, steady amounts of data.",
+      "memory": "Steady big storage for years = reserved capacity.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/storage-blob-reserved-capacity"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d2-068",
+      "objectiveId": "AZ305-2.2.3",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "A storage account has containers for images, logs and backups. A lifecycle rule must move only the log blobs to Cool after 30 days. How should you scope the rule?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a prefixMatch filter with the value logs/",
+          "explanation": "Correct. A prefix filter limits the rule to blobs whose names start with the container name and path."
+        },
+        {
+          "id": "b",
+          "text": "Create a separate storage account for logs",
+          "explanation": "This works, but it is more effort. Filters are built into lifecycle rules."
+        },
+        {
+          "id": "c",
+          "text": "Use blobTypes appendBlob only",
+          "explanation": "Logs might be block blobs. The blob type is not a safe way to pick a container."
+        },
+        {
+          "id": "d",
+          "text": "Put a CanNotDelete lock on the other containers",
+          "explanation": "Locks are for Azure Resource Manager operations. They do not scope lifecycle rules."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Lifecycle rules have filters: blobTypes, prefixMatch and blobIndexMatch. A prefix starts with the container name, for example logs/ or logs/app1/. Only matching blobs are moved.",
+      "memory": "Scope a lifecycle rule = prefixMatch (or index tag filter).",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/lifecycle-management-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d2-069",
+      "objectiveId": "AZ305-2.2.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An app must keep reading blob data if the primary region fails, without waiting for a failover. It must also survive the loss of one availability zone. Which redundancy option should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Read-access geo-zone-redundant storage (RA-GZRS)",
+          "explanation": "Correct. Data is in three zones in the primary region and the secondary region is always readable."
+        },
+        {
+          "id": "b",
+          "text": "Geo-zone-redundant storage (GZRS)",
+          "explanation": "The secondary region is not readable until a failover happens."
+        },
+        {
+          "id": "c",
+          "text": "Zone-redundant storage (ZRS)",
+          "explanation": "ZRS protects only within one region. A regional outage stops access."
+        },
+        {
+          "id": "d",
+          "text": "Read-access geo-redundant storage (RA-GRS)",
+          "explanation": "The secondary is readable, but the primary uses LRS in one datacenter, so a zone failure can stop writes."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "GZRS writes data to three zones in the primary region and copies it to a secondary region. The RA version lets apps read from the secondary endpoint at any time. Without RA, you must fail over first.",
+      "memory": "Zones + region + read anytime = RA-GZRS.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-redundancy"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d2-070",
+      "objectiveId": "AZ305-2.2.4",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "The primary region of a GRS storage account is down. You start an unplanned customer-managed failover. What is true after the failover finishes?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The account in the new primary region is locally redundant (LRS) until you configure geo-redundancy again",
+          "explanation": "Correct. After an unplanned failover the account becomes LRS. You must re-enable geo-redundancy."
+        },
+        {
+          "id": "b",
+          "text": "The account keeps GRS automatically and replicates back to the old primary",
+          "explanation": "Not after an unplanned failover. You must set up geo-redundancy again yourself."
+        },
+        {
+          "id": "c",
+          "text": "No data can be lost, because replication is synchronous",
+          "explanation": "Geo-replication is asynchronous, so writes not yet copied can be lost."
+        },
+        {
+          "id": "d",
+          "text": "The storage endpoints change, so all apps need new URLs",
+          "explanation": "The DNS entries are updated to point to the new primary. The endpoint URLs stay the same."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "During an unplanned failover the secondary becomes the primary. Data not yet replicated is lost; check the Last Sync Time to estimate it. The account is then LRS in the new primary region. Configure GRS or GZRS again to restore geo-protection.",
+      "memory": "After unplanned failover: LRS, check Last Sync Time, re-enable geo.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-disaster-recovery-guidance"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d2-071",
+      "objectiveId": "AZ305-2.2.4",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "multiple",
+      "stem": "You plan object replication of block blobs from an account in East US to an account in West US. Which TWO features must you enable?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Blob versioning on both the source and destination accounts",
+          "explanation": "Correct. Object replication needs versioning on both accounts."
+        },
+        {
+          "id": "b",
+          "text": "Change feed on the source account",
+          "explanation": "Correct. Object replication reads the change feed on the source account."
+        },
+        {
+          "id": "c",
+          "text": "A hierarchical namespace on both accounts",
+          "explanation": "Object replication is not supported on accounts with a hierarchical namespace."
+        },
+        {
+          "id": "d",
+          "text": "Geo-redundant storage on the source account",
+          "explanation": "Object replication works with any redundancy. GRS is not required."
+        },
+        {
+          "id": "e",
+          "text": "Point-in-time restore on the destination account",
+          "explanation": "Point-in-time restore is not a requirement for object replication."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "Object replication copies block blobs asynchronously between accounts you choose. It needs blob versioning on both accounts and change feed on the source. It does not support accounts with a hierarchical namespace, append blobs or page blobs.",
+      "memory": "Object replication = versioning both sides + change feed on source.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/object-replication-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d2-072",
+      "objectiveId": "AZ305-2.2.4",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Users often overwrite important blobs by mistake. They must be able to go back to any earlier content, and each earlier state must have its own ID. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable blob versioning",
+          "explanation": "Correct. Every write creates a new version with its own version ID, and you can restore any of them."
+        },
+        {
+          "id": "b",
+          "text": "Enable container soft delete",
+          "explanation": "Container soft delete protects against deleting a container, not against overwrites."
+        },
+        {
+          "id": "c",
+          "text": "Change to RA-GRS",
+          "explanation": "Overwrites are copied to the secondary region too."
+        },
+        {
+          "id": "d",
+          "text": "Add a CanNotDelete lock",
+          "explanation": "A resource lock protects the account resource, not the data inside it."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Blob versioning keeps the previous state of a blob each time it is changed or deleted. Each version has a version ID. You can read or promote an earlier version to make it current. Use lifecycle rules to delete old versions and control cost.",
+      "memory": "Undo overwrites with IDs = blob versioning.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/versioning-overview",
+        "https://learn.microsoft.com/azure/storage/blobs/data-protection-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d2-073",
+      "objectiveId": "AZ305-2.2.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Lawyers say documents for a court case must not be changed or deleted until the case ends. Nobody knows when that will be. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A legal hold on the data",
+          "explanation": "Correct. A legal hold keeps data immutable until the hold is cleared, with no end date needed."
+        },
+        {
+          "id": "b",
+          "text": "A time-based retention policy of 10 years",
+          "explanation": "This needs a fixed period and may be too short or far too long."
+        },
+        {
+          "id": "c",
+          "text": "Blob soft delete with 365 days of retention",
+          "explanation": "Soft-deleted data can still be changed before deletion and is removed after the retention period."
+        },
+        {
+          "id": "d",
+          "text": "A ReadOnly lock on the storage account",
+          "explanation": "A ReadOnly resource lock blocks management changes, not data writes through keys or SAS, and an Owner can remove it."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Immutable storage has two policy types. Time-based retention keeps data for a set period. A legal hold keeps data until someone clears it, which fits cases with unknown end dates. Both can be set together.",
+      "memory": "Unknown end date = legal hold.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/immutable-legal-hold-overview",
+        "https://learn.microsoft.com/azure/storage/blobs/immutable-storage-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d2-074",
+      "objectiveId": "AZ305-2.2.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An administrator deleted an Azure file share by mistake. You want to be able to recover a deleted share within 14 days, with the least cost and effort. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable soft delete for file shares with 14 days of retention",
+          "explanation": "Correct. A deleted share is kept in a soft-deleted state and can be undeleted within the retention period."
+        },
+        {
+          "id": "b",
+          "text": "Enable blob versioning",
+          "explanation": "Blob versioning protects blobs, not Azure file shares."
+        },
+        {
+          "id": "c",
+          "text": "Take share snapshots once a day",
+          "explanation": "Snapshots are deleted together with the share, so they do not help when the whole share is deleted."
+        },
+        {
+          "id": "d",
+          "text": "Change the account to GZRS",
+          "explanation": "Redundancy copies the deletion to every replica."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Soft delete for Azure file shares keeps deleted shares for a retention period of 1 to 365 days. You can undelete a share, with its snapshots, during that time. It is enabled at the storage account level.",
+      "memory": "Undelete a file share = share soft delete.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/files/storage-files-prevent-file-share-deletion"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d2-075",
+      "objectiveId": "AZ305-2.3.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Azure Data Factory copies data from on-premises SQL Server through one self-hosted integration runtime (IR) node. When that server is patched, all nightly loads fail. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Install the self-hosted IR on a second machine and register it to the same IR (up to four nodes)",
+          "explanation": "Correct. Several nodes make the IR highly available and can also share the load."
+        },
+        {
+          "id": "b",
+          "text": "Switch to the Azure integration runtime",
+          "explanation": "The Azure IR cannot reach a private on-premises server without a network path. That is why a self-hosted IR is used."
+        },
+        {
+          "id": "c",
+          "text": "Use the Azure-SSIS integration runtime",
+          "explanation": "Azure-SSIS IR runs SSIS packages. It does not fix the single point of failure."
+        },
+        {
+          "id": "d",
+          "text": "Add a retry policy of 10 attempts to each activity",
+          "explanation": "Retries help with short errors, but not with a server that is down for patching."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A self-hosted integration runtime can have up to four nodes. If one node is unavailable, the others continue the work. This removes the single point of failure and can increase throughput.",
+      "memory": "Self-hosted IR high availability = more nodes (max 4).",
+      "docs": [
+        "https://learn.microsoft.com/azure/data-factory/create-self-hosted-integration-runtime",
+        "https://learn.microsoft.com/azure/data-factory/concepts-integration-runtime"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d2-076",
+      "objectiveId": "AZ305-2.3.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Data engineers must clean, join and aggregate large datasets in Azure Data Factory. They want a visual, code-free designer that runs at scale on Spark that they do not manage. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mapping data flows",
+          "explanation": "Correct. Mapping data flows are designed visually and run on Spark clusters that Data Factory manages."
+        },
+        {
+          "id": "b",
+          "text": "The Copy activity only",
+          "explanation": "The Copy activity moves data. It does only light transformations such as column mapping."
+        },
+        {
+          "id": "c",
+          "text": "A self-hosted integration runtime with a Python script",
+          "explanation": "This needs code and a machine you manage."
+        },
+        {
+          "id": "d",
+          "text": "Azure Logic Apps",
+          "explanation": "Logic Apps is for workflow integration between apps, not for large-scale data transformation."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Mapping data flows let you build transformation logic without writing code. Data Factory runs the flows on scaled-out Apache Spark clusters that it manages for you. Use pipelines to schedule and monitor them.",
+      "memory": "Visual transformations at scale = mapping data flows.",
+      "docs": [
+        "https://learn.microsoft.com/azure/data-factory/concepts-data-flow-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d2-077",
+      "objectiveId": "AZ305-2.3.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A partner drops CSV files into a Blob Storage container at random times. A Data Factory pipeline must start as soon as each file arrives. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A storage event trigger on the Blob created event",
+          "explanation": "Correct. The trigger uses Azure Event Grid to start the pipeline when a blob is created."
+        },
+        {
+          "id": "b",
+          "text": "A schedule trigger that runs every minute",
+          "explanation": "This wastes runs and still adds up to a minute of delay."
+        },
+        {
+          "id": "c",
+          "text": "A tumbling window trigger every hour",
+          "explanation": "Files would wait up to an hour."
+        },
+        {
+          "id": "d",
+          "text": "A manual trigger",
+          "explanation": "Someone would have to start every run by hand."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Storage event triggers start a pipeline when a blob is created or deleted. They rely on Azure Event Grid, so the Microsoft.EventGrid resource provider must be registered in the subscription. You can filter on path and file name.",
+      "memory": "Start on file arrival = storage event trigger.",
+      "docs": [
+        "https://learn.microsoft.com/azure/data-factory/how-to-create-event-trigger"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d2-078",
+      "objectiveId": "AZ305-2.3.1",
+      "difficulty": 2,
+      "type": "ordering",
+      "answerMode": "ordering",
+      "stem": "You build a nightly copy from an on-premises SQL Server to Azure Data Lake Storage Gen2 with Azure Data Factory. Put the steps in order.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create the data factory",
+          "explanation": "Step 1: the factory holds all the other objects."
+        },
+        {
+          "id": "b",
+          "text": "Install a self-hosted integration runtime on-premises and register it with the factory's key",
+          "explanation": "Step 2: the IR gives a path to the private server."
+        },
+        {
+          "id": "c",
+          "text": "Create linked services and datasets for SQL Server (through the IR) and the data lake",
+          "explanation": "Step 3: connections and data shapes for source and sink."
+        },
+        {
+          "id": "d",
+          "text": "Create a pipeline with a Copy activity from the SQL dataset to the lake dataset",
+          "explanation": "Step 4: the pipeline moves the data."
+        },
+        {
+          "id": "e",
+          "text": "Add a schedule trigger for 01:00 every night and publish",
+          "explanation": "Step 5: the trigger runs the pipeline every night."
+        }
+      ],
+      "correct": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "explanation": "First the factory. Then the self-hosted IR, because the SQL Server linked service must connect through it. Then the linked services and datasets, then the pipeline that uses them, and last the trigger that runs it.",
+      "memory": "Factory, IR, linked services, pipeline, trigger.",
+      "docs": [
+        "https://learn.microsoft.com/azure/data-factory/introduction",
+        "https://learn.microsoft.com/azure/data-factory/create-self-hosted-integration-runtime"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d2-079",
+      "objectiveId": "AZ305-2.3.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Thousands of devices send 1 million telemetry events per second. Several teams must read the same stream at their own pace, and the producers use the Apache Kafka protocol. Solution: You recommend Azure Service Bus Premium topics. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Service Bus is built for business messages, not high-volume telemetry, and it has no Kafka endpoint."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. Service Bus is for high-value business messages. For a big telemetry stream with Kafka clients, use Azure Event Hubs."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Event Hubs is the big-data streaming platform: millions of events per second, consumer groups for many readers and a Kafka endpoint. Service Bus focuses on transactions, ordering and dead-lettering for business messages.",
+      "memory": "Telemetry stream = Event Hubs. Business messages = Service Bus.",
+      "docs": [
+        "https://learn.microsoft.com/azure/service-bus-messaging/compare-messaging-services",
+        "https://learn.microsoft.com/azure/event-hubs/event-hubs-about"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d2-080",
+      "objectiveId": "AZ305-2.3.1",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Every day, a company must copy data from a SaaS customer relationship management (CRM) app and from an SFTP server into Azure Data Lake Storage. It wants built-in connectors and no custom code. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Data Factory pipelines with Copy activities that use built-in connectors",
+          "explanation": "Correct. Data Factory has more than 90 built-in connectors, including many SaaS apps and SFTP."
+        },
+        {
+          "id": "b",
+          "text": "Azure Event Hubs",
+          "explanation": "Event Hubs receives streams of events. It does not pull data from SaaS apps or SFTP."
+        },
+        {
+          "id": "c",
+          "text": "Azure Stream Analytics",
+          "explanation": "Stream Analytics processes streams. It does not copy files on a schedule."
+        },
+        {
+          "id": "d",
+          "text": "AzCopy on a virtual machine",
+          "explanation": "AzCopy copies to and from Azure Storage. It has no CRM connector, and you must manage the VM."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Data Factory is a managed data integration service. Its Copy activity uses connectors to read from many sources, such as databases, files, SFTP and SaaS apps. Pipelines add scheduling, retries and monitoring.",
+      "memory": "Scheduled copy from many sources = Data Factory.",
+      "docs": [
+        "https://learn.microsoft.com/azure/data-factory/introduction",
+        "https://learn.microsoft.com/azure/data-factory/connector-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d2-081",
+      "objectiveId": "AZ305-2.3.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A company has several Azure Databricks workspaces. It wants one place to manage table permissions, audit access and see data lineage across all of them. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Unity Catalog",
+          "explanation": "Correct. Unity Catalog gives central access control, auditing and lineage across Databricks workspaces."
+        },
+        {
+          "id": "b",
+          "text": "A separate Hive metastore in each workspace",
+          "explanation": "Each workspace would keep its own permissions, which is the opposite of one place."
+        },
+        {
+          "id": "c",
+          "text": "Storage account access keys shared with each team",
+          "explanation": "Keys give full access to the account. They cannot control table-level permissions or show lineage."
+        },
+        {
+          "id": "d",
+          "text": "Azure Data Factory",
+          "explanation": "Data Factory moves data. It does not govern Databricks tables."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Unity Catalog is the governance layer for Azure Databricks. One metastore can be attached to many workspaces in a region. It manages permissions on catalogs, schemas and tables, records audit logs and captures lineage.",
+      "memory": "Govern Databricks centrally = Unity Catalog.",
+      "docs": [
+        "https://learn.microsoft.com/azure/databricks/data-governance/unity-catalog/"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d2-082",
+      "objectiveId": "AZ305-2.3.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A 50 TB enterprise data warehouse runs heavy, predictable SQL reports all day. The company wants dedicated, reserved compute in Azure Synapse Analytics. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A dedicated SQL pool",
+          "explanation": "Correct. A dedicated SQL pool reserves compute (DWUs) and stores data in a massively parallel processing (MPP) design."
+        },
+        {
+          "id": "b",
+          "text": "The serverless SQL pool",
+          "explanation": "Serverless is billed per query and has no reserved compute. It suits ad-hoc queries, not heavy all-day loads."
+        },
+        {
+          "id": "c",
+          "text": "An Apache Spark pool only",
+          "explanation": "Spark pools are for data engineering and machine learning, not the main SQL warehouse."
+        },
+        {
+          "id": "d",
+          "text": "Azure Data Explorer",
+          "explanation": "Data Explorer is for log and telemetry analytics with KQL, not a T-SQL warehouse."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A dedicated SQL pool provisions compute measured in data warehouse units (DWUs). Data is spread over 60 distributions and queries run in parallel. It fits large, steady warehouse workloads. Microsoft Fabric Warehouse is the newer SaaS option for new designs.",
+      "memory": "Steady big warehouse with reserved compute = dedicated SQL pool.",
+      "docs": [
+        "https://learn.microsoft.com/azure/synapse-analytics/sql-data-warehouse/sql-data-warehouse-overview-what-is",
+        "https://learn.microsoft.com/azure/synapse-analytics/overview-what-is"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d2-083",
+      "objectiveId": "AZ305-2.3.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A company must find and classify sensitive data across Azure SQL, Data Lake Storage and on-premises sources. It also wants a business catalog and lineage of data movement. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Microsoft Purview data governance (Data Map and Unified Catalog)",
+          "explanation": "Correct. Purview scans sources, classifies sensitive data, builds a catalog and shows lineage."
+        },
+        {
+          "id": "b",
+          "text": "Microsoft Defender for Cloud",
+          "explanation": "Defender finds security risks and threats. It is not a data catalog."
+        },
+        {
+          "id": "c",
+          "text": "Azure Monitor",
+          "explanation": "Azure Monitor collects metrics and logs about resources, not a catalog of business data."
+        },
+        {
+          "id": "d",
+          "text": "Azure Policy",
+          "explanation": "Azure Policy checks resource settings. It does not scan data inside sources."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Microsoft Purview governs data across Azure, on-premises and other clouds. The Data Map scans sources and applies classifications. The catalog helps users find data, and lineage shows how data moves, for example through Data Factory pipelines.",
+      "memory": "Find, classify and trace data = Microsoft Purview.",
+      "docs": [
+        "https://learn.microsoft.com/purview/purview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d2-084",
+      "objectiveId": "AZ305-2.3.2",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "In Azure Data Explorer, you run the query below on a table of sensor readings. What does it return?",
+      "code": "Readings\n| where Timestamp > ago(1h)\n| summarize AvgTemp = avg(Temperature) by DeviceId, bin(Timestamp, 5m)",
+      "options": [
+        {
+          "id": "a",
+          "text": "One row per device for each 5-minute period, with the average temperature",
+          "explanation": "Correct. summarize groups by device and by 5-minute bins of the timestamp."
+        },
+        {
+          "id": "b",
+          "text": "One row per device with the average over the whole last hour",
+          "explanation": "The bin() function splits the hour into 5-minute buckets, so there are several rows per device."
+        },
+        {
+          "id": "c",
+          "text": "Only the readings above 5 degrees",
+          "explanation": "There is no filter on temperature. 5m is the bin size."
+        },
+        {
+          "id": "d",
+          "text": "The 5 newest readings for each device",
+          "explanation": "The query averages values. It does not take the top 5."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The where clause keeps the last hour. summarize avg(Temperature) by DeviceId, bin(Timestamp, 5m) groups readings by device and by 5-minute time buckets. You get up to 12 rows per device.",
+      "memory": "bin(Timestamp, 5m) = one bucket per 5 minutes.",
+      "docs": [
+        "https://learn.microsoft.com/kusto/query/bin-function",
+        "https://learn.microsoft.com/azure/data-explorer/data-explorer-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d2-085",
+      "objectiveId": "AZ305-2.3.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A data team builds a lakehouse with bronze, silver and gold layers in Azure Data Lake Storage. Tables need ACID transactions, upserts (MERGE) and the ability to query an older version (time travel). Which table format should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Delta Lake",
+          "explanation": "Correct. Delta Lake adds a transaction log to Parquet files, giving ACID transactions, MERGE and time travel."
+        },
+        {
+          "id": "b",
+          "text": "CSV files",
+          "explanation": "CSV has no schema, no transactions and no versions."
+        },
+        {
+          "id": "c",
+          "text": "Plain Parquet files",
+          "explanation": "Parquet is a fast columnar format, but on its own it has no transaction log or time travel."
+        },
+        {
+          "id": "d",
+          "text": "JSON files",
+          "explanation": "JSON is flexible but slow for analytics and has no transactions."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Delta Lake stores data as Parquet files plus a transaction log. The log gives ACID transactions, upserts with MERGE, schema enforcement and time travel. It is the default table format in Azure Databricks and in Microsoft Fabric lakehouses.",
+      "memory": "Lakehouse tables with ACID + time travel = Delta Lake.",
+      "docs": [
+        "https://learn.microsoft.com/azure/databricks/delta/"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    }
+  ]
+}

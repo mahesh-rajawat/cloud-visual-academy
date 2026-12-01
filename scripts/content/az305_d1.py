@@ -128,7 +128,7 @@ L(
     foundation=[
         "Authorization decides what a signed-in identity may do.",
         "For Azure resources the rule is least privilege: the smallest role, at the smallest scope, for the shortest time.",
-        "On-premises apps can use Microsoft Entra ID as their front door too, so remote users get MFA without a traditional VPN.",
+        "On-premises apps can use Microsoft Entra ID as their front door too, so remote users get multifactor authentication (MFA) without a traditional virtual private network (VPN).",
     ],
     engineer=[
         "Azure RBAC design: assign roles to groups, not users; use built-in roles first; scope at management group, subscription, resource group or resource; create custom roles (Actions/NotActions, DataActions) only when no built-in role fits; avoid Owner and User Access Administrator except for a few, and use the Role Based Access Control Administrator role with conditions to limit which roles others can assign.",

@@ -24,6 +24,8 @@ export interface Criterion {
   id: 'studied' | 'domains' | 'labs' | 'mocks' | 'cases' | 'config'
   label: string
   met: boolean
+  /** False when the exam has nothing to measure this with (for example no sandbox labs yet); it then doesn't count. */
+  applies: boolean
   /** Short result, for example "2 of 3 mock exams at 85% or more". */
   status: string
   detail: string[]
@@ -77,25 +79,25 @@ export function readiness(exam: ExamSlug, data: ProgressData, rows: AttemptSumma
 
   const criteria: Criterion[] = [
     {
-      id: 'studied', label: 'All official objectives studied', met: notStudied.length === 0,
+      id: 'studied', applies: true, label: 'All official objectives studied', met: notStudied.length === 0,
       status: `${objectives.length - notStudied.length} of ${objectives.length} objectives`,
       detail: notStudied.slice(0, 6).map((o) => `${o.id} ${o.text}`),
       remedies: [...new Map(notStudied.map((o) => lessonLink(o.id)).filter((x): x is Remedy => !!x).map((r) => [r.to, r])).values()].slice(0, 5),
     },
     {
-      id: 'domains', label: `At least ${TARGETS.domainMastery}% mastery in every domain`, met: weakDomains.length === 0,
+      id: 'domains', applies: true, label: `At least ${TARGETS.domainMastery}% mastery in every domain`, met: weakDomains.length === 0,
       status: domains.map((d) => `${d.mastery ?? '–'}%`).join(' · '),
       detail: weakDomains.map((d) => `${d.name}: ${d.mastery === null ? 'no evidence yet' : `${d.mastery}%`} (${d.assessed} of ${d.total} objectives assessed)`),
       remedies: weakDomains.map((d) => ({ label: `Practise ${d.name}`, to: `/practice?exam=${exam}&mode=domain&scope=${d.id}` })),
     },
     {
-      id: 'labs', label: `At least ${TARGETS.labPassRate}% of independent labs passed`, met: examLabs.length > 0 && labRate >= TARGETS.labPassRate,
-      status: `${labPassed.length} of ${examLabs.length} labs passed (${labRate}%)`,
+      id: 'labs', applies: examLabs.length > 0, label: `At least ${TARGETS.labPassRate}% of independent labs passed`, met: examLabs.length > 0 && labRate >= TARGETS.labPassRate,
+      status: examLabs.length ? `${labPassed.length} of ${examLabs.length} labs passed (${labRate}%)` : 'No sandbox labs for this exam yet',
       detail: ['Counts challenge, troubleshooting and exam mode only. Guided mode is practice and is not counted.'],
       remedies: examLabs.filter((l) => !labPassed.includes(l)).slice(0, 5).map((l) => ({ label: l.title, to: `/sandbox/lab/${l.id}` })),
     },
     {
-      id: 'mocks', label: `At least ${TARGETS.mockScore}% in ${TARGETS.mocksNeeded} different unseen mock exams`, met: mocksPassed.length >= TARGETS.mocksNeeded,
+      id: 'mocks', applies: mocks.length > 0, label: `At least ${TARGETS.mockScore}% in ${TARGETS.mocksNeeded} different unseen mock exams`, met: mocksPassed.length >= TARGETS.mocksNeeded,
       status: `${mocksPassed.length} of ${TARGETS.mocksNeeded} passed`,
       detail: [
         ...mocks.map((m) => `Mock exam ${m.n}: ${m.taken ? `${m.score}% on the first try` : 'not taken yet'}`),
@@ -104,17 +106,17 @@ export function readiness(exam: ExamSlug, data: ProgressData, rows: AttemptSumma
       remedies: mocks.filter((m) => !m.taken).slice(0, 1).map((m) => ({ label: `Take mock exam ${m.n}`, to: `/practice?exam=${exam}&mode=exam&scope=${m.n}` })),
     },
     {
-      id: 'cases', label: `${TARGETS.caseStudiesShare}% of case studies completed at ${TARGETS.caseStudyScore}% or more`, met: cases.length > 0 && pct(casesPassed.length, cases.length) >= TARGETS.caseStudiesShare,
+      id: 'cases', applies: cases.length > 0, label: `${TARGETS.caseStudiesShare}% of case studies completed at ${TARGETS.caseStudyScore}% or more`, met: cases.length > 0 && pct(casesPassed.length, cases.length) >= TARGETS.caseStudiesShare,
       status: `${casesPassed.length} of ${cases.length} case studies`,
       detail: cases.filter((x) => x.done && !x.passed).map((x) => `${x.c.title}: ${x.score}%`),
       remedies: cases.filter((x) => !x.passed).slice(0, 4).map((x) => ({ label: x.c.title, to: `/practice?exam=${exam}&mode=case&scope=${x.c.id}` })),
     },
     {
-      id: 'config', label: `Read CLI, PowerShell, ARM and Bicep: at least ${TARGETS.configScore}%`, met: configAnswered.length >= TARGETS.configMinAnswered && configScore >= TARGETS.configScore,
+      id: 'config', applies: config.length >= TARGETS.configMinAnswered, label: `Read CLI, PowerShell, ARM and Bicep: at least ${TARGETS.configScore}%`, met: configAnswered.length >= TARGETS.configMinAnswered && configScore >= TARGETS.configScore,
       status: configAnswered.length ? `${configScore}% over ${configAnswered.length} of ${config.length} questions` : `0 of ${config.length} answered`,
       detail: configAnswered.length < TARGETS.configMinAnswered ? [`Answer at least ${TARGETS.configMinAnswered} code and command questions to get a reliable result.`] : [],
       remedies: [...new Map(config.filter((q) => by.has(q.id) && !by.get(q.id)!.latestCorrect).map((q) => lessonLink(q.objectiveId)).filter((x): x is Remedy => !!x).map((r) => [r.to, r])).values()].slice(0, 4),
     },
   ]
-  return { criteria, ready: criteria.every((c) => c.met) }
+  return { criteria, ready: criteria.filter((c) => c.applies).every((c) => c.met) }
 }

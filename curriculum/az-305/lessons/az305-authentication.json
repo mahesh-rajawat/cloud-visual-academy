@@ -7,7 +7,7 @@
     "AZ305-1.2.2"
   ],
   "estimatedMinutes": 45,
-  "learningObjective": "Recommend an authentication solution (hybrid sign-in, MFA, passwordless, Conditional Access) and an identity management solution for employees, partners, customers and workloads.",
+  "learningObjective": "Pick how people and workloads sign in: hybrid sign-in, multifactor authentication (MFA), passwordless and Conditional Access. Then pick the right identity type for employees, partners, customers and apps.",
   "prerequisites": [
     {
       "text": "Microsoft Entra users and groups (AZ-104)",
@@ -26,10 +26,20 @@
     "Partners, customers and apps are different kinds of identity, each with its own Entra feature."
   ],
   "engineer": [
-    "Hybrid sign-in with Microsoft Entra Connect Sync or Cloud Sync: password hash sync (PHS, recommended default: no on-premises dependency at sign-in, enables leaked-credential detection in ID Protection), pass-through authentication (PTA: agents validate against AD in real time; use when on-premises policies such as logon hours must apply at sign-in), or federation with AD FS (only for requirements Entra ID cannot meet, such as some third-party smart-card or MFA integrations). Seamless SSO gives domain-joined devices silent sign-in.",
-    "Strong authentication: MFA through the Authentication methods policy, passwordless (Windows Hello for Business, FIDO2 security keys and passkeys, Microsoft Authenticator), and Conditional Access (Entra ID P1) to require MFA or compliant devices by user, app, location and risk. Risk-based policies use ID Protection (P2). Security defaults suit small tenants without P1.",
-    "Identity types: employees (members, synced or cloud-only); partners with B2B collaboration (guests use their own credentials; cross-tenant access settings control trust); customers with Microsoft Entra External ID in an external tenant (customer sign-up, social identity providers; the successor to Azure AD B2C, which is no longer available to new customers); workloads with managed identities (system- or user-assigned) for Azure resources, service principals for apps, and workload identity federation for GitHub Actions, Kubernetes and other OIDC issuers so no secrets are stored.",
-    "Identity management at scale: dynamic groups and group-based licensing, administrative units to delegate administration to part of the directory, and Microsoft Entra roles assigned with least privilege."
+    "Hybrid sign-in means users from on-premises Active Directory (AD) also sign in to the cloud. Microsoft Entra Connect Sync or Microsoft Entra Cloud Sync copies the users. Then you choose one of three sign-in methods.",
+    "Password hash sync (PHS) is the default choice. Entra ID checks the password in the cloud, so sign-in works even when your datacenter is down. It also lets Microsoft Entra ID Protection find leaked passwords.",
+    "Pass-through authentication (PTA) sends each password check to small agents on-premises. Use it only when on-premises rules, such as logon hours, must apply at sign-in. Microsoft recommends three agents for high availability.",
+    "Federation with Active Directory Federation Services (AD FS) hands sign-in to your own servers. Use it only for needs Entra ID can't meet, such as some third-party MFA or smart-card systems. It adds servers that can fail.",
+    "Keep PHS on even with PTA or federation. Leaked-credential detection needs it, and it is your backup sign-in method. Microsoft Entra Domain Services also needs it.",
+    "Seamless single sign-on (SSO) signs in domain-joined PCs without a prompt. Entra joined or hybrid joined devices give the best experience.",
+    "Strong sign-in: turn on MFA through the Authentication methods policy. Passwordless options are Windows Hello for Business (one personal PC), FIDO2 security keys and passkeys, and Microsoft Authenticator. FIDO2 keys and passkeys are phishing-resistant.",
+    "Conditional Access (needs Entra ID P1) is the rule engine: if user, app, location, device or risk is X, then require MFA, a compliant device, or block. Risk-based rules use ID Protection, which needs Entra ID P2.",
+    "Security defaults are free, simple MFA for small tenants without P1. They can't check devices, locations or apps.",
+    "Four identity types. Employees are member users, synced or cloud-only. Partners use business-to-business (B2B) collaboration: they are guests who sign in with their own accounts. Cross-tenant access settings control which partners you trust.",
+    "Customers use Microsoft Entra External ID in an external tenant. It gives sign-up, email sign-in and social sign-in (for example Google). Azure AD B2C is no longer sold to new customers since 1 May 2025; External ID replaces it.",
+    "Workloads (apps and scripts) should have no secrets. Azure resources use managed identities. Apps outside Azure use workload identity federation: GitHub Actions, Kubernetes or another OpenID Connect (OIDC) issuer gives a token that Entra ID trusts.",
+    "System-assigned managed identity: created with one resource and deleted with it. User-assigned managed identity: its own resource, shared by many resources, and it survives when one is deleted.",
+    "At scale: dynamic groups and group-based licensing add people automatically. Administrative units let a local admin manage only part of the directory. Give Entra roles with least privilege."
   ],
   "animation": {
     "id": "az305-authn-sim",
@@ -138,19 +148,25 @@
   "example": {
     "title": "A manufacturer moving to Microsoft 365 and Azure",
     "body": [
-      "15,000 AD users sync with Entra Connect Sync and password hash sync, so sign-in keeps working even during a datacenter outage. Conditional Access requires MFA outside the office and compliant devices for admins.",
-      "Suppliers access a procurement app as B2B guests; the customer portal uses External ID with email and social sign-up; Azure Functions use managed identities, and GitHub Actions deploy with workload identity federation."
+      "Simple case: a 200-person office keeps AD. It syncs users with Cloud Sync and uses password hash sync. Staff sign in with Microsoft Authenticator. Conditional Access asks for MFA outside the office.",
+      "Realistic design: Contoso Manufacturing has 15,000 AD users in two datacenters. Entra Connect Sync with PHS and seamless SSO keeps sign-in working if a datacenter fails. Conditional Access (P1) requires MFA for everyone and compliant devices for admins. Admins use FIDO2 keys. ID Protection (P2) blocks high-risk sign-ins.",
+      "Partners: 300 suppliers reach the procurement app as B2B guests. Cross-tenant access settings trust MFA from the two biggest suppliers. Customers: the parts web shop uses External ID with email and Google sign-up.",
+      "Workloads: Azure Functions read Azure SQL Database with a user-assigned managed identity. GitHub Actions deploys with workload identity federation, so no client secret exists to leak or expire."
     ]
   },
   "configuration": {
     "prerequisites": [
-      "An Azure subscription; most design reviews need only Reader access"
+      "A Microsoft Entra tenant, and for hybrid sign-in an on-premises AD with a server for Entra Connect Sync or the Cloud Sync agent",
+      "Entra ID P1 licences for Conditional Access; P2 for ID Protection risk policies"
     ],
     "permissions": [
-      "Hybrid Identity Administrator for Connect; Conditional Access Administrator for policies"
+      "Hybrid Identity Administrator to set up Entra Connect or Cloud Sync",
+      "Conditional Access Administrator (or Security Administrator) to manage Conditional Access policies"
     ],
     "limits": [
-      "Check service limits and regional availability for each component"
+      "Conditional Access needs Entra ID P1; risk-based policies need Entra ID P2",
+      "Pass-through authentication: Microsoft recommends three agents for high availability",
+      "Azure AD B2C is not sold to new customers since 1 May 2025; use External ID"
     ],
     "portal": [
       "Microsoft Entra admin center > Hybrid management > Microsoft Entra Connect: choose sync tool and sign-in method.",
@@ -196,39 +212,71 @@
   "troubleshooting": [
     {
       "symptom": "Users can't sign in when the on-premises datacenter is down.",
-      "cause": "Pass-through authentication or federation depends on on-premises servers.",
-      "fix": "Enable password hash sync (also as a backup method)."
+      "cause": "Pass-through authentication or federation needs on-premises servers for every sign-in.",
+      "fix": "Turn on password hash sync. Use it as the main method or as the backup."
     },
     {
       "symptom": "A pipeline's client secret expired and deployments failed.",
-      "cause": "Secrets need rotation.",
-      "fix": "Use workload identity federation (no secret) for GitHub Actions or Azure DevOps."
+      "cause": "Client secrets expire and must be rotated by hand.",
+      "fix": "Use workload identity federation for GitHub Actions or Azure DevOps. No secret is stored."
+    },
+    {
+      "symptom": "The leaked credentials report in ID Protection is empty, though you use federation.",
+      "cause": "Password hash sync is off. Leaked-credential detection needs it.",
+      "fix": "Turn on password hash sync, even if federation stays the sign-in method."
     }
   ],
   "comparisons": [
     {
-      "service": "B2B vs External ID (customers)",
-      "difference": "B2B: partners as guests in your workforce tenant; External ID: customer accounts in an external tenant for your apps."
+      "service": "Password hash sync vs pass-through authentication vs federation",
+      "difference": "PHS: no on-premises dependency at sign-in, cheapest, default. PTA: password checked live by on-premises agents (about three needed). Federation: your own AD FS farm; most servers, most risk; only for special needs."
     },
     {
-      "service": "System- vs user-assigned managed identity",
-      "difference": "System-assigned lives and dies with one resource; user-assigned is a standalone identity shared by several resources."
+      "service": "B2B collaboration vs External ID (customers)",
+      "difference": "B2B: partners become guests in your workforce tenant and use their own accounts. External ID: customer accounts in a separate external tenant, with sign-up and social sign-in for your apps."
+    },
+    {
+      "service": "System-assigned vs user-assigned managed identity",
+      "difference": "System-assigned: one resource, same lifecycle, nothing to clean up. User-assigned: separate resource, shared by many, survives deletes, and can get roles before the app exists."
+    },
+    {
+      "service": "Security defaults vs Conditional Access",
+      "difference": "Security defaults: free, on or off, basic MFA for everyone. Conditional Access: needs P1, lets you build rules by user, app, device, location and risk."
     }
   ],
   "misconceptions": [
     {
       "myth": "Password hash sync sends passwords to the cloud.",
-      "reality": "It syncs a hash of the password hash; the password itself never leaves."
+      "reality": "No. It sends a hash of the password hash. The password itself never leaves AD."
     },
     {
-      "myth": "Federation is more secure by default.",
-      "reality": "It adds infrastructure and failure points; PHS plus MFA and Conditional Access is Microsoft's recommendation."
+      "myth": "Federation is more secure, so it is the best default.",
+      "reality": "No. It adds servers that can fail. Microsoft recommends PHS with MFA and Conditional Access."
+    },
+    {
+      "myth": "With PTA or federation, you don't need password hash sync.",
+      "reality": "Keep PHS on anyway. Leaked-credential detection needs it, and it is your backup if on-premises fails."
+    },
+    {
+      "myth": "Security defaults can require compliant devices.",
+      "reality": "No. They only turn on basic MFA. Device and location rules need Conditional Access (P1)."
+    },
+    {
+      "myth": "New customer apps should use Azure AD B2C.",
+      "reality": "No. B2C isn't sold to new customers since May 2025. Use Microsoft Entra External ID."
+    },
+    {
+      "myth": "A system-assigned managed identity can be shared by several apps.",
+      "reality": "No. It belongs to one resource and is deleted with it. Share a user-assigned identity instead."
     }
   ],
   "architectureDecisions": [
-    "PHS by default; PTA or federation only for specific requirements.",
-    "Conditional Access with MFA or passwordless for everyone.",
-    "No secrets for workloads: managed identity or workload identity federation."
+    "Need sign-in to survive an on-premises outage? Choose password hash sync. It is also Microsoft's default.",
+    "Need on-premises logon hours at sign-in? Choose pass-through authentication. Keep PHS as backup.",
+    "Need a third-party MFA or smart-card system Entra can't use? Only then choose federation.",
+    "Need MFA with conditions (location, device, app)? Choose Conditional Access (P1). Need risk-based rules? Add ID Protection (P2).",
+    "Need phishing-resistant sign-in on shared PCs? Choose FIDO2 security keys.",
+    "Partners → B2B guests. Customers → External ID. Azure workloads → managed identity. Pipelines → workload identity federation."
   ],
   "docs": [
     {

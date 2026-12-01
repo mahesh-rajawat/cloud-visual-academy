@@ -1,0 +1,77 @@
+{
+  "lessonId": "az305-messaging-events",
+  "learningObjective": "You can create a Service Bus topic with two subscriptions, add a SQL filter so one subscription receives only some messages, and prove with Service Bus Explorer that publish-subscribe with filters works.",
+  "permissions": [
+    "Contributor on rg-az305-lab, to create the Service Bus namespace, topic, subscriptions and rules. The lab says Owner, but Contributor is enough.",
+    "Azure Service Bus Data Owner on the namespace, to send and peek messages in Service Bus Explorer with your Microsoft Entra sign-in. Contributor and Owner don't include data access.",
+    "Contributor on the subscription only if you must create rg-az305-lab yourself."
+  ],
+  "prerequisites": [
+    "Any Azure subscription (free trial or pay-as-you-go). No extra licence.",
+    "Your client can reach the namespace over the internet. Keep public network access on for this lab: Service Bus Explorer data operations don't work when your IP is blocked."
+  ],
+  "tiers": [
+    "Service Bus Standard tier: it is the cheapest tier with topics and subscriptions. Basic supports queues only.",
+    "Standard has a base charge billed by the hour plus a charge per operation. For a few hours and a few messages this is a few US cents.",
+    "Premium is not needed. It adds dedicated capacity, private endpoints and messages up to 100 MB, at a much higher hourly price."
+  ],
+  "regionQuota": [
+    "UAE North or any region near you. Service Bus Standard is available in all public regions.",
+    "The namespace name is global: it must be unique across Azure and use letters, numbers and hyphens.",
+    "Standard messages can be up to 256 KB. The lab messages are tiny."
+  ],
+  "expected": [
+    "The namespace shows Pricing tier: Standard, and the orders topic lists two subscriptions: billing and shipping.",
+    "The shipping subscription has one rule with the SQL filter Country = 'AE' and no $Default rule.",
+    "After sending two messages, peek on billing shows 2 messages (AE and US). Peek on shipping shows only 1 message (AE).",
+    "Each subscription's Active message count matches what you peeked."
+  ],
+  "failures": [
+    {
+      "problem": "The shipping subscription receives both messages.",
+      "fix": "The $Default rule (a true filter that accepts all messages) is still there. Delete $Default so only the Country = 'AE' rule remains, then send new messages."
+    },
+    {
+      "problem": "The shipping subscription receives no messages.",
+      "fix": "The filter reads a custom (application) property. Check the property name is exactly Country and the value is AE, and that it was added as a custom property, not inside the message body."
+    },
+    {
+      "problem": "Service Bus Explorer says you are not authorized to send or peek.",
+      "fix": "Assign yourself Azure Service Bus Data Owner on the namespace, wait a few minutes, and refresh the page."
+    },
+    {
+      "problem": "You can't add a topic.",
+      "fix": "The namespace is on the Basic tier. Create a new Standard namespace; Basic has queues only."
+    }
+  ],
+  "challenge": {
+    "goal": "The analytics team wants a copy of every high-value order, from any country, without changing the sender.",
+    "requirements": [
+      "Add a third subscription named analytics on the orders topic.",
+      "It receives only messages with a custom property Amount greater than 1000.",
+      "billing and shipping keep working as before."
+    ],
+    "successCriteria": [
+      "az servicebus topic subscription rule list -g rg-az305-lab --namespace-name <namespace> --topic-name orders --subscription-name analytics -o table shows one rule with the filter Amount > 1000 and no $Default rule.",
+      "Send one message with Amount = 1500 and one with Amount = 200. Peek on analytics shows only the 1500 message.",
+      "billing still has every message you sent."
+    ]
+  },
+  "troubleshoot": {
+    "scenario": "The shipping team says: 'Since this morning we get orders from every country, not only the UAE.'",
+    "breakIt": [
+      "Open the shipping subscription > Filters, and add a new rule named allow-all with the SQL filter 1=1 (always true). Keep the Country = 'AE' rule.",
+      "Send one message with Country = US."
+    ],
+    "hints": [
+      "A subscription gets a copy of a message if any one of its rules matches.",
+      "Look at the full list of rules on the shipping subscription, not only the one you created."
+    ],
+    "solution": [
+      "An always-true rule (allow-all) was added next to the Country = 'AE' rule. Rules without actions are combined with OR, so every message matched.",
+      "Delete the always-true rule. New messages with Country = US no longer reach shipping."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

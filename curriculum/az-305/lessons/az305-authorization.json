@@ -7,7 +7,7 @@
     "AZ305-1.2.4"
   ],
   "estimatedMinutes": 40,
-  "learningObjective": "Recommend how people and workloads are authorized to Azure resources (RBAC, custom roles, PIM, ABAC) and to on-premises resources (application proxy, Private Access, Domain Services).",
+  "learningObjective": "Choose how people and workloads get access to Azure resources (role-based access control, custom roles, Privileged Identity Management, conditions) and to on-premises apps (application proxy, Private Access, Domain Services).",
   "prerequisites": [
     {
       "text": "Azure RBAC (AZ-104)",
@@ -18,13 +18,22 @@
   "foundation": [
     "Authorization decides what a signed-in identity may do.",
     "For Azure resources the rule is least privilege: the smallest role, at the smallest scope, for the shortest time.",
-    "On-premises apps can use Microsoft Entra ID as their front door too, so remote users get MFA without a traditional VPN."
+    "On-premises apps can use Microsoft Entra ID as their front door too, so remote users get multifactor authentication (MFA) without a traditional virtual private network (VPN)."
   ],
   "engineer": [
-    "Azure RBAC design: assign roles to groups, not users; use built-in roles first; scope at management group, subscription, resource group or resource; create custom roles (Actions/NotActions, DataActions) only when no built-in role fits; avoid Owner and User Access Administrator except for a few, and use the Role Based Access Control Administrator role with conditions to limit which roles others can assign.",
-    "Privileged Identity Management (Entra ID P2 or ID Governance): make admin roles eligible rather than permanent, with time-bound activation, MFA, justification, approval and access reviews. Covers Entra roles, Azure roles and groups (PIM for Groups).",
-    "Attribute-based access control (ABAC) adds conditions to role assignments, for example Storage Blob Data Reader only for blobs with the index tag Project=Alpha. Data-plane access (Storage Blob Data, Key Vault Secrets User, Cosmos DB data roles) is separate from control-plane roles like Contributor.",
-    "On-premises resources: Microsoft Entra application proxy publishes internal web apps (with pre-authentication, Conditional Access, and Kerberos constrained delegation for Windows-integrated apps) through outbound-only connectors. Microsoft Entra Private Access (Global Secure Access) provides Zero Trust network access to private apps on any port, replacing VPNs. Microsoft Entra Domain Services gives a managed domain (LDAP, Kerberos, NTLM, Group Policy) for legacy apps moved to Azure, without running domain controllers. Entra Kerberos enables identity-based access to Azure Files for hybrid users."
+    "Azure role-based access control (RBAC) answers: who can do what, where. A role assignment has three parts: a principal (user, group or identity), a role, and a scope.",
+    "Scopes go from big to small: management group, subscription, resource group, resource. Access flows down, never up.",
+    "Design rules: give roles to groups, not people. Use built-in roles first. Use the smallest scope that still works.",
+    "Custom roles list exact actions (Actions, NotActions, DataActions). Create one only when no built-in role fits. Microsoft doesn't update custom roles for you.",
+    "Keep Owner and User Access Administrator for very few people. To let a team assign roles safely, give Role Based Access Control Administrator with conditions. The condition limits which roles they can give.",
+    "Privileged Identity Management (PIM) needs Entra ID P2 or Microsoft Entra ID Governance. It makes admin roles 'eligible' instead of permanent. People turn the role on only when needed, for a set time, with MFA, a reason and, if you want, approval.",
+    "PIM covers Entra roles, Azure roles and group membership (PIM for Groups). Add access reviews to remove eligible roles nobody uses.",
+    "Attribute-based access control (ABAC) adds conditions to a role assignment. Example: Storage Blob Data Reader only for blobs with the index tag Project=Alpha.",
+    "Two planes. The control plane manages the resource (Contributor, Owner). The data plane reads the data inside (Storage Blob Data Reader, Key Vault Secrets User, Azure Cosmos DB data roles). Contributor can't read blobs with Entra sign-in.",
+    "On-premises web apps: Microsoft Entra application proxy publishes them to the internet. A connector inside your network makes outbound connections only, so you open no inbound ports. Entra signs users in first, so Conditional Access and MFA apply. Kerberos constrained delegation gives SSO to Windows-integrated apps.",
+    "Any private app or port: Microsoft Entra Private Access (part of Global Secure Access) replaces the VPN. The Global Secure Access client connects users to chosen private apps, by name or IP address, with Conditional Access per app.",
+    "Legacy apps moved to Azure VMs that need Lightweight Directory Access Protocol (LDAP), Kerberos, NTLM or Group Policy: use Microsoft Entra Domain Services. Microsoft runs the domain controllers for you. It needs password hash sync for synced users.",
+    "Azure Files for hybrid users: Microsoft Entra Kerberos gives identity-based access to file shares without line of sight to domain controllers."
   ],
   "animation": {
     "id": "az305-authz-sim",
@@ -128,19 +137,26 @@
   "example": {
     "title": "Least privilege at a bank",
     "body": [
-      "Cloud engineers are eligible for Contributor on their landing-zone subscriptions through PIM, activated for 4 hours with justification; Owner requires approval. A custom 'VM Operator' role lets the service desk only start and restart VMs.",
-      "The legacy HR intranet is published with application proxy and Conditional Access, so staff reach it from home with MFA and no VPN."
+      "Simple case: a small team needs to manage only the VMs in one resource group. Give the team's group Virtual Machine Contributor on that resource group. Nobody gets Owner.",
+      "Realistic design: Fabrikam Bank has 40 landing-zone subscriptions under a Corp management group. Cloud engineers are eligible, through PIM, for Contributor on their own subscriptions. Activation lasts at most 4 hours and needs a reason. Owner needs approval from the security lead. Quarterly access reviews remove unused eligibility.",
+      "The service desk gets a custom 'VM Operator' role with only read, start, restart and deallocate actions, on the rg-branch-vms resource group. The audit team gets Storage Blob Data Reader with an ABAC condition: only blobs tagged Dept=Audit.",
+      "On-premises: the old HR intranet is published with application proxy and Conditional Access, so staff use MFA from home. The trading tools use custom TCP ports, so they move from the VPN to Entra Private Access. A legacy loan app on Azure VMs needs LDAP, so it uses Entra Domain Services."
     ]
   },
   "configuration": {
     "prerequisites": [
-      "An Azure subscription; most design reviews need only Reader access"
+      "Groups for each team in Microsoft Entra ID",
+      "For application proxy or Private Access: a connector server inside the network with outbound internet access"
     ],
     "permissions": [
-      "Reader to review existing resources; Contributor or Owner to build the design"
+      "Owner, User Access Administrator or Role Based Access Control Administrator to assign Azure roles",
+      "Privileged Role Administrator to manage PIM for Entra roles",
+      "Application Administrator to publish apps with application proxy"
     ],
     "limits": [
-      "Check service limits and regional availability for each component"
+      "Up to 4,000 Azure role assignments per subscription",
+      "Up to 5,000 custom roles per tenant",
+      "PIM needs Entra ID P2 or Microsoft Entra ID Governance licences"
     ],
     "portal": [
       "Subscription > Access control (IAM) > Add role assignment; Conditions tab for ABAC.",
@@ -183,40 +199,69 @@
   },
   "troubleshooting": [
     {
-      "symptom": "An operator can delete VMs although they should only restart them.",
-      "cause": "Contributor assigned for convenience.",
-      "fix": "Create a custom role with only start/restart/read actions."
+      "symptom": "An operator can delete VMs, but they should only restart them.",
+      "cause": "Contributor or Virtual Machine Contributor was given for convenience.",
+      "fix": "Create a custom role with only read, start, restart and deallocate actions. Assign it to the group at the resource group."
     },
     {
-      "symptom": "A user is Contributor on a storage account but cannot read blobs with Entra auth.",
-      "cause": "Contributor is control plane only.",
-      "fix": "Assign a Storage Blob Data role (data plane)."
+      "symptom": "A user is Contributor on a storage account but can't read blobs with Entra sign-in.",
+      "cause": "Contributor is a control-plane role.",
+      "fix": "Assign a Storage Blob Data role (data plane) on the account or container."
+    },
+    {
+      "symptom": "An engineer is eligible in PIM but still gets AuthorizationFailed.",
+      "cause": "They haven't activated the role, or the token is older than the activation.",
+      "fix": "Activate the role in PIM, then sign out and in to get a new token."
     }
   ],
   "comparisons": [
     {
       "service": "RBAC vs Azure Policy",
-      "difference": "RBAC controls who can act; Policy controls what resource configurations are allowed."
+      "difference": "RBAC controls who can act. Policy controls which resource settings are allowed. A request must pass both."
     },
     {
-      "service": "Application proxy vs Private Access",
-      "difference": "Application proxy publishes web apps; Private Access gives network-level Zero Trust access to any private app or port."
+      "service": "PIM vs permanent role plus access reviews",
+      "difference": "PIM: no standing access; the role is on only for a few hours. Access reviews alone: the role stays on all the time and is checked only every few months."
+    },
+    {
+      "service": "Application proxy vs Private Access vs VPN",
+      "difference": "Application proxy: web apps only, through outbound connectors. Private Access: per-app access to private apps on any TCP or UDP port, with Conditional Access per app. VPN: opens the whole network, which Zero Trust avoids."
+    },
+    {
+      "service": "Entra Domain Services vs domain controllers on Azure VMs",
+      "difference": "Domain Services: managed by Microsoft, no patching, but limited control (no schema changes, no domain admin). Your own domain controllers: full control, but you patch, back up and secure them."
     }
   ],
   "misconceptions": [
     {
-      "myth": "Global Administrator can manage all Azure resources by default.",
-      "reality": "Entra roles and Azure RBAC are separate; Global Admins must elevate access to get User Access Administrator."
+      "myth": "A Global Administrator can manage all Azure resources by default.",
+      "reality": "No. Entra roles and Azure roles are separate. A Global Administrator must elevate access first; that gives User Access Administrator at the root."
     },
     {
-      "myth": "Custom roles are always better.",
-      "reality": "Built-in roles are maintained by Microsoft; use custom only when needed."
+      "myth": "Custom roles are always better because they are exact.",
+      "reality": "No. Built-in roles are kept up to date by Microsoft. Use a custom role only when no built-in role fits."
+    },
+    {
+      "myth": "Contributor can read blob data and secrets.",
+      "reality": "Not with Entra sign-in. Contributor is control plane. You need a data role such as Storage Blob Data Reader or Key Vault Secrets User."
+    },
+    {
+      "myth": "Azure Policy can grant someone permission.",
+      "reality": "No. Policy checks what a resource looks like. Only RBAC grants actions."
+    },
+    {
+      "myth": "Application proxy can publish any app on any port.",
+      "reality": "No. Application proxy is for web apps (HTTP and HTTPS). For other ports and protocols, use Private Access."
     }
   ],
   "architectureDecisions": [
-    "Groups + built-in roles + narrow scope.",
-    "PIM for every privileged role.",
-    "Publish on-premises apps through Entra (application proxy or Private Access) instead of VPN where possible."
+    "Who can do what → Azure RBAC with groups, built-in roles and the narrowest scope.",
+    "No built-in role is narrow enough → a custom role with only the needed actions.",
+    "Admin access only when needed, with time limits and approval → PIM eligible assignments.",
+    "Data access filtered by tags or attributes → a data role with an ABAC condition.",
+    "On-premises web app, no inbound ports → application proxy.",
+    "Replace the VPN for many private apps and ports → Entra Private Access.",
+    "Legacy app needs LDAP or Kerberos, no domain controllers to patch → Entra Domain Services."
   ],
   "docs": [
     {

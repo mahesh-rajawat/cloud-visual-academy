@@ -17,7 +17,7 @@ These numbers come from `scripts/audit_az104.py`. They measure structure and lan
 | az104-azure-dns | 11.6 | 5% | – | – | 14 | 0 |
 | az104-backup-policy-restore | 12.9 | 5% | – | – | 19 | 0 |
 | az104-backup-reports | 10.1 | 1% | – | – | 9 | 0 |
-| az104-backup-vaults | 11.1 | 5% | – | – | 18 | 0 |
+| az104-backup-vaults | 11.1 | 5% | AKS | – | 18 | 0 |
 | az104-bastion | 10.9 | 4% | – | – | 12 | 0 |
 | az104-container-scaling | 9.4 | 4% | – | – | 8 | 0 |
 | az104-containers-shares | 13.3 | 5% | – | – | 17 | 0 |
@@ -38,9 +38,9 @@ These numbers come from `scripts/audit_az104.py`. They measure structure and lan
 | az104-policy-tags | 11.7 | 5% | – | – | 23 | 0 |
 | az104-public-ip | 10.6 | 0% | – | – | 12 | 0 |
 | az104-rbac | 12.2 | 6% | – | – | 33 | 0 |
-| az104-resource-groups-subscriptions | 11.7 | 5% | – | – | 18 | 0 |
+| az104-resource-groups-subscriptions | 11.7 | 5% | AKS | – | 18 | 0 |
 | az104-resource-locks | 11.1 | 2% | – | – | 10 | 0 |
-| az104-service-private-endpoints | 11.2 | 2% | – | – | 22 | 0 |
+| az104-service-private-endpoints | 11.2 | 3% | – | – | 22 | 0 |
 | az104-site-recovery | 10.2 | 5% | – | – | 21 | 0 |
 | az104-sspr | 11.7 | 4% | – | – | 10 | 0 |
 | az104-storage-accounts | 12.0 | 3% | – | – | 18 | 0 |
@@ -50,11 +50,11 @@ These numbers come from `scripts/audit_az104.py`. They measure structure and lan
 | az104-tiers-lifecycle | 10.7 | 0% | – | – | 18 | 0 |
 | az104-udr | 12.0 | 3% | – | – | 12 | 0 |
 | az104-vm-availability | 10.3 | 0% | – | – | 9 | 0 |
-| az104-vm-create | 11.9 | 5% | – | – | 27 | 0 |
+| az104-vm-create | 11.9 | 5% | PaaS | – | 27 | 0 |
 | az104-vm-disks-encryption | 12.5 | 4% | – | – | 19 | 0 |
 | az104-vmss | 12.0 | 6% | – | – | 9 | 0 |
 | az104-vnet-peering | 11.4 | 3% | – | – | 13 | 0 |
-| az104-vnet-subnets | 12.0 | 8% | – | – | 11 | 0 |
+| az104-vnet-subnets | 12.0 | 8% | AKS, PaaS | – | 11 | 0 |
 
 ## Ratings (0–10) and classification
 
@@ -71,7 +71,7 @@ Expert criteria (accuracy, sequence, visuals, exam relevance) show '–' until a
 | az104-azure-dns | 9 | 6 | 8 | 8 | 8 | 6 | 6 | 6 | 8 | 7 | 8 | 8 | 7 | 9 | IMPROVE |
 | az104-backup-policy-restore | 8 | 6 | 8 | 8 | 8 | 6 | 6 | 6 | 8 | 6 | 7 | 8 | 8 | 9 | IMPROVE |
 | az104-backup-reports | 10 | 8 | 8 | 7 | 8 | 4 | 6 | 4 | 8 | 5 | 7 | 8 | 7 | 9 | IMPROVE |
-| az104-backup-vaults | 9 | 6 | 8 | 8 | 8 | 6 | 6 | 6 | 8 | 6 | 5 | 8 | 8 | 9 | IMPROVE |
+| az104-backup-vaults | 8 | 6 | 8 | 8 | 8 | 6 | 6 | 6 | 8 | 6 | 5 | 8 | 8 | 9 | IMPROVE |
 | az104-bastion | 9 | 6 | 8 | 7 | 8 | 6 | 6 | 6 | 8 | 5 | 7 | 8 | 7 | 9 | IMPROVE |
 | az104-container-scaling | 9 | 8 | 8 | 7 | 8 | 8 | 6 | 6 | 8 | 6 | 8 | 8 | 7 | 8 | IMPROVE |
 | az104-containers-shares | 8 | 8 | 8 | 8 | 10 | 8 | 6 | 8 | 8 | 7 | 6 | 8 | 7 | 8 | IMPROVE |
@@ -92,9 +92,9 @@ Expert criteria (accuracy, sequence, visuals, exam relevance) show '–' until a
 | az104-policy-tags | 9 | 10 | 10 | 8 | 10 | 8 | 8 | 10 | 8 | 7 | 8 | 8 | 8 | 9 | IMPROVE |
 | az104-public-ip | 10 | 6 | 8 | 7 | 8 | 6 | 6 | 6 | 8 | 5 | 6 | 8 | 7 | 8 | IMPROVE |
 | az104-rbac | 7 | 10 | 10 | 8 | 10 | 10 | 8 | 10 | 8 | 7 | 8 | 8 | 8 | 9 | IMPROVE |
-| az104-resource-groups-subscriptions | 9 | 10 | 8 | 8 | 10 | 8 | 6 | 10 | 8 | 7 | 8 | 8 | 7 | 8 | IMPROVE |
+| az104-resource-groups-subscriptions | 8 | 10 | 8 | 8 | 10 | 8 | 6 | 10 | 8 | 7 | 8 | 8 | 7 | 8 | IMPROVE |
 | az104-resource-locks | 10 | 8 | 8 | 6 | 10 | 8 | 10 | 10 | 8 | 6 | 8 | 8 | 8 | 9 | IMPROVE |
-| az104-service-private-endpoints | 10 | 6 | 8 | 7 | 8 | 6 | 6 | 6 | 8 | 6 | 7 | 8 | 7 | 9 | IMPROVE |
+| az104-service-private-endpoints | 9 | 6 | 8 | 7 | 8 | 6 | 6 | 6 | 8 | 6 | 7 | 8 | 7 | 9 | IMPROVE |
 | az104-site-recovery | 9 | 6 | 8 | 8 | 8 | 6 | 6 | 6 | 8 | 6 | 6 | 9 | 8 | 9 | IMPROVE |
 | az104-sspr | 9 | 8 | 8 | 7 | 8 | 8 | 6 | 8 | 8 | 7 | 7 | 8 | 7 | 8 | IMPROVE |
 | az104-storage-accounts | 9 | 8 | 8 | 8 | 10 | 8 | 6 | 8 | 8 | 7 | 8 | 8 | 8 | 9 | IMPROVE |
@@ -104,11 +104,11 @@ Expert criteria (accuracy, sequence, visuals, exam relevance) show '–' until a
 | az104-tiers-lifecycle | 10 | 8 | 8 | 9 | 10 | 8 | 8 | 8 | 8 | 6 | 7 | 8 | 8 | 9 | IMPROVE |
 | az104-udr | 9 | 6 | 8 | 7 | 8 | 6 | 6 | 8 | 8 | 5 | 6 | 8 | 7 | 8 | IMPROVE |
 | az104-vm-availability | 10 | 8 | 8 | 8 | 10 | 8 | 6 | 6 | 8 | 6 | 8 | 8 | 7 | 9 | IMPROVE |
-| az104-vm-create | 9 | 8 | 8 | 7 | 10 | 8 | 6 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | IMPROVE |
+| az104-vm-create | 8 | 8 | 8 | 7 | 10 | 8 | 6 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | IMPROVE |
 | az104-vm-disks-encryption | 8 | 8 | 8 | 10 | 8 | 10 | 6 | 8 | 8 | 7 | 7 | 8 | 7 | 8 | IMPROVE |
 | az104-vmss | 8 | 8 | 8 | 8 | 8 | 8 | 6 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | IMPROVE |
 | az104-vnet-peering | 9 | 6 | 8 | 6 | 8 | 8 | 6 | 10 | 8 | 5 | 7 | 8 | 7 | 9 | IMPROVE |
-| az104-vnet-subnets | 8 | 8 | 8 | 8 | 10 | 8 | 6 | 8 | 8 | 7 | 8 | 8 | 7 | 9 | IMPROVE |
+| az104-vnet-subnets | 6 | 8 | 8 | 8 | 10 | 8 | 6 | 8 | 8 | 7 | 8 | 8 | 7 | 9 | IMPROVE |
 
 ## Question bank
 

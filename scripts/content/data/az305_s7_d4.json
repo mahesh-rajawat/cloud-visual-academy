@@ -1,0 +1,3245 @@
+{
+  "caseStudies": [
+    {
+      "id": "az305-cs-d4-contoso-retail-compute",
+      "title": "Contoso Retail: moving four workloads to Azure compute",
+      "objectiveIds": [
+        "AZ305-4.1.1",
+        "AZ305-4.1.2",
+        "AZ305-4.1.3",
+        "AZ305-4.1.4",
+        "AZ305-4.1.5"
+      ],
+      "overview": "Contoso Retail sells home goods online and in 120 stores in the UAE and Saudi Arabia. It is moving its apps from a datacenter in Dubai to the Azure region UAE North. The CTO wants less server management where a managed service fits.",
+      "existing": [
+        "StockSync: a Windows Server app built on .NET Framework 4.8. It installs a COM component and a Windows service. It runs on 2 servers with 8 vCPUs each.",
+        "ShopAPI: 14 microservices in Linux containers on self-managed Docker hosts. Traffic is very low at night and 20 times higher during sales.",
+        "ReceiptOCR: a Python script that reads scanned receipts uploaded by stores (about 50,000 a day, mostly 08:00-22:00) and saves the text to a database.",
+        "PriceCalc: a nightly job that recalculates prices for 2 million products. It is split into 4,000 independent chunks and takes 6 hours on 10 servers.",
+        "Contoso has Windows Server Datacenter licences with active Software Assurance."
+      ],
+      "requirements": [
+        "StockSync must run without code changes and must keep running if one availability zone fails.",
+        "ShopAPI must scale out on HTTP traffic and scale in to zero or near zero at night. The team doesn't want to upgrade or patch Kubernetes clusters.",
+        "ReceiptOCR must start within seconds of each upload. It must reach the database through a private endpoint in the virtual network (VNet).",
+        "PriceCalc must finish before 06:00 at the lowest cost. A chunk can be re-run if it fails.",
+        "Use a managed service wherever it meets the requirement."
+      ],
+      "constraints": [
+        "All workloads run in UAE North, which has availability zones.",
+        "Databases must not have public endpoints.",
+        "Keep licence and compute costs as low as possible."
+      ]
+    },
+    {
+      "id": "az305-cs-d4-fabrikam-orders",
+      "title": "Fabrikam Foods: orders, scooters and partner APIs",
+      "objectiveIds": [
+        "AZ305-4.2.1",
+        "AZ305-4.2.2",
+        "AZ305-4.2.3"
+      ],
+      "overview": "Fabrikam Foods runs a food delivery platform in West Europe. It is splitting one large app into smaller services. Orders, payments, kitchens and drivers must work together without tight coupling.",
+      "existing": [
+        "The Order service writes each new order to Azure SQL Database.",
+        "Payments go to an external payment partner API. Sometimes the partner API is down for up to 2 hours.",
+        "8,000 delivery scooters send their GPS position every 5 seconds from a phone app over HTTPS. Today a single VM receives them and writes files.",
+        "Three restaurant partner chains call Fabrikam REST APIs directly. They all use one shared API key stored in code.",
+        "Most order messages are about 20 KB. Catering orders include menus and can be up to 3 MB."
+      ],
+      "requirements": [
+        "When an order is placed, the kitchen, loyalty and email services must each get a copy. More services will subscribe later without changes to the Order service.",
+        "Messages for the same order must be processed in the order they were sent. Duplicate sends must be dropped.",
+        "No payment may be lost while the payment partner is down.",
+        "Scooter positions must be kept for 3 days. The live map and a fraud model must read them independently.",
+        "Each partner chain must have its own credentials and a limit on calls. Partner traffic must go through one managed entry point.",
+        "Messaging services must be reached only through private endpoints."
+      ],
+      "constraints": [
+        "Prefer platform services over self-managed message brokers.",
+        "Backend API code must not change for partner limits."
+      ]
+    },
+    {
+      "id": "az305-cs-d4-tailwind-saas",
+      "title": "Tailwind Traders: storefront SaaS platform",
+      "objectiveIds": [
+        "AZ305-4.2.4",
+        "AZ305-4.2.5",
+        "AZ305-4.2.6"
+      ],
+      "overview": "Tailwind Traders runs a multi-tenant storefront service for 300 small shops. It runs on Azure App Service in East US 2 and West Europe behind Azure Front Door. Product pages are slow on sale days, and each release causes a short outage.",
+      "existing": [
+        "Web front end: ASP.NET Core on App Service Premium v3, 4 instances in each region. Session state is kept in the memory of each instance.",
+        "Product data is in Azure SQL Database. Each product page runs 12 queries.",
+        "Settings are in appsettings.json files in each of 6 repositories. One file contains a database connection string with a password.",
+        "Releases: developers run a script from their laptops that deploys straight to production at 22:00, using a stored publish password.",
+        "Every new feature goes live for all tenants at the same time."
+      ],
+      "requirements": [
+        "Product pages must be served from a cache. Price changes must appear within 60 seconds.",
+        "Shoppers must stay signed in and keep their basket if an instance restarts or scales in.",
+        "Settings shared by the 6 services must be managed in one place, per environment, and change without a redeploy. Secrets must not be stored in the settings store.",
+        "New features must be turned on for selected tenants first.",
+        "Settings must stay readable if one region fails.",
+        "Deployments must cause no downtime, allow rollback in under 1 minute, and use no stored deployment passwords."
+      ],
+      "constraints": [
+        "Use managed identities for service-to-service access.",
+        "Keep code changes in the web tier small."
+      ]
+    },
+    {
+      "id": "az305-cs-d4-woodgrove-risk",
+      "title": "Woodgrove Bank: nightly risk runs",
+      "objectiveIds": [
+        "AZ305-4.1.5",
+        "AZ305-4.2.2",
+        "AZ305-4.2.6"
+      ],
+      "overview": "Woodgrove Bank in Dubai calculates market risk every night. It is moving from an on-premises compute grid to the Azure region UAE North.",
+      "existing": [
+        "RiskGrid: 50,000 Monte Carlo tasks each night. Each task takes 2-10 minutes and needs 4 vCPUs. Tasks don't talk to each other.",
+        "A few stress tests are tightly coupled MPI (Message Passing Interface) jobs that run across 16 nodes.",
+        "After all risk tasks finish, a summary task builds the totals.",
+        "Market data files arrive in a storage account at random times between 18:00 and 23:00.",
+        "Code is in Azure Repos. The current test environment was built by hand in the Azure portal."
+      ],
+      "requirements": [
+        "Risk tasks must use the cheapest compute, but the run must finish by 05:00 even when cheap capacity is low.",
+        "The summary task must start only after all risk tasks succeed.",
+        "Every software install on the nodes must be repeatable and automatic.",
+        "Processing must start when a market data file arrives. Every file must be processed, even if the processing app is offline for up to 2 days during maintenance.",
+        "Test and production must be deployed the same way from code, with changes reviewed in pull requests, and protected from manual deletion."
+      ],
+      "constraints": [
+        "Admins must not run their own job scheduler or manage VMs one by one.",
+        "Pipelines must not store long-lived secrets."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "az305-q-s7-d4-001",
+      "objectiveId": "AZ305-4.1.1",
+      "difficulty": 2,
+      "type": "matching",
+      "answerMode": "matching",
+      "stem": "Case study: Contoso Retail. Match each workload to the compute service you recommend.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Virtual machines (VMs) in a scale set with Flexible orchestration, across zones",
+          "explanation": "Full VMs keep the COM component and Windows service working with no code change. Spreading them across zones survives a zone failure."
+        },
+        {
+          "id": "b",
+          "text": "Azure Container Apps",
+          "explanation": "Managed containers with HTTP scale rules and scale to zero. No Kubernetes cluster to upgrade."
+        },
+        {
+          "id": "c",
+          "text": "Azure Functions on the Flex Consumption plan",
+          "explanation": "Event-driven code that starts on each upload, scales with load, and supports VNet integration."
+        },
+        {
+          "id": "d",
+          "text": "Azure Batch with Spot VMs",
+          "explanation": "Runs thousands of independent chunks on a pool of cheap, interruptible VMs and re-runs chunks that fail."
+        }
+      ],
+      "correct": [],
+      "pairs": [
+        {
+          "left": "StockSync",
+          "answer": "a"
+        },
+        {
+          "left": "ShopAPI",
+          "answer": "b"
+        },
+        {
+          "left": "ReceiptOCR",
+          "answer": "c"
+        },
+        {
+          "left": "PriceCalc",
+          "answer": "d"
+        }
+      ],
+      "explanation": "Step 1: read each requirement. Step 2: pick the most managed service that still meets it. StockSync needs a full Windows OS (COM, Windows service) and zone resilience, so it stays on VMs. ShopAPI is containers that must scale to zero without cluster work: Container Apps. ReceiptOCR is short, event-driven code that needs private network access: Functions Flex Consumption. PriceCalc is many independent, re-runnable tasks at low cost: Batch with Spot VMs.",
+      "memory": "Needs the full OS = VM. Containers, no cluster = Container Apps. Short event code = Functions. Many parallel tasks = Batch.",
+      "docs": [
+        "https://learn.microsoft.com/azure/architecture/guide/technology-choices/compute-decision-tree",
+        "https://learn.microsoft.com/azure/container-apps/overview",
+        "https://learn.microsoft.com/azure/azure-functions/flex-consumption-plan",
+        "https://learn.microsoft.com/azure/batch/batch-technical-overview"
+      ],
+      "caseStudy": "az305-cs-d4-contoso-retail-compute"
+    },
+    {
+      "id": "az305-q-s7-d4-002",
+      "objectiveId": "AZ305-4.1.2",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Case study: Contoso Retail. Which design for StockSync meets the requirements at the lowest cost?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Two VMs in a scale set with Flexible orchestration, spread across zones 1 and 2, behind a Standard load balancer, with Azure Hybrid Benefit",
+          "explanation": "Correct. VMs in two or more zones survive a zone failure, and Azure Hybrid Benefit uses the existing Windows Server licences."
+        },
+        {
+          "id": "b",
+          "text": "Two VMs in one availability set, with Azure Hybrid Benefit",
+          "explanation": "An availability set spreads VMs across racks in one datacenter. It does not protect against the loss of a whole zone."
+        },
+        {
+          "id": "c",
+          "text": "One VM with Premium SSD disks in zone 1",
+          "explanation": "One VM in one zone stops when that zone fails."
+        },
+        {
+          "id": "d",
+          "text": "Azure App Service Premium v3 with zone redundancy",
+          "explanation": "App Service can't install a COM component or a Windows service, so the app would need code changes."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Step 1: no code changes plus a COM component and a Windows service means full VMs. Step 2: to survive a zone failure, place VMs in at least two availability zones. A Flexible scale set can spread them for you. Step 3: Contoso has Windows Server licences with Software Assurance, so Azure Hybrid Benefit lowers the cost. An availability set protects only against rack failures.",
+      "memory": "Zone failure = zones, not availability sets. Own licences with SA = Azure Hybrid Benefit.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes",
+        "https://learn.microsoft.com/azure/virtual-machines/availability",
+        "https://learn.microsoft.com/azure/virtual-machines/windows/hybrid-use-benefit-licensing"
+      ],
+      "caseStudy": "az305-cs-d4-contoso-retail-compute"
+    },
+    {
+      "id": "az305-q-s7-d4-003",
+      "objectiveId": "AZ305-4.1.3",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Case study: Contoso Retail. Which hosting do you recommend for ShopAPI?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Container Apps with an HTTP scale rule and a minimum of 0 replicas for each service",
+          "explanation": "Correct. Container Apps scales each app on HTTP traffic, can scale to zero, and Microsoft manages the platform."
+        },
+        {
+          "id": "b",
+          "text": "Azure Kubernetes Service (AKS) with the cluster autoscaler",
+          "explanation": "AKS works, but the team must plan and run Kubernetes version upgrades and node image updates. The requirement says they don't want that."
+        },
+        {
+          "id": "c",
+          "text": "Azure Container Instances (ACI), one container group per service",
+          "explanation": "ACI has no built-in autoscaling. You would need to build scaling yourself."
+        },
+        {
+          "id": "d",
+          "text": "App Service Web App for Containers with autoscale",
+          "explanation": "App Service plans always keep at least one instance running, so they never scale to zero."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "ShopAPI is many containerised microservices with large traffic changes. Container Apps gives scale rules based on HTTP requests (through KEDA), scale to zero, and revisions, and it hides Kubernetes. AKS gives full Kubernetes control but you own upgrades. ACI has no autoscale. App Service can't go below one instance.",
+      "memory": "Microservices in containers, no cluster to manage, scale to zero = Container Apps.",
+      "docs": [
+        "https://learn.microsoft.com/azure/container-apps/overview",
+        "https://learn.microsoft.com/azure/container-apps/scale-app",
+        "https://learn.microsoft.com/azure/container-apps/compare-options"
+      ],
+      "caseStudy": "az305-cs-d4-contoso-retail-compute"
+    },
+    {
+      "id": "az305-q-s7-d4-004",
+      "objectiveId": "AZ305-4.1.4",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Case study: Contoso Retail. Which design do you recommend for ReceiptOCR?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Azure Function on the Flex Consumption plan with VNet integration, triggered by Blob Storage events through Event Grid",
+          "explanation": "Correct. Flex Consumption is serverless, scales on events, and supports VNet integration to reach the private endpoint."
+        },
+        {
+          "id": "b",
+          "text": "An Azure Function on the Consumption plan with a blob trigger",
+          "explanation": "The Consumption plan is legacy and has no outbound VNet integration, so it can't reach the private endpoint."
+        },
+        {
+          "id": "c",
+          "text": "An Azure Function on the Premium plan with three always-ready instances",
+          "explanation": "This works technically, but you pay for the always-ready instances all night. It costs more than Flex Consumption here."
+        },
+        {
+          "id": "d",
+          "text": "A WebJob on a VM that polls the storage container every 10 minutes",
+          "explanation": "Polling every 10 minutes breaks 'start within seconds', and you must manage the VM."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Three needs: start within seconds of each upload, scale with daytime load, and reach the database privately. Event Grid pushes a BlobCreated event at once. The Flex Consumption plan scales out per function and supports VNet integration, and it bills mostly for use. The legacy Consumption plan has no VNet integration. Premium works but costs more because instances stay warm.",
+      "memory": "New serverless function that needs the VNet = Flex Consumption.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-functions/flex-consumption-plan",
+        "https://learn.microsoft.com/azure/azure-functions/functions-networking-options",
+        "https://learn.microsoft.com/azure/storage/blobs/storage-blob-event-overview"
+      ],
+      "caseStudy": "az305-cs-d4-contoso-retail-compute"
+    },
+    {
+      "id": "az305-q-s7-d4-005",
+      "objectiveId": "AZ305-4.2.1",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Case study: Fabrikam Foods. Which messaging design do you recommend for order messages?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A Service Bus Premium namespace with an orders topic, one subscription per service, sessions keyed on the order ID, and duplicate detection",
+          "explanation": "Correct. Premium allows private endpoints and messages larger than 256 KB. Topics give each service a copy; sessions keep order; duplicate detection drops repeats."
+        },
+        {
+          "id": "b",
+          "text": "A Service Bus Standard namespace with the same topic design",
+          "explanation": "Standard has no private endpoints, and its 256 KB message limit is too small for 3 MB catering orders."
+        },
+        {
+          "id": "c",
+          "text": "One Azure Queue Storage queue per service, written by the Order service",
+          "explanation": "The Order service would have to know every receiver, and Queue Storage has no ordering, sessions or duplicate detection. Messages are limited to 64 KB."
+        },
+        {
+          "id": "d",
+          "text": "An Event Grid custom topic with three event subscriptions",
+          "explanation": "Event Grid is for lightweight events. It does not guarantee order or drop duplicates, and events are limited in size."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Check each requirement. Fan-out to many services that can be added later = a Service Bus topic with subscriptions. Order per order ID = message sessions (SessionId = order ID). Drop duplicate sends = duplicate detection. Private endpoints only = Premium tier. 3 MB messages = also Premium, because Standard allows only 256 KB.",
+      "memory": "Service Bus Premium = private endpoints + large messages. Topic = fan-out. Sessions = order. Duplicate detection = no repeats.",
+      "docs": [
+        "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-premium-messaging",
+        "https://learn.microsoft.com/azure/service-bus-messaging/message-sessions",
+        "https://learn.microsoft.com/azure/service-bus-messaging/duplicate-detection",
+        "https://learn.microsoft.com/azure/service-bus-messaging/private-link-service"
+      ],
+      "caseStudy": "az305-cs-d4-fabrikam-orders"
+    },
+    {
+      "id": "az305-q-s7-d4-006",
+      "objectiveId": "AZ305-4.2.1",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "multiple",
+      "stem": "Case study: Fabrikam Foods. The payment worker reads a Service Bus queue. The maximum delivery count is 10. During a 2-hour partner outage, the worker retries at once each time, and payments end up in the dead-letter queue within minutes. Which TWO changes do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a circuit breaker in the worker so it stops taking messages while the partner keeps failing, and tries again later",
+          "explanation": "Correct. While the circuit is open, messages stay safely in the queue and their delivery count does not grow."
+        },
+        {
+          "id": "b",
+          "text": "When a call fails, send a copy of the message as a scheduled message with a growing delay, and complete the original",
+          "explanation": "Correct. Scheduled messages give an exponential back-off, so retries are spread over the 2-hour outage."
+        },
+        {
+          "id": "c",
+          "text": "Change the receive mode to receive-and-delete",
+          "explanation": "Receive-and-delete removes the message when it is read. If the payment call fails, the payment is lost."
+        },
+        {
+          "id": "d",
+          "text": "Lower the message time-to-live to 5 minutes",
+          "explanation": "Messages would expire during the outage. That makes the problem worse."
+        },
+        {
+          "id": "e",
+          "text": "Replace the queue with an Event Grid topic",
+          "explanation": "Event Grid is push-based and keeps retrying for at most 24 hours. It does not fix the immediate-retry design."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "The messages are not lost, but they are moved to the dead-letter queue because each fast retry raises the delivery count. Fix the retry behaviour: Step 1, stop pulling messages while the partner is down (circuit breaker). Step 2, retry later with a growing delay (scheduled messages). Peek-lock mode must stay, so a failed payment returns to the queue.",
+      "memory": "Fast retries burn the delivery count. Back off: circuit breaker + scheduled retry.",
+      "docs": [
+        "https://learn.microsoft.com/azure/architecture/patterns/circuit-breaker",
+        "https://learn.microsoft.com/azure/service-bus-messaging/message-sequencing",
+        "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-dead-letter-queues",
+        "https://learn.microsoft.com/azure/architecture/patterns/retry"
+      ],
+      "caseStudy": "az305-cs-d4-fabrikam-orders"
+    },
+    {
+      "id": "az305-q-s7-d4-007",
+      "objectiveId": "AZ305-4.2.2",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Case study: Fabrikam Foods. Which service do you recommend to receive the scooter positions?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Event Hubs Standard with 3-day retention and one consumer group each for the live map and the fraud model",
+          "explanation": "Correct. Event Hubs takes high-volume streams, keeps events for up to 7 days in Standard, and each consumer group reads on its own."
+        },
+        {
+          "id": "b",
+          "text": "Azure Event Hubs Basic with two consumer groups",
+          "explanation": "Basic allows only one consumer group per event hub and keeps data for only 1 day."
+        },
+        {
+          "id": "c",
+          "text": "A Service Bus topic with two subscriptions",
+          "explanation": "Service Bus is for business messages. It is not built for a stream of about 1,600 events per second that readers replay for 3 days."
+        },
+        {
+          "id": "d",
+          "text": "An Event Grid custom topic that pushes to the two apps",
+          "explanation": "Event Grid pushes each event and does not keep a stream that readers can replay for 3 days."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "8,000 scooters x 1 message every 5 seconds = about 1,600 events per second. That is telemetry streaming, so use Event Hubs. Two apps must read the same data independently: give each its own consumer group. 3 days of retention fits Standard (maximum 7 days). Basic has 1 consumer group and 1 day of retention.",
+      "memory": "Telemetry stream + several readers + replay = Event Hubs with consumer groups.",
+      "docs": [
+        "https://learn.microsoft.com/azure/event-hubs/event-hubs-about",
+        "https://learn.microsoft.com/azure/event-hubs/event-hubs-quotas",
+        "https://learn.microsoft.com/azure/event-hubs/compare-tiers",
+        "https://learn.microsoft.com/azure/event-hubs/event-hubs-features"
+      ],
+      "caseStudy": "az305-cs-d4-fabrikam-orders"
+    },
+    {
+      "id": "az305-q-s7-d4-008",
+      "objectiveId": "AZ305-4.2.3",
+      "difficulty": 3,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Case study: Fabrikam Foods. Partners call the APIs through Azure API Management. Each partner chain has its own subscription to a product with the policy below. In one minute, partner A sends 600 calls. What happens?",
+      "code": "<policies>\n  <inbound>\n    <base />\n    <rate-limit calls=\"500\" renewal-period=\"60\" />\n    <quota calls=\"500000\" renewal-period=\"2592000\" />\n  </inbound>\n</policies>",
+      "options": [
+        {
+          "id": "a",
+          "text": "The first 500 calls are forwarded. The other 100 get HTTP 429 Too Many Requests.",
+          "explanation": "Correct. The rate-limit policy allows 500 calls per 60 seconds for each subscription and rejects the rest with 429."
+        },
+        {
+          "id": "b",
+          "text": "All 600 calls are forwarded, because the monthly quota is not reached.",
+          "explanation": "Both policies apply. The per-minute rate limit is hit first."
+        },
+        {
+          "id": "c",
+          "text": "All calls from all three partners are blocked after 500 calls in total.",
+          "explanation": "rate-limit counts calls per subscription. Each partner has its own subscription, so each has its own 500."
+        },
+        {
+          "id": "d",
+          "text": "The extra 100 calls get HTTP 403 Forbidden.",
+          "explanation": "403 is what the quota policy returns when the long-term quota is used up. The rate-limit policy returns 429."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The rate-limit policy counts calls for each subscription over a short window (here 500 per 60 seconds). Calls over the limit get 429 Too Many Requests. The quota policy counts over a long period (here 30 days) and returns 403 Forbidden when the quota is used up. The backend code does not change: API Management enforces both.",
+      "memory": "rate-limit = short window, 429. quota = long period, 403.",
+      "docs": [
+        "https://learn.microsoft.com/azure/api-management/rate-limit-policy",
+        "https://learn.microsoft.com/azure/api-management/quota-policy",
+        "https://learn.microsoft.com/azure/api-management/api-management-key-concepts"
+      ],
+      "caseStudy": "az305-cs-d4-fabrikam-orders"
+    },
+    {
+      "id": "az305-q-s7-d4-009",
+      "objectiveId": "AZ305-4.2.4",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "multiple",
+      "stem": "Case study: Tailwind Traders. Which TWO actions meet the caching and session requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Cache product data in Azure Managed Redis with the cache-aside pattern and a time-to-live of 60 seconds or less",
+          "explanation": "Correct. Reads come from the cache, and a short TTL makes price changes show within 60 seconds."
+        },
+        {
+          "id": "b",
+          "text": "Store session state in Azure Managed Redis through the ASP.NET Core distributed cache provider",
+          "explanation": "Correct. Session data lives outside the instances, so it survives restarts and scale-in."
+        },
+        {
+          "id": "c",
+          "text": "Turn on ARR affinity (session affinity) on the web apps",
+          "explanation": "Affinity keeps a user on one instance, but the session is still lost when that instance restarts or is removed."
+        },
+        {
+          "id": "d",
+          "text": "Cache complete product pages in Front Door for 24 hours",
+          "explanation": "Prices could be up to 24 hours old. This breaks the 60-second rule."
+        },
+        {
+          "id": "e",
+          "text": "Scale Azure SQL Database to a larger tier",
+          "explanation": "This adds capacity but does not serve pages from a cache."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "Two different needs. Product data: read-heavy and slow, so use cache-aside in Redis; the TTL controls how old data can be (60 seconds or less). Sessions: in-memory state is lost when an instance goes away, so move it to a shared, distributed cache. ARR affinity only sends a user to the same instance; it doesn't save the data.",
+      "memory": "Shared data cache = cache-aside + TTL. Session state = distributed cache, not sticky sessions.",
+      "docs": [
+        "https://learn.microsoft.com/azure/architecture/patterns/cache-aside",
+        "https://learn.microsoft.com/azure/redis/overview",
+        "https://learn.microsoft.com/azure/architecture/best-practices/caching"
+      ],
+      "caseStudy": "az305-cs-d4-tailwind-saas"
+    },
+    {
+      "id": "az305-q-s7-d4-010",
+      "objectiveId": "AZ305-4.2.5",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Case study: Tailwind Traders. Which settings design meets all the settings requirements?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An App Configuration Standard store with a replica in the second region, labels per environment, Key Vault references for secrets, and feature flags with a targeting filter",
+          "explanation": "Correct. This covers central settings, per-environment values, no secrets in the store, tenant-by-tenant rollout and regional resilience."
+        },
+        {
+          "id": "b",
+          "text": "An App Configuration Free store with labels, Key Vault references and feature flags",
+          "explanation": "The Free tier has no geo-replication and no SLA, so settings are not protected against a region failure."
+        },
+        {
+          "id": "c",
+          "text": "Store all settings and secrets in Azure Key Vault",
+          "explanation": "Key Vault is for secrets. It has no feature flags, labels or targeting for gradual rollout."
+        },
+        {
+          "id": "d",
+          "text": "App settings on each web app, copied by the release pipeline",
+          "explanation": "Settings stay spread across 6 apps, and a change needs a pipeline run or restart."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Map each need to a feature. One place for shared settings: App Configuration. Per environment: labels (Dev, Test, Prod). No secrets in the store: Key Vault references (the app reads the secret from Key Vault with its managed identity). Selected tenants first: a feature flag with a targeting filter. Region failure: geo-replication, which needs the Standard or Premium tier.",
+      "memory": "App Configuration: labels = environments, Key Vault references = secrets, targeting filter = some tenants, replica = region safety.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-app-configuration/overview",
+        "https://learn.microsoft.com/azure/azure-app-configuration/use-key-vault-references-dotnet-core",
+        "https://learn.microsoft.com/azure/azure-app-configuration/howto-targetingfilter",
+        "https://learn.microsoft.com/azure/azure-app-configuration/concept-geo-replication"
+      ],
+      "caseStudy": "az305-cs-d4-tailwind-saas"
+    },
+    {
+      "id": "az305-q-s7-d4-011",
+      "objectiveId": "AZ305-4.2.6",
+      "difficulty": 2,
+      "type": "ordering",
+      "answerMode": "ordering",
+      "stem": "Case study: Tailwind Traders. Put the steps of the new GitHub Actions release in the right order.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The workflow signs in to Azure with OpenID Connect (OIDC) using a federated credential",
+          "explanation": "First, the workflow gets a short-lived token. No deployment password is stored."
+        },
+        {
+          "id": "b",
+          "text": "The workflow deploys the new build to the staging slot",
+          "explanation": "Second, the new version goes to staging while production keeps serving users."
+        },
+        {
+          "id": "c",
+          "text": "The workflow warms up staging and runs smoke tests against it",
+          "explanation": "Third, prove the new version works on warm instances before users see it."
+        },
+        {
+          "id": "d",
+          "text": "The workflow swaps the staging slot into production",
+          "explanation": "Fourth, the swap moves traffic with no downtime."
+        },
+        {
+          "id": "e",
+          "text": "If errors rise, swap the slots again to roll back",
+          "explanation": "Last, the old version is still in staging, so a second swap rolls back in seconds."
+        }
+      ],
+      "correct": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "explanation": "Sign in first (OIDC, no secret). Deploy to a non-production slot. Warm it up and test it. Swap into production. Because the swap only exchanges the slots, the previous version stays in staging, so you can swap back quickly. Slots need the Standard tier or higher; Premium v3 is fine.",
+      "memory": "OIDC sign-in, deploy to staging, test, swap, swap back to roll back.",
+      "docs": [
+        "https://learn.microsoft.com/azure/app-service/deploy-staging-slots",
+        "https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect"
+      ],
+      "caseStudy": "az305-cs-d4-tailwind-saas"
+    },
+    {
+      "id": "az305-q-s7-d4-012",
+      "objectiveId": "AZ305-4.2.4",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Case study: Tailwind Traders. Solution: you turn on ARR affinity on the web apps and keep session state in memory. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "ARR affinity sends a user back to the same instance, but it does not copy the session anywhere."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. When the instance restarts or scale-in removes it, the in-memory session and basket are lost."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "The requirement is that sessions survive a restart or scale-in. ARR affinity (sticky sessions) only routes a user to the same instance. If that instance goes away, its memory goes with it. Store session state in a distributed cache such as Azure Managed Redis instead.",
+      "memory": "Sticky sessions don't survive a lost instance. Use a distributed cache.",
+      "docs": [
+        "https://learn.microsoft.com/azure/architecture/best-practices/caching",
+        "https://learn.microsoft.com/azure/app-service/configure-common"
+      ],
+      "caseStudy": "az305-cs-d4-tailwind-saas"
+    },
+    {
+      "id": "az305-q-s7-d4-013",
+      "objectiveId": "AZ305-4.1.5",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Case study: Woodgrove Bank. Which compute design do you recommend for the risk tasks?",
+      "options": [
+        {
+          "id": "a",
+          "text": "One Azure Batch pool with some dedicated nodes plus Spot nodes, and an autoscale formula based on pending tasks",
+          "explanation": "Correct. Spot nodes cut cost, the dedicated nodes guarantee progress when Spot capacity is low, and autoscale follows the work."
+        },
+        {
+          "id": "b",
+          "text": "One Azure Batch pool with Spot nodes only",
+          "explanation": "Cheapest, but Spot capacity can be low or evicted all night. Nothing guarantees the 05:00 deadline."
+        },
+        {
+          "id": "c",
+          "text": "One Azure Batch pool with dedicated nodes only, sized for the peak",
+          "explanation": "It meets the deadline but costs much more than a mix with Spot nodes."
+        },
+        {
+          "id": "d",
+          "text": "A virtual machine scale set with Spot VMs and a self-written scheduler",
+          "explanation": "Admins would run their own job scheduler, which the constraints forbid."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The tasks are independent and re-runnable, so Batch fits and Spot VMs are a good choice: Batch requeues tasks from evicted Spot nodes. But Spot has no SLA and capacity can be low. A pool can have both a target of dedicated nodes and a target of Spot nodes. The dedicated part keeps work moving; an autoscale formula grows and shrinks the pool from the number of pending tasks.",
+      "memory": "Deadline + low cost = dedicated baseline + Spot burst in one Batch pool.",
+      "docs": [
+        "https://learn.microsoft.com/azure/batch/batch-spot-vms",
+        "https://learn.microsoft.com/azure/batch/batch-automatic-scaling",
+        "https://learn.microsoft.com/azure/batch/batch-technical-overview"
+      ],
+      "caseStudy": "az305-cs-d4-woodgrove-risk"
+    },
+    {
+      "id": "az305-q-s7-d4-014",
+      "objectiveId": "AZ305-4.1.5",
+      "difficulty": 3,
+      "type": "matching",
+      "answerMode": "matching",
+      "stem": "Case study: Woodgrove Bank. Match each requirement to the Azure Batch feature that meets it.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Task dependencies",
+          "explanation": "Lets one task wait until other tasks have finished successfully."
+        },
+        {
+          "id": "b",
+          "text": "Multi-instance tasks",
+          "explanation": "Runs one task across several nodes at the same time, as MPI needs."
+        },
+        {
+          "id": "c",
+          "text": "Application packages or a start task",
+          "explanation": "Installs the same software on every node automatically when the node joins the pool."
+        },
+        {
+          "id": "d",
+          "text": "Autoscale formula",
+          "explanation": "Changes the number of nodes from metrics such as pending tasks."
+        }
+      ],
+      "correct": [],
+      "pairs": [
+        {
+          "left": "The summary task must start only after all risk tasks succeed.",
+          "answer": "a"
+        },
+        {
+          "left": "The stress test must run as one MPI job on 16 nodes.",
+          "answer": "b"
+        },
+        {
+          "left": "The risk engine must be installed the same way on every node.",
+          "answer": "c"
+        },
+        {
+          "left": "The pool must grow when many tasks are waiting and shrink when it is idle.",
+          "answer": "d"
+        }
+      ],
+      "explanation": "Batch has a built-in feature for each need. Task dependencies make the summary task wait for all risk tasks. Multi-instance tasks run MPI jobs across nodes (use a pool with inter-node communication on). Application packages and start tasks make node setup repeatable. An autoscale formula sizes the pool from the queue of work.",
+      "memory": "Wait for others = dependencies. MPI = multi-instance. Install on nodes = packages/start task. Size = autoscale.",
+      "docs": [
+        "https://learn.microsoft.com/azure/batch/batch-task-dependencies",
+        "https://learn.microsoft.com/azure/batch/batch-mpi",
+        "https://learn.microsoft.com/azure/batch/batch-application-packages",
+        "https://learn.microsoft.com/azure/batch/batch-automatic-scaling"
+      ],
+      "caseStudy": "az305-cs-d4-woodgrove-risk"
+    },
+    {
+      "id": "az305-q-s7-d4-015",
+      "objectiveId": "AZ305-4.2.2",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Case study: Woodgrove Bank. Which design starts processing when files arrive and meets the 2-day offline requirement?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An Event Grid system topic on the storage account with a BlobCreated subscription that sends events to a Service Bus queue. The processing app reads the queue.",
+          "explanation": "Correct. Events arrive within seconds, and the queue keeps them until the app comes back, even after 2 days."
+        },
+        {
+          "id": "b",
+          "text": "An Event Grid subscription that pushes BlobCreated events straight to the processing app's webhook",
+          "explanation": "Event Grid retries for up to 24 hours by default. If the app is offline for 2 days, events are dropped or dead-lettered and not processed."
+        },
+        {
+          "id": "c",
+          "text": "The processing app lists the container every 5 minutes to look for new files",
+          "explanation": "Polling is not event-driven, wastes calls, and makes the app track which files it already processed."
+        },
+        {
+          "id": "d",
+          "text": "Event Hubs Capture on the storage account",
+          "explanation": "Capture writes Event Hubs data into storage. It does not raise events when other files arrive."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Step 1: a new blob raises a BlobCreated event through Event Grid. Step 2: Event Grid push delivery retries for at most 24 hours, so it can't wait 2 days on its own. Step 3: send the events to a Service Bus queue (a durable buffer). The app reads the queue when it is back online. This is queue-based load leveling.",
+      "memory": "Event Grid tells you something happened. A queue holds the work until you are ready.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/storage-blob-event-overview",
+        "https://learn.microsoft.com/azure/event-grid/delivery-and-retry",
+        "https://learn.microsoft.com/azure/architecture/patterns/queue-based-load-leveling"
+      ],
+      "caseStudy": "az305-cs-d4-woodgrove-risk"
+    },
+    {
+      "id": "az305-q-s7-d4-016",
+      "objectiveId": "AZ305-4.2.6",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Case study: Woodgrove Bank. Which deployment design do you recommend for the Batch account, pools and storage?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bicep files in Azure Repos, deployed by Azure Pipelines through a workload identity federation service connection as a deployment stack with deny settings, and what-if run on every pull request",
+          "explanation": "Correct. Code-based and repeatable, reviewed in pull requests, no stored secret, and the stack's deny settings block manual deletes."
+        },
+        {
+          "id": "b",
+          "text": "Export the test environment as an ARM template from the portal and deploy it by hand to production",
+          "explanation": "Manual deployment is not reviewed or repeatable, and exported templates often need cleanup."
+        },
+        {
+          "id": "c",
+          "text": "Use Azure Blueprints to assign the environment",
+          "explanation": "Azure Blueprints is being retired (fully by 31 January 2027). Microsoft says to move to deployment stacks."
+        },
+        {
+          "id": "d",
+          "text": "Azure Pipelines with a service principal client secret stored in a variable group",
+          "explanation": "This stores a long-lived secret, which the constraints forbid."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Infrastructure as code in Bicep makes test and production the same. Pull requests plus what-if show reviewers what will change. A service connection with workload identity federation signs in with short-lived tokens, so no secret is stored. A deployment stack manages the resources as one unit, and its deny settings (for example denyDelete) stop people from deleting them by hand.",
+      "memory": "Bicep + PR + what-if; OIDC (workload identity federation); deployment stack deny settings.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-resource-manager/bicep/deployment-stacks",
+        "https://learn.microsoft.com/azure/azure-resource-manager/bicep/deploy-what-if",
+        "https://learn.microsoft.com/azure/devops/pipelines/library/connect-to-azure",
+        "https://learn.microsoft.com/azure/azure-resource-manager/bicep/overview"
+      ],
+      "caseStudy": "az305-cs-d4-woodgrove-risk"
+    },
+    {
+      "id": "az305-q-s7-d4-017",
+      "objectiveId": "AZ305-4.1.1",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A vendor app must be installed with a graphical setup program. It needs a kernel-mode driver and full administrator access to the operating system. Which compute do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Virtual Machines",
+          "explanation": "Correct. Only a VM gives you full control of the operating system, including drivers."
+        },
+        {
+          "id": "b",
+          "text": "Azure App Service",
+          "explanation": "App Service is a managed platform. You can't install kernel drivers or run a graphical setup program."
+        },
+        {
+          "id": "c",
+          "text": "Azure Container Apps",
+          "explanation": "Container Apps runs containers on a shared, managed host. You can't load kernel drivers."
+        },
+        {
+          "id": "d",
+          "text": "Azure Functions",
+          "explanation": "Functions runs your code on a managed host. There is no access to the operating system."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The first question in the compute decision tree is: do you need full control of the operating system? Kernel drivers and admin access mean yes. Only Infrastructure as a Service (IaaS), that is VMs, gives that control. Platform services trade OS control for less management.",
+      "memory": "Needs OS control (drivers, installers) = VM.",
+      "docs": [
+        "https://learn.microsoft.com/azure/architecture/guide/technology-choices/compute-decision-tree"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4-018",
+      "objectiveId": "AZ305-4.1.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Goal: host a stateless Node.js API that gets about 5 requests per minute at night and must scale to zero when idle, with no cluster to manage. Solution: an App Service Basic plan with autoscale. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "App Service always keeps at least one instance running, and the Basic tier has no autoscale."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. App Service can't scale to zero, and Basic plans support only manual scale."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Two problems. First, an App Service plan always has at least one running instance that you pay for, so it never scales to zero. Second, autoscale needs the Standard tier or higher. Azure Container Apps or Azure Functions (Flex Consumption) would meet the goal.",
+      "memory": "App Service never scales to zero. Scale to zero = Container Apps or Functions.",
+      "docs": [
+        "https://learn.microsoft.com/azure/app-service/overview-hosting-plans",
+        "https://learn.microsoft.com/azure/architecture/guide/technology-choices/compute-decision-tree"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4-019",
+      "objectiveId": "AZ305-4.1.2",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "A line-of-business app runs on VMs in a region with availability zones. The business needs the highest VM connectivity SLA that Azure offers in that region. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Two or more VMs spread across two or more availability zones",
+          "explanation": "Correct. This gives a 99.99% VM connectivity SLA."
+        },
+        {
+          "id": "b",
+          "text": "Two or more VMs in one availability set",
+          "explanation": "An availability set gives a 99.95% SLA. It protects against rack failures, not zone failures."
+        },
+        {
+          "id": "c",
+          "text": "One VM with Premium SSD disks",
+          "explanation": "A single VM with Premium SSD has a 99.9% SLA."
+        },
+        {
+          "id": "d",
+          "text": "Two VMs in one proximity placement group",
+          "explanation": "A proximity placement group puts VMs close together for low latency. It reduces resilience, not increases it."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "VM SLAs grow with the spread: one VM with Premium SSD 99.9%, an availability set 99.95%, two or more zones 99.99%. Zones are separate datacenters in a region, so the app survives the loss of one.",
+      "memory": "Single VM 99.9, availability set 99.95, zones 99.99.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-machines/availability"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4-020",
+      "objectiveId": "AZ305-4.1.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A company has 300 VMs on VMware vSphere on-premises. It must leave its datacenter in 8 weeks. The operations team wants to keep using vCenter and NSX, and VMs must not be converted. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure VMware Solution",
+          "explanation": "Correct. It runs VMware vSphere, vCenter and NSX on dedicated Azure hosts, so VMs move without conversion."
+        },
+        {
+          "id": "b",
+          "text": "Azure Migrate to convert the VMs to native Azure VMs",
+          "explanation": "This changes the VM format and the tools. The team would lose vCenter and NSX."
+        },
+        {
+          "id": "c",
+          "text": "Azure Dedicated Host",
+          "explanation": "Dedicated Host gives physical servers for Azure VMs. It does not run vCenter or NSX."
+        },
+        {
+          "id": "d",
+          "text": "Azure Virtual Desktop",
+          "explanation": "Azure Virtual Desktop delivers desktops and apps to users. It is not a VMware hosting platform."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Key signals: a fast datacenter exit, keep VMware tools (vCenter, NSX), and no VM conversion. Azure VMware Solution gives private clouds that run the VMware stack on Azure bare-metal hosts. You can move VMs with tools such as VMware HCX and modernise later.",
+      "memory": "Keep VMware tools and VM format = Azure VMware Solution.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-vmware/introduction"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4-021",
+      "objectiveId": "AZ305-4.1.3",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "An AKS cluster runs web services and nightly batch pods. The batch pods can be stopped and restarted at any time. You must cut compute cost without affecting the web services. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add a Spot node pool with the cluster autoscaler, and give the batch pods a toleration for the Spot taint",
+          "explanation": "Correct. Batch pods run on cheap Spot nodes; web pods stay on regular nodes because they don't tolerate the Spot taint."
+        },
+        {
+          "id": "b",
+          "text": "Change the system node pool to Spot VMs",
+          "explanation": "A Spot node pool can't be the default (system) node pool. Evictions there would also hurt critical system pods."
+        },
+        {
+          "id": "c",
+          "text": "Buy reserved instances for nodes that run only at night",
+          "explanation": "Reservations pay for 24 hours a day. They don't fit nodes that run only at night."
+        },
+        {
+          "id": "d",
+          "text": "Move all pods to Azure Container Instances",
+          "explanation": "This changes the platform for the web services too and does not use cheap, interruptible capacity."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Spot node pools use spare Azure capacity at a large discount, but nodes can be evicted. AKS adds a taint to Spot nodes, so only pods with a matching toleration run there. Interruptible batch pods tolerate it; web pods don't. The cluster autoscaler adds Spot nodes when batch pods wait and removes them after.",
+      "memory": "Interruptible pods = Spot node pool + toleration.",
+      "docs": [
+        "https://learn.microsoft.com/azure/aks/spot-node-pool",
+        "https://learn.microsoft.com/azure/aks/what-is-aks"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4-022",
+      "objectiveId": "AZ305-4.1.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A .NET Framework 4.8 app has been put into Windows containers. It needs orchestration: rolling updates, self-healing and autoscaling across several nodes. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Kubernetes Service (AKS) with a Windows Server node pool",
+          "explanation": "Correct. AKS can run Windows Server node pools next to the Linux system pool and orchestrates Windows containers."
+        },
+        {
+          "id": "b",
+          "text": "Azure Container Apps",
+          "explanation": "Container Apps runs Linux containers only."
+        },
+        {
+          "id": "c",
+          "text": "Azure Container Instances",
+          "explanation": "ACI can run a Windows container, but it has no orchestration such as rolling updates or autoscaling."
+        },
+        {
+          "id": "d",
+          "text": "Azure Functions Flex Consumption plan",
+          "explanation": "Flex Consumption runs on Linux and is not a container orchestrator."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": ".NET Framework needs Windows, so the containers are Windows containers. Container Apps supports Linux containers only. ACI runs single container groups without orchestration. AKS supports Windows Server node pools and gives Kubernetes orchestration.",
+      "memory": "Windows containers + orchestration = AKS with a Windows node pool.",
+      "docs": [
+        "https://learn.microsoft.com/azure/aks/windows-faq",
+        "https://learn.microsoft.com/azure/aks/what-is-aks",
+        "https://learn.microsoft.com/azure/container-apps/compare-options"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4-023",
+      "objectiveId": "AZ305-4.1.4",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Every night, 10,000 files must be processed in parallel, and then one summary report must be built from all results. The team writes C# and wants a code-first, serverless solution. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Durable Functions with the fan-out/fan-in pattern",
+          "explanation": "Correct. The orchestrator starts many activity functions in parallel, waits for all, then builds the summary."
+        },
+        {
+          "id": "b",
+          "text": "One HTTP-triggered function that loops over the files",
+          "explanation": "One function processing 10,000 files in a loop is slow and can hit the timeout."
+        },
+        {
+          "id": "c",
+          "text": "A timer-triggered function that writes 10,000 queue messages and nothing else",
+          "explanation": "This fans out, but nothing knows when all files are done, so the summary can't start at the right time."
+        },
+        {
+          "id": "d",
+          "text": "An Azure Batch pool",
+          "explanation": "Batch could run the work, but it is not serverless and is not code-first in C# functions."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Fan-out/fan-in: run many tasks in parallel (fan-out), then wait for all and combine the results (fan-in). Durable Functions keeps the state for you: the orchestrator awaits all activity tasks, then calls the summary activity. Plain functions can fan out, but tracking when all are done is hard.",
+      "memory": "Parallel work + one combined result = Durable Functions fan-out/fan-in.",
+      "docs": [
+        "https://learn.microsoft.com/azure/durable-task/durable-functions/durable-functions-overview"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4-024",
+      "objectiveId": "AZ305-4.1.4",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "An HTTP-triggered function builds a PDF report. It takes about 6 minutes. Clients get a timeout error after about 4 minutes, even though functionTimeout is set to 10 minutes. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use the async HTTP API pattern with Durable Functions: return 202 Accepted with a status URL, and let the client check the status",
+          "explanation": "Correct. The HTTP call returns at once, and the long work runs in the background."
+        },
+        {
+          "id": "b",
+          "text": "Set functionTimeout in host.json to 30 minutes",
+          "explanation": "The 230-second limit for an HTTP response comes from the load balancer. A longer function timeout does not change it."
+        },
+        {
+          "id": "c",
+          "text": "Move the function to the Premium plan",
+          "explanation": "The HTTP response limit of 230 seconds applies to every plan."
+        },
+        {
+          "id": "d",
+          "text": "Turn on Always On",
+          "explanation": "Always On keeps the app warm. It does not extend how long an HTTP request can wait for a response."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Whatever the function timeout is, an HTTP-triggered function can take at most 230 seconds to respond, because of the default idle timeout of Azure Load Balancer. For long work, return 202 Accepted with a status endpoint and do the work in the background. Durable Functions has this async HTTP API pattern built in.",
+      "memory": "HTTP waits max 230 s. Long work = 202 + status URL.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-functions/functions-scale",
+        "https://learn.microsoft.com/azure/durable-task/durable-functions/durable-functions-overview"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4-025",
+      "objectiveId": "AZ305-4.1.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Goal: 5,000 independent image conversions must finish each night at the lowest cost. A failed conversion can simply run again, and there is no hard deadline. Solution: an Azure Batch pool that uses only Spot nodes, with an autoscale formula. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Correct. Spot nodes are the cheapest, Batch requeues tasks from evicted nodes, and autoscale removes nodes when the work is done."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "With no hard deadline and re-runnable tasks, the risk of Spot eviction is acceptable here."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Spot VMs fit work that can be interrupted and has flexible finish times. Batch automatically requeues tasks that were running on an evicted Spot node. Autoscale keeps the pool small when there is no work. If there were a firm deadline, you would add some dedicated nodes.",
+      "memory": "Re-runnable + no deadline = Spot-only Batch pool is fine.",
+      "docs": [
+        "https://learn.microsoft.com/azure/batch/batch-spot-vms",
+        "https://learn.microsoft.com/azure/batch/batch-automatic-scaling"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4-026",
+      "objectiveId": "AZ305-4.2.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A Java app uses the Java Message Service (JMS) 2.0 API with an on-premises ActiveMQ broker. It uses topics, shared subscriptions and durable subscriptions. You must move it to a managed Azure service with as few code changes as possible. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Service Bus Premium",
+          "explanation": "Correct. The Premium tier supports JMS 2.0, so the app mostly needs new connection settings."
+        },
+        {
+          "id": "b",
+          "text": "Azure Service Bus Standard",
+          "explanation": "Standard supports only a JMS 1.1 subset focused on queues, not full JMS 2.0 topics."
+        },
+        {
+          "id": "c",
+          "text": "Azure Event Grid",
+          "explanation": "Event Grid has no JMS API. The code would need a rewrite."
+        },
+        {
+          "id": "d",
+          "text": "Azure Queue Storage",
+          "explanation": "Queue Storage has no JMS support and no topics."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "JMS 2.0 apps can move to Service Bus Premium with small changes, because Premium supports the JMS 2.0 API over AMQP. Standard supports only a JMS 1.1 subset for queues. Other Azure messaging services don't speak JMS.",
+      "memory": "JMS 2.0 = Service Bus Premium.",
+      "docs": [
+        "https://learn.microsoft.com/azure/service-bus-messaging/how-to-use-java-message-service-20",
+        "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-premium-messaging"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4-027",
+      "objectiveId": "AZ305-4.2.2",
+      "difficulty": 2,
+      "type": "matching",
+      "answerMode": "matching",
+      "stem": "Match each requirement to the service you recommend.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Event Grid",
+          "explanation": "Pushes lightweight 'something happened' events to subscribers, with filters."
+        },
+        {
+          "id": "b",
+          "text": "Azure Event Hubs",
+          "explanation": "Ingests large streams of telemetry that several readers can replay."
+        },
+        {
+          "id": "c",
+          "text": "Azure Service Bus",
+          "explanation": "Carries business messages with transactions, ordering and dead-lettering."
+        }
+      ],
+      "correct": [],
+      "pairs": [
+        {
+          "left": "Run a function within seconds whenever a VM is deleted in any subscription.",
+          "answer": "a"
+        },
+        {
+          "left": "Collect 500,000 sensor readings per second for a dashboard and a data lake.",
+          "answer": "b"
+        },
+        {
+          "left": "Move bank transfer commands between services, in order, with no loss.",
+          "answer": "c"
+        },
+        {
+          "left": "Notify three apps when a file lands in Blob Storage.",
+          "answer": "a"
+        }
+      ],
+      "explanation": "Ask what the data is. A discrete event that a state changed (a blob was created): Event Grid. A continuous stream of many small data points: Event Hubs. A business command that must be processed reliably, maybe in order: Service Bus.",
+      "memory": "Event Grid = reaction. Event Hubs = stream. Service Bus = business message.",
+      "docs": [
+        "https://learn.microsoft.com/azure/service-bus-messaging/compare-messaging-services",
+        "https://learn.microsoft.com/azure/architecture/guide/architecture-styles/event-driven"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4-028",
+      "objectiveId": "AZ305-4.2.3",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Internal APIs must be published only inside a virtual network. The API gateway must run in two Azure regions behind one gateway URL and survive a zone failure in each region. Which API Management tier do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Premium (classic) in internal VNet mode, with an extra region and availability zones",
+          "explanation": "Correct. Only the classic Premium tier supports multi-region deployment, and it supports VNet injection and zones."
+        },
+        {
+          "id": "b",
+          "text": "Premium v2 with VNet injection",
+          "explanation": "Premium v2 supports VNet injection and zones, but not multi-region deployment."
+        },
+        {
+          "id": "c",
+          "text": "Standard v2 with VNet integration",
+          "explanation": "Standard v2 can reach backends in a VNet, but it is not injected into the VNet and has no multi-region deployment."
+        },
+        {
+          "id": "d",
+          "text": "Developer in internal VNet mode",
+          "explanation": "Developer has no SLA and runs one unit in one region. It is for test only."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "List the needs: private only (VNet injection, internal mode), two regions with one gateway URL (multi-region deployment), and zone resilience. In the API Management feature table, only Premium (classic) has multi-region deployment; it also supports VNet injection and availability zones.",
+      "memory": "Multi-region API Management = Premium (classic).",
+      "docs": [
+        "https://learn.microsoft.com/azure/api-management/api-management-features",
+        "https://learn.microsoft.com/azure/api-management/api-management-howto-deploy-multi-region",
+        "https://learn.microsoft.com/azure/api-management/virtual-network-concepts"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4-029",
+      "objectiveId": "AZ305-4.2.3",
+      "difficulty": 3,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "An API in API Management has the inbound policy below. A client sends a request with a valid token from the right tenant and audience, but the token has no roles claim. What happens?",
+      "code": "<validate-jwt header-name=\"Authorization\" failed-validation-httpcode=\"401\">\n  <openid-config url=\"https://login.microsoftonline.com/{tenant-id}/v2.0/.well-known/openid-configuration\" />\n  <audiences>\n    <audience>api://orders-api</audience>\n  </audiences>\n  <required-claims>\n    <claim name=\"roles\" match=\"any\">\n      <value>Orders.Read</value>\n    </claim>\n  </required-claims>\n</validate-jwt>",
+      "options": [
+        {
+          "id": "a",
+          "text": "API Management returns 401 Unauthorized and does not call the backend",
+          "explanation": "Correct. A required claim is missing, so the validation fails with the configured code 401."
+        },
+        {
+          "id": "b",
+          "text": "The request reaches the backend, which must check the role",
+          "explanation": "validate-jwt blocks the request at the gateway when a required claim is missing."
+        },
+        {
+          "id": "c",
+          "text": "API Management returns 403 Forbidden",
+          "explanation": "The policy sets failed-validation-httpcode to 401, so the response is 401."
+        },
+        {
+          "id": "d",
+          "text": "The request is allowed because the signature is valid",
+          "explanation": "A valid signature is not enough. All required claims must also match."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "validate-jwt checks the token's signature (using the OpenID configuration), the audience, and any required claims. If any check fails, the gateway stops the request and returns the code in failed-validation-httpcode, here 401. The backend never sees the call.",
+      "memory": "validate-jwt: any failed check = blocked at the gateway.",
+      "docs": [
+        "https://learn.microsoft.com/azure/api-management/validate-jwt-policy"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4-030",
+      "objectiveId": "AZ305-4.2.4",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Partners call a slow currency-rate API through API Management. The rates change every 10 minutes, and every partner gets the same answer for the same request. You must reduce backend calls without code changes. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add cache-lookup and cache-store policies with a duration of 600 seconds",
+          "explanation": "Correct. API Management serves repeat requests from its cache for 10 minutes."
+        },
+        {
+          "id": "b",
+          "text": "Raise the rate limit for each partner",
+          "explanation": "This allows more calls; it does not reduce backend calls."
+        },
+        {
+          "id": "c",
+          "text": "Scale out the backend API",
+          "explanation": "This adds capacity but does not cut the number of backend calls."
+        },
+        {
+          "id": "d",
+          "text": "Cache the responses in each partner's app",
+          "explanation": "You can't control partner apps, and the backend would still get calls from every partner."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "API Management can cache responses. cache-lookup (inbound) checks the cache; cache-store (outbound) saves the response for the given duration. Data that changes every 10 minutes fits a 600-second cache. It uses the built-in cache or an external Redis-compatible cache.",
+      "memory": "Same answer for everyone, changes slowly = response cache in API Management.",
+      "docs": [
+        "https://learn.microsoft.com/azure/api-management/api-management-howto-cache"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4-031",
+      "objectiveId": "AZ305-4.2.5",
+      "difficulty": 3,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "An app reads 200 keys from App Configuration. Operators often change several related keys together. The app must reload all of them once, only after the last change is saved. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Register a sentinel key for refresh, and update it after all other changes",
+          "explanation": "Correct. The app watches only the sentinel key and reloads all settings when it changes."
+        },
+        {
+          "id": "b",
+          "text": "Register all 200 keys for refresh with a 1-second interval",
+          "explanation": "This makes many requests and can reload a half-finished set of changes."
+        },
+        {
+          "id": "c",
+          "text": "Restart the app after every change",
+          "explanation": "This causes downtime and is not dynamic configuration."
+        },
+        {
+          "id": "d",
+          "text": "Use a separate label for each key",
+          "explanation": "Labels give different values per environment. They don't control when the app reloads."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "With a sentinel key, the app watches one key. Operators change the other keys first and update the sentinel last. When the app sees the sentinel change, it reloads all configuration at once. This avoids reading an inconsistent mix and saves requests.",
+      "memory": "Change many keys, then touch the sentinel.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-app-configuration/enable-dynamic-configuration-aspnet-core"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4-032",
+      "objectiveId": "AZ305-4.2.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Each release must use a fixed set of configuration values that can't change after approval. If a release fails, you must go back to the previous set quickly. What do you recommend in App Configuration?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a snapshot for each release, and point the app to the snapshot name",
+          "explanation": "Correct. A snapshot is an immutable copy of chosen key-values, so roll back by pointing to the earlier snapshot."
+        },
+        {
+          "id": "b",
+          "text": "Use labels and ask people not to edit them",
+          "explanation": "Labelled key-values can still be changed. Nothing makes them immutable."
+        },
+        {
+          "id": "c",
+          "text": "Rely on the revision history to undo changes",
+          "explanation": "Revision history keeps changes only for a limited time, and restoring keys one by one is slow."
+        },
+        {
+          "id": "d",
+          "text": "Copy all keys to a new App Configuration store per release",
+          "explanation": "This adds stores to manage and still doesn't make the values immutable."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "App Configuration snapshots save a set of key-values (chosen with key and label filters) at a point in time. A snapshot can't be changed. The app loads the snapshot by name, so a rollback is just loading the previous snapshot.",
+      "memory": "Immutable release config = snapshot.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-app-configuration/concept-snapshots"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4-033",
+      "objectiveId": "AZ305-4.2.6",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "A company runs 40 AKS clusters. Each cluster's apps and settings must match what is in Git. If someone changes a cluster by hand, it must go back to the Git version automatically. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "GitOps with the Flux extension on each cluster",
+          "explanation": "Correct. Flux pulls the desired state from Git and keeps fixing any drift."
+        },
+        {
+          "id": "b",
+          "text": "A pipeline that runs kubectl apply on each push",
+          "explanation": "A push pipeline deploys on change but doesn't fix manual changes made later."
+        },
+        {
+          "id": "c",
+          "text": "Azure Policy only",
+          "explanation": "Azure Policy can audit or deny settings, but it doesn't deploy the app manifests from Git."
+        },
+        {
+          "id": "d",
+          "text": "Run kubectl by hand from an admin VM",
+          "explanation": "Manual work doesn't scale to 40 clusters and leaves drift."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "GitOps keeps the desired state in Git. An agent in the cluster (Flux, as the AKS GitOps extension) pulls changes and compares them with the cluster all the time. Any drift is put back. Push-based pipelines only act when something is pushed.",
+      "memory": "Git is the truth; Flux keeps clusters equal to Git.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-arc/kubernetes/conceptual-gitops-flux2",
+        "https://learn.microsoft.com/azure/azure-arc/kubernetes/tutorial-use-gitops-flux2"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d4-034",
+      "objectiveId": "AZ305-4.1.1",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Goal: a stateless containerised API must scale on HTTP traffic, scale to zero at night, and the team must not manage a cluster. Solution: deploy it to Azure Container Apps with an HTTP scale rule and minimum replicas set to 0. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Correct. Container Apps scales on HTTP requests, can scale to zero, and Microsoft runs the platform."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Container Apps meets all three needs: HTTP scaling, scale to zero and no cluster management."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Container Apps is a serverless container platform. It scales each app with KEDA-based rules (HTTP, queues and more), can scale to zero, and hides Kubernetes. So it meets the goal.",
+      "memory": "Containers + scale to zero + no cluster = Container Apps.",
+      "docs": [
+        "https://learn.microsoft.com/azure/container-apps/overview",
+        "https://learn.microsoft.com/azure/container-apps/scale-app"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d4-035",
+      "objectiveId": "AZ305-4.1.1",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Goal: a stateless containerised API must scale on HTTP traffic, scale to zero at night, and the team must not manage a cluster. Solution: deploy it to Azure Kubernetes Service (AKS) with the cluster autoscaler. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "AKS can scale, but the team still owns cluster upgrades and node pools."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. AKS means managing a cluster, which the goal rules out."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "AKS is managed Kubernetes, but you still plan Kubernetes upgrades, node pools and node images. The goal says the team must not manage a cluster, so AKS does not meet it. Azure Container Apps does.",
+      "memory": "AKS = you still manage the cluster.",
+      "docs": [
+        "https://learn.microsoft.com/azure/aks/what-is-aks",
+        "https://learn.microsoft.com/azure/container-apps/compare-options"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d4-036",
+      "objectiveId": "AZ305-4.1.1",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A new service runs a small piece of code each time a message arrives in a queue. Each run takes under 1 minute. Load is spiky. The team does not want to manage servers or containers. Which compute do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Functions",
+          "explanation": "Correct. Functions runs code on triggers such as queue messages and scales with the events."
+        },
+        {
+          "id": "b",
+          "text": "Azure Virtual Machines",
+          "explanation": "VMs need OS management and run even when idle."
+        },
+        {
+          "id": "c",
+          "text": "Azure Kubernetes Service",
+          "explanation": "AKS means running a cluster and building container images."
+        },
+        {
+          "id": "d",
+          "text": "Azure App Service with Always On",
+          "explanation": "App Service runs all the time and is not triggered by queue messages by itself."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Short, event-triggered code with spiky load is the classic serverless case. Azure Functions has a queue trigger, scales out with the number of messages, and bills mainly for execution on the Flex Consumption plan.",
+      "memory": "Short code on events = Functions.",
+      "docs": [
+        "https://learn.microsoft.com/azure/architecture/guide/technology-choices/compute-decision-tree",
+        "https://learn.microsoft.com/azure/azure-functions/functions-scale"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d4-037",
+      "objectiveId": "AZ305-4.1.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A marketing site is a React single-page app with a small API. It must be served globally, use GitHub for deployments with preview environments for pull requests, and need very little operations work. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Static Web Apps",
+          "explanation": "Correct. It serves static content globally, hosts a managed API, and creates preview environments from pull requests."
+        },
+        {
+          "id": "b",
+          "text": "Two VMs behind a load balancer",
+          "explanation": "VMs need patching and don't give global distribution or pull request previews."
+        },
+        {
+          "id": "c",
+          "text": "Azure Kubernetes Service",
+          "explanation": "Far too much platform to run a static site and a small API."
+        },
+        {
+          "id": "d",
+          "text": "Azure Batch",
+          "explanation": "Batch is for parallel compute jobs, not for hosting websites."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Static Web Apps hosts static front ends (React, Angular, Vue) from globally distributed points, adds a managed Azure Functions API, and integrates with GitHub Actions to create a preview environment for each pull request.",
+      "memory": "Static front end + small API + GitHub previews = Static Web Apps.",
+      "docs": [
+        "https://learn.microsoft.com/azure/static-web-apps/overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d4-038",
+      "objectiveId": "AZ305-4.1.1",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "A bank's web apps must run on single-tenant compute inside its own virtual network, with no shared front ends, and scale to many instances. The team wants a managed web platform, not VMs. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "App Service Environment v3 with an Isolated v2 plan",
+          "explanation": "Correct. An App Service Environment is a single-tenant App Service deployment inside your VNet subnet."
+        },
+        {
+          "id": "b",
+          "text": "App Service Premium v3 with VNet integration",
+          "explanation": "VNet integration covers outbound traffic only. The front ends are still shared multi-tenant infrastructure."
+        },
+        {
+          "id": "c",
+          "text": "Azure Dedicated Host with VMs",
+          "explanation": "This is single-tenant, but it is IaaS. The team wants a managed web platform."
+        },
+        {
+          "id": "d",
+          "text": "Azure Container Instances in a VNet",
+          "explanation": "ACI can run in a VNet but is not a web app platform with autoscale."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "App Service Environment v3 deploys App Service into a subnet of your VNet. It is single-tenant (nothing shared with other customers) and supports high scale with Isolated v2 plans. Multi-tenant App Service with VNet integration only changes outbound traffic.",
+      "memory": "Single-tenant App Service in your VNet = App Service Environment v3.",
+      "docs": [
+        "https://learn.microsoft.com/azure/app-service/environment/overview",
+        "https://learn.microsoft.com/azure/app-service/overview-hosting-plans"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d4-039",
+      "objectiveId": "AZ305-4.1.2",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Twenty development VMs are used only from 08:00 to 18:00 on weekdays. You must cut their cost the most. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Stop (deallocate) the VMs outside working hours with an automatic schedule",
+          "explanation": "Correct. A deallocated VM has no compute charge, so you pay for about 50 of 168 hours each week."
+        },
+        {
+          "id": "b",
+          "text": "Buy 3-year reserved instances",
+          "explanation": "A reservation is paid for every hour, used or not. It fits VMs that run all the time."
+        },
+        {
+          "id": "c",
+          "text": "Move the VMs to Spot VMs",
+          "explanation": "Developers would lose their VMs at random times when Azure needs the capacity."
+        },
+        {
+          "id": "d",
+          "text": "Shut the VMs down from inside the operating system",
+          "explanation": "A VM stopped from inside the OS is not deallocated, so compute is still billed."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Compute is billed while a VM is allocated. Deallocating it outside working hours removes most of the cost (disks are still billed). Reservations only help VMs that run nearly all the time. A shutdown from inside Windows or Linux leaves the VM allocated.",
+      "memory": "Part-time VMs: deallocate on a schedule. Full-time VMs: reserve.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-machines/availability",
+        "https://learn.microsoft.com/azure/virtual-machines/spot-vms"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d4-040",
+      "objectiveId": "AZ305-4.1.2",
+      "difficulty": 2,
+      "type": "single",
+      "answerMode": "single",
+      "stem": "Which statement about Azure Spot VMs is true?",
+      "options": [
+        {
+          "id": "a",
+          "text": "They can be evicted when Azure needs the capacity, with about 30 seconds of notice through Scheduled Events",
+          "explanation": "Correct. Spot VMs use spare capacity and can be evicted with a short notice."
+        },
+        {
+          "id": "b",
+          "text": "They have a 99.9% SLA when you use Premium SSD",
+          "explanation": "Spot VMs have no SLA."
+        },
+        {
+          "id": "c",
+          "text": "Azure moves them to another host instead of evicting them",
+          "explanation": "Spot VMs are stopped or deleted on eviction, depending on the eviction policy."
+        },
+        {
+          "id": "d",
+          "text": "They cost the same as regular VMs but start faster",
+          "explanation": "Spot VMs are much cheaper. Their price changes with demand."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Spot VMs use spare Azure capacity at a big discount. When Azure needs the capacity back (or the price goes over your maximum), the VM is evicted. The VM can learn this about 30 seconds ahead through Scheduled Events. There is no SLA, so use them for interruptible work only.",
+      "memory": "Spot = cheap, no SLA, 30-second warning.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-machines/spot-vms"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d4-041",
+      "objectiveId": "AZ305-4.1.2",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "A web tier must run in a VM scale set that mixes VM sizes, uses both Spot and regular VMs in the same set, and spreads VMs across availability zones. Which orchestration mode do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Flexible orchestration",
+          "explanation": "Correct. Flexible mode supports mixed sizes, a Spot priority mix and spreading across zones."
+        },
+        {
+          "id": "b",
+          "text": "Uniform orchestration",
+          "explanation": "Uniform mode uses identical VMs from one model. It is for large stateless sets of the same VM."
+        },
+        {
+          "id": "c",
+          "text": "An availability set",
+          "explanation": "An availability set is not a scale set and doesn't autoscale or span zones."
+        },
+        {
+          "id": "d",
+          "text": "A proximity placement group",
+          "explanation": "A proximity placement group keeps VMs close for low latency. It doesn't manage scaling or zones."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Flexible orchestration is the recommended scale set mode for most workloads. It can combine VM sizes, can mix Spot and regular VMs, and spreads VMs across zones or fault domains. Uniform mode uses identical instances.",
+      "memory": "Mixed sizes, Spot mix, zones = Flexible scale set.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d4-042",
+      "objectiveId": "AZ305-4.1.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An app tier and a database tier run on separate VMs in the same region. Network latency between them must be as low as possible. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Put the VMs in a proximity placement group and turn on accelerated networking",
+          "explanation": "Correct. A proximity placement group keeps the VMs physically close, and accelerated networking lowers latency further."
+        },
+        {
+          "id": "b",
+          "text": "Spread the VMs across three availability zones",
+          "explanation": "Zones are separate datacenters, so latency between them is higher than inside one datacenter."
+        },
+        {
+          "id": "c",
+          "text": "Put the VMs in different regions",
+          "explanation": "This adds much more latency."
+        },
+        {
+          "id": "d",
+          "text": "Use Azure Dedicated Host",
+          "explanation": "A Dedicated Host is about isolation and licensing, not lowest latency between tiers."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A proximity placement group is a logical grouping that places VMs physically close together in one datacenter. That gives the lowest latency. The trade-off is less resilience than spreading across zones.",
+      "memory": "Lowest latency between VMs = proximity placement group.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-machines/co-location"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d4-043",
+      "objectiveId": "AZ305-4.1.3",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "A new version of a Container Apps app must get 10% of the traffic first, then 100% after testing. Which feature do you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Multiple revision mode with traffic splitting between revisions",
+          "explanation": "Correct. Each version is a revision, and you set the traffic share for each."
+        },
+        {
+          "id": "b",
+          "text": "Single revision mode",
+          "explanation": "Single revision mode sends all traffic to the newest revision at once."
+        },
+        {
+          "id": "c",
+          "text": "A scale rule with a minimum of 10% of replicas",
+          "explanation": "Scale rules set replica counts. They don't split traffic between versions."
+        },
+        {
+          "id": "d",
+          "text": "A second Container Apps environment",
+          "explanation": "A new environment is not needed and doesn't split traffic by itself."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Container Apps keeps versions as revisions. In multiple revision mode, you can run several revisions and give each a percentage of the traffic, for canary or blue-green releases.",
+      "memory": "Container Apps canary = multiple revisions + traffic split.",
+      "docs": [
+        "https://learn.microsoft.com/azure/container-apps/revisions",
+        "https://learn.microsoft.com/azure/container-apps/blue-green-deployment"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d4-044",
+      "objectiveId": "AZ305-4.1.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Goal: a containerised worker must scale on Service Bus queue length, scale to zero, and need no cluster management. Solution: Azure Container Instances (ACI) container groups. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "ACI runs containers without a cluster, but it has no built-in scaling on queue length."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. ACI has no autoscaling. You would have to build the scaling logic yourself."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "ACI is good for single, simple container groups that start fast. It doesn't scale on events by itself. Azure Container Apps (with a KEDA Service Bus scale rule) meets this goal.",
+      "memory": "ACI = no autoscale. Event scaling for containers = Container Apps.",
+      "docs": [
+        "https://learn.microsoft.com/azure/container-instances/container-instances-overview",
+        "https://learn.microsoft.com/azure/container-apps/scale-app"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d4-045",
+      "objectiveId": "AZ305-4.1.3",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "On AKS, worker pods must scale on the number of messages in a Service Bus queue, including to zero pods. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Kubernetes Event-driven Autoscaling (KEDA) add-on with a Service Bus scaler",
+          "explanation": "Correct. KEDA scales deployments on event sources such as queue length, and can scale to zero."
+        },
+        {
+          "id": "b",
+          "text": "The Horizontal Pod Autoscaler on CPU only",
+          "explanation": "CPU doesn't show queue length, and the standard Horizontal Pod Autoscaler doesn't scale to zero."
+        },
+        {
+          "id": "c",
+          "text": "The cluster autoscaler only",
+          "explanation": "The cluster autoscaler adds nodes. It doesn't change the number of pods."
+        },
+        {
+          "id": "d",
+          "text": "A larger VM size for the node pool",
+          "explanation": "Bigger nodes don't change how many pods run."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "KEDA adds event-driven scaling to Kubernetes. A scaler watches a source, such as a Service Bus queue, and changes the replica count, down to zero when there is no work. The cluster autoscaler then adds or removes nodes for those pods.",
+      "memory": "Pods on queue length = KEDA.",
+      "docs": [
+        "https://learn.microsoft.com/azure/aks/keda-about"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d4-046",
+      "objectiveId": "AZ305-4.1.3",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Container Apps must pull images from Azure Container Registry without any stored passwords. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Give the app a managed identity and assign it the AcrPull role on the registry",
+          "explanation": "Correct. The app pulls with its managed identity, so there is no password to store or rotate."
+        },
+        {
+          "id": "b",
+          "text": "Turn on the registry admin user and store its password as a secret",
+          "explanation": "This stores a shared password, which the requirement rules out."
+        },
+        {
+          "id": "c",
+          "text": "Make the registry allow anonymous pull",
+          "explanation": "Anyone could pull your images."
+        },
+        {
+          "id": "d",
+          "text": "Copy the images to Docker Hub",
+          "explanation": "This adds a public or external registry and still needs credentials."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure services can sign in to Container Registry with a managed identity. Assign the AcrPull role to that identity at the registry scope, and set the app to use the identity for the registry. No secret is stored.",
+      "memory": "Pull without passwords = managed identity + AcrPull.",
+      "docs": [
+        "https://learn.microsoft.com/azure/container-registry/container-registry-authentication-managed-identity"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d4-047",
+      "objectiveId": "AZ305-4.1.4",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Integration workflows must reach systems in a virtual network, run in a single-tenant environment, and include both stateful and stateless workflows. Low-code design is preferred. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Logic Apps Standard",
+          "explanation": "Correct. Standard is single-tenant, supports VNet integration, and supports stateful and stateless workflows."
+        },
+        {
+          "id": "b",
+          "text": "Azure Logic Apps Consumption",
+          "explanation": "Consumption runs in multi-tenant Azure and supports only stateful workflows."
+        },
+        {
+          "id": "c",
+          "text": "Azure Functions on the Flex Consumption plan",
+          "explanation": "Functions is code-first, not low-code."
+        },
+        {
+          "id": "d",
+          "text": "Power Automate cloud flows",
+          "explanation": "Power Automate is for personal and business-user automation, not a VNet-integrated single-tenant runtime."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Logic Apps comes in two types. Consumption: multi-tenant, pay per execution, one workflow per resource. Standard: single-tenant runtime, can host many workflows, supports VNet integration and private endpoints, and offers stateless workflows too.",
+      "memory": "Logic Apps + VNet + single-tenant = Standard.",
+      "docs": [
+        "https://learn.microsoft.com/azure/logic-apps/single-tenant-overview-compare",
+        "https://learn.microsoft.com/azure/logic-apps/logic-apps-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d4-048",
+      "objectiveId": "AZ305-4.1.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Functions must run on Windows, connect to a virtual network, and have no cold start delay. Which hosting plan do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Premium plan with always-ready instances",
+          "explanation": "Correct. Premium runs on Windows or Linux, supports VNet integration, and keeps warm instances."
+        },
+        {
+          "id": "b",
+          "text": "The Flex Consumption plan",
+          "explanation": "Flex Consumption supports VNet integration, but it runs on Linux only."
+        },
+        {
+          "id": "c",
+          "text": "The Consumption plan",
+          "explanation": "The legacy Consumption plan has no outbound VNet integration and has cold starts."
+        },
+        {
+          "id": "d",
+          "text": "The Flex Consumption plan with Windows containers",
+          "explanation": "Azure Functions doesn't support Windows containers, and Flex Consumption is Linux only."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Flex Consumption is the recommended serverless plan, but it is Linux only. When Windows is required, the Premium plan gives VNet integration and always-ready (pre-warmed) instances, so there is no cold start.",
+      "memory": "Windows + VNet + no cold start = Functions Premium.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-functions/functions-scale",
+        "https://learn.microsoft.com/azure/azure-functions/functions-premium-plan"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d4-049",
+      "objectiveId": "AZ305-4.1.4",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "An expense workflow must ask a manager for approval and wait up to 72 hours. If no answer arrives, it must escalate to a director. The team writes code. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Durable Functions with the human interaction pattern: wait for an external event and a durable timer together",
+          "explanation": "Correct. The orchestrator waits for the approval event or the 72-hour timer, whichever comes first."
+        },
+        {
+          "id": "b",
+          "text": "A queue-triggered function that sleeps for 72 hours",
+          "explanation": "A function can't sleep for days: it would hit timeouts and you would pay for idle time."
+        },
+        {
+          "id": "c",
+          "text": "A timer-triggered function that checks a database every minute",
+          "explanation": "This works badly: lots of polling and complex state handling."
+        },
+        {
+          "id": "d",
+          "text": "An Azure Batch job",
+          "explanation": "Batch is for compute-heavy tasks, not for waiting on people."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Durable Functions orchestrations can wait for days without using compute. In the human interaction pattern, the orchestrator waits for an external event (the approval) and a durable timer at the same time. If the timer wins, it escalates.",
+      "memory": "Wait for a person with a timeout = Durable Functions external event + timer.",
+      "docs": [
+        "https://learn.microsoft.com/azure/durable-task/durable-functions/durable-functions-overview",
+        "https://learn.microsoft.com/azure/durable-task/common/durable-task-human-interaction"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d4-050",
+      "objectiveId": "AZ305-4.1.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Goal: a new serverless function app must call a database through a private endpoint and scale to zero when idle. Solution: host it on the Consumption plan. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "The Consumption plan scales to zero, but it can't send traffic into a VNet."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. The legacy Consumption plan has no outbound VNet integration. Use Flex Consumption."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "To reach a private endpoint, the function app needs outbound VNet integration. The Consumption plan (legacy) doesn't support it. The Flex Consumption plan supports VNet integration and still scales to zero.",
+      "memory": "Consumption = no VNet. Flex Consumption = VNet + scale to zero.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-functions/functions-networking-options",
+        "https://learn.microsoft.com/azure/azure-functions/flex-consumption-plan"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d4-051",
+      "objectiveId": "AZ305-4.1.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Goal: 5,000 independent image conversions must finish each night at the lowest cost. Failed conversions can run again, and there is no hard deadline. Solution: an Azure Batch pool of dedicated nodes sized for the peak, running all day. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "It finishes the work, but it is far from the lowest cost."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. Dedicated nodes running all day cost much more than Spot nodes with autoscale."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "The work is interruptible and has no deadline, so Spot nodes are the cheapest fit. Dedicated nodes running 24 hours, even when idle, waste money. Use Spot nodes and an autoscale formula that drops to zero nodes when there are no tasks.",
+      "memory": "Lowest cost Batch = Spot + autoscale, not idle dedicated nodes.",
+      "docs": [
+        "https://learn.microsoft.com/azure/batch/batch-spot-vms",
+        "https://learn.microsoft.com/azure/batch/batch-automatic-scaling"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d4-052",
+      "objectiveId": "AZ305-4.1.5",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Every node in an Azure Batch pool must install a set of tools and copy reference data when it joins the pool, before any task runs. What do you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A start task on the pool",
+          "explanation": "Correct. The start task runs on each node when it joins or restarts, before tasks are scheduled on it."
+        },
+        {
+          "id": "b",
+          "text": "A job manager task",
+          "explanation": "A job manager task controls a job. It doesn't prepare every node."
+        },
+        {
+          "id": "c",
+          "text": "Task dependencies",
+          "explanation": "Dependencies control the order of tasks, not node setup."
+        },
+        {
+          "id": "d",
+          "text": "An autoscale formula",
+          "explanation": "Autoscale changes the number of nodes, not their software."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A pool's start task runs on every node when it joins the pool (and on reboot or reimage). Use it to install software or copy data. Application packages are another way to deploy app files to nodes.",
+      "memory": "Prepare each node = start task.",
+      "docs": [
+        "https://learn.microsoft.com/azure/batch/nodes-and-pools",
+        "https://learn.microsoft.com/azure/batch/batch-application-packages"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d4-053",
+      "objectiveId": "AZ305-4.1.5",
+      "difficulty": 3,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "A Batch pool in Batch service mode is set to 200 dedicated nodes of 16 vCPUs. It stops growing at 31 nodes, and the pool shows a resize error about quota. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Request a higher dedicated core quota for the VM family on the Batch account",
+          "explanation": "Correct. In Batch service mode, the Batch account has its own core quotas per VM family."
+        },
+        {
+          "id": "b",
+          "text": "Raise the subscription's regular VM vCPU quota only",
+          "explanation": "In Batch service mode, nodes use the Batch account's quotas, not the subscription's VM quotas."
+        },
+        {
+          "id": "c",
+          "text": "Change the pool to Uniform orchestration",
+          "explanation": "Batch pools don't use this setting, and it doesn't change quota."
+        },
+        {
+          "id": "d",
+          "text": "Add an autoscale formula",
+          "explanation": "Autoscale can't grow past the quota."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "31 nodes x 16 vCPUs = 496 vCPUs, so the pool hit a core quota. In Batch service mode, the Batch account has its own dedicated and Spot core quotas, per VM family. Request an increase for that account. In user subscription mode, the subscription's quotas apply instead.",
+      "memory": "Batch service mode = the Batch account's own core quotas.",
+      "docs": [
+        "https://learn.microsoft.com/azure/batch/batch-quota-limit"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d4-054",
+      "objectiveId": "AZ305-4.1.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A night job has 200,000 short tasks across about 1,000 cores. Some tasks depend on others, and a few tasks must run as MPI jobs across several nodes. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Batch",
+          "explanation": "Correct. Batch schedules huge numbers of tasks, supports task dependencies and runs MPI with multi-instance tasks."
+        },
+        {
+          "id": "b",
+          "text": "Azure Container Apps jobs",
+          "explanation": "Container Apps jobs fit simple scheduled or event jobs. They have no task dependencies or MPI across nodes."
+        },
+        {
+          "id": "c",
+          "text": "Azure Functions on Flex Consumption",
+          "explanation": "Functions is for short event code, not tightly coupled MPI work."
+        },
+        {
+          "id": "d",
+          "text": "Azure Logic Apps",
+          "explanation": "Logic Apps orchestrates integration steps, not high-performance compute."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Batch is a managed job scheduler for large-scale parallel and HPC work. It handles hundreds of thousands of tasks, task dependencies, and MPI through multi-instance tasks, on pools that autoscale.",
+      "memory": "Huge parallel + dependencies + MPI = Batch.",
+      "docs": [
+        "https://learn.microsoft.com/azure/batch/batch-technical-overview",
+        "https://learn.microsoft.com/azure/batch/batch-task-dependencies",
+        "https://learn.microsoft.com/azure/batch/batch-mpi"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d4-055",
+      "objectiveId": "AZ305-4.2.1",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Each order includes a scanned contract of up to 200 MB. Services must pass orders through Service Bus. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The claim-check pattern: store the file in Blob Storage and send a message that holds only its reference",
+          "explanation": "Correct. The message stays small, and the receiver gets the file from Blob Storage."
+        },
+        {
+          "id": "b",
+          "text": "Service Bus Premium, because it accepts any message size",
+          "explanation": "Premium allows messages up to 100 MB, which is still too small for 200 MB."
+        },
+        {
+          "id": "c",
+          "text": "Split the file into many messages and join them in the receiver",
+          "explanation": "This is complex and breaks easily."
+        },
+        {
+          "id": "d",
+          "text": "Azure Queue Storage",
+          "explanation": "Queue Storage messages are limited to 64 KB."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Large payloads don't belong in a message. In the claim-check pattern, the sender stores the payload (for example in Blob Storage) and sends a message with a reference to it. The receiver uses the reference to get the payload. This works with any messaging service.",
+      "memory": "Big payload: store it, send the claim check.",
+      "docs": [
+        "https://learn.microsoft.com/azure/architecture/patterns/claim-check",
+        "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-premium-messaging"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d4-056",
+      "objectiveId": "AZ305-4.2.1",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "If an Azure region fails, a Service Bus namespace must move to another region without losing messages that were already accepted. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Service Bus Premium with Geo-Replication",
+          "explanation": "Correct. Geo-Replication copies both metadata and messages to a secondary region that you can promote."
+        },
+        {
+          "id": "b",
+          "text": "Service Bus Premium with Geo-Disaster Recovery",
+          "explanation": "Geo-Disaster Recovery copies only metadata (queues, topics, settings), not the messages."
+        },
+        {
+          "id": "c",
+          "text": "Service Bus Standard with zone redundancy",
+          "explanation": "Zones protect against a datacenter failure inside one region, not a region failure."
+        },
+        {
+          "id": "d",
+          "text": "Two separate namespaces and senders that write to both",
+          "explanation": "This doubles the messages and needs custom duplicate handling."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Service Bus has two features for regional resilience. Geo-Disaster Recovery replicates only metadata, so messages in the failed region are not copied. Geo-Replication (Premium tier) replicates metadata and data to secondary regions. Promote a secondary to make it the primary.",
+      "memory": "Geo-DR = metadata only. Geo-Replication = metadata + messages.",
+      "docs": [
+        "https://learn.microsoft.com/azure/service-bus-messaging/service-bus-geo-replication"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d4-057",
+      "objectiveId": "AZ305-4.2.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Workers sometimes crash while processing a Service Bus message. The message must not be lost when a worker crashes. Which receive mode do you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Peek-lock, and complete the message only after processing succeeds",
+          "explanation": "Correct. If the worker crashes, the lock expires and the message becomes available again."
+        },
+        {
+          "id": "b",
+          "text": "Receive-and-delete",
+          "explanation": "The message is deleted as soon as it is read, so a crash loses it."
+        },
+        {
+          "id": "c",
+          "text": "Read the dead-letter queue first",
+          "explanation": "The dead-letter queue is for messages that can't be processed. It is not a receive mode."
+        },
+        {
+          "id": "d",
+          "text": "Turn on duplicate detection",
+          "explanation": "Duplicate detection drops repeated sends. It doesn't protect messages during processing."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "In peek-lock mode, Service Bus locks the message and hides it from other receivers. The receiver completes it after success. If the receiver crashes, the lock expires and another worker gets the message. Receive-and-delete gives at-most-once delivery.",
+      "memory": "No loss on crash = peek-lock, then complete.",
+      "docs": [
+        "https://learn.microsoft.com/azure/service-bus-messaging/message-transfers-locks-settlement"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d4-058",
+      "objectiveId": "AZ305-4.2.1",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A reminder message must be delivered to the receiver at exactly 09:00 tomorrow, not before. What do you use in Service Bus?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A scheduled message with the scheduled enqueue time set to 09:00 tomorrow",
+          "explanation": "Correct. The message is stored now and becomes visible at the scheduled time."
+        },
+        {
+          "id": "b",
+          "text": "A message time-to-live of 24 hours",
+          "explanation": "TTL sets when a message expires, not when it becomes visible."
+        },
+        {
+          "id": "c",
+          "text": "Message sessions",
+          "explanation": "Sessions keep related messages in order. They don't delay delivery."
+        },
+        {
+          "id": "d",
+          "text": "A dead-letter queue",
+          "explanation": "The dead-letter queue holds messages that failed. It doesn't schedule delivery."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Service Bus scheduled messages are accepted at once but stay invisible until the scheduled enqueue time. Then they appear in the queue like any other message. You can cancel a scheduled message before that time.",
+      "memory": "Deliver later = scheduled message.",
+      "docs": [
+        "https://learn.microsoft.com/azure/service-bus-messaging/message-sequencing"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d4-059",
+      "objectiveId": "AZ305-4.2.2",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Devices send events to Azure Event Hubs. Events from each device must be processed in the order they were sent. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Send each event with the device ID as the partition key",
+          "explanation": "Correct. All events with the same partition key go to the same partition, where order is kept."
+        },
+        {
+          "id": "b",
+          "text": "Use one consumer group per device",
+          "explanation": "Consumer groups are views for different readers. They don't control order."
+        },
+        {
+          "id": "c",
+          "text": "Turn on Capture",
+          "explanation": "Capture saves events to storage. It doesn't change ordering."
+        },
+        {
+          "id": "d",
+          "text": "Use round-robin sending to all partitions",
+          "explanation": "Events from one device would spread across partitions, so their order is lost."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Event Hubs keeps order only inside a partition. The partition key decides the partition: the same key always goes to the same partition. Use the device ID as the key, so each device's events stay in order.",
+      "memory": "Order in Event Hubs = same partition key.",
+      "docs": [
+        "https://learn.microsoft.com/azure/event-hubs/event-hubs-features"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d4-060",
+      "objectiveId": "AZ305-4.2.2",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "A function must run only when a .jpg blob is created in the images container of a storage account. Other containers and file types must not trigger it. What do you configure on the Event Grid subscription?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Event type BlobCreated, subject begins with /blobServices/default/containers/images/, and subject ends with .jpg",
+          "explanation": "Correct. Event type and subject filters send only matching events."
+        },
+        {
+          "id": "b",
+          "text": "A filter in the function code that ignores other blobs",
+          "explanation": "This still triggers the function for every blob and costs more."
+        },
+        {
+          "id": "c",
+          "text": "A dead-letter destination",
+          "explanation": "Dead-lettering handles failed delivery, not filtering."
+        },
+        {
+          "id": "d",
+          "text": "One storage account per file type",
+          "explanation": "This is unnecessary. Event Grid filters can do it."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Event Grid subscriptions can filter by event type and by subject. For Blob Storage, the subject contains the container and blob name. Use 'subject begins with' for the container path and 'subject ends with' for the file extension.",
+      "memory": "Filter blobs in Event Grid with subject begins/ends with.",
+      "docs": [
+        "https://learn.microsoft.com/azure/event-grid/event-filtering",
+        "https://learn.microsoft.com/azure/storage/blobs/storage-blob-event-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d4-061",
+      "objectiveId": "AZ305-4.2.2",
+      "difficulty": 2,
+      "type": "troubleshooting",
+      "answerMode": "single",
+      "stem": "An Event Grid webhook endpoint was offline for 2 days. The events from that time are gone. They must not be lost next time. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Configure a dead-letter destination (a storage container) on the event subscription",
+          "explanation": "Correct. Events that can't be delivered are written to storage instead of being dropped."
+        },
+        {
+          "id": "b",
+          "text": "Raise the maximum delivery attempts to 300",
+          "explanation": "The maximum is 30 attempts, and retries also stop after the time-to-live (24 hours by default)."
+        },
+        {
+          "id": "c",
+          "text": "Use a larger function plan",
+          "explanation": "The endpoint was offline; plan size doesn't change delivery."
+        },
+        {
+          "id": "d",
+          "text": "Turn on Event Grid batching",
+          "explanation": "Batching changes how many events are sent per request, not what happens after failures."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Event Grid retries with back-off for up to 24 hours or 30 attempts by default. After that, or after certain errors, it drops the event unless dead-lettering is configured. With a dead-letter storage container, you can process the events later. Sending events to a queue is another option.",
+      "memory": "Event Grid gives up after 24 hours. Dead-letter so nothing is dropped.",
+      "docs": [
+        "https://learn.microsoft.com/azure/event-grid/delivery-and-retry",
+        "https://learn.microsoft.com/azure/event-grid/manage-event-delivery"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d4-062",
+      "objectiveId": "AZ305-4.2.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Telemetry in Azure Event Hubs must be kept for 30 days so that a new model can replay it. Which tier do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Premium",
+          "explanation": "Correct. Premium keeps event data for up to 90 days."
+        },
+        {
+          "id": "b",
+          "text": "Standard",
+          "explanation": "Standard keeps event data for up to 7 days."
+        },
+        {
+          "id": "c",
+          "text": "Basic",
+          "explanation": "Basic keeps event data for only 1 day."
+        },
+        {
+          "id": "d",
+          "text": "Standard with Capture only",
+          "explanation": "Capture copies data to storage, but the event hub itself still keeps it for only 7 days, so replay from Event Hubs isn't possible."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Maximum retention: Basic 1 day, Standard 7 days, Premium and Dedicated 90 days. To replay 30 days from Event Hubs itself, use Premium (or Dedicated). Capture is good for long-term storage, but replay then comes from the files, not the event hub.",
+      "memory": "Event Hubs retention: Basic 1, Standard 7, Premium 90 days.",
+      "docs": [
+        "https://learn.microsoft.com/azure/event-hubs/event-hubs-quotas",
+        "https://learn.microsoft.com/azure/event-hubs/compare-tiers"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d4-063",
+      "objectiveId": "AZ305-4.2.3",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "A backend API needs an API key in a header. Clients must never see the key, and it must be stored in Key Vault. What do you recommend in API Management?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A named value that references the Key Vault secret, used in a set-header policy on the inbound side",
+          "explanation": "Correct. API Management adds the header on the way to the backend, and the key stays in Key Vault."
+        },
+        {
+          "id": "b",
+          "text": "Give the key to clients and ask them to send it",
+          "explanation": "Clients would see the backend key."
+        },
+        {
+          "id": "c",
+          "text": "Hard-code the key in the policy XML",
+          "explanation": "Anyone who can read the policy sees the key, and you can't rotate it in Key Vault."
+        },
+        {
+          "id": "d",
+          "text": "Put the key in the API's description",
+          "explanation": "The description can show in the developer portal."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Named values store settings for policies. A Key Vault named value points to a secret, and API Management reads it with its managed identity. A set-header policy adds the header to the backend request, so the client never handles the key.",
+      "memory": "Backend secret in APIM = Key Vault named value + set-header.",
+      "docs": [
+        "https://learn.microsoft.com/azure/api-management/api-management-howto-properties",
+        "https://learn.microsoft.com/azure/api-management/set-header-policy"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d4-064",
+      "objectiveId": "AZ305-4.2.3",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "An API runs in two backend regions. API Management must spread calls across both and stop sending calls to a backend that keeps failing. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A load-balanced backend pool with a circuit breaker rule on each backend",
+          "explanation": "Correct. The pool spreads the load, and the circuit breaker stops calls to a failing backend for a while."
+        },
+        {
+          "id": "b",
+          "text": "Two APIs, one per region, and ask clients to choose",
+          "explanation": "Clients would need to know and handle both regions."
+        },
+        {
+          "id": "c",
+          "text": "A retry policy only",
+          "explanation": "Retry helps with short errors but doesn't spread load or stop calls to a broken backend."
+        },
+        {
+          "id": "d",
+          "text": "A rate-limit policy",
+          "explanation": "Rate limits protect from too many calls, not from failing backends."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "API Management backends can be grouped in a load-balanced pool (round-robin, weighted or priority). Each backend can have a circuit breaker rule: after a set number of failures, API Management stops sending traffic to it for a period.",
+      "memory": "Spread + skip failing backends = backend pool + circuit breaker.",
+      "docs": [
+        "https://learn.microsoft.com/azure/api-management/backends"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d4-065",
+      "objectiveId": "AZ305-4.2.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An API must get a breaking change. Existing clients must keep using the old contract, and new clients will use the new one. What do you use in API Management?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A new API version (for example v2) in a version set",
+          "explanation": "Correct. Versions are for breaking changes; clients choose the version they call."
+        },
+        {
+          "id": "b",
+          "text": "A new revision, made current after testing",
+          "explanation": "Revisions are for non-breaking changes. Making one current changes the API for everyone."
+        },
+        {
+          "id": "c",
+          "text": "A new product",
+          "explanation": "Products group APIs for access. They don't version a contract."
+        },
+        {
+          "id": "d",
+          "text": "A new subscription key",
+          "explanation": "Keys control access, not API contracts."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "API Management versions let you publish a new API version with breaking changes next to the old one. Clients pick the version by path, header or query string. Revisions are for safe, non-breaking changes to the same version.",
+      "memory": "Breaking change = version. Non-breaking change = revision.",
+      "docs": [
+        "https://learn.microsoft.com/azure/api-management/api-management-versions",
+        "https://learn.microsoft.com/azure/api-management/api-management-revisions"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d4-066",
+      "objectiveId": "AZ305-4.2.3",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Developers need an API Management instance to try policies and the developer portal. It needs no SLA and must cost as little as possible while having the classic feature set. Which tier do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Developer",
+          "explanation": "Correct. Developer has the classic features at low cost but no SLA, so it is for non-production use."
+        },
+        {
+          "id": "b",
+          "text": "Premium",
+          "explanation": "Premium is for production with multi-region and zones. It costs much more."
+        },
+        {
+          "id": "c",
+          "text": "Standard",
+          "explanation": "Standard has an SLA you don't need here and costs more."
+        },
+        {
+          "id": "d",
+          "text": "Premium v2",
+          "explanation": "Premium v2 is a production tier with a higher cost."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The Developer tier is for evaluation, development and testing. It has most classic features at a low price, but no SLA and only one unit. Don't use it for production.",
+      "memory": "Test API Management cheaply = Developer tier (no SLA).",
+      "docs": [
+        "https://learn.microsoft.com/azure/api-management/api-management-features"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d4-067",
+      "objectiveId": "AZ305-4.2.4",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Users in Europe and Asia write to and read from a shared cache. Each region must read and write locally, and the data must sync between regions. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Managed Redis with active geo-replication",
+          "explanation": "Correct. Active geo-replication links caches in several regions, and each one accepts reads and writes."
+        },
+        {
+          "id": "b",
+          "text": "One Azure Managed Redis cache in Europe",
+          "explanation": "Asian users would have high latency for every call."
+        },
+        {
+          "id": "c",
+          "text": "Two separate caches with no link",
+          "explanation": "Data written in one region would not appear in the other."
+        },
+        {
+          "id": "d",
+          "text": "Front Door caching",
+          "explanation": "Front Door caches HTTP responses at the edge. It is not an application data store that apps write to."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Active geo-replication in Azure Managed Redis links caches in several regions into one group. Each cache accepts reads and writes locally, and changes sync between them. This gives local latency and regional resilience.",
+      "memory": "Read and write in many regions = Managed Redis active geo-replication.",
+      "docs": [
+        "https://learn.microsoft.com/azure/redis/how-to-active-geo-replication",
+        "https://learn.microsoft.com/azure/redis/overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d4-068",
+      "objectiveId": "AZ305-4.2.4",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "An app uses cache-aside for product prices. When a price changes in the database, users must not see the old price. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Update the database, then delete (invalidate) the product's cache key",
+          "explanation": "Correct. The next read misses the cache and loads the new price."
+        },
+        {
+          "id": "b",
+          "text": "Raise the time-to-live to 24 hours",
+          "explanation": "A longer TTL keeps old prices longer."
+        },
+        {
+          "id": "c",
+          "text": "Update only the cache",
+          "explanation": "The database would no longer be the source of truth."
+        },
+        {
+          "id": "d",
+          "text": "Turn off the cache for all reads",
+          "explanation": "This removes the benefit of caching."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "In cache-aside, the app owns the cache. On a write, update the data store first, then remove the cached item. The next read finds no item, reads the database, and stores the fresh value. TTL is a safety net, not the main way to stay fresh.",
+      "memory": "Cache-aside write: update the store, then delete the key.",
+      "docs": [
+        "https://learn.microsoft.com/azure/architecture/patterns/cache-aside"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d4-069",
+      "objectiveId": "AZ305-4.2.4",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "An app uses Azure Managed Redis with cache-aside. During a short cache outage, the app must keep working, even if slower. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Treat the cache as optional: on a cache error, read from the database, and use a circuit breaker for the cache calls",
+          "explanation": "Correct. The database stays the source of truth, so the app works without the cache."
+        },
+        {
+          "id": "b",
+          "text": "Store the only copy of user orders in the cache",
+          "explanation": "If the cache fails, the orders would be lost."
+        },
+        {
+          "id": "c",
+          "text": "Stop the app until the cache is back",
+          "explanation": "This turns a cache problem into a full outage."
+        },
+        {
+          "id": "d",
+          "text": "Retry the cache forever before reading the database",
+          "explanation": "Endless retries block users and add load."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A cache improves speed, but it should not be a single point of failure. In cache-aside, if the cache can't be reached, the app falls back to the data store. A circuit breaker stops it from waiting on a cache that is down.",
+      "memory": "Cache down = fall back to the database.",
+      "docs": [
+        "https://learn.microsoft.com/azure/architecture/patterns/cache-aside",
+        "https://learn.microsoft.com/azure/architecture/best-practices/caching",
+        "https://learn.microsoft.com/azure/architecture/patterns/circuit-breaker"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d4-070",
+      "objectiveId": "AZ305-4.2.4",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Goal: shoppers must keep their session when a web instance restarts or scale-in removes it. Solution: store session state in Azure Managed Redis using the distributed cache provider. Does this solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Correct. The session is stored outside the instances, so any instance can read it."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "A distributed cache is the recommended way to share session state across instances."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "When session state lives in a shared distributed cache, any web instance can serve the next request. Restarts and scale-in no longer lose sessions. In-memory sessions and sticky sessions can't give this.",
+      "memory": "Shared session = distributed cache.",
+      "docs": [
+        "https://learn.microsoft.com/azure/architecture/best-practices/caching",
+        "https://learn.microsoft.com/azure/redis/overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d4-071",
+      "objectiveId": "AZ305-4.2.5",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Pods in AKS must read App Configuration without any connection string. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Microsoft Entra Workload ID for the pods, with the App Configuration Data Reader role on the store",
+          "explanation": "Correct. The pods sign in with a managed identity, and the role lets them read key-values."
+        },
+        {
+          "id": "b",
+          "text": "Store the connection string in a Kubernetes secret",
+          "explanation": "That is still a stored connection string with a shared access key."
+        },
+        {
+          "id": "c",
+          "text": "Make the store public with no authentication",
+          "explanation": "App Configuration always needs authentication. A public, open store would be unsafe anyway."
+        },
+        {
+          "id": "d",
+          "text": "Give the pods the Owner role on the subscription",
+          "explanation": "Owner is far more than needed and still needs an identity to sign in."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "App Configuration supports Microsoft Entra ID authentication. Give the workload an identity (Workload ID for AKS pods, a managed identity for other services). Grant App Configuration Data Reader on the store. You can then turn off access keys.",
+      "memory": "No connection string = Entra identity + Data Reader role.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-app-configuration/concept-enable-rbac"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d4-072",
+      "objectiveId": "AZ305-4.2.5",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An app on AKS reads its settings from a Kubernetes ConfigMap. The team wants to manage the values centrally in App Configuration without changing the app code. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Azure App Configuration Kubernetes Provider, which creates and updates the ConfigMap from the store",
+          "explanation": "Correct. The app keeps reading the ConfigMap; the provider fills it from App Configuration."
+        },
+        {
+          "id": "b",
+          "text": "Rewrite the app to call the App Configuration SDK",
+          "explanation": "This works, but it changes the code, which the requirement rules out."
+        },
+        {
+          "id": "c",
+          "text": "Copy values into the ConfigMap by hand",
+          "explanation": "Manual copying is not central management and leads to drift."
+        },
+        {
+          "id": "d",
+          "text": "Use Key Vault for all settings",
+          "explanation": "Key Vault is for secrets, not general settings, and the app would still need changes."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The App Configuration Kubernetes Provider runs in the cluster. It reads key-values (and Key Vault references) and writes them into a ConfigMap or Secret. The app keeps reading the ConfigMap as before.",
+      "memory": "AKS + ConfigMap + central settings = App Configuration Kubernetes Provider.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-app-configuration/quickstart-azure-kubernetes-service"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d4-073",
+      "objectiveId": "AZ305-4.2.5",
+      "difficulty": 1,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "A holiday banner feature must turn on automatically at 00:00 on 20 December and off at 23:59 on 26 December. Which feature flag filter do you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The time window filter",
+          "explanation": "Correct. It turns the feature on only between a start and an end time."
+        },
+        {
+          "id": "b",
+          "text": "The targeting filter",
+          "explanation": "Targeting picks users or groups, not dates."
+        },
+        {
+          "id": "c",
+          "text": "A label",
+          "explanation": "Labels give different values per environment, not times."
+        },
+        {
+          "id": "d",
+          "text": "A Key Vault reference",
+          "explanation": "Key Vault references point to secrets."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "App Configuration feature flags can have filters. The time window filter turns a feature on between a start and an end time. The targeting filter turns it on for chosen users, groups or a percentage.",
+      "memory": "Dates = time window filter. Users = targeting filter.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-app-configuration/howto-timewindow-filter",
+        "https://learn.microsoft.com/azure/azure-app-configuration/concept-feature-management"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d4-074",
+      "objectiveId": "AZ305-4.2.5",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "An App Configuration store must be reachable only from the company's virtual networks, never from the internet. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A private endpoint for the store, with public network access set to Disabled",
+          "explanation": "Correct. Apps reach the store on a private IP, and the public endpoint is turned off."
+        },
+        {
+          "id": "b",
+          "text": "Use access keys only",
+          "explanation": "Keys control authentication, not the network path."
+        },
+        {
+          "id": "c",
+          "text": "Turn on geo-replication",
+          "explanation": "Geo-replication adds replicas; it doesn't make the store private."
+        },
+        {
+          "id": "d",
+          "text": "Use the Free tier",
+          "explanation": "The Free tier doesn't support Private Link."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A private endpoint gives the store a private IP in your VNet. Then disable public network access so internet requests are refused. Private Link needs the Developer, Standard or Premium tier.",
+      "memory": "Private only = private endpoint + public access off.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-app-configuration/concept-private-endpoint",
+        "https://learn.microsoft.com/azure/azure-app-configuration/faq"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d4-075",
+      "objectiveId": "AZ305-4.2.6",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A GitHub Actions workflow deploys to Azure. Security says no client secrets may be stored in GitHub. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A federated credential on a Microsoft Entra app or user-assigned managed identity, and the azure/login action with OpenID Connect",
+          "explanation": "Correct. GitHub gets a short-lived token for each run, and no secret is stored."
+        },
+        {
+          "id": "b",
+          "text": "A client secret that is rotated every 90 days",
+          "explanation": "This still stores a secret in GitHub."
+        },
+        {
+          "id": "c",
+          "text": "A personal account with multifactor authentication",
+          "explanation": "Workflows can't complete MFA, and personal accounts are not for automation."
+        },
+        {
+          "id": "d",
+          "text": "A publish profile stored as a GitHub secret",
+          "explanation": "A publish profile is also a stored credential."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "With workload identity federation, Microsoft Entra trusts tokens from GitHub for a given repository, branch or environment. The workflow exchanges its OIDC token for an Azure access token. Nothing long-lived is stored.",
+      "memory": "No secrets in CI/CD = OIDC workload identity federation.",
+      "docs": [
+        "https://learn.microsoft.com/azure/developer/github/connect-from-azure-openid-connect"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d4-076",
+      "objectiveId": "AZ305-4.2.6",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Before a Bicep deployment to production, reviewers must see which resources will be created, changed or deleted. What do you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Run a what-if operation and attach its output to the pull request",
+          "explanation": "Correct. What-if shows the planned changes without deploying."
+        },
+        {
+          "id": "b",
+          "text": "Deploy to production and check the deployment history",
+          "explanation": "Then the changes have already happened."
+        },
+        {
+          "id": "c",
+          "text": "Use the Complete deployment mode",
+          "explanation": "Complete mode can delete resources. It doesn't preview changes."
+        },
+        {
+          "id": "d",
+          "text": "Run az bicep build only",
+          "explanation": "Build turns Bicep into an ARM template; it doesn't compare it with Azure."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The what-if operation compares the template with the current resources and lists what would be created, modified or deleted. Running it in the pull request pipeline lets reviewers approve the real impact.",
+      "memory": "Preview Bicep changes = what-if.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-resource-manager/bicep/deploy-what-if"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d4-077",
+      "objectiveId": "AZ305-4.2.6",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "A Container Apps app needs blue-green deployment. Testers must reach the new version at its own URL before it gets any production traffic. What do you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Multiple revision mode with revision labels, then move traffic to the new revision",
+          "explanation": "Correct. A label gives a revision its own stable URL, and traffic weights do the switch."
+        },
+        {
+          "id": "b",
+          "text": "Single revision mode",
+          "explanation": "The new revision replaces the old one at once, so there is no testing step."
+        },
+        {
+          "id": "c",
+          "text": "A second Container Apps environment",
+          "explanation": "This doubles the setup and is not needed for blue-green."
+        },
+        {
+          "id": "d",
+          "text": "Deployment slots",
+          "explanation": "Slots are an App Service feature, not a Container Apps feature."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "In Container Apps, blue-green uses multiple revision mode. Give the new revision a label (for example green): it gets its own URL for testing while production traffic stays on blue. Then set traffic to 100% for green. Roll back by moving traffic back.",
+      "memory": "Container Apps blue-green = revisions + labels + traffic weights.",
+      "docs": [
+        "https://learn.microsoft.com/azure/container-apps/blue-green-deployment",
+        "https://learn.microsoft.com/azure/container-apps/revisions"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d4-078",
+      "objectiveId": "AZ305-4.2.6",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "A web app uses a staging slot. The staging slot must always use the test database, even after a swap. What do you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mark the connection string as a deployment slot setting in each slot",
+          "explanation": "Correct. Slot settings stay with the slot and are not swapped."
+        },
+        {
+          "id": "b",
+          "text": "Put the connection string in appsettings.json",
+          "explanation": "Files in the package move with the code during a swap."
+        },
+        {
+          "id": "c",
+          "text": "Turn on auto swap",
+          "explanation": "Auto swap changes when swaps happen, not which settings stay."
+        },
+        {
+          "id": "d",
+          "text": "Create a new App Service plan for staging",
+          "explanation": "The slot would still swap its settings."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "During a swap, most settings move with the app. A setting marked as a deployment slot setting stays with the slot. Use it for things like the database connection string of each environment.",
+      "memory": "Setting that stays with the slot = deployment slot setting.",
+      "docs": [
+        "https://learn.microsoft.com/azure/app-service/deploy-staging-slots"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    }
+  ]
+}

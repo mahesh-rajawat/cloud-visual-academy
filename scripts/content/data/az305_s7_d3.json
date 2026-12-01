@@ -1,0 +1,2492 @@
+{
+  "caseStudies": [
+    {
+      "id": "az305-cs-d3-contoso-clinics",
+      "title": "Contoso Clinics: recover the booking app and survive a zone failure",
+      "objectiveIds": [
+        "AZ305-3.1.1",
+        "AZ305-3.1.2",
+        "AZ305-3.2.1"
+      ],
+      "overview": "Contoso Clinics runs an online booking app for 40 clinics. The app runs on Azure virtual machines (VMs) in West Europe. The board has set new recovery targets after a long outage last year. You must design the recovery and availability solution.",
+      "existing": [
+        "Resource group rg-book-prod in West Europe. West Europe has availability zones. Its paired region is North Europe.",
+        "Web tier: vm-book-web1, vm-book-web2 and vm-book-web3 (Windows Server 2022) in one availability set, behind a Standard Load Balancer.",
+        "API tier: vm-book-api1 and vm-book-api2. They use Premium SSD managed disks.",
+        "Database: vm-book-sql1, SQL Server 2022 on an Azure VM, database BookingDb (800 GB).",
+        "All VMs are backed up once a day by Azure Backup with a Standard policy to the Recovery Services vault rsv-book-weu (geo-redundant storage).",
+        "No VMs run in North Europe today."
+      ],
+      "requirements": [
+        "R1: If West Europe fails, the web, API and SQL VMs must run in North Europe within 2 hours. At most 15 minutes of data may be lost.",
+        "R2: After a regional failover, vm-book-sql1 must start first, then the API VMs, then the web VMs.",
+        "R3: The web tier must keep running if one datacenter (zone) in West Europe fails. It needs the 99.99% VM SLA.",
+        "R4: The API VMs must be restorable to a recent state after a bad update. At most 4 hours of data may be lost.",
+        "R5: The disaster recovery plan must be tested every quarter without stopping replication or touching production."
+      ],
+      "constraints": [
+        "Minimize cost and administrative effort.",
+        "Use Microsoft-managed (first-party) Azure services only."
+      ]
+    },
+    {
+      "id": "az305-cs-d3-fabrikam-finance",
+      "title": "Fabrikam Finance: database backup, retention and availability",
+      "objectiveIds": [
+        "AZ305-3.1.3",
+        "AZ305-3.2.2"
+      ],
+      "overview": "Fabrikam Finance is a payments company. Its apps use three kinds of database on Azure. A new regulator audit asks for long retention, and the business wants less downtime. You must recommend database recovery and high availability (HA) designs.",
+      "existing": [
+        "Logical server sql-fab-weu in West Europe hosts sqldb-ledger and sqldb-reports (Azure SQL Database, General Purpose, vCore). The payments app connects to sql-fab-weu.database.windows.net.",
+        "Point-in-time restore (PITR) retention is the default 7 days. No long-term retention (LTR) policy exists.",
+        "vm-crm-sql: SQL Server 2019 on an Azure VM in West Europe, database CrmDb (full recovery model). A SQL Server Agent job copies a nightly full backup to a local disk.",
+        "pg-loyalty: Azure Database for PostgreSQL flexible server, Burstable tier (B2s), no high availability, West Europe.",
+        "Fabrikam already uses North Europe for other workloads."
+      ],
+      "requirements": [
+        "R1: Keep one backup of sqldb-ledger for each week for 12 weeks, each month for 12 months and each year for 10 years.",
+        "R2: If West Europe fails, sqldb-ledger and sqldb-reports must fail over to North Europe together. The app's connection string must not change after a failover.",
+        "R3: CrmDb must be restorable to any point in the last 30 days, with at most 15 minutes of data loss. Azure must run the backups, not SQL Server Agent jobs.",
+        "R4: pg-loyalty must keep running if one availability zone fails, with no data loss and automatic failover."
+      ],
+      "constraints": [
+        "Minimize administrative effort.",
+        "Do not add database servers that are not needed."
+      ]
+    },
+    {
+      "id": "az305-cs-d3-tailwind-media",
+      "title": "Tailwind Media: protect and replicate video and file data",
+      "objectiveIds": [
+        "AZ305-3.1.4",
+        "AZ305-3.2.3"
+      ],
+      "overview": "Tailwind Media makes video content. Editors in Dublin and Amsterdam work with large files in Azure Storage. Last month a faulty script overwrote thousands of files. You must design data protection and availability for its unstructured data.",
+      "existing": [
+        "stmediaraw01: general-purpose v2, Standard, locally redundant storage (LRS), West Europe. Container raw-footage holds block blobs that editors change all day. Hierarchical namespace is not enabled.",
+        "stmediafinal01: general-purpose v2, Standard, West Europe. Container final holds finished videos. Hierarchical namespace is not enabled.",
+        "stweb01: general-purpose v2, Standard, LRS, West Europe. It holds images for the public website.",
+        "stfiles01: Azure Files share projects (6 TiB, SMB) used by editors' PCs.",
+        "The archive team has its own subscription with storage account starchive01 in North Europe."
+      ],
+      "requirements": [
+        "R1: If a script corrupts or deletes many blobs in raw-footage, admins must roll back the blobs to a point in the last 14 days in one operation. The storage account itself must be protected from accidental deletion.",
+        "R2: stweb01 must keep accepting reads and writes if one zone in West Europe fails. During a full regional outage, the website must still read images, without waiting for a failover.",
+        "R3: The projects share needs daily backups, with yearly backups kept for 10 years. Backups must survive deletion of stfiles01 and be restorable in another region.",
+        "R4: New blobs in final must be copied automatically to a container in starchive01. Users must not be able to write to the copy."
+      ],
+      "constraints": [
+        "Minimize administrative effort.",
+        "Prefer built-in Azure Storage and Azure Backup features over custom scripts."
+      ]
+    },
+    {
+      "id": "az305-cs-d3-woodgrove-travel",
+      "title": "Woodgrove Travel: a global booking platform that stays online",
+      "objectiveIds": [
+        "AZ305-3.1.1",
+        "AZ305-3.2.1",
+        "AZ305-3.2.2",
+        "AZ305-3.2.3"
+      ],
+      "overview": "Woodgrove Travel sells holidays to customers in North America and Europe. Today everything runs in East US. A regional outage last year stopped sales for a day. You must design a platform that stays online during zone and region failures.",
+      "existing": [
+        "Web app app-wg-web on an App Service plan, Premium v3 (P1v3), 1 instance, East US. Zone redundancy is off.",
+        "Azure Cosmos DB for NoSQL account cosmos-wg, single region (East US). It stores shopping carts.",
+        "pg-wg-bookings: Azure Database for PostgreSQL flexible server, General Purpose tier, no high availability, East US.",
+        "vm-wg-pricing: a VM that calculates prices all day. vm-wg-batch: a VM that runs a nightly report job.",
+        "East US has availability zones. Its paired region is West US."
+      ],
+      "requirements": [
+        "R1: The website must keep running during a full East US outage, with traffic moved automatically. Users must be served from a nearby region (East US or West Europe). Each region must also survive a zone failure.",
+        "R2: Customers in both continents must add items to carts with low write latency. Cart writes must continue during a regional outage.",
+        "R3: pg-wg-bookings must survive a zone failure in East US with no data loss and automatic failover.",
+        "R4: vm-wg-pricing: RPO 15 minutes, RTO 1 hour after a regional outage. vm-wg-batch: RPO 24 hours, RTO 3 days."
+      ],
+      "constraints": [
+        "Minimize cost where it does not break a requirement.",
+        "Minimize administrative effort."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "az305-q-s7-d3-001",
+      "objectiveId": "AZ305-3.1.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Contoso Clinics case study. You need to meet R1 for the web, API and SQL VMs. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Site Recovery replication of all six VMs from West Europe to North Europe",
+          "explanation": "Correct. Site Recovery replicates the disks all the time, so recovery points are only minutes old. You can bring the VMs up in North Europe well within 2 hours."
+        },
+        {
+          "id": "b",
+          "text": "Keep the daily Azure Backup policy and use Cross Region Restore in North Europe",
+          "explanation": "Backups run once a day, so up to 24 hours of data can be lost. Restoring six VMs from the vault tier is also slow. R1 allows only 15 minutes."
+        },
+        {
+          "id": "c",
+          "text": "Move the VMs into availability zones in West Europe",
+          "explanation": "Zones protect against one datacenter failing. All zones are in the same region, so a regional outage still stops the app."
+        },
+        {
+          "id": "d",
+          "text": "Copy the VM disks to a geo-redundant storage account every night with a script",
+          "explanation": "A nightly copy loses up to a day of data and needs custom scripts. It also has no orchestrated failover."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "R1 is a regional disaster recovery (DR) need: RTO 2 hours and RPO 15 minutes. Azure Site Recovery replicates VM disks continuously to another region and creates recovery points every few minutes. Failover starts the VMs in North Europe in minutes. Backup alone can't reach a 15-minute RPO for VMs, and zones don't cover a region failure.",
+      "memory": "Region down + minutes of data loss = Site Recovery.",
+      "docs": [
+        "https://learn.microsoft.com/azure/site-recovery/site-recovery-overview",
+        "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-support-matrix"
+      ],
+      "caseStudy": "az305-cs-d3-contoso-clinics"
+    },
+    {
+      "id": "az305-q-s7-d3-002",
+      "objectiveId": "AZ305-3.1.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Contoso Clinics case study. You need to meet R4 for the API VMs. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Assign an Enhanced backup policy with an hourly schedule every 4 hours",
+          "explanation": "Correct. The Enhanced policy can take a VM backup every 4, 6, 8, 12 or 24 hours. Every 4 hours gives an RPO of 4 hours, and you can restore the whole VM."
+        },
+        {
+          "id": "b",
+          "text": "Keep the Standard policy and add a second daily backup time",
+          "explanation": "The Standard policy runs once a day only. You can't add a second backup time, so the RPO stays at 24 hours."
+        },
+        {
+          "id": "c",
+          "text": "Protect the API disks with Azure Disk Backup every 4 hours",
+          "explanation": "Disk Backup takes crash-consistent snapshots of single disks. It can't restore an entire VM, so it is the wrong tool for a whole-VM restore."
+        },
+        {
+          "id": "d",
+          "text": "Install the MARS agent on the API VMs and back up every 4 hours",
+          "explanation": "The MARS agent backs up files, folders and system state. It does not restore a complete VM, and it adds agents to manage."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The Standard VM backup policy runs once a day. The Enhanced policy supports multiple backups per day: every 4, 6, 8, 12 or 24 hours. A 4-hour schedule meets 'at most 4 hours of data loss' and still restores the full VM. Enhanced policy also keeps instant-restore snapshots for 1 to 30 days.",
+      "memory": "Several VM backups a day = Enhanced policy (minimum every 4 h).",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-azure-vms-enhanced-policy",
+        "https://learn.microsoft.com/azure/backup/disk-backup-overview"
+      ],
+      "caseStudy": "az305-cs-d3-contoso-clinics"
+    },
+    {
+      "id": "az305-q-s7-d3-003",
+      "objectiveId": "AZ305-3.2.1",
+      "difficulty": 2,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Contoso Clinics case study. You need to meet R3 for the web tier. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rebuild the web tier as a Virtual Machine Scale Set (Flexible orchestration) across zones 1, 2 and 3, behind a zone-redundant Standard Load Balancer frontend",
+          "explanation": "Correct. VMs spread across zones keep running when one zone fails. Two or more VMs in different zones get the 99.99% VM SLA."
+        },
+        {
+          "id": "b",
+          "text": "Keep the availability set and add a fourth web VM",
+          "explanation": "An availability set spreads VMs across racks in one datacenter. It gives 99.95% and does not survive a zone failure."
+        },
+        {
+          "id": "c",
+          "text": "Put the web VMs in a proximity placement group",
+          "explanation": "A proximity placement group keeps VMs close together for low latency. That increases the risk from one datacenter failing."
+        },
+        {
+          "id": "d",
+          "text": "Use one larger web VM with Premium SSD disks",
+          "explanation": "A single VM with Premium SSD has a 99.9% SLA and is a single point of failure."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "A zone is one or more datacenters with their own power, cooling and network. To survive a zone failure, spread VMs across zones. The 99.99% VM SLA needs two or more VMs in two or more zones. An availability set protects only against rack and host failures (99.95%). You can't move existing VMs from an availability set into zones, so you rebuild the tier, for example as a Flexible scale set.",
+      "memory": "Zone failure = spread across zones (99.99%). Availability set = 99.95%, one datacenter.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-machines/availability",
+        "https://learn.microsoft.com/azure/virtual-machine-scale-sets/virtual-machine-scale-sets-orchestration-modes",
+        "https://learn.microsoft.com/azure/load-balancer/load-balancer-standard-availability-zones"
+      ],
+      "caseStudy": "az305-cs-d3-contoso-clinics"
+    },
+    {
+      "id": "az305-q-s7-d3-004",
+      "objectiveId": "AZ305-3.1.1",
+      "difficulty": 3,
+      "type": "ordering",
+      "answerMode": "ordering",
+      "stem": "Contoso Clinics case study. Put the steps in order to meet R1, R2 and R5 with Azure Site Recovery.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Enable replication of the six VMs to North Europe",
+          "explanation": "Step 1. Nothing can fail over until the VMs replicate and have recovery points."
+        },
+        {
+          "id": "b",
+          "text": "Create a recovery plan that contains the six VMs",
+          "explanation": "Step 2. A recovery plan fails over a whole app as one unit."
+        },
+        {
+          "id": "c",
+          "text": "In the plan, put vm-book-sql1 in Group 1, the API VMs in Group 2 and the web VMs in Group 3",
+          "explanation": "Step 3. Groups start in order. Machines inside one group start in parallel."
+        },
+        {
+          "id": "d",
+          "text": "Run a test failover of the plan into an isolated virtual network in North Europe",
+          "explanation": "Step 4. A test failover does not stop replication and does not touch production."
+        },
+        {
+          "id": "e",
+          "text": "Check the app, then clean up the test failover",
+          "explanation": "Step 5. Cleanup deletes the test VMs so you don't pay for them."
+        }
+      ],
+      "correct": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "explanation": "First replicate the VMs. Then build a recovery plan. Its groups set the start order: Group 1 (database) starts before Group 2 (API), which starts before Group 3 (web). Test the plan with a test failover into an isolated network. Replication keeps running and production is not touched. Finally clean up the test.",
+      "memory": "Replicate, plan, group, test, clean up.",
+      "docs": [
+        "https://learn.microsoft.com/azure/site-recovery/recovery-plan-overview",
+        "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-tutorial-dr-drill"
+      ],
+      "caseStudy": "az305-cs-d3-contoso-clinics"
+    },
+    {
+      "id": "az305-q-s7-d3-005",
+      "objectiveId": "AZ305-3.1.3",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Fabrikam Finance case study. You need to meet R1. What should you configure for sqldb-ledger?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A long-term retention (LTR) policy: weekly 12 weeks, monthly 12 months, yearly 10 years",
+          "explanation": "Correct. LTR copies full backups to separate storage and keeps them for up to 10 years. One policy can set weekly, monthly and yearly rules."
+        },
+        {
+          "id": "b",
+          "text": "Increase point-in-time restore retention to 10 years",
+          "explanation": "PITR retention is 1 to 35 days. It can't keep backups for years."
+        },
+        {
+          "id": "c",
+          "text": "Add sqldb-ledger to a failover group",
+          "explanation": "A failover group is for regional failover. It keeps a live copy, not old backups."
+        },
+        {
+          "id": "d",
+          "text": "Run a monthly export to a BACPAC file with an Azure Automation runbook",
+          "explanation": "This adds scripts to build and check. LTR is built in and needs only a policy."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Short-term backups (PITR) last 1 to 35 days. For months or years, use long-term retention. An LTR policy has four settings: weekly retention (W), monthly retention (M), yearly retention (Y) and the week of the year. Backups can be kept for up to 10 years and restored as a new database.",
+      "memory": "Days = PITR (max 35). Years = LTR (max 10).",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/long-term-retention-overview"
+      ],
+      "caseStudy": "az305-cs-d3-fabrikam-finance"
+    },
+    {
+      "id": "az305-q-s7-d3-006",
+      "objectiveId": "AZ305-3.2.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Fabrikam Finance case study. You need to meet R2. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A failover group for sqldb-ledger and sqldb-reports between sql-fab-weu and a new server in North Europe. The app uses the read-write listener.",
+          "explanation": "Correct. A failover group fails over all its databases together. The listener name stays the same and always points to the current primary."
+        },
+        {
+          "id": "b",
+          "text": "Active geo-replication for each database to North Europe",
+          "explanation": "Each database fails over on its own, and the server name changes after failover, so the app's connection string must change."
+        },
+        {
+          "id": "c",
+          "text": "Enable zone redundancy on both databases",
+          "explanation": "Zone redundancy protects against a zone failure inside West Europe. It does not help in a regional outage."
+        },
+        {
+          "id": "d",
+          "text": "Use geo-restore in North Europe after an outage",
+          "explanation": "Geo-restore creates new databases with new names from backups. RPO and RTO are minutes to hours, and the connection string changes."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Failover groups and active geo-replication both copy data to another region. Only failover groups fail over many databases at once and keep the connection string the same. The app connects to <fog-name>.database.windows.net. After failover, DNS points that name to the new primary.",
+      "memory": "Fail over together + same connection string = failover group listener.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/failover-group-sql-db",
+        "https://learn.microsoft.com/azure/azure-sql/database/business-continuity-high-availability-disaster-recover-hadr-overview"
+      ],
+      "caseStudy": "az305-cs-d3-fabrikam-finance"
+    },
+    {
+      "id": "az305-q-s7-d3-007",
+      "objectiveId": "AZ305-3.1.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Fabrikam Finance case study. You need to meet R3 for CrmDb. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Backup for SQL Server in Azure VMs, with a policy that takes log backups every 15 minutes and keeps backups for 30 days",
+          "explanation": "Correct. Azure Backup runs full, differential and log backups for SQL Server on Azure VMs. Log backups every 15 minutes give a 15-minute RPO."
+        },
+        {
+          "id": "b",
+          "text": "An Enhanced Azure VM backup policy that runs every 4 hours",
+          "explanation": "A VM backup every 4 hours gives an RPO of 4 hours. It also restores the whole VM, not a database to any point in time."
+        },
+        {
+          "id": "c",
+          "text": "Azure Disk Backup of the data disks every hour",
+          "explanation": "Disk snapshots are crash-consistent and hourly at best. They don't give database point-in-time restore with a 15-minute RPO."
+        },
+        {
+          "id": "d",
+          "text": "Keep the SQL Server Agent job and copy the files to a storage account",
+          "explanation": "R3 says Azure, not SQL Server Agent, must run the backups."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Backup has a SQL Server in Azure VM workload. It discovers databases and runs full, differential and log backups. Log backups can run every 15 minutes, so the RPO is 15 minutes. You can restore a database to any point in time within retention. No SQL Agent jobs are needed.",
+      "memory": "SQL on a VM, 15-minute RPO = Azure Backup SQL workload with log backups.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-azure-sql-database"
+      ],
+      "caseStudy": "az305-cs-d3-fabrikam-finance"
+    },
+    {
+      "id": "az305-q-s7-d3-008",
+      "objectiveId": "AZ305-3.2.2",
+      "difficulty": 3,
+      "type": "configuration",
+      "answerMode": "multiple",
+      "stem": "Fabrikam Finance case study. You need to meet R4 for pg-loyalty. Which TWO actions should you perform?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Change the compute tier from Burstable to General Purpose",
+          "explanation": "Correct. High availability is not supported on the Burstable tier. General Purpose or Memory Optimized is needed."
+        },
+        {
+          "id": "b",
+          "text": "Enable zone-redundant high availability",
+          "explanation": "Correct. A standby server in another zone gets every change synchronously. If the zone fails, Azure fails over automatically with zero data loss."
+        },
+        {
+          "id": "c",
+          "text": "Create a read replica in another availability zone",
+          "explanation": "Read replicas copy data asynchronously and are promoted by hand. That can lose data and is not automatic."
+        },
+        {
+          "id": "d",
+          "text": "Enable geo-redundant backup storage",
+          "explanation": "Geo-redundant backup helps restore in another region. It does not give automatic failover during a zone failure."
+        },
+        {
+          "id": "e",
+          "text": "Enable same-zone high availability",
+          "explanation": "The standby would be in the same zone as the primary. A zone failure would stop both."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "Zone-redundant HA in Azure Database for PostgreSQL flexible server keeps a standby in a different zone. Writes are copied synchronously, so the RPO is zero. Failover is automatic, usually within about 2 minutes. HA is available only on the General Purpose and Memory Optimized tiers, so pg-loyalty must leave Burstable first.",
+      "memory": "PostgreSQL zone failure, no data loss = zone-redundant HA (not Burstable).",
+      "docs": [
+        "https://learn.microsoft.com/azure/postgresql/high-availability/concepts-high-availability"
+      ],
+      "caseStudy": "az305-cs-d3-fabrikam-finance"
+    },
+    {
+      "id": "az305-q-s7-d3-009",
+      "objectiveId": "AZ305-3.1.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Tailwind Media case study. You need to meet R1 for stmediaraw01. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Configure Azure Backup operational backup for blobs on stmediaraw01 with 14-day retention",
+          "explanation": "Correct. Operational backup turns on point-in-time restore, soft delete, versioning and change feed for you. It also adds a delete lock on the storage account."
+        },
+        {
+          "id": "b",
+          "text": "Enable blob soft delete with 14-day retention only",
+          "explanation": "Soft delete restores blobs one by one. It can't roll back overwritten blobs to a point in time in one operation, and it doesn't stop account deletion."
+        },
+        {
+          "id": "c",
+          "text": "Configure object replication to another account",
+          "explanation": "Object replication copies changes, including the bad ones. It is not a rollback tool."
+        },
+        {
+          "id": "d",
+          "text": "Take blob snapshots with a nightly script",
+          "explanation": "Scripts add effort, and a nightly snapshot can't roll back to any point in time."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Operational backup for blobs is a local, continuous backup. It uses blob point-in-time restore, which needs soft delete, versioning and change feed. Backup sets all of these for you. Admins can restore all blobs, chosen containers or a prefix to one point in time. Backup also applies a delete lock, which protects the account from accidental deletion.",
+      "memory": "Roll back many blobs + protect the account = operational backup for blobs.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/blob-backup-overview",
+        "https://learn.microsoft.com/azure/storage/blobs/point-in-time-restore-overview"
+      ],
+      "caseStudy": "az305-cs-d3-tailwind-media"
+    },
+    {
+      "id": "az305-q-s7-d3-010",
+      "objectiveId": "AZ305-3.2.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Tailwind Media case study. You need to meet R2 for stweb01.\n\nSolution: You change the redundancy of stweb01 to read-access geo-redundant storage (RA-GRS).\n\nDoes the solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "RA-GRS uses LRS in the primary region. If the datacenter that holds the data fails, the account can stop working in West Europe. R2 needs zone redundancy too, so use RA-GZRS."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. RA-GRS uses LRS in the primary region. If the datacenter that holds the data fails, the account can stop working in West Europe. R2 needs zone redundancy too, so use RA-GZRS."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "R2 has two parts. Survive a zone failure: the primary region needs zone-redundant storage (ZRS). Read during a regional outage without failover: you need read access to the secondary region. Only read-access geo-zone-redundant storage (RA-GZRS) does both. RA-GRS keeps three copies in one datacenter in the primary region.",
+      "memory": "Zone + read from the other region = RA-GZRS.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-redundancy"
+      ],
+      "caseStudy": "az305-cs-d3-tailwind-media"
+    },
+    {
+      "id": "az305-q-s7-d3-011",
+      "objectiveId": "AZ305-3.1.4",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Tailwind Media case study. You need to meet R3 for the projects share. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Backup for Azure Files with the vault-standard (vaulted) tier, in a Recovery Services vault that uses geo-redundant storage and Cross Region Restore",
+          "explanation": "Correct. Vaulted backup copies data out of the storage account into the vault. It supports long retention, and a geo-redundant vault lets you restore in another region."
+        },
+        {
+          "id": "b",
+          "text": "Azure Backup for Azure Files with the snapshot tier only",
+          "explanation": "Snapshot-tier backups are share snapshots inside stfiles01. If the account is deleted, the snapshots are gone too."
+        },
+        {
+          "id": "c",
+          "text": "Change stfiles01 to read-access geo-redundant storage (RA-GRS)",
+          "explanation": "Azure Files doesn't support RA-GRS. Replication also copies deletions and corruption, so it is not a backup."
+        },
+        {
+          "id": "d",
+          "text": "Enable soft delete for file shares with a 10-year retention",
+          "explanation": "Share soft delete keeps a deleted share for 1 to 365 days. It does not take daily backups or keep yearly copies."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Files backup has two tiers. The snapshot tier keeps share snapshots in the same storage account, which gives fast restores. The vault-standard tier also copies the changed data to the Recovery Services vault. That copy survives deletion of the account, supports long-term (yearly) retention and, with a geo-redundant vault, cross-region restore.",
+      "memory": "Backups must survive account loss = vaulted tier, not snapshots.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/azure-file-share-backup-overview",
+        "https://learn.microsoft.com/azure/storage/common/storage-redundancy"
+      ],
+      "caseStudy": "az305-cs-d3-tailwind-media"
+    },
+    {
+      "id": "az305-q-s7-d3-012",
+      "objectiveId": "AZ305-3.2.3",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "multiple",
+      "stem": "Tailwind Media case study. You plan to use object replication to meet R4. Which TWO features must be enabled?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Blob versioning on stmediafinal01 and starchive01",
+          "explanation": "Correct. Object replication needs versioning on both the source and the destination account."
+        },
+        {
+          "id": "b",
+          "text": "Change feed on stmediafinal01",
+          "explanation": "Correct. The source account needs change feed. Azure Storage reads it to find the changes to copy."
+        },
+        {
+          "id": "c",
+          "text": "Hierarchical namespace on starchive01",
+          "explanation": "Object replication is not supported on accounts with a hierarchical namespace."
+        },
+        {
+          "id": "d",
+          "text": "Geo-redundant storage (GRS) on stmediafinal01",
+          "explanation": "Object replication works with any redundancy. GRS is not needed."
+        },
+        {
+          "id": "e",
+          "text": "Customer-managed failover on starchive01",
+          "explanation": "Customer-managed failover is not supported on accounts that use object replication."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "Object replication copies block blobs from a source container to a destination container asynchronously. The accounts can be in different regions, subscriptions or even tenants. You must enable blob versioning on both accounts and change feed on the source. While the policy is active, writes to the destination container fail, so the copy is read-only for users.",
+      "memory": "Object replication = versioning on both + change feed on the source.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/object-replication-overview"
+      ],
+      "caseStudy": "az305-cs-d3-tailwind-media"
+    },
+    {
+      "id": "az305-q-s7-d3-013",
+      "objectiveId": "AZ305-3.2.1",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "Woodgrove Travel case study. You need to meet R1 for the website. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Deploy the web app in East US and West Europe, each on a zone-redundant Premium v3 plan with at least 2 instances, behind Azure Front Door",
+          "explanation": "Correct. Front Door sends users to the nearest healthy region and moves traffic automatically. Zone redundancy in each plan covers a zone failure."
+        },
+        {
+          "id": "b",
+          "text": "Enable zone redundancy on the current plan in East US",
+          "explanation": "This covers a zone failure only. A full East US outage still stops the website."
+        },
+        {
+          "id": "c",
+          "text": "Deploy the app in two regions on single-instance plans behind Azure Traffic Manager",
+          "explanation": "Two regions cover a regional outage, but one instance per region has no zone protection."
+        },
+        {
+          "id": "d",
+          "text": "Put Azure Application Gateway in front of app-wg-web",
+          "explanation": "Application Gateway is a regional service. It can't move traffic to another region."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "R1 needs protection at two levels. For a zone failure, use a zone-redundant App Service plan (Premium v2 or v3), which needs at least 2 instances. For a regional outage, run the app in two regions. A global load balancer such as Azure Front Door sends each user to the nearest healthy region and fails over automatically.",
+      "memory": "Zone = zone-redundant plan. Region = second region + Front Door.",
+      "docs": [
+        "https://learn.microsoft.com/azure/reliability/reliability-app-service",
+        "https://learn.microsoft.com/azure/frontdoor/front-door-overview"
+      ],
+      "caseStudy": "az305-cs-d3-woodgrove-travel"
+    },
+    {
+      "id": "az305-q-s7-d3-014",
+      "objectiveId": "AZ305-3.2.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Woodgrove Travel case study. You need to meet R2 for cosmos-wg. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Add West Europe as a region and enable multi-region writes",
+          "explanation": "Correct. Each region accepts writes locally, so latency is low. If one region fails, the other keeps taking writes."
+        },
+        {
+          "id": "b",
+          "text": "Add West Europe as a read region and enable service-managed failover",
+          "explanation": "Writes still go to East US, so European users get high write latency. Writes stop until failover finishes."
+        },
+        {
+          "id": "c",
+          "text": "Add West Europe, enable multi-region writes and set Strong consistency",
+          "explanation": "Strong consistency can't be used with multi-region writes."
+        },
+        {
+          "id": "d",
+          "text": "Enable availability zones in East US only",
+          "explanation": "Zones protect against a zone failure in one region. A regional outage still stops writes."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Cosmos DB can accept writes in every region of an account (multi-region writes). Users write to the nearest region, and writes continue if one region fails. Multi-region write accounts have a 99.999% read and write availability SLA. You can't use Strong consistency with multi-region writes.",
+      "memory": "Writes everywhere, even in an outage = multi-region writes (not Strong).",
+      "docs": [
+        "https://learn.microsoft.com/azure/cosmos-db/multi-region-writes",
+        "https://learn.microsoft.com/azure/reliability/reliability-cosmos-db"
+      ],
+      "caseStudy": "az305-cs-d3-woodgrove-travel"
+    },
+    {
+      "id": "az305-q-s7-d3-015",
+      "objectiveId": "AZ305-3.2.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Woodgrove Travel case study. You need to meet R3.\n\nSolution: You create a read replica of pg-wg-bookings in a different availability zone in East US.\n\nDoes the solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Read replicas use asynchronous replication and you promote them yourself. Recent writes can be lost, and failover is not automatic. Use zone-redundant high availability instead."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. Read replicas use asynchronous replication and you promote them yourself. Recent writes can be lost, and failover is not automatic. Use zone-redundant high availability instead."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "R3 needs zero data loss and automatic failover. Zone-redundant HA in Azure Database for PostgreSQL flexible server writes to a standby in another zone synchronously (RPO 0) and fails over automatically. A read replica is asynchronous and needs a manual promotion.",
+      "memory": "Read replica = async + manual. Zone-redundant HA = sync + automatic.",
+      "docs": [
+        "https://learn.microsoft.com/azure/postgresql/high-availability/concepts-high-availability"
+      ],
+      "caseStudy": "az305-cs-d3-woodgrove-travel"
+    },
+    {
+      "id": "az305-q-s7-d3-016",
+      "objectiveId": "AZ305-3.1.1",
+      "difficulty": 2,
+      "type": "matching",
+      "answerMode": "matching",
+      "stem": "Woodgrove Travel case study. You need to meet R4. Match each VM to the most cost-effective recovery solution.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Site Recovery replication to West US",
+          "explanation": "Fits vm-wg-pricing. Continuous replication gives an RPO of minutes and a fast failover."
+        },
+        {
+          "id": "b",
+          "text": "Azure Backup, daily policy, geo-redundant vault with Cross Region Restore",
+          "explanation": "Fits vm-wg-batch. A daily backup meets a 24-hour RPO, and restore in West US fits a 3-day RTO at low cost."
+        },
+        {
+          "id": "c",
+          "text": "Availability zones in East US",
+          "explanation": "Not used. Zones don't protect against a regional outage, and R4 is about regional recovery."
+        }
+      ],
+      "correct": [],
+      "pairs": [
+        {
+          "left": "vm-wg-pricing (RPO 15 minutes, RTO 1 hour)",
+          "answer": "a"
+        },
+        {
+          "left": "vm-wg-batch (RPO 24 hours, RTO 3 days)",
+          "answer": "b"
+        }
+      ],
+      "explanation": "Match the tool to the targets. vm-wg-pricing needs RPO 15 minutes and RTO 1 hour after a regional outage. Only continuous replication with Site Recovery meets that. vm-wg-batch can lose a day and wait 3 days, so a daily backup with Cross Region Restore is enough and costs much less than replication.",
+      "memory": "Tight RPO/RTO = Site Recovery. Loose RPO/RTO = Backup.",
+      "docs": [
+        "https://learn.microsoft.com/azure/site-recovery/site-recovery-overview",
+        "https://learn.microsoft.com/azure/backup/backup-azure-arm-restore-vms",
+        "https://learn.microsoft.com/azure/well-architected/reliability/disaster-recovery"
+      ],
+      "caseStudy": "az305-cs-d3-woodgrove-travel"
+    },
+    {
+      "id": "az305-q-s7-d3-017",
+      "objectiveId": "AZ305-3.1.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A company has 30 Hyper-V VMs and two SQL Server databases on-premises. It needs application-consistent backups to Azure, kept for 5 years. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Microsoft Azure Backup Server (MABS) on-premises, sending backups to a Recovery Services vault",
+          "explanation": "Correct. MABS protects Hyper-V VMs and SQL Server on-premises with app-consistent backups. It sends offsite copies to the vault for long retention."
+        },
+        {
+          "id": "b",
+          "text": "The MARS agent on every Hyper-V host",
+          "explanation": "The MARS agent backs up files, folders and system state. It does not protect Hyper-V VMs or SQL Server databases."
+        },
+        {
+          "id": "c",
+          "text": "Azure Site Recovery replication to Azure",
+          "explanation": "Site Recovery is for disaster recovery failover. It keeps recovery points for a short time, not 5 years of backups."
+        },
+        {
+          "id": "d",
+          "text": "Azure Backup for SQL Server in Azure VMs",
+          "explanation": "This workload protects SQL Server that runs on Azure VMs, not on-premises servers."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "For on-premises workloads such as Hyper-V VMs, VMware VMs, SQL Server and Exchange, use Microsoft Azure Backup Server (MABS) or System Center Data Protection Manager (DPM). They take app-consistent backups locally and send copies to a Recovery Services vault. The MARS agent is only for files, folders and system state.",
+      "memory": "On-premises apps and VMs = MABS. Files and folders = MARS.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-azure-microsoft-azure-backup"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d3-018",
+      "objectiveId": "AZ305-3.1.2",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An Azure Kubernetes Service (AKS) cluster runs stateful apps with persistent volumes on Azure disks. You need scheduled backups of the apps and their volumes together, with restore to another cluster. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Backup for AKS, with the backup extension in the cluster and a Backup vault",
+          "explanation": "Correct. AKS backup protects cluster resources and persistent volumes as one unit. You can restore them to the same or another cluster."
+        },
+        {
+          "id": "b",
+          "text": "Azure Disk Backup for each persistent volume disk",
+          "explanation": "Disk Backup snapshots disks one by one. It doesn't capture the Kubernetes resources, so restoring the app takes manual work."
+        },
+        {
+          "id": "c",
+          "text": "Azure Site Recovery for the AKS node VMs",
+          "explanation": "Nodes are disposable. Replicating them doesn't back up the app state in Kubernetes."
+        },
+        {
+          "id": "d",
+          "text": "Azure VM backup for the node pool scale set",
+          "explanation": "AKS nodes are managed by the cluster. VM backup of nodes is not a supported way to protect Kubernetes apps."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Backup for AKS installs a backup extension in the cluster. It backs up Kubernetes resources and persistent volumes (as disk snapshots) together, in a Kubernetes-aware way. Microsoft recommends it over standalone Disk Backup when a disk is a persistent volume of an AKS cluster.",
+      "memory": "AKS apps + volumes = Azure Backup for AKS.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/azure-kubernetes-service-backup-overview",
+        "https://learn.microsoft.com/azure/backup/disk-backup-overview"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d3-019",
+      "objectiveId": "AZ305-3.1.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An admin deleted the Azure SQL database sqldb-orders by mistake 2 hours ago. The logical server still exists. Backup settings are the defaults. What is the fastest supported recovery?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Restore the deleted database from its automatic backups to the time it was deleted",
+          "explanation": "Correct. You can restore a deleted database to its deletion time if the server still exists, within the PITR retention."
+        },
+        {
+          "id": "b",
+          "text": "Restore from a long-term retention (LTR) backup",
+          "explanation": "No LTR policy exists with default settings. LTR is also weekly or monthly, so it would lose more data."
+        },
+        {
+          "id": "c",
+          "text": "Use geo-restore in the paired region",
+          "explanation": "Geo-restore is for a regional outage. It uses older geo-replicated backups and is slower."
+        },
+        {
+          "id": "d",
+          "text": "Open a support request to recover the database",
+          "explanation": "You don't need support. Restoring a deleted database is a self-service operation."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure SQL Database takes full, differential and log backups automatically. If the server still exists, you can restore a deleted database to the point it was deleted, within the retention period (default 7 days). The restore creates a database from those backups.",
+      "memory": "Deleted database, server still there = restore deleted database.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/recovery-using-backups",
+        "https://learn.microsoft.com/azure/azure-sql/database/automated-backups-overview"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d3-020",
+      "objectiveId": "AZ305-3.1.4",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A storage account has a hierarchical namespace (Azure Data Lake Storage). Analysts sometimes delete files, directories and whole containers by mistake. You need recovery for 14 days with low effort. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Blob soft delete and container soft delete, both with 14-day retention",
+          "explanation": "Correct. Both features are supported on accounts with a hierarchical namespace. Deleted files, directories and containers can be restored for 14 days."
+        },
+        {
+          "id": "b",
+          "text": "Point-in-time restore for block blobs",
+          "explanation": "Point-in-time restore is not supported on accounts with a hierarchical namespace."
+        },
+        {
+          "id": "c",
+          "text": "Operational backup for blobs",
+          "explanation": "Operational backup uses point-in-time restore, which doesn't work with a hierarchical namespace."
+        },
+        {
+          "id": "d",
+          "text": "Object replication to a second account",
+          "explanation": "Object replication is not supported on accounts with a hierarchical namespace. It would also copy the deletions."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Many blob data protection features don't support a hierarchical namespace: point-in-time restore, operational backup and object replication. Blob soft delete does, and it restores files and directories. Container soft delete is also supported, but on these accounts you need the exact container name to restore it.",
+      "memory": "Data Lake (HNS) recovery = soft delete for blobs and containers.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/soft-delete-blob-overview",
+        "https://learn.microsoft.com/azure/storage/blobs/soft-delete-container-overview",
+        "https://learn.microsoft.com/azure/storage/blobs/point-in-time-restore-overview"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d3-021",
+      "objectiveId": "AZ305-3.2.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An AKS cluster has one user node pool that was created without availability zones. Its apps must survive a zone failure. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Create a new node pool across zones 1, 2 and 3, move the workloads to it, then delete the old node pool",
+          "explanation": "Correct. You set zones when you create a node pool. You can't change them later, so you create a new pool and migrate."
+        },
+        {
+          "id": "b",
+          "text": "Update the existing node pool and add zones 1, 2 and 3",
+          "explanation": "The zones of a node pool can't be changed after it is created."
+        },
+        {
+          "id": "c",
+          "text": "Enable the cluster autoscaler on the existing node pool",
+          "explanation": "The autoscaler adds nodes for load. It doesn't place nodes in different zones."
+        },
+        {
+          "id": "d",
+          "text": "Put the node pool VMs into an availability set",
+          "explanation": "Availability sets don't protect against a zone failure, and AKS node pools use scale sets."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "In Azure Kubernetes Service, availability zones are a property of each node pool, set at creation. To add zone resilience, create a new zone-spanning node pool and move the pods. Also use zone-redundant storage or spread replicas so the apps themselves survive a zone loss.",
+      "memory": "AKS zones are set when the node pool is created.",
+      "docs": [
+        "https://learn.microsoft.com/azure/aks/reliability-availability-zones-configure"
+      ]
+    },
+    {
+      "id": "az305-q-s7-d3-022",
+      "objectiveId": "AZ305-3.1.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Goal: 40 Azure VMs in West Europe must run in North Europe after a regional outage. RPO 1 hour, RTO 8 hours.\n\nSolution: You replicate the VMs with Azure Site Recovery to North Europe and add them to recovery plans.\n\nDoes the solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Correct. Site Recovery keeps recovery points only minutes old and fails over in minutes to hours. Both targets are met."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Site Recovery keeps recovery points only minutes old and fails over in minutes to hours. Both targets are met."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Site Recovery replicates VM disks continuously to the target region. The RPO is minutes, and recovery plans start whole apps in order, usually well within an hour. An RPO of 1 hour and an RTO of 8 hours are easy to meet.",
+      "memory": "Site Recovery: RPO minutes, RTO minutes to hours.",
+      "docs": [
+        "https://learn.microsoft.com/azure/site-recovery/site-recovery-overview",
+        "https://learn.microsoft.com/azure/site-recovery/recovery-plan-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d3-023",
+      "objectiveId": "AZ305-3.1.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Goal: 40 Azure VMs in West Europe must run in North Europe after a regional outage. RPO 1 hour, RTO 8 hours.\n\nSolution: You back up the VMs once a day to a geo-redundant Recovery Services vault and enable Cross Region Restore.\n\nDoes the solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "A daily backup can lose up to 24 hours of data. The RPO is 1 hour, so daily backups are not enough."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. A daily backup can lose up to 24 hours of data. The RPO is 1 hour, so daily backups are not enough."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Cross Region Restore restores from the vault copy in the paired region. But the RPO depends on backup frequency. Once a day means up to 24 hours of data loss. Restoring 40 VMs from the vault tier is also slow.",
+      "memory": "Backup RPO = time between backups.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-azure-arm-restore-vms",
+        "https://learn.microsoft.com/azure/site-recovery/site-recovery-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d3-024",
+      "objectiveId": "AZ305-3.1.1",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Goal: 40 Azure VMs in West Europe must run in North Europe after a regional outage. RPO 1 hour, RTO 8 hours.\n\nSolution: You redeploy the VMs across availability zones 1, 2 and 3 in West Europe.\n\nDoes the solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "All availability zones are inside West Europe. A regional outage can affect all of them, and nothing runs in North Europe."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. All availability zones are inside West Europe. A regional outage can affect all of them, and nothing runs in North Europe."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Availability zones are for high availability inside one region. Disaster recovery from a regional outage needs a copy in another region, for example with Azure Site Recovery.",
+      "memory": "Zones = inside a region. DR = another region.",
+      "docs": [
+        "https://learn.microsoft.com/azure/reliability/availability-zones-overview",
+        "https://learn.microsoft.com/azure/site-recovery/site-recovery-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d3-025",
+      "objectiveId": "AZ305-3.1.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A company runs 60 VMware VMs on-premises. It wants Azure as its disaster recovery site, with an RPO of minutes and orchestrated failover. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Azure Site Recovery with the replication appliance for VMware",
+          "explanation": "Correct. Site Recovery replicates VMware VMs to Azure continuously and fails them over with recovery plans."
+        },
+        {
+          "id": "b",
+          "text": "Azure Migrate server migration",
+          "explanation": "Azure Migrate moves servers to Azure once. It is not an ongoing DR solution with failback."
+        },
+        {
+          "id": "c",
+          "text": "The MARS agent on each VM",
+          "explanation": "MARS backs up files and folders. It doesn't replicate VMs or fail them over."
+        },
+        {
+          "id": "d",
+          "text": "Microsoft Azure Backup Server",
+          "explanation": "MABS backs up VMs. Restoring 60 VMs from backup can't give an RPO of minutes or a fast failover."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Site Recovery supports VMware VMs, Hyper-V VMs and physical servers as sources. For VMware, you deploy a replication appliance on-premises. It replicates changes continuously to Azure, so the RPO is minutes. Recovery plans fail apps over in order and you can fail back later.",
+      "memory": "On-premises to Azure DR = Site Recovery.",
+      "docs": [
+        "https://learn.microsoft.com/azure/site-recovery/site-recovery-overview",
+        "https://learn.microsoft.com/azure/site-recovery/vmware-azure-architecture-modernized"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d3-026",
+      "objectiveId": "AZ305-3.1.1",
+      "difficulty": 3,
+      "type": "ordering",
+      "answerMode": "ordering",
+      "stem": "VMs protected by Azure Site Recovery failed over from West Europe to North Europe. West Europe is healthy again. Put the steps in order to return the VMs to West Europe and keep them protected.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Commit the failover in North Europe",
+          "explanation": "Step 1. Committing removes the other recovery points, and the VMs keep running in North Europe."
+        },
+        {
+          "id": "b",
+          "text": "Reprotect the VMs so they replicate from North Europe to West Europe",
+          "explanation": "Step 2. Reprotect starts replication in the reverse direction."
+        },
+        {
+          "id": "c",
+          "text": "Fail over from North Europe to West Europe when replication is healthy",
+          "explanation": "Step 3. This is the failback. It moves the VMs back to the original region."
+        },
+        {
+          "id": "d",
+          "text": "Reprotect again so West Europe replicates to North Europe",
+          "explanation": "Step 4. This restores the original protection direction for the next disaster."
+        }
+      ],
+      "correct": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "After a failover, commit it. Then reprotect, which sets up replication back to the original region. When the VMs are in sync, fail over again to go back (failback). Finally reprotect once more so the VMs are again protected from the primary to the secondary region.",
+      "memory": "Commit, reprotect, fail back, reprotect.",
+      "docs": [
+        "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-tutorial-failback"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d3-027",
+      "objectiveId": "AZ305-3.1.1",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Non-critical VMs need recovery in the paired region after a regional outage. RPO 24 hours, RTO 2 days, lowest cost. You plan Azure Backup. What must you configure on the Recovery Services vault?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Geo-redundant storage (GRS) and Cross Region Restore enabled",
+          "explanation": "Correct. With GRS, the vault data is copied to the paired region. Cross Region Restore lets you restore there whenever you choose."
+        },
+        {
+          "id": "b",
+          "text": "Locally redundant storage (LRS)",
+          "explanation": "LRS keeps backup data in one region only. You can't restore in the paired region."
+        },
+        {
+          "id": "c",
+          "text": "Zone-redundant storage (ZRS)",
+          "explanation": "ZRS protects against a zone failure inside the region. The data is not in the paired region."
+        },
+        {
+          "id": "d",
+          "text": "Immutability locked",
+          "explanation": "Immutability protects backups from deletion. It doesn't copy them to another region."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Cross Region Restore (CRR) restores Azure VMs in the paired secondary region. The vault must use geo-redundant storage and have CRR enabled. Only vault-tier data is copied, not snapshots, so restore times are like vault-tier restores. For RPO 24 h and RTO 2 days this is much cheaper than replication.",
+      "memory": "Restore in the paired region = GRS vault + Cross Region Restore.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-azure-arm-restore-vms"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d3-028",
+      "objectiveId": "AZ305-3.1.2",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A user needs one deleted folder back from an Azure VM that is backed up daily. You need the fastest restore with the least impact. What should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "File Recovery: mount the recovery point and copy the folder",
+          "explanation": "Correct. File Recovery mounts the recovery point disks as drives. You copy only the files you need."
+        },
+        {
+          "id": "b",
+          "text": "Restore the whole VM as a new VM",
+          "explanation": "This works, but it is slow and creates a full VM just for one folder."
+        },
+        {
+          "id": "c",
+          "text": "Replace the existing disks with the backup",
+          "explanation": "Replacing disks rolls back the whole VM and loses newer changes."
+        },
+        {
+          "id": "d",
+          "text": "Fail over the VM with Azure Site Recovery",
+          "explanation": "Site Recovery is for disaster recovery, not for restoring one folder."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure VM backup supports item-level restore. File Recovery gives you a script that mounts the disks of a recovery point on a machine. You browse and copy the files you need, then unmount. Nothing else on the VM changes.",
+      "memory": "One file from a VM backup = File Recovery.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-azure-restore-files-from-vm"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d3-029",
+      "objectiveId": "AZ305-3.1.2",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "VMs are pinned to availability zone 1. If zone 1 fails, admins must restore the VMs from backup into zone 2 of the same region. Which vault storage setting should you choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Zone-redundant storage (ZRS)",
+          "explanation": "Correct. Cross Zonal Restore of zone-pinned VMs works from a ZRS vault, or from a vault with Cross Region Restore."
+        },
+        {
+          "id": "b",
+          "text": "Locally redundant storage (LRS)",
+          "explanation": "An LRS vault doesn't support restoring zone-pinned VMs to another zone."
+        },
+        {
+          "id": "c",
+          "text": "Any setting. Snapshot recovery points support Cross Zonal Restore.",
+          "explanation": "Cross Zonal Restore is not supported from snapshot recovery points."
+        },
+        {
+          "id": "d",
+          "text": "Disable soft delete on the vault",
+          "explanation": "Soft delete protects deleted backups. It has nothing to do with zone restore."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Cross Zonal Restore restores a VM into a different zone. For zone-pinned VMs, the vault must use zone-redundant storage, or have Cross Region Restore enabled (if the secondary region has zones). It works from vault-tier recovery points, not snapshots.",
+      "memory": "Restore into another zone = ZRS vault.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-azure-arm-restore-vms"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d3-030",
+      "objectiveId": "AZ305-3.1.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A new VM uses Premium SSD v2 data disks. You need Azure VM backups. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use an Enhanced backup policy",
+          "explanation": "Correct. The Standard policy doesn't support newer disk types such as Premium SSD v2 and Ultra Disk."
+        },
+        {
+          "id": "b",
+          "text": "Use a Standard backup policy",
+          "explanation": "The Standard policy can't protect VMs with Premium SSD v2 or Ultra disks."
+        },
+        {
+          "id": "c",
+          "text": "Convert the disks to Standard HDD first",
+          "explanation": "This lowers performance and isn't needed. The Enhanced policy supports Premium SSD v2."
+        },
+        {
+          "id": "d",
+          "text": "Use the MARS agent inside the VM",
+          "explanation": "MARS backs up files only. It doesn't give a full VM backup."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The Enhanced policy supports newer Azure offerings: Trusted Launch VMs, Premium SSD v2 and Ultra Disks. It also allows several backups a day and keeps snapshots for up to 30 days. The Standard policy doesn't protect Premium SSD v2 or Ultra Disks.",
+      "memory": "Premium SSD v2 or Ultra = Enhanced policy.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-azure-vms-enhanced-policy"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d3-031",
+      "objectiveId": "AZ305-3.1.2",
+      "difficulty": 3,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Goal: a Premium SSD v2 data disk needs crash-consistent backups every 4 hours with Azure Disk Backup.\n\nSolution: You create a Disk Backup policy with an hourly schedule every 4 hours.\n\nDoes the solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "For Premium SSD v2 and Ultra Disks, Disk Backup supports only a 12-hour hourly schedule or daily backups. Every 4 hours is not allowed."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. For Premium SSD v2 and Ultra Disks, Disk Backup supports only a 12-hour hourly schedule or daily backups. Every 4 hours is not allowed."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Azure Disk Backup supports hourly schedules of 1, 2, 4, 6, 8 or 12 hours for Standard HDD, Standard SSD and Premium SSD. For Premium SSD v2 and Ultra Disks, the only hourly option is every 12 hours, or daily.",
+      "memory": "Premium SSD v2 Disk Backup: every 12 hours or daily only.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/disk-backup-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d3-032",
+      "objectiveId": "AZ305-3.1.2",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Yesterday an admin stopped protection for a VM and deleted its backup data by mistake. Soft delete has the default settings. What can you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Undelete the backup item in the vault. The data is kept in a soft-deleted state for 14 days.",
+          "explanation": "Correct. Soft delete keeps deleted backup data for 14 days by default, at no extra cost, so you can undelete it."
+        },
+        {
+          "id": "b",
+          "text": "Nothing. Deleted backup data is removed at once.",
+          "explanation": "Soft delete is on by default, so the data is not removed at once."
+        },
+        {
+          "id": "c",
+          "text": "Restore it with Cross Region Restore",
+          "explanation": "Cross Region Restore is for regional outages. The item is deleted in both regions."
+        },
+        {
+          "id": "d",
+          "text": "Ask Microsoft Support to recover it from a hidden copy",
+          "explanation": "You don't need support. You undelete it yourself during the soft delete period."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Soft delete for Azure VM backups keeps deleted backup data for 14 more days by default. During that time you can undelete the item and resume protection. Enhanced soft delete can extend this and make soft delete always on.",
+      "memory": "Deleted backup? Undelete within 14 days.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/soft-delete-virtual-machines"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d3-033",
+      "objectiveId": "AZ305-3.1.2",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "You review this part of an Azure VM backup policy. Which statement is true?",
+      "code": "\"policyType\": \"V2\",\n\"schedulePolicy\": {\n  \"schedulePolicyType\": \"SimpleSchedulePolicyV2\",\n  \"scheduleRunFrequency\": \"Hourly\",\n  \"hourlySchedule\": {\n    \"interval\": 4,\n    \"scheduleWindowStartTime\": \"2026-01-01T08:00:00Z\",\n    \"scheduleWindowDuration\": 24\n  }\n},\n\"instantRpRetentionRangeInDays\": 7",
+      "options": [
+        {
+          "id": "a",
+          "text": "It is an Enhanced policy that takes a backup every 4 hours and keeps instant-restore snapshots for 7 days",
+          "explanation": "Correct. SimpleSchedulePolicyV2 with an hourly interval of 4 is an Enhanced policy. instantRpRetentionRangeInDays is 7."
+        },
+        {
+          "id": "b",
+          "text": "It is a Standard policy that takes one backup a day",
+          "explanation": "Hourly schedules and policyType V2 belong to the Enhanced policy, not the Standard policy."
+        },
+        {
+          "id": "c",
+          "text": "It keeps every recovery point for only 7 days",
+          "explanation": "7 days is the snapshot (instant restore) retention. Vault retention is set separately."
+        },
+        {
+          "id": "d",
+          "text": "It takes a backup every hour for 4 hours, then stops",
+          "explanation": "The interval is 4 hours and the window is 24 hours, so it runs six times a day."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "policyType V2 and SimpleSchedulePolicyV2 mean an Enhanced policy. scheduleRunFrequency Hourly with interval 4 and a 24-hour window means a backup every 4 hours. instantRpRetentionRangeInDays sets how long snapshots are kept for fast restore (1 to 30 days for Enhanced).",
+      "memory": "V2 + Hourly interval 4 = Enhanced, every 4 hours.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/backup-azure-vms-enhanced-policy"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d3-034",
+      "objectiveId": "AZ305-3.1.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A dev Azure SQL database must be recoverable in another region after a regional outage. An RTO of 12 hours and an RPO of a few hours are fine. Cost must be as low as possible. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Geo-redundant backup storage, and geo-restore after an outage",
+          "explanation": "Correct. Geo-restore uses backups copied to the paired region. No second database runs, so the cost is low."
+        },
+        {
+          "id": "b",
+          "text": "A failover group with a secondary in the paired region",
+          "explanation": "This works but pays for a full secondary database all the time. The targets don't need it."
+        },
+        {
+          "id": "c",
+          "text": "Active geo-replication to the paired region",
+          "explanation": "This also keeps a running secondary. It costs more than needed."
+        },
+        {
+          "id": "d",
+          "text": "Zone redundancy",
+          "explanation": "Zone redundancy stays inside one region. It doesn't help in a regional outage."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Geo-restore creates a new database in any region from geo-replicated backups. Its RTO and RPO are minutes to hours, depending on database size and backup copy delay. It needs geo-redundant backup storage. It is the cheapest regional DR option because no secondary database runs.",
+      "memory": "Cheap regional DR with hours of RTO = geo-restore.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/business-continuity-high-availability-disaster-recover-hadr-overview",
+        "https://learn.microsoft.com/azure/azure-sql/database/recovery-using-backups"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d3-035",
+      "objectiveId": "AZ305-3.1.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An app writes to an Azure Cosmos DB for NoSQL account. A bad deployment corrupted documents 20 minutes ago. You need to restore to just before the bad deployment. Which backup setting should the account use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Continuous backup (for example the 30-day tier)",
+          "explanation": "Correct. Continuous backup lets you restore to any point in time within the tier's window."
+        },
+        {
+          "id": "b",
+          "text": "Periodic backup with the default settings",
+          "explanation": "Periodic backups are taken at intervals (every 4 hours by default). You can't pick an exact point in time."
+        },
+        {
+          "id": "c",
+          "text": "Multi-region writes",
+          "explanation": "Multi-region writes copy the corruption to all regions. It is not a backup."
+        },
+        {
+          "id": "d",
+          "text": "Service-managed failover",
+          "explanation": "Failover moves the write region in an outage. It doesn't undo bad data."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Azure Cosmos DB has two backup modes. Periodic backups run at a set interval, and you need support to restore them. Continuous backup keeps a timeline (7, 30 or 35 days depending on tier) and lets you restore to any second in it yourself. Use it to recover from bad writes.",
+      "memory": "Cosmos DB point in time = continuous backup.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cosmos-db/continuous-backup-restore-introduction"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d3-036",
+      "objectiveId": "AZ305-3.1.3",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "Data residency rules say database backups of an Azure SQL database must never leave the primary region. The database must survive a zone failure. Which backup storage redundancy should you choose?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Zone-redundant backup storage",
+          "explanation": "Correct. ZRS keeps backups in three zones of the same region. They never leave the region."
+        },
+        {
+          "id": "b",
+          "text": "Geo-redundant backup storage",
+          "explanation": "Geo-redundant storage copies backups to the paired region, which breaks the residency rule."
+        },
+        {
+          "id": "c",
+          "text": "Geo-zone-redundant backup storage",
+          "explanation": "This also copies backups to another region."
+        },
+        {
+          "id": "d",
+          "text": "Locally redundant backup storage",
+          "explanation": "LRS stays in the region but keeps backups in one datacenter. A zone failure could make them unavailable."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "By default, Azure SQL Database backups use geo-redundant storage. For data residency, pick locally redundant or zone-redundant backup storage. ZRS keeps backups inside the region and survives a zone failure. Note that geo-restore is then not available.",
+      "memory": "Backups stay in region + survive a zone = ZRS backup storage.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/automated-backups-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d3-037",
+      "objectiveId": "AZ305-3.1.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Goal: recover rows deleted 10 days ago from an Azure SQL database. The database uses default backup settings and no LTR policy.\n\nSolution: You run a point-in-time restore to 11 days ago.\n\nDoes the solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "The default PITR retention is 7 days. A point 11 days ago is outside the window, and there is no LTR backup."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. The default PITR retention is 7 days. A point 11 days ago is outside the window, and there is no LTR backup."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Point-in-time restore works only inside the short-term retention period. The default is 7 days, and you can raise it to 35 days, but only for the future. Without LTR, data older than the retention can't be restored.",
+      "memory": "Default PITR = 7 days (max 35).",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/recovery-using-backups",
+        "https://learn.microsoft.com/azure/azure-sql/database/automated-backups-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d3-038",
+      "objectiveId": "AZ305-3.1.3",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "You will create an Azure Database for PostgreSQL flexible server. If its region is lost, you must restore it in the paired region at the lowest cost. What must you set when you create the server?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Geo-redundant backup storage",
+          "explanation": "Correct. Backups are copied to the paired region, so you can geo-restore. You can't change this option after the server is created."
+        },
+        {
+          "id": "b",
+          "text": "Zone-redundant high availability",
+          "explanation": "HA protects against a zone failure in the same region. It doesn't help when the region is lost."
+        },
+        {
+          "id": "c",
+          "text": "A read replica in the paired region",
+          "explanation": "A replica runs a second server all the time, so it costs more. It can be added later, too."
+        },
+        {
+          "id": "d",
+          "text": "Locally redundant backup storage",
+          "explanation": "LRS backups stay in one region. You couldn't restore them after a regional outage."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Geo-redundant backup storage copies backups to the paired region. After a regional outage you can geo-restore a new server there. The backup redundancy option is chosen at server creation and can't be changed later. It is cheaper than a cross-region read replica.",
+      "memory": "PostgreSQL geo-backup: decide at creation.",
+      "docs": [
+        "https://learn.microsoft.com/azure/postgresql/backup-restore/concepts-backup-restore"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d3-039",
+      "objectiveId": "AZ305-3.1.3",
+      "difficulty": 2,
+      "type": "matching",
+      "answerMode": "matching",
+      "stem": "Match each database to the backup solution you should recommend.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Built-in automatic backups of the service",
+          "explanation": "Fits Azure SQL Database and Azure Database for MySQL flexible server. These PaaS services back themselves up."
+        },
+        {
+          "id": "b",
+          "text": "Azure Backup for SQL Server in Azure VMs",
+          "explanation": "Fits SQL Server running on an Azure VM. It gives log backups and point-in-time restore."
+        },
+        {
+          "id": "c",
+          "text": "Microsoft Azure Backup Server (MABS)",
+          "explanation": "Fits SQL Server on-premises. MABS backs it up locally and sends copies to Azure."
+        }
+      ],
+      "correct": [],
+      "pairs": [
+        {
+          "left": "Azure SQL Database",
+          "answer": "a"
+        },
+        {
+          "left": "SQL Server 2022 on an Azure VM",
+          "answer": "b"
+        },
+        {
+          "left": "SQL Server 2019 on an on-premises server",
+          "answer": "c"
+        },
+        {
+          "left": "Azure Database for MySQL flexible server",
+          "answer": "a"
+        }
+      ],
+      "explanation": "PaaS databases such as Azure SQL Database and Azure Database for MySQL flexible server take backups automatically. SQL Server on an Azure VM is IaaS, so use the Azure Backup SQL workload. For SQL Server on-premises, use MABS (or DPM) with a Recovery Services vault.",
+      "memory": "PaaS = built in. SQL on Azure VM = Backup SQL workload. On-premises = MABS.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/automated-backups-overview",
+        "https://learn.microsoft.com/azure/backup/backup-azure-sql-database",
+        "https://learn.microsoft.com/azure/backup/backup-azure-microsoft-azure-backup",
+        "https://learn.microsoft.com/azure/mysql/flexible-server/concepts-backup-restore"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d3-040",
+      "objectiveId": "AZ305-3.1.4",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Users sometimes delete whole blob containers by mistake. You need to recover deleted containers for 30 days. What should you enable?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Container soft delete with a 30-day retention",
+          "explanation": "Correct. Container soft delete keeps deleted containers and their contents for the retention period (1 to 365 days)."
+        },
+        {
+          "id": "b",
+          "text": "Blob soft delete only",
+          "explanation": "Blob soft delete restores single blobs. To restore a container, you also need container soft delete."
+        },
+        {
+          "id": "c",
+          "text": "Point-in-time restore",
+          "explanation": "Point-in-time restore doesn't restore a deleted container."
+        },
+        {
+          "id": "d",
+          "text": "Blob versioning",
+          "explanation": "Versioning keeps old versions of blobs. It doesn't bring back a deleted container."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Container soft delete keeps a deleted container and its blobs for 1 to 365 days (default 7). You can restore it during that time. Point-in-time restore and blob soft delete don't restore deleted containers.",
+      "memory": "Deleted container = container soft delete.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/soft-delete-container-overview",
+        "https://learn.microsoft.com/azure/storage/blobs/point-in-time-restore-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d3-041",
+      "objectiveId": "AZ305-3.1.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Regulators require that trade records in Blob Storage can't be changed or deleted by anyone for 7 years. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A time-based retention immutability policy of 7 years, then lock it",
+          "explanation": "Correct. A locked time-based retention policy keeps blobs in a write once, read many (WORM) state. Nobody can change or delete them."
+        },
+        {
+          "id": "b",
+          "text": "Blob soft delete with the maximum retention",
+          "explanation": "Soft delete keeps deleted data for at most 365 days, and admins can still delete or overwrite blobs."
+        },
+        {
+          "id": "c",
+          "text": "A resource lock (CanNotDelete) on the storage account",
+          "explanation": "The lock stops deletion of the account, not changes to the blobs inside it."
+        },
+        {
+          "id": "d",
+          "text": "Azure RBAC: give users only Storage Blob Data Reader",
+          "explanation": "Admins with higher roles can still change data. RBAC is not a compliance WORM control."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Immutable storage for Blob Storage supports time-based retention policies and legal holds. While a locked policy is active, blobs can be created and read but not changed or deleted, even by admins. This meets regulatory WORM rules such as SEC 17a-4(f).",
+      "memory": "Can't change or delete for years = locked immutability policy.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/immutable-storage-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d3-042",
+      "objectiveId": "AZ305-3.1.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Goal: roll back blobs in a premium block blob (BlockBlobStorage) account to a point in the last 7 days.\n\nSolution: You enable versioning, soft delete, change feed and point-in-time restore on the account.\n\nDoes the solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Point-in-time restore supports only standard general-purpose v2 accounts. It doesn't restore premium block blobs."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. Point-in-time restore supports only standard general-purpose v2 accounts. It doesn't restore premium block blobs."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Point-in-time restore works only with block blobs in standard general-purpose v2 accounts, in the hot and cool tiers. It doesn't support premium block blobs, append blobs, page blobs or accounts with a hierarchical namespace.",
+      "memory": "PITR = standard GPv2 block blobs only.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/blobs/point-in-time-restore-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d3-043",
+      "objectiveId": "AZ305-3.1.4",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A storage account with vaulted blob backup was deleted. You restore the blobs from the Backup vault. Where can you restore them?",
+      "options": [
+        {
+          "id": "a",
+          "text": "To a different storage account",
+          "explanation": "Correct. Vaulted backup restores to a different storage account. Restore to the same account uses operational backup."
+        },
+        {
+          "id": "b",
+          "text": "Only to the original storage account",
+          "explanation": "The original account was deleted. Vaulted backup restores to a different account."
+        },
+        {
+          "id": "c",
+          "text": "Only to an Azure file share",
+          "explanation": "Blob backups restore as blobs into a storage account, not into Azure Files."
+        },
+        {
+          "id": "d",
+          "text": "You can't. Vaulted backups are removed when the account is deleted.",
+          "explanation": "Vaulted backups live in the Backup vault, so they survive deletion of the account."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Vaulted backup for blobs copies data to a Backup vault using object replication. The copy survives deletion of the source account and can be kept for up to 10 years. You restore vaulted backups to a different storage account. Operational backup restores in place to the source account.",
+      "memory": "Vaulted = offsite, restore elsewhere. Operational = local, restore in place.",
+      "docs": [
+        "https://learn.microsoft.com/azure/backup/blob-backup-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d3-044",
+      "objectiveId": "AZ305-3.1.4",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An admin might delete an Azure file share by mistake. You need to recover the share and its snapshots for 14 days at no extra effort. What should you enable?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Soft delete for file shares on the storage account",
+          "explanation": "Correct. Share soft delete keeps a deleted share and its snapshots for the retention period, so you can undelete it."
+        },
+        {
+          "id": "b",
+          "text": "Blob soft delete",
+          "explanation": "Blob soft delete protects blobs, not Azure file shares."
+        },
+        {
+          "id": "c",
+          "text": "Change the account to geo-redundant storage",
+          "explanation": "Replication copies the deletion to the secondary region too."
+        },
+        {
+          "id": "d",
+          "text": "Azure File Sync cloud tiering",
+          "explanation": "Cloud tiering saves local disk space. It doesn't protect against share deletion."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Soft delete for Azure file shares works at the storage account level. A deleted share, with its snapshots, is kept for the retention period and can be undeleted. Azure Backup turns it on with 14 days when you protect a share.",
+      "memory": "Deleted file share = share soft delete.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/files/storage-files-prevent-file-share-deletion",
+        "https://learn.microsoft.com/azure/backup/azure-file-share-backup-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d3-045",
+      "objectiveId": "AZ305-3.2.1",
+      "difficulty": 2,
+      "type": "single",
+      "answerMode": "single",
+      "stem": "A web app runs on App Service (SLA 99.95%). It uses Azure SQL Database (SLA 99.99%) and a storage account (SLA 99.9%). All three are needed for the app to work. What is the composite SLA?",
+      "options": [
+        {
+          "id": "a",
+          "text": "About 99.84%",
+          "explanation": "Correct. 0.9995 x 0.9999 x 0.999 = 0.9984, so about 99.84%."
+        },
+        {
+          "id": "b",
+          "text": "99.9%",
+          "explanation": "The composite SLA is lower than the weakest part when parts depend on each other."
+        },
+        {
+          "id": "c",
+          "text": "99.95%",
+          "explanation": "That is the SLA of App Service alone. Each dependency lowers the total."
+        },
+        {
+          "id": "d",
+          "text": "About 99.99%",
+          "explanation": "Multiplying three numbers below 1 always gives a smaller number, not a bigger one."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "When services depend on each other in a chain, multiply their SLAs. 0.9995 x 0.9999 = 0.9994. Then 0.9994 x 0.999 = 0.9984. The composite SLA, about 99.84%, is lower than any single part.",
+      "memory": "Chained services: multiply the SLAs.",
+      "docs": [
+        "https://learn.microsoft.com/azure/well-architected/reliability/metrics"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d3-046",
+      "objectiveId": "AZ305-3.2.1",
+      "difficulty": 3,
+      "type": "single",
+      "answerMode": "single",
+      "stem": "An app runs in two regions, active-active. Each regional deployment has a composite SLA of 99.9%. Either region can serve all users. Ignore the global load balancer. What is the availability of the two regions together?",
+      "options": [
+        {
+          "id": "a",
+          "text": "99.9999%",
+          "explanation": "Correct. Both must fail at once: 0.001 x 0.001 = 0.000001. So 1 - 0.000001 = 99.9999%."
+        },
+        {
+          "id": "b",
+          "text": "99.8%",
+          "explanation": "That would be for two services in a chain. Parallel regions raise availability."
+        },
+        {
+          "id": "c",
+          "text": "99.9%",
+          "explanation": "A second independent region lowers the chance that both are down at once."
+        },
+        {
+          "id": "d",
+          "text": "99.99%",
+          "explanation": "Calculate the chance both fail: 0.1% x 0.1% = 0.0001%, so it is 99.9999%."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "For parallel (redundant) deployments, the app fails only if all copies fail. Multiply the failure rates: (1 - 0.999) x (1 - 0.999) = 0.000001. Availability = 1 - 0.000001 = 99.9999%. In real life also count the global load balancer, such as Azure Front Door.",
+      "memory": "Parallel: 1 - (failure x failure).",
+      "docs": [
+        "https://learn.microsoft.com/azure/well-architected/reliability/metrics"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d3-047",
+      "objectiveId": "AZ305-3.2.1",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A region doesn't support availability zones. Two VMs run the same web role. You need the highest VM SLA possible in that region. What should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "An availability set with both VMs",
+          "explanation": "Correct. An availability set spreads VMs across fault and update domains. Two or more VMs in a set have a 99.95% SLA."
+        },
+        {
+          "id": "b",
+          "text": "Availability zones",
+          "explanation": "The region has no availability zones."
+        },
+        {
+          "id": "c",
+          "text": "A proximity placement group",
+          "explanation": "This places VMs close together for low latency. It doesn't raise availability."
+        },
+        {
+          "id": "d",
+          "text": "Two single VMs with Premium SSD disks, not grouped",
+          "explanation": "Each single VM has a 99.9% SLA. Without a set, they could share a rack or host."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "In a region without zones, an availability set gives the best VM SLA, 99.95%, for two or more VMs. It spreads VMs across fault domains (racks) and update domains (maintenance groups). Where zones exist, spreading VMs across zones gives 99.99%.",
+      "memory": "No zones? Availability set (99.95%).",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-machines/availability"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d3-048",
+      "objectiveId": "AZ305-3.2.1",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Goal: four web VMs in West Europe must keep running if one datacenter fails.\n\nSolution: You place the four VMs in a proximity placement group.\n\nDoes the solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "A proximity placement group puts VMs physically close together, often in one datacenter. That increases the risk from a datacenter failure. Spread the VMs across availability zones instead."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. A proximity placement group puts VMs physically close together, often in one datacenter. That increases the risk from a datacenter failure. Spread the VMs across availability zones instead."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Proximity placement groups lower network latency by placing VMs close together. They do the opposite of what high availability needs. To survive a datacenter failure, spread VMs across availability zones.",
+      "memory": "Proximity = close together = more shared risk.",
+      "docs": [
+        "https://learn.microsoft.com/azure/virtual-machines/co-location",
+        "https://learn.microsoft.com/azure/reliability/availability-zones-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d3-049",
+      "objectiveId": "AZ305-3.2.1",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "VMs in a scale set run in zones 1, 2 and 3. You need a load balancer that keeps working if any one zone fails. What should you use?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Standard Load Balancer with a zone-redundant frontend IP",
+          "explanation": "Correct. A zone-redundant frontend is served from all zones, so it survives the loss of one zone."
+        },
+        {
+          "id": "b",
+          "text": "Standard Load Balancer with a zonal frontend in zone 1",
+          "explanation": "A zonal frontend lives in one zone. If zone 1 fails, the frontend fails too."
+        },
+        {
+          "id": "c",
+          "text": "Basic Load Balancer",
+          "explanation": "Basic Load Balancer was retired on 30 September 2025 and never supported availability zones."
+        },
+        {
+          "id": "d",
+          "text": "Azure Traffic Manager",
+          "explanation": "Traffic Manager is DNS-based and global. It is not the in-region load balancer for scale set VMs."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Standard Load Balancer supports zone-redundant and zonal frontends. A zone-redundant frontend uses one IP address served from every zone, so it survives a single zone failure. Put the backend VMs in several zones too.",
+      "memory": "Zone-proof load balancer = Standard, zone-redundant frontend.",
+      "docs": [
+        "https://learn.microsoft.com/azure/load-balancer/load-balancer-standard-availability-zones"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d3-050",
+      "objectiveId": "AZ305-3.2.1",
+      "difficulty": 3,
+      "type": "architecture",
+      "answerMode": "single",
+      "stem": "A multiplayer game uses UDP and runs on VMs behind regional Standard Load Balancers in two regions. Players need one static IP address and instant failover between regions. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "A cross-region (Global tier) Azure Load Balancer in front of the regional load balancers",
+          "explanation": "Correct. It is a Layer 4 load balancer with a static anycast global IP. It sends traffic to the nearest healthy region."
+        },
+        {
+          "id": "b",
+          "text": "Azure Front Door",
+          "explanation": "Front Door handles HTTP and HTTPS only. It doesn't load balance UDP game traffic."
+        },
+        {
+          "id": "c",
+          "text": "Azure Traffic Manager",
+          "explanation": "Traffic Manager uses DNS, so failover depends on DNS caching and clients get different IPs."
+        },
+        {
+          "id": "d",
+          "text": "Azure Application Gateway",
+          "explanation": "Application Gateway is regional and works with HTTP/HTTPS only."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "The cross-region (global) load balancer is a Layer 4 pass-through load balancer. It has a static anycast global IP address and routes clients to the closest healthy regional load balancer. It supports TCP and UDP and fails over without waiting for DNS.",
+      "memory": "Global + TCP/UDP + one static IP = cross-region Load Balancer.",
+      "docs": [
+        "https://learn.microsoft.com/azure/load-balancer/cross-region-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d3-051",
+      "objectiveId": "AZ305-3.2.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An Azure SQL Database on the Business Critical tier gets heavy reporting queries that slow down the app. You must offload reads at no extra cost. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Use read scale-out: reports connect with ApplicationIntent=ReadOnly",
+          "explanation": "Correct. Business Critical includes readable replicas. ReadOnly connections go to a replica, not to the primary."
+        },
+        {
+          "id": "b",
+          "text": "Create a geo-replica and send reports to it",
+          "explanation": "A geo-replica is a second database you pay for. It isn't needed for same-region reads."
+        },
+        {
+          "id": "c",
+          "text": "Move the database to General Purpose",
+          "explanation": "General Purpose doesn't have read scale-out replicas."
+        },
+        {
+          "id": "d",
+          "text": "Enable zone redundancy",
+          "explanation": "Zone redundancy improves availability. It doesn't send reads anywhere else."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Premium and Business Critical databases run several replicas for high availability. Read scale-out lets read-only sessions use one of these replicas at no extra cost. Add ApplicationIntent=ReadOnly to the reporting connection string.",
+      "memory": "Business Critical reports = ApplicationIntent=ReadOnly.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/read-scale-out"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d3-052",
+      "objectiveId": "AZ305-3.2.2",
+      "difficulty": 3,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "A failover group protects a payment database. The business wants a person to decide when to fail over, to avoid unexpected data loss. What should you configure?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The customer-managed failover policy",
+          "explanation": "Correct. With a customer-managed policy, failover happens only when you start it."
+        },
+        {
+          "id": "b",
+          "text": "The Microsoft-managed failover policy with a 1-hour grace period",
+          "explanation": "Microsoft would start a forced failover after the grace period, which can lose data."
+        },
+        {
+          "id": "c",
+          "text": "Read-only listener failover enabled",
+          "explanation": "This decides if read-only connections follow the secondary. It doesn't control who starts failover."
+        },
+        {
+          "id": "d",
+          "text": "Active geo-replication with automatic failover",
+          "explanation": "Active geo-replication has no automatic failover. It also changes the connection string after failover."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Failover groups have a failover policy. With the Microsoft-managed policy, Azure starts a forced failover after a grace period in a disaster, which may lose recent data. Microsoft recommends the customer-managed policy, so your team decides when to fail over.",
+      "memory": "You decide when = customer-managed failover policy.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/failover-group-sql-db"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d3-053",
+      "objectiveId": "AZ305-3.2.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Goal: an Azure SQL database on the Standard (DTU) S3 tier must survive a zone failure.\n\nSolution: You enable zone redundancy on the database and keep the S3 tier.\n\nDoes the solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "Zone redundancy isn't available on the Basic and Standard DTU tiers. Move to General Purpose, Business Critical, Hyperscale or Premium first."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. Zone redundancy isn't available on the Basic and Standard DTU tiers. Move to General Purpose, Business Critical, Hyperscale or Premium first."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Azure SQL Database supports zone redundancy on General Purpose, Business Critical and Hyperscale (vCore) and on Premium (DTU). Basic and Standard don't support it. Change the tier, then enable zone redundancy.",
+      "memory": "No zone redundancy on Basic or Standard DTU.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/high-availability-sla-local-zone-redundancy"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d3-054",
+      "objectiveId": "AZ305-3.2.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "An Azure SQL database needs two readable secondary copies: one in North Europe for DR and one in East US for reports. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Active geo-replication with two secondaries",
+          "explanation": "Correct. Active geo-replication supports several readable secondaries in different regions."
+        },
+        {
+          "id": "b",
+          "text": "One failover group with both regions",
+          "explanation": "A failover group has only one secondary server."
+        },
+        {
+          "id": "c",
+          "text": "Zone redundancy in West Europe",
+          "explanation": "Zone redundancy doesn't create copies in other regions."
+        },
+        {
+          "id": "d",
+          "text": "Geo-restore to both regions every night",
+          "explanation": "Restores are not live copies, and nightly restores lose up to a day of data."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Active geo-replication supports multiple readable secondaries, in the same or different regions. Failover groups support only one secondary region, but they add group failover and a fixed listener. Choose by what the requirement asks for.",
+      "memory": "Several secondaries = active geo-replication. One + fixed name = failover group.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/active-geo-replication-overview",
+        "https://learn.microsoft.com/azure/azure-sql/database/business-continuity-high-availability-disaster-recover-hadr-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d3-055",
+      "objectiveId": "AZ305-3.2.2",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A geo-secondary Azure SQL database is used only for disaster recovery. Nobody reads from it. You want to lower its license cost. What should you do?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Designate the secondary as a standby replica",
+          "explanation": "Correct. A standby replica used only for DR saves licensing costs."
+        },
+        {
+          "id": "b",
+          "text": "Delete the secondary and rely on long-term retention",
+          "explanation": "LTR restores take a long time and lose a lot of data. You lose the fast DR."
+        },
+        {
+          "id": "c",
+          "text": "Move the secondary to a lower tier than the primary",
+          "explanation": "A smaller secondary may not keep up with the primary or run the workload after failover."
+        },
+        {
+          "id": "d",
+          "text": "Use a read-only listener to send reports to it",
+          "explanation": "That adds a read workload, which is the opposite of a DR-only standby."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "If a geo-secondary is used only for DR, with no read or write workload, you can designate it as standby when you configure geo-replication. This saves licensing costs. Keep the secondary on the same tier and size as the primary.",
+      "memory": "DR-only secondary = standby replica.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/business-continuity-high-availability-disaster-recover-hadr-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d3-056",
+      "objectiveId": "AZ305-3.2.2",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "multiple",
+      "stem": "Which TWO Azure SQL Database service tiers support zone redundancy?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Business Critical",
+          "explanation": "Correct. Business Critical (vCore) supports zone redundancy."
+        },
+        {
+          "id": "b",
+          "text": "Hyperscale",
+          "explanation": "Correct. Hyperscale (vCore) supports zone redundancy."
+        },
+        {
+          "id": "c",
+          "text": "Basic",
+          "explanation": "Basic (DTU) doesn't support zone redundancy."
+        },
+        {
+          "id": "d",
+          "text": "Standard",
+          "explanation": "Standard (DTU) doesn't support zone redundancy."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "explanation": "Zone redundancy is available on General Purpose, Business Critical and Hyperscale in the vCore model, and on Premium in the DTU model. Basic and Standard (DTU) don't support it.",
+      "memory": "Zone redundancy: not Basic, not Standard.",
+      "docs": [
+        "https://learn.microsoft.com/azure/azure-sql/database/high-availability-sla-local-zone-redundancy"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    },
+    {
+      "id": "az305-q-s7-d3-057",
+      "objectiveId": "AZ305-3.2.3",
+      "difficulty": 1,
+      "type": "single",
+      "answerMode": "single",
+      "stem": "Which consistency level can't you use on an Azure Cosmos DB account with multi-region writes?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Strong",
+          "explanation": "Correct. Multi-region write accounts can't use Strong consistency."
+        },
+        {
+          "id": "b",
+          "text": "Session",
+          "explanation": "Session works with multi-region writes. It is the most common choice."
+        },
+        {
+          "id": "c",
+          "text": "Eventual",
+          "explanation": "Eventual works with multi-region writes."
+        },
+        {
+          "id": "d",
+          "text": "Bounded staleness",
+          "explanation": "Bounded staleness can be set on multi-region write accounts."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Strong consistency needs every write confirmed across regions before it is visible. That doesn't work when several regions accept writes at the same time. So multi-region write accounts can't use Strong consistency.",
+      "memory": "Multi-region writes: never Strong.",
+      "docs": [
+        "https://learn.microsoft.com/azure/cosmos-db/multi-region-writes",
+        "https://learn.microsoft.com/azure/cosmos-db/consistency-levels"
+      ],
+      "pool": "mock",
+      "mockExam": 1
+    },
+    {
+      "id": "az305-q-s7-d3-058",
+      "objectiveId": "AZ305-3.2.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "A storage account uses GRS. The primary region is down and you plan a customer-managed failover. Before you start, you need to know how much recent data could be lost. What should you check?",
+      "options": [
+        {
+          "id": "a",
+          "text": "The Last Sync Time property of the account",
+          "explanation": "Correct. Writes after the Last Sync Time may not be in the secondary region yet, so they can be lost."
+        },
+        {
+          "id": "b",
+          "text": "The blob change feed",
+          "explanation": "The change feed lists changes in the primary. It doesn't show what reached the secondary."
+        },
+        {
+          "id": "c",
+          "text": "The storage account's activity log",
+          "explanation": "The activity log shows management operations, not data replication."
+        },
+        {
+          "id": "d",
+          "text": "Nothing. GRS copies synchronously, so no data is lost.",
+          "explanation": "GRS copies to the secondary region asynchronously, so recent writes can be lost."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Geo-redundant storage replicates to the secondary region asynchronously. The Last Sync Time shows the latest time when all writes were copied. Writes after it may be lost if you fail over. Check it before you start a customer-managed failover.",
+      "memory": "GRS data loss? Check Last Sync Time.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/last-sync-time-get",
+        "https://learn.microsoft.com/azure/storage/common/storage-disaster-recovery-guidance"
+      ],
+      "pool": "mock",
+      "mockExam": 2
+    },
+    {
+      "id": "az305-q-s7-d3-059",
+      "objectiveId": "AZ305-3.2.3",
+      "difficulty": 1,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Clients mount an Azure file share over SMB. If one availability zone fails, the share must stay available without remounting. What should you recommend?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Zone-redundant storage (ZRS) for the file share's storage account",
+          "explanation": "Correct. ZRS keeps copies in three zones. Microsoft recommends ZRS for Azure Files, and clients don't need to remount."
+        },
+        {
+          "id": "b",
+          "text": "Locally redundant storage (LRS)",
+          "explanation": "LRS keeps all copies in one datacenter. A zone failure can make the share unavailable."
+        },
+        {
+          "id": "c",
+          "text": "Read-access geo-redundant storage (RA-GRS)",
+          "explanation": "Azure Files doesn't support RA-GRS."
+        },
+        {
+          "id": "d",
+          "text": "Share snapshots every hour",
+          "explanation": "Snapshots are for recovering old data. They don't keep the share online in a zone failure."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "With zone-redundant storage, data is written synchronously to three zones in the region. If a zone fails, reads and writes continue. Microsoft recommends ZRS for Azure Files: clients don't need to remount the share after a zone failure.",
+      "memory": "Azure Files zone failure = ZRS.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-redundancy"
+      ],
+      "pool": "mock",
+      "mockExam": 3
+    },
+    {
+      "id": "az305-q-s7-d3-060",
+      "objectiveId": "AZ305-3.2.3",
+      "difficulty": 2,
+      "type": "scenario",
+      "answerMode": "single",
+      "stem": "Goal: logs in a GZRS storage account must move to the archive tier after 180 days to save cost.\n\nSolution: You add a lifecycle management rule with tierToArchive after 180 days.\n\nDoes the solution meet the goal?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Yes",
+          "explanation": "The archive tier isn't supported for ZRS, GZRS or RA-GZRS accounts. Use the cold tier, or keep the logs in an LRS, GRS or RA-GRS account."
+        },
+        {
+          "id": "b",
+          "text": "No",
+          "explanation": "Correct. The archive tier isn't supported for ZRS, GZRS or RA-GZRS accounts. Use the cold tier, or keep the logs in an LRS, GRS or RA-GRS account."
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Lifecycle rules can move blobs between tiers, but the archive tier is not supported in ZRS, GZRS or RA-GZRS accounts. Choose a redundancy that supports archive (LRS, GRS or RA-GRS) or use the cold tier.",
+      "memory": "Archive tier: not with ZRS or GZRS.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-redundancy",
+        "https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview"
+      ],
+      "pool": "mock",
+      "mockExam": 4
+    },
+    {
+      "id": "az305-q-s7-d3-061",
+      "objectiveId": "AZ305-3.2.3",
+      "difficulty": 2,
+      "type": "configuration",
+      "answerMode": "single",
+      "stem": "A storage account stproducts01 uses RA-GZRS. During a regional outage, an app must keep reading blobs without a failover. Which endpoint should the app read from?",
+      "options": [
+        {
+          "id": "a",
+          "text": "https://stproducts01-secondary.blob.core.windows.net",
+          "explanation": "Correct. With RA-GRS or RA-GZRS, the secondary region has its own read-only endpoint with -secondary in the name."
+        },
+        {
+          "id": "b",
+          "text": "https://stproducts01.blob.core.windows.net",
+          "explanation": "This is the primary endpoint. It points to the primary region until a failover happens."
+        },
+        {
+          "id": "c",
+          "text": "https://stproducts01.dfs.core.windows.net",
+          "explanation": "This is the Data Lake Storage endpoint of the primary region."
+        },
+        {
+          "id": "d",
+          "text": "https://stproducts01-northeurope.blob.core.windows.net",
+          "explanation": "Storage endpoints don't use region names. The secondary endpoint uses the -secondary suffix."
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "explanation": "Read-access geo-redundant storage (RA-GRS and RA-GZRS) gives a read-only secondary endpoint: <account>-secondary.<service>.core.windows.net. Apps can read from it at any time, also during a primary outage, without waiting for a failover. Writes still need the primary or a failover.",
+      "memory": "Read in an outage = <account>-secondary endpoint.",
+      "docs": [
+        "https://learn.microsoft.com/azure/storage/common/storage-redundancy",
+        "https://learn.microsoft.com/azure/storage/common/geo-redundant-design"
+      ],
+      "pool": "mock",
+      "mockExam": 5
+    }
+  ]
+}

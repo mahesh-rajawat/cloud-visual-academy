@@ -7,7 +7,7 @@
     "AZ305-2.2.2"
   ],
   "estimatedMinutes": 40,
-  "learningObjective": "Recommend storage for semi-structured data (Cosmos DB APIs, Table Storage) and unstructured data (Blob Storage, Data Lake Storage, Azure Files, Azure NetApp Files).",
+  "learningObjective": "Pick storage for semi-structured data (Azure Cosmos DB, Table Storage) and for unstructured data (Blob Storage, Data Lake Storage, Azure Files, Azure NetApp Files), and say why.",
   "prerequisites": [
     {
       "text": "Storage accounts (AZ-104)",
@@ -20,9 +20,17 @@
     "Azure Cosmos DB stores semi-structured data with low latency anywhere in the world. Blob Storage stores any amount of files cheaply."
   ],
   "engineer": [
-    "Cosmos DB: choose the API by app needs: NoSQL (native, newest features), MongoDB (RU-based or vCore-based; keep MongoDB drivers), Apache Cassandra, Apache Gremlin (graph), Table (Table Storage compatible, with global distribution and secondary indexes) and PostgreSQL (distributed relational). Design the partition key for high cardinality and even distribution; choose provisioned throughput (manual or autoscale) or serverless; set the consistency level (strong, bounded staleness, session (default), consistent prefix, eventual); add regions and optionally multi-region writes.",
-    "Azure Table Storage: simple key-value storage inside a storage account, cheapest option, without global distribution or latency SLAs.",
-    "Unstructured: Blob Storage (block blobs for files, append blobs for logs, page blobs for VHDs), Data Lake Storage (hierarchical namespace: real directories, POSIX ACLs, analytics engines), Azure Files (SMB and NFS shares, identity-based access, Azure File Sync), Azure NetApp Files (enterprise NAS with sub-millisecond latency for SAP HANA, HPC and databases), and Azure Managed Lustre for HPC scratch."
+    "Azure Cosmos DB is a globally distributed database. You choose an API when you create the account. API for NoSQL is the native one and gets new features first. API for MongoDB keeps your MongoDB drivers. API for Apache Cassandra keeps Cassandra apps. API for Apache Gremlin stores graphs. API for Table is compatible with Table Storage.",
+    "Name changes to know: the vCore-based Cosmos DB for MongoDB is now called Azure DocumentDB (with MongoDB compatibility). It runs on dedicated vCore clusters. The request unit (RU) based Cosmos DB for MongoDB is still a separate option.",
+    "Azure Cosmos DB for PostgreSQL is on a retirement path. Microsoft no longer recommends it for new projects. For sharded PostgreSQL, use elastic clusters in Azure Database for PostgreSQL.",
+    "Partition key: Cosmos DB spreads data by the partition key. Pick a key with many different values that spreads reads and writes evenly, such as /userId. A key with few values, such as /country, creates a hot partition. Hierarchical partition keys (up to three levels, such as /tenantId then /userId) help when one tenant is very big. They work only with the API for NoSQL, and only on new containers. You can't change a partition key later.",
+    "Throughput: provisioned (manual or autoscale request units per second (RU/s)) or serverless (pay per request, good for small or spiky workloads).",
+    "Consistency has five levels, from strongest to weakest: strong, bounded staleness, session, consistent prefix, eventual. Session is the default: a user always reads their own writes. Stronger levels add latency and cost.",
+    "You can add regions to a Cosmos DB account, and turn on multi-region writes so every region accepts writes.",
+    "Azure Table Storage is simple key-value storage inside a storage account. It is the cheapest option. It has no global distribution and no extra indexes.",
+    "Unstructured data: Blob Storage stores objects (files, images, backups). Azure Data Lake Storage is Blob Storage with a hierarchical namespace: real folders, POSIX-style access control lists (ACLs) and fast folder renames for analytics.",
+    "Azure Files gives managed file shares over Server Message Block (SMB) or Network File System (NFS). NFS shares are generally available on SSD (premium) shares; HDD support is in preview. For SMB, it supports identity-based sign-in with one source per account: Active Directory Domain Services (AD DS), Microsoft Entra Domain Services or Microsoft Entra Kerberos. Windows-style (NTFS) permissions still apply. Azure File Sync caches shares on Windows servers.",
+    "Azure NetApp Files is an enterprise network-attached storage (NAS) service. It gives very low latency and high throughput for SAP HANA, high-performance computing (HPC) and databases. Azure Managed Lustre is a fast scratch file system for HPC jobs."
   ],
   "animation": {
     "id": "az305-nosql-sim",
@@ -98,18 +106,23 @@
   "example": {
     "title": "A global retail platform",
     "body": [
-      "The product catalogue and shopping carts use Cosmos DB for NoSQL with /tenantId as partition key, in three regions with session consistency. A recommendation graph uses the Gremlin API.",
-      "Product images live in Blob Storage, the analytics lake uses Data Lake Storage, store file shares move to Azure Files, and the SAP HANA system uses Azure NetApp Files."
+      "Simple version: a small app stores user settings as key-value pairs. It needs no global reach and must be cheap. Azure Table Storage is enough. Product photos go to Blob Storage.",
+      "Realistic design: an online shop sells in Europe, the US and Asia. The product catalogue and shopping carts use Cosmos DB for NoSQL in West Europe, East US and Southeast Asia, with session consistency. The cart container uses /userId as the partition key and autoscale up to 20,000 RU/s. A recommendation graph uses the Gremlin API. 50 TB of product images live in Blob Storage, and the analytics lake uses Data Lake Storage. Store file servers move to Azure Files with Entra Kerberos sign-in. The SAP HANA system uses Azure NetApp Files.",
+      "Why this design: each data shape gets the store made for it. Cosmos DB gives low latency in every region. Blob Storage is cheap for big files. NetApp Files meets the SAP latency need."
     ]
   },
   "configuration": {
     "prerequisites": [
-      "An Azure subscription; most design reviews need only Reader access"
+      "An Azure subscription; most design reviews need only Reader access",
+      "For identity-based Azure Files access: one identity source (AD DS, Entra Domain Services or Entra Kerberos) set up for the storage account"
     ],
     "permissions": [
       "Reader to review existing resources; Contributor or Owner to build the design"
     ],
     "limits": [
+      "Cosmos DB has five consistency levels; session is the default",
+      "Hierarchical partition keys allow up to three levels (API for NoSQL, new containers only)",
+      "NFS Azure file shares: SSD shares are generally available (HDD in preview); no GRS or GZRS for NFS",
       "Check service limits and regional availability for each component"
     ],
     "portal": [
@@ -153,40 +166,67 @@
   },
   "troubleshooting": [
     {
-      "symptom": "Cosmos DB requests are throttled (429) on one partition while others are idle.",
-      "cause": "Hot partition from a low-cardinality key.",
-      "fix": "Choose a high-cardinality partition key (or hierarchical partition keys)."
+      "symptom": "Cosmos DB requests are throttled (HTTP 429) on one partition while others are idle.",
+      "cause": "A hot partition, because the partition key has few values.",
+      "fix": "Use a partition key with many values, such as /userId, or a hierarchical partition key (API for NoSQL). Move the data to a new container with that key."
     },
     {
-      "symptom": "Spark jobs on blob storage are slow when renaming folders.",
-      "cause": "Flat namespace: folder rename copies every blob.",
+      "symptom": "Spark jobs on Blob Storage are slow when they rename folders.",
+      "cause": "Flat namespace: a folder rename copies every blob.",
       "fix": "Use Data Lake Storage (hierarchical namespace) for analytics."
+    },
+    {
+      "symptom": "You can't create a new Cosmos DB for PostgreSQL cluster.",
+      "cause": "The service is on a retirement path, and new deployments are blocked.",
+      "fix": "Use elastic clusters in Azure Database for PostgreSQL."
     }
   ],
   "comparisons": [
     {
-      "service": "Cosmos DB Table API vs Table Storage",
-      "difference": "Cosmos adds global distribution, latency SLAs and automatic indexing at higher cost."
+      "service": "Cosmos DB for Table vs Table Storage",
+      "difference": "Cosmos DB adds global distribution, latency guarantees and automatic indexing of every property. It costs more. Table Storage is cheapest but simple."
     },
     {
-      "service": "Azure Files vs NetApp Files",
-      "difference": "Files: general-purpose shares; NetApp Files: high-performance enterprise workloads."
+      "service": "Cosmos DB for MongoDB (RU) vs Azure DocumentDB (vCore)",
+      "difference": "RU-based: you pay for request units and get Cosmos DB global features. DocumentDB: you pay for vCore clusters and storage, like a classic MongoDB server."
+    },
+    {
+      "service": "Azure Files vs Azure NetApp Files",
+      "difference": "Azure Files: general-purpose SMB and NFS shares, cheaper and simple. NetApp Files: enterprise NAS for very low latency and high throughput, such as SAP HANA."
+    },
+    {
+      "service": "Blob Storage vs Data Lake Storage",
+      "difference": "Same service and price model. Data Lake Storage turns on the hierarchical namespace for analytics: real folders, ACLs and fast renames."
     }
   ],
   "misconceptions": [
     {
       "myth": "Cosmos DB is only for NoSQL documents.",
-      "reality": "It offers several APIs, including MongoDB, Cassandra, Gremlin and PostgreSQL."
+      "reality": "No. It offers several APIs: NoSQL, MongoDB, Apache Cassandra, Apache Gremlin and Table."
     },
     {
       "myth": "Strong consistency is always best.",
-      "reality": "It increases latency and limits availability; session is the default for good reason."
+      "reality": "No. It adds latency and cost. Session is the default because most apps only need each user to read their own writes."
+    },
+    {
+      "myth": "More RU/s fixes any throttling.",
+      "reality": "No. If one partition key value gets most of the traffic, that partition is still hot. Fix the partition key."
+    },
+    {
+      "myth": "For new distributed PostgreSQL apps, pick Cosmos DB for PostgreSQL.",
+      "reality": "No. It is on a retirement path. Use elastic clusters in Azure Database for PostgreSQL."
+    },
+    {
+      "myth": "Blob Storage with folders in the name is the same as Data Lake Storage.",
+      "reality": "No. Without a hierarchical namespace, folders are only part of the name. A folder rename copies every blob. Data Lake Storage has real folders and ACLs."
     }
   ],
   "architectureDecisions": [
-    "Cosmos DB API by app need; partition key by cardinality.",
-    "Table Storage when cheap and simple is enough.",
-    "Blob for objects, Data Lake for analytics, Files for shares, NetApp Files for enterprise NAS."
+    "Need global reach, low latency everywhere and automatic indexing? Use Cosmos DB. Pick the API that matches the app you already have.",
+    "Moving a MongoDB app? Use Cosmos DB for MongoDB (RU) or Azure DocumentDB (vCore). Both keep the MongoDB drivers.",
+    "Need only cheap, simple key-value storage in one region? Use Table Storage.",
+    "Choose the partition key for many values and even spread. Fixing it later means moving the data to a new container.",
+    "Objects and backups: Blob Storage. Analytics with Spark: Data Lake Storage. Shared drives for Windows or Linux: Azure Files. Enterprise NAS for SAP or HPC: Azure NetApp Files."
   ],
   "docs": [
     {

@@ -1,0 +1,64 @@
+{
+  "lessonId": "az305-relational",
+  "learningObjective": "You can create a free serverless Azure SQL database with Microsoft Entra-only sign-in, read its service objective, and explain which service tier you would pick for other requirements.",
+  "permissions": [
+    "Contributor on rg-az305-lab (to create the logical server, the database and the firewall rule). The lab says Owner, but Contributor is enough.",
+    "Contributor on the subscription only if you must create rg-az305-lab yourself.",
+    "Note: the SQL Server Contributor role alone is not enough here. It cannot turn on Microsoft Entra-only authentication."
+  ],
+  "prerequisites": [
+    "Most Azure subscription types work, including pay-as-you-go. Azure for Students Starter is not supported for the free tier.",
+    "Each subscription can have up to 10 free databases. Check that you have not used them all in other labs.",
+    "No SQL Server licence is needed."
+  ],
+  "tiers": [
+    "Azure SQL Database free offer: General Purpose, serverless (sku GP_S_Gen5). Each month, each free database gets 100,000 vCore seconds, 32 GB of data and 32 GB of backup storage.",
+    "Keep 'Auto-pause the database until next month' as the behavior at the free limit. If you choose 'Continue using database for additional charges', overages are billed and you cannot switch back.",
+    "The logical server itself has no charge.",
+    "The free tier has no service-level agreement (SLA). It is for development and learning only."
+  ],
+  "regionQuota": [
+    "UAE North or any region near you. If you use Advanced configuration, the region of your first free database applies to all free databases in the subscription and cannot be changed.",
+    "Free databases pause after 15 minutes of inactivity. This delay is fixed.",
+    "Open query editor or SQL Server Management Studio (SSMS) sessions can stop the database from pausing and use up vCore seconds. Close them when you finish."
+  ],
+  "expected": [
+    "The Compute + storage summary shows General Purpose, Serverless, and the cost summary shows an estimated cost of zero.",
+    "The query returns a SQL Server version string and a service objective such as GP_S_Gen5_2.",
+    "In the database Monitoring > Metrics view, the Free amount remaining metric shows how many free vCore seconds are left this month.",
+    "About 15 minutes after you close the query editor, the database status changes to Paused. The next connection resumes it."
+  ],
+  "failures": [
+    {
+      "problem": "The free tier banner or 'Apply offer' option does not appear.",
+      "fix": "Your subscription type may not support it, or you already have 10 free databases. Delete unused free databases, or create a serverless General Purpose database with auto-pause and delete it at the end of the lab."
+    },
+    {
+      "problem": "Query editor says your client IP address is not allowed to access the server.",
+      "fix": "Open the server > Networking. Add a firewall rule for your current public IP address (the portal shows it), save, and sign in again."
+    },
+    {
+      "problem": "Query editor sign-in fails with Microsoft Entra.",
+      "fix": "Check that you set yourself (or a group you belong to) as the Microsoft Entra admin of the server. With Entra-only authentication, SQL logins do not work."
+    },
+    {
+      "problem": "The database never pauses and the free vCore seconds go down.",
+      "fix": "Close all query editor tabs and other tools that keep a connection open. Then wait at least 15 minutes and check the status again."
+    }
+  ],
+  "challenge": {
+    "goal": "Your team lead wants a second free database for a test app, created by script so it can be repeated, and proof that it can never create a bill.",
+    "requirements": [
+      "Create database sqldb-lab2 on the same logical server with the Azure CLI (command-line interface).",
+      "It must use the free offer (General Purpose, serverless).",
+      "At the monthly free limit it must pause, not bill for extra use.",
+      "Delete sqldb-lab2 when you are done, or remove the whole resource group in cleanup."
+    ],
+    "successCriteria": [
+      "az sql db show -g rg-az305-lab -s <server-name> -n sqldb-lab2 --query \"{sku:sku.name, free:useFreeLimit, atLimit:freeLimitExhaustionBehavior}\" returns sku GP_S_Gen5, free true and atLimit AutoPause.",
+      "In the portal, sqldb-lab2 > Compute + storage shows the free offer applied and an estimated cost of zero."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

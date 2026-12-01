@@ -1,0 +1,59 @@
+{
+  "lessonId": "az305-migration-planning",
+  "learningObjective": "You can create an Azure Migrate project, import a server inventory from a CSV file, and read an Azure VM assessment to compare readiness, sizes and monthly cost.",
+  "permissions": [
+    "Azure Migrate Owner on rg-az305-lab (create the project, import the CSV and create assessments). Owner or Contributor on rg-az305-lab also works, but is broader.",
+    "Contributor on the subscription only if you must create rg-az305-lab yourself."
+  ],
+  "prerequisites": [
+    "Any subscription (free trial or pay-as-you-go). No extra licence.",
+    "The Microsoft.Migrate resource provider must be registered (the portal usually does this when you create the project).",
+    "A spreadsheet tool to edit the CSV template. No appliance and no on-premises servers are needed."
+  ],
+  "tiers": [
+    "Azure Migrate (now named Azure Catalyst in the docs) discovery, assessment and business case are free.",
+    "The CSV import creates no VMs, so there is no compute or storage cost.",
+    "The cost numbers in the assessment are estimates only. Nothing is billed for them."
+  ],
+  "regionQuota": [
+    "You choose a geography for the project. It sets where discovery and assessment metadata is stored. United Arab Emirates (UAE North) is a supported geography.",
+    "The assessment target region can be different from the project geography. Pick the region you plan to migrate to.",
+    "One CSV file (and one project) can hold up to 20,000 servers.",
+    "No vCPU quota is used, because the lab deploys no VMs."
+  ],
+  "expected": [
+    "The project migrate-lab opens in Azure Migrate.",
+    "After the upload, the import status shows success. Within a few minutes web01, app01 and db01 appear in the discovered servers list.",
+    "The Azure VM assessment shows each server's Azure readiness, a recommended VM size and a monthly compute and storage cost estimate.",
+    "With 'As on-premises' sizing, the recommended sizes match the cores and memory you entered."
+  ],
+  "failures": [
+    {
+      "problem": "The CSV upload fails or shows errors for some rows.",
+      "fix": "Download the error file from the import page. Fill every mandatory column: Server name, Cores, Memory (in MB) and OS name. Memory is in MB, so 8 GB is 8192. Do not rename the template columns."
+    },
+    {
+      "problem": "Servers show readiness 'Unknown' or an unsupported operating system.",
+      "fix": "The OS name must match or contain a name from the supported operating system names list, for example 'Microsoft Windows Server 2019 Datacenter'. Fix the name and import the CSV again with the same server names."
+    },
+    {
+      "problem": "You cannot create the project or see the Discover options.",
+      "fix": "Check that you have Azure Migrate Owner (or Owner/Contributor) on rg-az305-lab and that the Microsoft.Migrate resource provider is registered in the subscription."
+    }
+  ],
+  "challenge": {
+    "goal": "Leadership wants a smaller, cheaper Azure estimate for the same three servers, based on how busy they really are.",
+    "requirements": [
+      "Add CPU utilization percentage and Memory utilization percentage values to the CSV (for example 20% for web01, 35% for app01, 60% for db01) and import it again with the same server names.",
+      "Create a second Azure VM assessment with performance-based sizing for the same group.",
+      "Compare the two assessments."
+    ],
+    "successCriteria": [
+      "Azure Migrate > Assessments lists two assessments for the same group: one 'As on-premises' and one performance-based.",
+      "The performance-based assessment recommends the same or smaller VM sizes for the servers with low utilization.",
+      "The performance-based assessment shows the same or lower total monthly cost."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

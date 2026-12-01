@@ -1,0 +1,57 @@
+{
+  "lessonId": "az305-compute",
+  "learningObjective": "You can use the Azure pricing calculator to compare the monthly cost of a virtual machine (VM), App Service and Azure Container Apps for the same small API, and explain when reservations, Spot VMs and serverless billing save money.",
+  "permissions": [
+    "None. The Azure pricing calculator is a public web page and needs no Azure role or sign-in.",
+    "Optional: sign in with a Microsoft account only if you want to save or share your estimate."
+  ],
+  "prerequisites": [
+    "A web browser. No Azure subscription and no licence are needed.",
+    "Decide on one region before you start (for example UAE North) and use it for every item, so the prices can be compared."
+  ],
+  "tiers": [
+    "Virtual Machines: D2s v5, Linux, pay-as-you-go, 730 hours (one month running all the time). Then the same VM with 1-year and 3-year reservation or savings plan, and with Spot pricing if the calculator shows it.",
+    "App Service: Linux, Premium v3 P1v3, 1 instance. An App Service plan is billed for every hour, even when the app is idle.",
+    "Azure Container Apps: Consumption plan. Each subscription gets a monthly free grant: the first 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million HTTP requests.",
+    "Nothing is deployed, so the lab costs nothing."
+  ],
+  "regionQuota": [
+    "Prices differ between regions. Some sizes or Spot pricing may not be shown for every region.",
+    "No quota is used, because nothing is created. In a real subscription, a D2s v5 VM would need 2 free vCPUs of the Dsv5 family in that region."
+  ],
+  "expected": [
+    "The VM item shows a monthly pay-as-you-go price. The 1-year and 3-year options show a lower price, and Spot (if shown) the lowest.",
+    "The App Service P1v3 item shows a fixed monthly price for one instance.",
+    "The Container Apps item shows a usage-based price. With small numbers it can be close to zero because of the free grant.",
+    "Your comparison: for a small API that is idle at night, Container Apps usually costs least, and App Service or a VM costs the same whether busy or idle."
+  ],
+  "failures": [
+    {
+      "problem": "The prices of two items can't be compared.",
+      "fix": "Check that every item uses the same region, currency and hours (730 hours for a full month)."
+    },
+    {
+      "problem": "The Spot option does not appear for the VM.",
+      "fix": "Spot pricing is not shown for every size or region. Try another region or a common size such as D2s v5, or skip that step."
+    },
+    {
+      "problem": "The Container Apps estimate looks too high.",
+      "fix": "Check the units: the calculator asks for vCPU-seconds, GiB-seconds and requests per month. Enter realistic numbers for an API that is idle at night, and make sure you chose the Consumption plan."
+    }
+  ],
+  "challenge": {
+    "goal": "Your manager asks: 'Our internal API runs 24/7 on two VMs. Show me the cheapest way to host it for the next three years, and what we give up.'",
+    "requirements": [
+      "Build one estimate with three options: two D2s v5 VMs (pay-as-you-go and 3-year reservation), App Service P1v3 with two instances, and Container Apps Consumption with your own usage numbers.",
+      "Use the same region and currency for all three.",
+      "For each option, write one line on what the team must manage (operating system patching, scaling, cluster) and one line on the risk (for example: a reservation is a 3-year commitment)."
+    ],
+    "successCriteria": [
+      "The saved or exported estimate lists all items with a monthly total for each.",
+      "Your note names the cheapest option for the given usage and gives one clear trade-off for each option.",
+      "Someone else can open the shared estimate link and see the same numbers."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

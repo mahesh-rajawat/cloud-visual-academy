@@ -27,7 +27,7 @@
   "engineer": [
     "ACI sizing: set CPU and memory per container. The group's total must fit the region's limits. GPUs work in some regions.",
     "Changing ACI size: you can't change a running group. Redeploy with new values.",
-    "Scaling out ACI: create more container groups yourself (for example behind Application Gateway), or use Container Apps or AKS instead.",
+    "Scaling out ACI: create more container groups yourself (for example behind Application Gateway), or use Container Apps or Azure Kubernetes Service (AKS) instead.",
     "Container Apps sizing: on the Consumption plan, CPU and memory come in fixed pairs, from 0.25 vCPU with 0.5 GiB up to 4 vCPU with 8 GiB. Memory is always 2 × vCPU. Workload profiles (dedicated) allow bigger sizes.",
     "Replicas: set a minimum and maximum number of copies (replicas) per revision. The minimum can be 0. The maximum is 10 by default and can be raised to 1,000.",
     "Scale rule types: HTTP, by concurrent requests per replica (default 10); TCP, by concurrent connections; CPU or memory use; custom KEDA scalers, for example by Azure Service Bus queue length.",

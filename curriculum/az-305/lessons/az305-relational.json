@@ -7,22 +7,29 @@
     "AZ305-2.1.2"
   ],
   "estimatedMinutes": 45,
-  "learningObjective": "Recommend a relational data platform (SQL Database, SQL Managed Instance, SQL Server on VMs, open-source databases) and the right purchasing model, service tier and compute tier.",
+  "learningObjective": "Pick a relational database platform (SQL Database, SQL Managed Instance, SQL Server on a VM, or open-source databases), then the purchasing model, service tier and compute tier, and say why.",
   "prerequisites": [
     {
       "text": "Basic SQL Server or relational database concepts"
     }
   ],
   "foundation": [
-    "Relational data (tables, rows, transactions) has three Azure SQL homes: SQL Database (most managed), SQL Managed Instance (most compatible PaaS) and SQL Server on a VM (most control).",
+    "Relational data (tables, rows, transactions) has three Azure SQL homes: SQL Database (most managed), SQL Managed Instance (most compatible platform as a service (PaaS)) and SQL Server on a VM (most control).",
     "Pick the most managed option that still runs the app. Then pick a tier: how fast, how big, how highly available.",
     "PostgreSQL and MySQL apps use Azure Database for PostgreSQL or MySQL flexible server."
   ],
   "engineer": [
-    "Platform choice: Azure SQL Database (single database or elastic pool; database-scoped features; ideal for new cloud apps); Azure SQL Managed Instance (instance-scoped features: SQL Agent, cross-database queries, Database Mail, CLR, Service Broker, linked servers; VNet-injected; best for lifting many SQL Server databases with few changes; the Managed Instance link supports hybrid DR with SQL Server 2016+); SQL Server on Azure VMs (OS access, SSRS/SSIS/SSAS on the same machine, unsupported versions or third-party agents).",
-    "Purchasing models: DTU (bundled compute, storage and I/O in Basic, Standard, Premium; simple) or vCore (choose vCores, memory and storage separately; use Azure Hybrid Benefit and reserved capacity to cut cost; recommended for flexibility).",
-    "vCore service tiers: General Purpose (balanced, remote premium storage, budget-friendly), Business Critical (local SSD, lowest latency, three secondary replicas with one readable, In-Memory OLTP), Hyperscale (up to 128 TB, near-instant backups, fast scale, up to 4 high-availability replicas and named replicas). Managed Instance offers General Purpose (including Next-gen) and Business Critical.",
-    "Compute tiers: provisioned (fixed vCores, predictable workloads) or serverless (auto-scales between min and max vCores, billed per second; can auto-pause when idle in General Purpose and Hyperscale; good for intermittent or unpredictable use). Elastic pools share eDTUs or vCores across many databases with different peak times (multi-tenant SaaS). New development databases can use the Azure SQL Database free tier (a monthly allowance of vCore seconds and storage)."
+    "Azure SQL Database is a fully managed database. It comes as a single database or inside an elastic pool. Features work per database. It is the best fit for new cloud apps and needs the least administration.",
+    "Azure SQL Managed Instance is a managed SQL Server instance inside your virtual network (VNet). It keeps instance-level features: SQL Server Agent, cross-database queries, Database Mail, common language runtime (CLR), Service Broker and linked servers. It is the best fit for moving many SQL Server databases with few changes.",
+    "The Managed Instance link copies data from SQL Server to Managed Instance in near real time. From SQL Server 2016, 2017 and 2019 it is one-way: you can fail over, but you can't fail back. Disaster recovery with failback needs SQL Server 2022 or later.",
+    "SQL Server on Azure Virtual Machines gives you the operating system (OS). Use it when you need OS access, SQL Server Reporting Services (SSRS), Integration Services (SSIS) or Analysis Services (SSAS) on the same server, third-party agents, or an old SQL Server version.",
+    "Open-source engines: Azure Database for PostgreSQL and Azure Database for MySQL, both as flexible server. They are managed, so you keep the engine and drop the server work. For sharded PostgreSQL, use elastic clusters in Azure Database for PostgreSQL.",
+    "Purchasing models: database transaction unit (DTU) bundles compute, storage and I/O into Basic, Standard and Premium. It is simple. The vCore model lets you choose compute and storage separately. With vCore you can use Azure Hybrid Benefit (reuse SQL Server licences) and reserved capacity to cut cost.",
+    "vCore service tiers: General Purpose is balanced and cheapest, using remote storage. Business Critical uses local SSD for the lowest latency. It has three extra replicas, one of which you can read for free, plus In-Memory OLTP. It costs about 2.7 times General Purpose. Hyperscale grows up to 128 TB, takes backups from fast snapshots, scales quickly and has 0 to 4 high-availability replicas plus up to 30 named replicas.",
+    "General Purpose and Business Critical single databases go up to 4 TB. Managed Instance offers General Purpose (including the Next-gen General Purpose upgrade) and Business Critical.",
+    "Compute tiers: provisioned gives fixed vCores for steady workloads. Serverless scales between a minimum and maximum vCore count and bills per second. Serverless is in General Purpose and Hyperscale. Auto-pause (pay only storage when idle) is generally available in General Purpose and in preview for Hyperscale.",
+    "Elastic pools let many databases share one set of vCores or eDTUs. They fit software as a service (SaaS) apps with many small databases that are busy at different times.",
+    "Free tier: each subscription can create up to 10 free General Purpose databases. Each gets 100,000 vCore seconds, 32 GB of data and 32 GB of backup storage every month."
   ],
   "animation": {
     "id": "az305-sql-sim",
@@ -132,18 +139,24 @@
   "example": {
     "title": "Modernising a line-of-business estate",
     "body": [
-      "80 SQL Server databases with SQL Agent jobs and cross-database queries move to SQL Managed Instance (Business Critical for the order system, General Purpose for the rest) with Azure Hybrid Benefit.",
-      "A new customer portal uses SQL Database serverless; 300 small tenant databases share an elastic pool; one 30 TB analytics-heavy database moves to Hyperscale."
+      "Simple version: a team builds a new web app that needs one SQL database. It is used in office hours only. Azure SQL Database, General Purpose serverless with auto-pause, keeps cost low and needs no server work.",
+      "Realistic design: a company in UAE North has 80 SQL Server 2019 databases. They use SQL Agent jobs and cross-database queries. They move to SQL Managed Instance with Azure Hybrid Benefit. The order system goes to a Business Critical instance (8 vCores) for low latency. The rest go to a General Purpose instance (16 vCores). A new customer portal uses SQL Database serverless. 300 small tenant databases share one elastic pool. One 30 TB analytics-heavy database moves to Hyperscale. A legacy app that needs SSRS on the same server stays on a SQL Server VM.",
+      "Why this design: pick the most managed service that still runs the app. Managed Instance keeps instance features. Hyperscale is needed above 4 TB. The VM is only for the app that needs the OS."
     ]
   },
   "configuration": {
     "prerequisites": [
-      "An Azure subscription; most design reviews need only Reader access"
+      "An Azure subscription; most design reviews need only Reader access",
+      "For Managed Instance: a dedicated subnet in a virtual network"
     ],
     "permissions": [
-      "Reader to review existing resources; Contributor or Owner to build the design"
+      "Reader to review existing resources; Contributor or Owner to build the design",
+      "SQL Server Contributor or SQL Managed Instance Contributor to create the database resources"
     ],
     "limits": [
+      "General Purpose and Business Critical single databases: up to 4 TB",
+      "Hyperscale: up to 128 TB, 0 to 4 high-availability replicas, up to 30 named replicas",
+      "Free tier: up to 10 free General Purpose databases per subscription",
       "Check service limits and regional availability for each component"
     ],
     "portal": [
@@ -187,39 +200,66 @@
   "troubleshooting": [
     {
       "symptom": "Migration to SQL Database fails because the app uses SQL Agent and cross-database queries.",
-      "cause": "Instance-level features are not in SQL Database.",
+      "cause": "These are instance-level features, and SQL Database doesn't have them.",
       "fix": "Use SQL Managed Instance."
     },
     {
-      "symptom": "A serverless database has a delay on the first query each morning.",
-      "cause": "Auto-pause resumes on first connection.",
-      "fix": "Increase the auto-pause delay, disable auto-pause, or use provisioned compute."
+      "symptom": "A serverless database is slow on the first query each morning.",
+      "cause": "Auto-pause stopped it overnight. It resumes on the first connection.",
+      "fix": "Make the auto-pause delay longer, turn auto-pause off, or use provisioned compute."
+    },
+    {
+      "symptom": "A General Purpose database can't grow past 4 TB.",
+      "cause": "General Purpose and Business Critical single databases stop at 4 TB.",
+      "fix": "Move to Hyperscale (up to 128 TB)."
     }
   ],
   "comparisons": [
     {
       "service": "SQL Database vs Managed Instance",
-      "difference": "Database-scoped PaaS vs instance-scoped PaaS with near-full SQL Server compatibility in your VNet."
+      "difference": "SQL Database: features per database, least admin, best for new apps. Managed Instance: a whole SQL Server instance in your VNet, near-full SQL Server compatibility, best for lift-and-shift."
+    },
+    {
+      "service": "Managed Instance vs SQL Server on a VM",
+      "difference": "Managed Instance: PaaS, no OS access, Microsoft patches and backs up. VM: infrastructure as a service (IaaS), full OS control, but you patch, back up and run high availability yourself."
     },
     {
       "service": "DTU vs vCore",
-      "difference": "Bundled simplicity vs independent choice of compute and storage with Hybrid Benefit."
+      "difference": "DTU: one bundled size, simple. vCore: choose compute and storage separately, and use Azure Hybrid Benefit and reservations."
+    },
+    {
+      "service": "General Purpose vs Business Critical vs Hyperscale",
+      "difference": "General Purpose: cheapest, up to 4 TB. Business Critical: local SSD, lowest latency, free readable replica, up to 4 TB. Hyperscale: up to 128 TB, fast scaling and named replicas."
     }
   ],
   "misconceptions": [
     {
       "myth": "Business Critical is always the best choice.",
-      "reality": "It costs much more; use it for latency-sensitive OLTP or when you need the readable replica."
+      "reality": "No. It costs about 2.7 times General Purpose. Use it for low-latency OLTP, fast failover, or a free readable replica."
     },
     {
       "myth": "Serverless means unlimited scale.",
-      "reality": "It scales between the min and max vCores you set."
+      "reality": "No. It scales only between the minimum and maximum vCores you set."
+    },
+    {
+      "myth": "The Managed Instance link gives failback for any SQL Server version.",
+      "reality": "No. With SQL Server 2016 to 2019 it is one-way. Failback needs SQL Server 2022 or later."
+    },
+    {
+      "myth": "Serverless auto-pause works the same in every tier.",
+      "reality": "No. It is generally available in General Purpose and still preview in Hyperscale. Business Critical has no serverless option."
+    },
+    {
+      "myth": "SQL Database supports SQL Agent jobs.",
+      "reality": "No. SQL Agent is an instance feature. Use Managed Instance, or elastic jobs in SQL Database."
     }
   ],
   "architectureDecisions": [
-    "Most managed service that runs the app.",
-    "vCore model for flexibility and Hybrid Benefit.",
-    "Tier by latency, size and availability; serverless for intermittent use; elastic pools for many small databases."
+    "Use the most managed service that still runs the app: SQL Database, then Managed Instance, then a VM.",
+    "App needs SQL Agent, cross-database queries or CLR? Use Managed Instance. Needs OS access or SSRS on the same server? Use a VM.",
+    "Use the vCore model for flexibility, Azure Hybrid Benefit and reserved capacity.",
+    "Pick the tier by need: General Purpose for most, Business Critical for low latency and a free readable replica, Hyperscale above 4 TB or for fast scaling.",
+    "Pick serverless for idle or unpredictable use, and an elastic pool for many small databases with different peak times."
   ],
   "docs": [
     {

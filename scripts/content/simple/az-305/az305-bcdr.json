@@ -1,0 +1,118 @@
+{
+  "learningObjective": "Recommend backup and disaster recovery for Azure and hybrid workloads. Match each design to its recovery point objective (RPO) and recovery time objective (RTO). Cover compute, databases and unstructured data.",
+  "engineer": [
+    "Start with two numbers for each workload. RPO is how much data you can lose. RTO is how long you can be down. Group workloads into tiers: mission-critical, business-critical and other. Low RPO and RTO cost more. Choose backup, replication or active-active to match the tier. Write runbooks and test them. A Site Recovery test failover doesn't touch production.",
+    "Virtual machines (VMs): Azure Backup takes point-in-time copies. The Standard policy backs up once a day. The Enhanced policy can back up every 4, 6, 8, 12 or 24 hours. It keeps instant-restore snapshots for 1 to 30 days and stores them zone-redundant. Enhanced is needed for Premium SSD v2 and Ultra Disks. In the portal, Trusted Launch VMs also need Enhanced. You can restore a whole VM, replace its disks or restore single files.",
+    "Azure Site Recovery (ASR) replicates whole machines to another region. It works for Azure VMs, and for VMware, Hyper-V and physical servers going to Azure. It gives crash-consistent recovery points every few minutes. Recovery plans start tiers in the right order. Test failovers prove the plan without affecting production.",
+    "Hybrid backup: the Microsoft Azure Recovery Services (MARS) agent backs up files, folders and system state straight to Azure. No extra server is needed. Microsoft Azure Backup Server (MABS) or System Center Data Protection Manager (DPM) protects on-premises workloads such as SQL Server and Hyper-V. They need their own server.",
+    "Azure SQL Database: backups are automatic. Point-in-time restore (PITR) covers 1 to 35 days (Basic: up to 7). Long-term retention (LTR) keeps weekly, monthly or yearly full backups for up to 10 years. Geo-restore uses geo-redundant backups: cheap, but RTO and RPO are minutes to hours.",
+    "For fast regional recovery, use active geo-replication or failover groups. Both keep a running copy in another region. RTO is typically under 60 seconds. RPO is near zero, but replication is asynchronous, so some recent changes can be lost. Failover groups add listener endpoints that never change, so apps keep the same connection string. SQL Managed Instance uses failover groups only (no active geo-replication). A DR-only secondary can be license-free.",
+    "SQL Server on Azure VMs: Azure Backup can take log backups as often as every 15 minutes. Azure Cosmos DB: continuous backup gives point-in-time restore over 7, 30 or 35 days. Periodic backup is the other mode.",
+    "Unstructured data: blob soft delete, versioning and point-in-time restore fix mistakes. Operational backup for blobs stays inside the storage account. Vaulted backup copies blobs to a Backup vault, so it survives account deletion. Azure Files: share snapshots, plus Azure Backup with a snapshot tier and a vaulted tier. Geo-redundant storage supports customer-managed failover.",
+    "Protect the backups themselves: soft delete, immutable vaults, and multi-user authorization (MUA) with Resource Guard. A locked immutable vault can't be unlocked. Cross Region Restore lets you restore from the paired region of a geo-redundant vault."
+  ],
+  "example": {
+    "title": "Recovery tiers for an insurer",
+    "body": [
+      "Simple version: a small app must lose at most one day of data and be back within two days. Daily Azure Backup is enough. Paying for a second running region would be wasted money.",
+      "Realistic version: Fabrikam Insurance runs its claims system in West Europe. Targets: RPO 5 minutes, RTO 1 hour. The 12 app VMs replicate to North Europe with Azure Site Recovery. A recovery plan starts the database tier first, then the web tier. The 800 GB Azure SQL database sits in a failover group, and the app uses the listener name. The team runs a test failover every quarter into an isolated virtual network.",
+      "Replication also copies ransomware and mistakes. So the same VMs get an Enhanced backup policy every 4 hours, in an immutable vault protected by Resource Guard. Internal tools (RPO and RTO 24 hours) get only daily Azure Backup with Cross Region Restore. Claim documents in Blob Storage use versioning, soft delete and vaulted backup. SQL long-term retention keeps a yearly backup for 7 years for the auditors."
+    ]
+  },
+  "architectureDecisions": [
+    "Set RPO and RTO for each workload tier first. Then pick the cheapest design that meets them.",
+    "Every workload needs backup. Only workloads with tight RTO also need disaster recovery (Site Recovery, failover groups).",
+    "Protect backups from attackers: soft delete, immutable vault, Resource Guard.",
+    "Test restores and failovers on a schedule. An untested plan is a guess."
+  ],
+  "misconceptions": [
+    {
+      "myth": "Replication is a backup.",
+      "reality": "No. Replication copies corruption, deletions and ransomware too. Keep point-in-time backups as well."
+    },
+    {
+      "myth": "RTO is how much data you lose.",
+      "reality": "No. RPO is data loss. RTO is downtime."
+    },
+    {
+      "myth": "Point-in-time restore can keep SQL backups for 7 years.",
+      "reality": "No. PITR goes up to 35 days. For years, use long-term retention (up to 10 years)."
+    },
+    {
+      "myth": "A failover group means zero data loss.",
+      "reality": "No. Geo-replication is asynchronous. RPO is near zero, not guaranteed zero."
+    },
+    {
+      "myth": "SQL Managed Instance supports active geo-replication.",
+      "reality": "No. Managed Instance uses failover groups for cross-region replication."
+    },
+    {
+      "myth": "Operational backup for blobs survives deletion of the storage account.",
+      "reality": "No. Operational backup lives in the source account. Use vaulted backup for an offsite copy."
+    }
+  ],
+  "comparisons": [
+    {
+      "service": "Azure Backup vs Azure Site Recovery",
+      "difference": "Backup restores data to an earlier point in time (protects against deletion and ransomware). Site Recovery fails whole machines over to another region (protects against outages, low RTO). Many designs need both."
+    },
+    {
+      "service": "Geo-restore vs failover groups",
+      "difference": "Geo-restore: no extra running database, cheapest, RTO and RPO of minutes to hours. Failover groups: a running secondary you pay for, RTO typically under 60 seconds, near-zero RPO, fixed listener names."
+    },
+    {
+      "service": "PITR vs long-term retention (SQL)",
+      "difference": "PITR: any point in the last 1 to 35 days, for mistakes. LTR: weekly, monthly or yearly full backups for up to 10 years, for compliance."
+    },
+    {
+      "service": "MARS agent vs Azure Backup Server",
+      "difference": "MARS: files, folders and system state, installed on each machine, no extra server. Azure Backup Server: app-aware backup (SQL Server, Hyper-V, Exchange), needs a dedicated server."
+    }
+  ],
+  "troubleshooting": [
+    {
+      "symptom": "After ransomware, the disaster recovery copy is encrypted too.",
+      "cause": "Replication copies every change, including bad ones.",
+      "fix": "Restore from a point-in-time backup. Keep it in an immutable vault with soft delete."
+    },
+    {
+      "symptom": "The app can't connect after a SQL geo-failover.",
+      "cause": "The connection string points to the old primary server.",
+      "fix": "Use the failover group's read-write listener endpoint."
+    },
+    {
+      "symptom": "A test failover breaks production networking.",
+      "cause": "The test VMs were placed in the production virtual network.",
+      "fix": "Run test failovers into an isolated, non-production virtual network."
+    }
+  ],
+  "configuration.limits": [
+    "Azure SQL PITR: 1 to 35 days (Basic tier: up to 7 days)",
+    "Azure SQL long-term retention: up to 10 years",
+    "Azure VM Enhanced policy: backups every 4 to 24 hours; instant-restore snapshots 1 to 30 days",
+    "Cosmos DB continuous backup: 7, 30 or 35 days",
+    "Vaulted blob backup: retention up to 10 years; restore to a different storage account"
+  ],
+  "configuration.permissions": [
+    "Backup Contributor or Backup Operator on the vault to manage backups",
+    "Site Recovery Contributor to set up replication",
+    "Reader is enough to review an existing design"
+  ],
+  "configuration.prerequisites": [
+    "Agreed RPO and RTO for each workload",
+    "A Recovery Services vault (VMs, SQL in VMs, Azure Files) or a Backup vault (blobs, disks, PostgreSQL)",
+    "A secondary region chosen with data residency in mind"
+  ],
+  "from": {
+    "learningObjective": "2792acf46b2a",
+    "engineer": "38edeba3f81f",
+    "example": "d7d42c9f2019",
+    "architectureDecisions": "05d03b21d066",
+    "misconceptions": "cbf1f12aacda",
+    "comparisons": "779be7f2e1f0",
+    "troubleshooting": "93ce5c21bcc5",
+    "configuration.limits": "58626185b8f8",
+    "configuration.permissions": "1a3e78195ba9",
+    "configuration.prerequisites": "0ebe62e9615b"
+  }
+}
