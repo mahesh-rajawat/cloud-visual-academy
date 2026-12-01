@@ -1,0 +1,55 @@
+{
+  "lessonId": "az104-backup-vaults",
+  "learningObjective": "You can create a Recovery Services vault and a Backup vault, set storage redundancy before the first backup, and say which workloads each vault protects.",
+  "permissions": [
+    "Backup Contributor on rg-az104-lab (create and configure both vaults)"
+  ],
+  "prerequisites": [
+    "Any subscription (free trial or pay-as-you-go). No extra licence."
+  ],
+  "tiers": [
+    "Empty vaults are free. You pay only when items are protected (per instance plus storage).",
+    "Storage redundancy: Locally-redundant (cheapest), Zone-redundant or Geo-redundant (default for Recovery Services vaults)."
+  ],
+  "regionQuota": [
+    "A vault can protect resources only in its own region.",
+    "Zone-redundant storage is only offered in regions with availability zones.",
+    "For a Recovery Services vault you can change redundancy only before the first item is protected. For a Backup vault you choose it when you create the vault."
+  ],
+  "expected": [
+    "rsv-lab > Properties > Backup configuration shows Geo-redundant, and saves as Locally-redundant.",
+    "Security settings show soft delete on, 14 days.",
+    "rsv-lab > Backup lists Azure workloads (virtual machines, Azure Files, SQL Server in Azure VM, SAP HANA) and on-premises.",
+    "bv-lab > + Backup lists datasource types such as Azure Disks, Azure Blobs and Azure Database for PostgreSQL.",
+    "Resiliency (formerly Business Continuity Center) lists both vaults."
+  ],
+  "failures": [
+    {
+      "problem": "Storage replication type is greyed out.",
+      "fix": "The vault already protects an item. Create a new vault, or stop protection and delete the data first."
+    },
+    {
+      "problem": "You cannot delete a vault.",
+      "fix": "It still has protected or soft-deleted items. Stop protection with delete data, wait out or undo soft delete as the portal shows, then delete."
+    },
+    {
+      "problem": "Your VM or disk is not listed when you start a backup.",
+      "fix": "It is in a different region from the vault. Use a vault in the same region."
+    }
+  ],
+  "challenge": {
+    "goal": "A team in a region with availability zones wants a vault whose backups survive the loss of one data centre, without paying for a second region.",
+    "requirements": [
+      "A Recovery Services vault rsv-zrs in rg-az104-lab.",
+      "Storage replication type Zone-redundant, set before any backup.",
+      "Soft delete stays on."
+    ],
+    "successCriteria": [
+      "rsv-zrs > Properties > Backup configuration shows Zone-redundant.",
+      "rsv-zrs > Properties > Security settings shows soft delete enabled.",
+      "az backup vault list -g rg-az104-lab -o table lists rsv-zrs in your region."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

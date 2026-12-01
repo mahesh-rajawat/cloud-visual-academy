@@ -218,7 +218,43 @@
     "cleanup": [
       "az lock delete -n no-delete -g rg-prod",
       "az policy assignment delete -n eu-only"
-    ]
+    ],
+    "prerequisites": [
+      "Any subscription you own (free or pay-as-you-go). Use test resource groups named rg-prod and rg-sandbox, never real production.",
+      "Azure CLI signed in (Cloud Shell works)."
+    ],
+    "tiers": [
+      "Azure Policy and resource locks are free. Empty resource groups cost nothing."
+    ],
+    "regionQuota": [
+      "Create the test resource groups in West Europe or North Europe so they match the allowed list.",
+      "A new policy assignment takes about five minutes to apply. The built-in Allowed locations policy checks resources, not resource groups."
+    ],
+    "expected": [
+      "az policy assignment list shows eu-only with West Europe and North Europe as allowed locations and rg-sandbox excluded.",
+      "Creating a resource in another region outside rg-sandbox fails with RequestDisallowedByPolicy.",
+      "az lock list -g rg-prod shows one CanNotDelete lock, and deleting rg-prod fails with ScopeLocked.",
+      "Changes inside rg-prod (for example adding a tag) still work."
+    ],
+    "failures": [
+      {
+        "problem": "A resource in a blocked region is still created.",
+        "fix": "Wait about five minutes after the assignment. Check the scope and that the resource is not in rg-sandbox (the exclusion)."
+      },
+      {
+        "problem": "You cannot create the lock (AuthorizationFailed).",
+        "fix": "Only Owner or User Access Administrator can manage locks. Resource Policy Contributor alone is not enough for the lock."
+      },
+      {
+        "problem": "Changes in rg-prod fail with ScopeLocked.",
+        "fix": "The lock is ReadOnly. Replace it with a CanNotDelete lock."
+      },
+      {
+        "problem": "Cleanup fails because rg-prod cannot be deleted.",
+        "fix": "Delete the lock first, then the group."
+      }
+    ],
+    "executionVerified": false
   },
   "examMinutes": 12,
   "referenceSolution": [

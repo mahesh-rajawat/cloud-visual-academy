@@ -1,0 +1,65 @@
+{
+  "lessonId": "az104-backup-policy-restore",
+  "learningObjective": "You can protect a VM (virtual machine) with a backup policy, take an on-demand backup, and find the file recovery and restore options.",
+  "permissions": [
+    "Backup Contributor on rsv-lab (create the policy, back up, and stop backup with delete data)",
+    "Virtual Machine Contributor on vm-lab (enable backup on the VM)",
+    "Restoring to a new VM (optional) also needs Contributor on the target resource group"
+  ],
+  "prerequisites": [
+    "Any subscription (free trial or pay-as-you-go). No extra licence.",
+    "rsv-lab in the same region as vm-lab."
+  ],
+  "tiers": [
+    "Azure Backup for VMs: a monthly fee per protected instance, based on its size, plus backup storage. For one day of a small VM this is cents.",
+    "Standard policy: one backup a day. Enhanced policy: backups as often as every 4 hours and support for Trusted Launch VMs.",
+    "The portal creates new Ubuntu VMs as Trusted Launch by default. For these VMs the portal offers only the Enhanced policy. That is fine: choose Enhanced with the same daily schedule.",
+    "Instant restore snapshots stay with the VM's disks and are billed as snapshot storage.",
+    "Standard_B1s VM: billed per hour while it runs."
+  ],
+  "regionQuota": [
+    "The vault must be in the same region as the VM, or the VM will not be listed.",
+    "Allow 30-60 minutes for the first backup job.",
+    "Needs 1 free B-family vCPU (virtual CPU) in the region for the Standard_B1s VM. A free trial has low vCPU limits; check Subscriptions > Usage + quotas if the VM will not deploy."
+  ],
+  "expected": [
+    "vm-lab > Backup shows rsv-lab and pol-daily, status 'Initial backup pending', then a backup job.",
+    "rsv-lab > Backup jobs: the job moves from In progress to Completed.",
+    "vm-lab > Backup > File Recovery lets you download a Python script and shows a password.",
+    "Restore VM offers Create new virtual machine, Restore disks and Replace existing.",
+    "rsv-lab > Backup items > Azure Virtual Machine lists vm-lab with a latest recovery point."
+  ],
+  "failures": [
+    {
+      "problem": "The portal does not let you choose a Standard policy.",
+      "fix": "vm-lab is a Trusted Launch VM. Create an Enhanced policy instead (daily, instant restore 2 days, daily retention 7 days)."
+    },
+    {
+      "problem": "vm-lab does not show in the vault, or rsv-lab is not offered on the VM.",
+      "fix": "The vault and VM are in different regions. Create a vault in the VM's region."
+    },
+    {
+      "problem": "The file recovery script cannot connect.",
+      "fix": "The machine that runs it needs outbound access on port 443 and port 3260 (iSCSI) and public DNS, and the open-iscsi package. A VM in a private subnet with no outbound access cannot run it."
+    },
+    {
+      "problem": "You cannot delete rsv-lab later.",
+      "fix": "Stop backup with 'Delete backup data' first. Soft-deleted items stay for 14 days; the vault can be deleted only when no items, including soft-deleted ones, remain."
+    }
+  ],
+  "challenge": {
+    "goal": "Compliance wants vm-lab kept longer: weekly copies for 12 weeks and monthly copies for 6 months.",
+    "requirements": [
+      "A new policy pol-long in rsv-lab with a daily backup, weekly retention 12 weeks and monthly retention 6 months.",
+      "vm-lab is protected by pol-long instead of pol-daily.",
+      "Instant restore stays at 2 days."
+    ],
+    "successCriteria": [
+      "az backup item list -g rg-az104-lab -v rsv-lab --query \"[].properties.policyName\" -o tsv returns pol-long.",
+      "az backup policy show -g rg-az104-lab -v rsv-lab -n pol-long --query properties.retentionPolicy.weeklySchedule.retentionDuration shows count 12, durationType Weeks.",
+      "rsv-lab > Backup policies > pol-long shows the weekly and monthly retention."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

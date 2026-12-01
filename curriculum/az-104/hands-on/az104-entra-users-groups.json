@@ -1,0 +1,55 @@
+{
+  "lessonId": "az104-entra-users-groups",
+  "learningObjective": "You can create a cloud user with job details, put the user in a security group, and check the membership from both sides.",
+  "permissions": [
+    "User Administrator in Microsoft Entra ID to create users",
+    "Groups Administrator (or User Administrator) to create groups and add members"
+  ],
+  "prerequisites": [
+    "Your own Microsoft Entra tenant, the one created with your Azure subscription. The free edition (Microsoft Entra ID Free) is enough for users and assigned groups.",
+    "The optional dynamic group needs Microsoft Entra ID P1; the free P2 trial from the licences lab works."
+  ],
+  "tiers": [
+    "Microsoft Entra ID Free covers users and security groups with assigned membership.",
+    "Dynamic membership groups need a P1 licence for each user in them (P2 includes P1)."
+  ],
+  "regionQuota": [
+    "No Azure region or quota. Microsoft Entra ID is a global service.",
+    "A brand-new tenant can create only 600 directory objects in its first two days. After that a free tenant can hold 50,000 objects."
+  ],
+  "expected": [
+    "Ana Lab is listed in Users with Department IT, Job title Cloud Engineer and a usage location.",
+    "grp-it-lab is a Security group with membership type Assigned.",
+    "grp-it-lab > Members lists Ana Lab, and Ana Lab > Groups lists grp-it-lab.",
+    "Optional: the dynamic group shows Ana as a member a few minutes after you save the rule."
+  ],
+  "failures": [
+    {
+      "problem": "Ana does not appear in the users list after Create.",
+      "fix": "Refresh the list. New users can take a short time to show."
+    },
+    {
+      "problem": "Membership type Dynamic User is missing or greyed out.",
+      "fix": "Dynamic groups need Microsoft Entra ID P1. Start the free P2 trial in the licences lab, then try again."
+    },
+    {
+      "problem": "The dynamic group stays empty.",
+      "fix": "Check the rule matches exactly: user.department -eq \"IT\", and Ana's Department is IT. Processing can take several minutes; check the group's 'Dynamic membership rules' > Validate rules."
+    }
+  ],
+  "challenge": {
+    "goal": "The finance team is starting to use Azure. Prepare an account and a team group for them.",
+    "requirements": [
+      "A user Omar Lab with Department Finance and a usage location.",
+      "A security group grp-finance-lab with assigned membership.",
+      "Omar Lab is a member of grp-finance-lab and is not a member of grp-it-lab."
+    ],
+    "successCriteria": [
+      "az ad group member check --group grp-finance-lab --member-id <Omar's object ID> returns \"value\": true.",
+      "az ad group member check --group grp-it-lab --member-id <Omar's object ID> returns \"value\": false.",
+      "Omar Lab > Properties shows Department Finance."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

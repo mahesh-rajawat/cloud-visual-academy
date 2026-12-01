@@ -1,0 +1,72 @@
+{
+  "lessonId": "az104-udr",
+  "learningObjective": "You can create a route table with a UDR (user-defined route), attach it to a subnet, and prove with effective routes and Next hop which route wins.",
+  "permissions": [
+    "Network Contributor on rg-az104-lab (route table, routes and subnet association)",
+    "Network Contributor on NetworkWatcherRG to run Next hop"
+  ],
+  "prerequisites": [
+    "Any subscription (free trial or pay-as-you-go). No extra licence.",
+    "vm-lab running in snet-app (effective routes and Next hop need a running VM (virtual machine))."
+  ],
+  "tiers": [
+    "Route tables and routes are free.",
+    "Standard_B1s VM: billed per hour while it runs."
+  ],
+  "regionQuota": [
+    "The route table must be in the same region as vnet-lab.",
+    "Up to 25 routes that use service tags per route table.",
+    "Needs 1 free B-family vCPU (virtual CPU) in the region for the Standard_B1s VM. A free trial has low vCPU limits; check Subscriptions > Usage + quotas if the VM will not deploy."
+  ],
+  "expected": [
+    "Before: effective routes show 0.0.0.0/0 with next hop Internet, source Default.",
+    "After association: 0.0.0.0/0 with source User and next hop None; the default route shows as Invalid.",
+    "Next hop to 8.8.8.8: type None, route table rt-lab.",
+    "After the change: Next hop type VirtualAppliance, IP 10.10.1.100."
+  ],
+  "failures": [
+    {
+      "problem": "The route has no effect on the VM.",
+      "fix": "A route table does nothing until it is associated with a subnet. Open rt-lab > Subnets and associate snet-app."
+    },
+    {
+      "problem": "rt-lab does not appear when you associate a subnet from the VNet.",
+      "fix": "The route table is in a different region. Create it in the VNet's region."
+    },
+    {
+      "problem": "With a virtual appliance route, traffic is dropped in a real setup.",
+      "fix": "In this lab 10.10.1.100 does not exist, so traffic is lost. A real appliance needs 'IP forwarding' on its NIC and forwarding turned on inside its operating system."
+    }
+  ],
+  "challenge": {
+    "goal": "Security wants all internet traffic from snet-app to go through a firewall appliance at 10.10.1.100, but traffic to Azure Storage must go straight out.",
+    "requirements": [
+      "A route 0.0.0.0/0 with next hop Virtual appliance 10.10.1.100.",
+      "A route with destination service tag Storage and next hop Internet.",
+      "The route table is associated with snet-app."
+    ],
+    "successCriteria": [
+      "az network watcher show-next-hop -g rg-az104-lab --vm vm-lab --source-ip <vm-lab IP> --dest-ip 8.8.8.8 returns nextHopType VirtualAppliance, nextHopIpAddress 10.10.1.100.",
+      "The NIC's Effective routes list Storage address prefixes with next hop Internet, source User.",
+      "az network route-table route list -g rg-az104-lab --route-table-name rt-lab -o table shows both routes."
+    ]
+  },
+  "troubleshoot": {
+    "scenario": "The app team reports: 'vm-lab cannot reach any server in snet-web (10.10.2.0/24). The NSG rules look fine.'",
+    "breakIt": [
+      "Add a subnet snet-web 10.10.2.0/27 to vnet-lab if it does not exist.",
+      "In rt-lab add a route to-web: destination 10.10.2.0/24, next hop None.",
+      "Make sure rt-lab is associated with snet-app."
+    ],
+    "hints": [
+      "NSGs are not the only thing that can stop traffic. Ask Network Watcher where the packet goes next.",
+      "Run Next hop from vm-lab to 10.10.2.4 and read the route table it names."
+    ],
+    "solution": [
+      "A user-defined route sent 10.10.2.0/24 to next hop None, so Azure dropped the traffic. User routes beat the system 'Virtual network' route.",
+      "Delete the to-web route. Next hop to 10.10.2.4 shows VirtualNetwork again."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

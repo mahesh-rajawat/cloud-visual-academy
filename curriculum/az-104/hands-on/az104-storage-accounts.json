@@ -1,0 +1,51 @@
+{
+  "lessonId": "az104-storage-accounts",
+  "learningObjective": "You can create a general-purpose v2 storage account with secure settings and find its encryption and configuration options.",
+  "permissions": [
+    "Contributor on rg-az104-lab, or Storage Account Contributor, to create and configure the account"
+  ],
+  "prerequisites": [
+    "Any subscription (free or pay-as-you-go)",
+    "Resource group rg-az104-lab"
+  ],
+  "tiers": [
+    "Standard performance, locally redundant storage (LRS): the cheapest option, enough for all storage labs.",
+    "Default access tier Hot. Microsoft-managed keys for encryption (free; customer-managed keys need Azure Key Vault)."
+  ],
+  "regionQuota": [
+    "Use the same region for all lab resources. Default limit: 250 storage accounts per region per subscription.",
+    "Infrastructure encryption can only be turned on when you create the account."
+  ],
+  "expected": [
+    "The Overview page lists blob, file, queue and table endpoints.",
+    "Encryption shows Microsoft-managed keys.",
+    "Configuration shows secure transfer Enabled, minimum TLS (Transport Layer Security) version 1.2, blob anonymous access Disabled and default access tier Hot."
+  ],
+  "failures": [
+    {
+      "problem": "Storage account creation fails because the name is taken or not valid.",
+      "fix": "Names must be 3 to 24 lowercase letters and numbers, and unique in all of Azure. Add more digits to st<yourinitials><number>."
+    },
+    {
+      "problem": "You cannot find 'Enable infrastructure encryption' after creation.",
+      "fix": "It is only offered on the Encryption tab during creation. Create a new account if you need it."
+    },
+    {
+      "problem": "Deployment fails with a policy error.",
+      "fix": "An Azure Policy (for example Allowed locations from the policy lab) blocks the region. Use the allowed region or remove the lab assignment."
+    }
+  ],
+  "challenge": {
+    "goal": "The audit team needs a new storage account that refuses old, unsafe connections and cannot be shared anonymously.",
+    "requirements": [
+      "A new general-purpose v2 account with Standard performance.",
+      "HTTPS only and minimum TLS 1.2.",
+      "Blob anonymous access disabled and default access tier Cool."
+    ],
+    "successCriteria": [
+      "az storage account show -n <name> --query \"{kind:kind, https:enableHttpsTrafficOnly, tls:minimumTlsVersion, anon:allowBlobPublicAccess, tier:accessTier}\" returns StorageV2, true, TLS1_2, false, Cool."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

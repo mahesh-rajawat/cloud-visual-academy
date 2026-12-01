@@ -1,0 +1,60 @@
+{
+  "lessonId": "az104-containers",
+  "learningObjective": "Import a container image into Azure Container Registry (ACR) and run it as a public web page on Azure Container Instances (ACI).",
+  "permissions": [
+    "Contributor on rg-az104-lab (Contributor on the subscription only if you must create the resource group yourself). Contributor on the registry covers az acr import.",
+    "Least privilege for the import only: Container Registry Data Importer and Data Reader on the registry."
+  ],
+  "prerequisites": [
+    "Any Azure subscription (free or pay-as-you-go).",
+    "Cloud Shell (Bash) for az acr import."
+  ],
+  "tiers": [
+    "ACR Basic: the cheapest registry tier, about US$0.17 per day, enough for a lab.",
+    "ACI container group with 1 virtual CPU (vCPU) and 1.5 GiB memory, Linux: billed per second while it runs.",
+    "The admin user is used only for this lab. Real projects use a managed identity with the AcrPull role."
+  ],
+  "regionQuota": [
+    "ACI default quota: 100 standard cores and 100 container groups per region per subscription. Check usage if a deployment fails.",
+    "Registry names are 5-50 letters and numbers and unique in all of Azure.",
+    "The DNS name label must be unique in the region."
+  ],
+  "expected": [
+    "The registry has a repository hello with tag v1.",
+    "aci-lab shows state Running and a fully qualified domain name (FQDN) like aci-lab-<initials>.<region>.azurecontainer.io.",
+    "Browsing to the FQDN on port 80 shows 'Welcome to Azure Container Instances!'."
+  ],
+  "failures": [
+    {
+      "problem": "The registry is not listed, or the image pull fails, when creating the container instance.",
+      "fix": "Turn on the admin user in the registry's Access keys, then create the container instance again."
+    },
+    {
+      "problem": "The DNS name label is already in use.",
+      "fix": "Add more characters, for example aci-lab-<initials>2."
+    },
+    {
+      "problem": "The FQDN does not open in the browser.",
+      "fix": "Check that port 80 TCP is open on the Networking tab and that the container state is Running. Look at Containers > Logs."
+    },
+    {
+      "problem": "The deployment fails with a quota or capacity error.",
+      "fix": "Try another region or a smaller size such as 1 vCPU and 1 GiB."
+    }
+  ],
+  "challenge": {
+    "goal": "The web team needs a second version of the hello app running from your registry without using the registry admin password.",
+    "requirements": [
+      "The image is imported again with the tag v2.",
+      "A container instance aci-lab2 runs hello:v2 and serves port 80 on a public DNS name.",
+      "The registry admin user is turned off; the container instance pulls with a managed identity that has AcrPull on the registry."
+    ],
+    "successCriteria": [
+      "az acr repository show-tags -n <registry> --repository hello -o tsv lists v1 and v2.",
+      "az acr show -n <registry> --query adminUserEnabled returns false.",
+      "az container show -g rg-az104-lab -n aci-lab2 --query instanceView.state -o tsv returns Running, and the FQDN shows the welcome page."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

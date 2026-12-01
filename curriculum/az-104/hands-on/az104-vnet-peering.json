@@ -1,0 +1,53 @@
+{
+  "lessonId": "az104-vnet-peering",
+  "learningObjective": "You can peer two virtual networks, check that both links are Connected, and explain why overlapping address spaces cannot be peered.",
+  "permissions": [
+    "Network Contributor on both virtual networks (here: on rg-az104-lab)"
+  ],
+  "prerequisites": [
+    "Any subscription (free trial or pay-as-you-go). No extra licence.",
+    "vnet-lab (10.10.0.0/16)."
+  ],
+  "tiers": [
+    "Virtual networks and peerings are free to create. Data sent across a peering is billed per GB in both directions; this lab sends none.",
+    "Peering networks in different regions (global peering) has a higher price per GB."
+  ],
+  "regionQuota": [
+    "Peered networks can be in the same region or in different regions.",
+    "Address spaces must not overlap. Plan new ranges (10.20.0.0/16, 10.30.0.0/16) before you peer."
+  ],
+  "expected": [
+    "vnet-lab > Peerings: lab-to-lab2, status Connected.",
+    "vnet-lab2 > Peerings: lab2-to-lab, status Connected.",
+    "Peering a third network with 10.10.0.0/16 fails because of the overlap."
+  ],
+  "failures": [
+    {
+      "problem": "Peering status shows Initiated, not Connected.",
+      "fix": "Only one side was created (common with the CLI). Create the peering from the other network too."
+    },
+    {
+      "problem": "The portal refuses the peering with an overlap message.",
+      "fix": "Change the address space of one network so the ranges do not overlap, or use a new network."
+    },
+    {
+      "problem": "VMs in the peered networks cannot find each other by name.",
+      "fix": "Default Azure name resolution does not work across peering. Use an Azure Private DNS zone linked to both networks, or a custom DNS server."
+    }
+  ],
+  "challenge": {
+    "goal": "A new team network must talk to vnet-lab2 only. vnet-lab must not reach it through vnet-lab2.",
+    "requirements": [
+      "vnet-lab3 with address space 10.30.0.0/16 in rg-az104-lab.",
+      "A peering between vnet-lab3 and vnet-lab2, Connected on both sides.",
+      "No peering between vnet-lab and vnet-lab3."
+    ],
+    "successCriteria": [
+      "az network vnet peering list -g rg-az104-lab --vnet-name vnet-lab3 --query \"[].peeringState\" -o tsv returns Connected.",
+      "az network vnet peering list -g rg-az104-lab --vnet-name vnet-lab --query \"[].remoteVirtualNetwork.id\" -o tsv lists only vnet-lab2.",
+      "You can explain why: peering is not transitive, so vnet-lab cannot reach vnet-lab3."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

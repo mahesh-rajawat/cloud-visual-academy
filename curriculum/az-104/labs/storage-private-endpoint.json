@@ -343,7 +343,46 @@
     "cost": "Private endpoints are billed per hour and per GB; the VM costs per hour while running. Delete everything after the lab.",
     "cleanup": [
       "az group delete -n <rg> --yes"
-    ]
+    ],
+    "prerequisites": [
+      "A pay-as-you-go or free-credit subscription you own; use a test resource group only.",
+      "Azure CLI on vm-app for the verify commands (Ubuntu images do not include it; install it on the VM).",
+      "Run commands on the VM with az vm run-command invoke, so the VM needs no public IP and no open SSH (Secure Shell) port."
+    ],
+    "tiers": [
+      "Linux VM: a small size such as Standard_B1s, billed per hour while running. Stop or delete it after the lab.",
+      "Private endpoint: billed per hour and per GB processed.",
+      "Private DNS (Domain Name System) zone privatelink.blob.core.windows.net: a small monthly charge per zone.",
+      "Storage account: Standard, locally redundant storage (LRS), general-purpose v2."
+    ],
+    "regionQuota": [
+      "Put the VNet (virtual network), VM, private endpoint and storage account in one region.",
+      "The region needs at least one free B-family vCPU in your quota (check Subscription > Usage + quotas)."
+    ],
+    "expected": [
+      "nslookup <account>.blob.core.windows.net on the VM returns a 10.x private address through <account>.privatelink.blob.core.windows.net.",
+      "az storage blob list --auth-mode login on the VM, after az login --identity, lists the blobs.",
+      "With public network access disabled, the same list from your PC or Cloud Shell fails."
+    ],
+    "failures": [
+      {
+        "problem": "nslookup on the VM still returns a public IP.",
+        "fix": "The private DNS zone is missing or not linked to the VNet. Create the endpoint with DNS integration, or add a virtual network link to the zone."
+      },
+      {
+        "problem": "az storage blob list fails with AuthorizationPermissionMismatch.",
+        "fix": "The VM identity has no data role, or it was just added. Give Storage Blob Data Reader on the account (or container) and wait a few minutes."
+      },
+      {
+        "problem": "az login --identity fails on the VM.",
+        "fix": "The system-assigned managed identity is off. Turn it on under the VM's Identity page."
+      },
+      {
+        "problem": "Your own portal can no longer list the container.",
+        "fix": "That is expected after public access is disabled. Manage data from the VM, or turn public access on again only for cleanup."
+      }
+    ],
+    "executionVerified": false
   },
   "examMinutes": 20,
   "referenceSolution": [

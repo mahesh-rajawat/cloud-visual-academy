@@ -1,0 +1,56 @@
+{
+  "lessonId": "az104-resource-groups-subscriptions",
+  "learningObjective": "You can move a resource to another resource group, and find your subscription's quotas, resource providers and parent tenant.",
+  "permissions": [
+    "Contributor on both resource groups: the move needs moveResources on the source group and write on the destination group",
+    "Reader on the subscription to see Usage + quotas and resource providers"
+  ],
+  "prerequisites": [
+    "Any subscription (free or pay-as-you-go)",
+    "rg-az104-lab and a second group rg-az104-lab-2 in the same subscription"
+  ],
+  "tiers": [
+    "Storage account: Standard performance, locally redundant storage (LRS). An empty account costs cents.",
+    "Resource groups are free."
+  ],
+  "regionQuota": [
+    "Create both groups and the storage account in one region you use for all labs.",
+    "Default limit: 250 storage accounts per region per subscription.",
+    "Usage + quotas shows the 'Total Regional vCPUs' limit; free accounts have small limits."
+  ],
+  "expected": [
+    "The move validation says 'Validation succeeded'.",
+    "After the move, the storage account is listed in rg-az104-lab-2 and its resource ID contains rg-az104-lab-2. Its region does not change.",
+    "Usage + quotas shows the regional vCPU limit and usage.",
+    "Microsoft.Compute shows status Registered."
+  ],
+  "failures": [
+    {
+      "problem": "Move validation fails.",
+      "fix": "Read the error. A lock on either group, or missing rights on the destination group, blocks a move. Remove the lock or get Contributor on both groups."
+    },
+    {
+      "problem": "The Move button is greyed out.",
+      "fix": "You need Contributor (or higher) on the source group. Reader cannot move resources."
+    },
+    {
+      "problem": "Usage + quotas is empty.",
+      "fix": "Check the filters: Provider Compute and your region. Some views need a few seconds to load."
+    }
+  ],
+  "challenge": {
+    "goal": "The team is reorganising: storage for reports must live in its own resource group, tagged for its owner.",
+    "requirements": [
+      "A resource group rg-az104-reports in the same region.",
+      "A storage account moved (not re-created) from rg-az104-lab into rg-az104-reports.",
+      "rg-az104-reports has the tag owner = <your name>."
+    ],
+    "successCriteria": [
+      "az storage account show -n <name> --query resourceGroup returns rg-az104-reports.",
+      "az group show -n rg-az104-reports --query tags shows owner.",
+      "The storage account's creation time is older than the resource group's, proving it was moved."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

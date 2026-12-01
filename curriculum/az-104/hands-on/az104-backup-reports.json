@@ -1,0 +1,59 @@
+{
+  "lessonId": "az104-backup-reports",
+  "learningObjective": "You can send Recovery Services vault data to a Log Analytics workspace for Backup reports, and route Azure Backup alerts to email with an alert processing rule.",
+  "permissions": [
+    "Monitoring Contributor on rsv-lab (diagnostic setting) and on rg-az104-lab (alert processing rule)",
+    "Log Analytics Contributor on rg-az104-lab if you must create law-lab",
+    "Reader on law-lab or higher to view the reports"
+  ],
+  "prerequisites": [
+    "Any subscription (free trial or pay-as-you-go). No extra licence.",
+    "rsv-lab, ideally with a protected item from the backup lab so the reports have data.",
+    "An action group ag-lab with your email (or create one)."
+  ],
+  "tiers": [
+    "Log Analytics workspace: billed per GB of data ingested, with 31 days of retention included. A few MB from a lab costs cents.",
+    "Diagnostic settings and Backup reports: no extra charge beyond the workspace data.",
+    "Alert processing rule and email action group: no charge."
+  ],
+  "regionQuota": [
+    "The workspace can be in any region and subscription; using the vault's region keeps it simple.",
+    "The first data can take up to 24 hours to arrive. Reports do not show the current partial day, so Microsoft suggests looking two days after setup."
+  ],
+  "expected": [
+    "rsv-lab > Diagnostic settings lists diag-backup, sending to law-lab with resource-specific tables.",
+    "Backup reports opens with tabs such as Summary, Backup items, Usage, Jobs and Policies (empty at first).",
+    "rsv-lab > Alerts shows built-in backup alerts or an empty list.",
+    "Monitor > Alerts > Alert processing rules lists apr-backup."
+  ],
+  "failures": [
+    {
+      "problem": "Backup reports are empty.",
+      "fix": "Normal for the first day. Wait up to 24 hours (better two days). Make sure law-lab is selected in the workspace filter and that the setting uses Resource specific tables."
+    },
+    {
+      "problem": "You cannot pick law-lab in the diagnostic setting.",
+      "fix": "Check you can see the workspace (Reader or higher on it) and that it is in a subscription you can select."
+    },
+    {
+      "problem": "Backup alerts do not reach your email.",
+      "fix": "Confirm the email in ag-lab with its passcode. Check apr-backup's scope includes rsv-lab and the filter is Monitor service = Azure Backup."
+    }
+  ],
+  "challenge": {
+    "goal": "The backup team wants a quick list of failed backup jobs from the last 7 days, straight from the workspace.",
+    "requirements": [
+      "A KQL (Kusto Query Language) query in law-lab on the AddonAzureBackupJobs table.",
+      "It shows only failed jobs from the last 7 days.",
+      "It shows at least the time, the job operation and the status.",
+      "Save the query in law-lab as 'Failed backup jobs'."
+    ],
+    "successCriteria": [
+      "In law-lab > Logs the query runs with no error (zero rows is fine if nothing failed).",
+      "The saved query appears under Queries > Saved queries.",
+      "Example answer: AddonAzureBackupJobs | where TimeGenerated > ago(7d) | where JobStatus == \"Failed\" | project TimeGenerated, JobOperation, JobStatus"
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

@@ -1,0 +1,59 @@
+{
+  "lessonId": "az104-management-groups",
+  "learningObjective": "You can create a management group, move a subscription into it, and show that a role assigned on the management group is inherited by the subscription.",
+  "permissions": [
+    "Any Microsoft Entra user can create a management group by default, unless hierarchy protection is turned on",
+    "To move the subscription: Owner on the subscription, plus write access (for example Management Group Contributor) on the target management group",
+    "Owner or User Access Administrator on mg-lab to add the role assignment"
+  ],
+  "prerequisites": [
+    "Any subscription in your own tenant (free or pay-as-you-go)",
+    "Ana Lab from the identity labs",
+    "If you get an authorization error, a Global Administrator can turn on 'Access management for Azure resources' for a short time (turn it off again at the end)"
+  ],
+  "tiers": [
+    "Management groups are free. No service tier to choose."
+  ],
+  "regionQuota": [
+    "No region: management groups are global.",
+    "A directory can hold up to 10,000 management groups, and the tree can be up to six levels deep (not counting the root and subscriptions)."
+  ],
+  "expected": [
+    "mg-lab is listed under the Tenant Root Group.",
+    "Your subscription is listed under mg-lab.",
+    "On the subscription, Access control (IAM) > Role assignments shows Ana's Reader role with scope mg-lab (inherited)."
+  ],
+  "failures": [
+    {
+      "problem": "An authorization error when you open or create management groups.",
+      "fix": "In Microsoft Entra ID > Properties set 'Access management for Azure resources' to Yes, sign out and in again, and set it back to No when you finish."
+    },
+    {
+      "problem": "Moving the subscription fails with a permission error.",
+      "fix": "You need Owner on the subscription and write access on the target management group. Moves to or from the Tenant Root Group do not need extra rights on the root."
+    },
+    {
+      "problem": "Ana's inherited role does not show on the subscription.",
+      "fix": "Wait a few minutes and refresh. Check that the subscription really is under mg-lab, and that you added the role on mg-lab, not on the subscription."
+    },
+    {
+      "problem": "You cannot delete mg-lab at the end.",
+      "fix": "A management group must be empty. Move the subscription back to the Tenant Root Group first."
+    }
+  ],
+  "challenge": {
+    "goal": "The company wants one place to manage all lab subscriptions, with a sandbox branch below it.",
+    "requirements": [
+      "Management group mg-lab with a child management group mg-lab-sandbox.",
+      "Your subscription sits in mg-lab-sandbox.",
+      "Ana has Reader on mg-lab only, and still sees the subscription through inheritance."
+    ],
+    "successCriteria": [
+      "az account management-group show --name mg-lab-sandbox --expand shows your subscription as a child and mg-lab as the parent.",
+      "az role assignment list --assignee <Ana's UPN> --all -o table shows Reader with a scope ending in /managementGroups/mg-lab.",
+      "Cleanup done: subscription back under the Tenant Root Group, both management groups deleted."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

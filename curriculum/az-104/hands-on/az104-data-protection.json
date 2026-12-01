@@ -1,0 +1,58 @@
+{
+  "lessonId": "az104-data-protection",
+  "learningObjective": "You can turn on blob versioning and soft delete, restore an older or deleted blob, and restore a file from an Azure file share snapshot.",
+  "permissions": [
+    "Contributor on rg-az104-lab (or Storage Account Contributor) to change data protection settings and create share snapshots",
+    "Upload, download and restore in the portal use the account key, which Contributor can read"
+  ],
+  "prerequisites": [
+    "Any subscription (free or pay-as-you-go)",
+    "A general-purpose v2 storage account without hierarchical namespace: blob versioning is not supported on Azure Data Lake Storage accounts"
+  ],
+  "tiers": [
+    "Storage account: Standard performance, locally redundant storage (LRS), general-purpose v2. A few small files cost cents.",
+    "Versions, soft-deleted blobs and snapshots are billed as stored data. With tiny files this is close to zero."
+  ],
+  "regionQuota": [
+    "Use the same region for all lab resources. Default limit: 250 storage accounts per region per subscription.",
+    "Blob soft delete keeps data for 1 to 365 days. A file share can have up to 200 snapshots."
+  ],
+  "expected": [
+    "plan.txt > Versions shows two versions.",
+    "After 'Make current version', the downloaded plan.txt says 'version one'.",
+    "After deleting plan.txt and promoting a version, plan.txt is back.",
+    "The team share's snapshot lets you restore the deleted file into the share."
+  ],
+  "failures": [
+    {
+      "problem": "'Enable versioning for blobs' is greyed out.",
+      "fix": "The account has hierarchical namespace (Data Lake Storage) turned on. Create a new account without it for this lab."
+    },
+    {
+      "problem": "Versions shows only one version.",
+      "fix": "Versioning was turned on after the first upload, or you uploaded without 'Overwrite'. Upload the file again with Overwrite ticked."
+    },
+    {
+      "problem": "You cannot find the deleted blob.",
+      "fix": "Turn on 'Show deleted blobs' in the container's view. With versioning on, restore by promoting a previous version."
+    },
+    {
+      "problem": "The file share snapshot does not contain the file.",
+      "fix": "The snapshot was taken before the upload. Upload, take a new snapshot, then delete and restore."
+    }
+  ],
+  "challenge": {
+    "goal": "Legal wants deleted or overwritten contract files to be recoverable for 30 days, including deleted containers.",
+    "requirements": [
+      "Blob versioning on.",
+      "Blob soft delete with 30 days retention.",
+      "Container soft delete with 30 days retention."
+    ],
+    "successCriteria": [
+      "az storage account blob-service-properties show --account-name <name> -g rg-az104-lab --query \"{v:isVersioningEnabled, blob:deleteRetentionPolicy.days, cont:containerDeleteRetentionPolicy.days}\" returns v true, blob 30, cont 30.",
+      "You delete a test container, see it under 'Show deleted containers', and restore it."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

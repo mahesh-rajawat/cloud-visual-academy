@@ -1,0 +1,68 @@
+{
+  "lessonId": "az104-storage-network",
+  "learningObjective": "You can restrict a storage account's public endpoint to your own IP address with the storage firewall, and open it again.",
+  "permissions": [
+    "Contributor on rg-az104-lab (or Storage Account Contributor) to change networking settings"
+  ],
+  "prerequisites": [
+    "Any subscription (free or pay-as-you-go)",
+    "Your public IP address (the portal can add it for you). Private ranges such as 10.x, 172.16–172.31 and 192.168.x cannot be used in IP rules."
+  ],
+  "tiers": [
+    "Storage account: Standard performance, locally redundant storage (LRS), general-purpose v2. A few small files cost cents.",
+    "The storage firewall is free. Private endpoints are a paid option and are not used here."
+  ],
+  "regionQuota": [
+    "Use the same region for all lab resources. Default limit: 250 storage accounts per region per subscription.",
+    "IP rules cannot limit Azure services in the same region as the account, because those use private Azure addresses."
+  ],
+  "expected": [
+    "With 'selected networks' and no rules, opening the docs container shows an authorization error.",
+    "After 'Add your client IP address', the file is visible again.",
+    "Exceptions shows 'Allow Azure services on the trusted services list' ticked.",
+    "At the end, Public network access is 'Enabled from all networks'."
+  ],
+  "failures": [
+    {
+      "problem": "Still blocked after adding your client IP.",
+      "fix": "Wait a minute and refresh. If you use a VPN (virtual private network) or company proxy, your public IP may change; add the current one shown in the portal."
+    },
+    {
+      "problem": "Cloud Shell commands are blocked, but the portal works.",
+      "fix": "Cloud Shell runs inside Azure, not from your IP, so the firewall blocks it. Run the test from the portal on your PC, or set access back to all networks after the test."
+    },
+    {
+      "problem": "You locked yourself out and cannot change the setting.",
+      "fix": "Networking settings are on the management plane and still work. Open Security + networking > Networking and set access back to 'Enabled from all networks'."
+    }
+  ],
+  "challenge": {
+    "goal": "Only your office (your current IP) may reach the storage account from the internet; everything else must be blocked.",
+    "requirements": [
+      "Default action Deny.",
+      "Exactly one IP rule: your public IP.",
+      "Trusted Microsoft services can still reach the account."
+    ],
+    "successCriteria": [
+      "az storage account show -n <name> --query \"networkRuleSet.{default:defaultAction, ips:ipRules[].ipAddressOrRange, bypass:bypass}\" returns Deny, [your IP], AzureServices.",
+      "From your PC the container opens in the portal; from Cloud Shell, az storage blob list --auth-mode key fails with AuthorizationFailure."
+    ]
+  },
+  "troubleshoot": {
+    "scenario": "A colleague working from home says the storage account shows 'not authorized' in the portal, while it works for you in the office.",
+    "breakIt": [
+      "Set Public network access to 'selected virtual networks and IP addresses'.",
+      "Add an IP rule with a different public address (for example 203.0.113.10) instead of your own."
+    ],
+    "hints": [
+      "Requests come from a public IP address. Which ones are allowed?",
+      "Compare the IP rule with 'Add your client IP address'."
+    ],
+    "solution": [
+      "The firewall only allows 203.0.113.10, not the IP the user is connecting from.",
+      "Add the user's current public IP (or a range), save, wait a minute. Set access back to all networks after the lab."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

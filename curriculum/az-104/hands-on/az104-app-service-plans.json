@@ -1,0 +1,54 @@
+{
+  "lessonId": "az104-app-service-plans",
+  "learningObjective": "Create a web app on a Free App Service plan and find the scale-up and scale-out options for the plan.",
+  "permissions": [
+    "Contributor on rg-az104-lab (Contributor on the subscription only if you must create the resource group yourself)",
+    "Or least privilege: Web Plan Contributor and Website Contributor on rg-az104-lab."
+  ],
+  "prerequisites": [
+    "Any Azure subscription (free or pay-as-you-go)."
+  ],
+  "tiers": [
+    "Free F1 plan: no charge. Apps get CPU minutes on shared machines, cannot scale out and cannot use custom domains, slots or backups.",
+    "Basic, Standard and Premium v3 are only compared here; choosing one starts hourly billing."
+  ],
+  "regionQuota": [
+    "The web app name must be unique in all of Azure, because it becomes <name>.azurewebsites.net.",
+    "Not every runtime stack or tier is offered in every region; if one is missing, choose another region."
+  ],
+  "expected": [
+    "The default domain shows the 'Your web app is running' page.",
+    "Scale up lists the tiers with their features.",
+    "Scale out is not available on Free.",
+    "plan-lab > Apps lists the web app."
+  ],
+  "failures": [
+    {
+      "problem": "The name is already taken.",
+      "fix": "Add your initials and a number, for example app-lab-<initials>7."
+    },
+    {
+      "problem": "Free F1 is not offered for your choice.",
+      "fix": "Check the operating system and region; try Linux in another region near you."
+    },
+    {
+      "problem": "The app shows an error page about quota.",
+      "fix": "The Free tier's daily CPU quota was used up. Wait until the next day or scale up briefly, then go back to F1."
+    }
+  ],
+  "challenge": {
+    "goal": "Two small internal sites must share one plan so the team pays for only one set of machines.",
+    "requirements": [
+      "Two web apps in rg-az104-lab on the same plan plan-lab.",
+      "The plan stays on the Free F1 tier.",
+      "Both sites answer on their default domains."
+    ],
+    "successCriteria": [
+      "az webapp list -g rg-az104-lab --query \"[].{name:name, plan:appServicePlanId}\" -o table shows both apps with the same plan.",
+      "az appservice plan show -g rg-az104-lab -n plan-lab --query sku.name -o tsv returns F1.",
+      "Both https://<app>.azurewebsites.net addresses return HTTP 200."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

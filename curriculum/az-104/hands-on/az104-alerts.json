@@ -1,0 +1,75 @@
+{
+  "lessonId": "az104-alerts",
+  "learningObjective": "You can build an activity log alert rule that emails you through an action group, and use an alert processing rule to silence its notifications.",
+  "permissions": [
+    "Monitoring Contributor on rg-az104-lab (action groups, alert rules and alert processing rules)",
+    "Storage Account Contributor on rg-az104-lab (to create and delete the test storage accounts)"
+  ],
+  "prerequisites": [
+    "Any subscription (free trial or pay-as-you-go). No extra licence.",
+    "An email address you can read now. You must confirm it with a one-time passcode within 30 minutes of saving the action group."
+  ],
+  "tiers": [
+    "Activity log alert rule: no charge for the rule in this lab (see the Azure Monitor pricing page).",
+    "Action group with email: email notifications are free within normal limits.",
+    "Alert processing rule: no charge.",
+    "Storage accounts: empty and deleted at once, so no real cost."
+  ],
+  "regionQuota": [
+    "Action groups and activity log alert rules are global; the region you choose does not matter.",
+    "Azure Monitor rate-limits email: if too many alerts go to one address, it pauses notifications for a while and sends you a message saying so.",
+    "An alert processing rule works only on resources in its own subscription."
+  ],
+  "expected": [
+    "ag-lab created; you confirm your email with the passcode it sends.",
+    "Monitor > Alerts > Alert rules lists alert-delete-storage, severity 2.",
+    "2-5 minutes after the delete: a fired alert in Monitor > Alerts and an email naming the operation and the caller.",
+    "After apr-lab is created: the second delete fires an alert in the portal, but no email arrives."
+  ],
+  "failures": [
+    {
+      "problem": "No email arrives, but the alert shows as fired.",
+      "fix": "Check the email was confirmed with the passcode (open ag-lab, select Resend if needed). Look in the junk folder for mail from azure-noreply@microsoft.com. Make sure apr-lab did not exist yet."
+    },
+    {
+      "problem": "The alert never fires.",
+      "fix": "The rule scope must include the storage account (rg-az104-lab) and the signal must be 'Delete Storage Account'. Activity log alerts can take up to about 5 minutes."
+    },
+    {
+      "problem": "Emails still arrive after you create apr-lab.",
+      "fix": "Check apr-lab's scope is rg-az104-lab, the rule type is Suppress notifications, it is enabled, and its schedule is Always."
+    }
+  ],
+  "challenge": {
+    "goal": "Operations wants an email whenever someone stops (deallocates) a VM (virtual machine) in rg-az104-lab, but no emails at weekends.",
+    "requirements": [
+      "An activity log alert rule on rg-az104-lab for the operation 'Deallocate Virtual Machine'.",
+      "It uses action group ag-lab.",
+      "An alert processing rule suppresses notifications on Saturday and Sunday only.",
+      "Remove or disable apr-lab first, or it will silence everything."
+    ],
+    "successCriteria": [
+      "az monitor activity-log alert list -g rg-az104-lab -o table lists your new rule as enabled.",
+      "On a weekday, stop (deallocate) a test VM: within 5 minutes Monitor > Alerts shows a fired alert and you get an email.",
+      "The alert processing rule's schedule page shows a weekly recurrence for Saturday and Sunday."
+    ]
+  },
+  "troubleshoot": {
+    "scenario": "Your manager says: 'Someone deleted a storage account in rg-az104-lab this morning and nobody got an alert, not even in the portal.'",
+    "breakIt": [
+      "Delete apr-lab so it does not confuse the test.",
+      "Open alert-delete-storage > Edit > Scope, and change the scope to a different (empty) resource group, for example rg-az104-empty. Save.",
+      "Create a storage account in rg-az104-lab and delete it."
+    ],
+    "hints": [
+      "Nothing appears in Monitor > Alerts, so the rule itself never matched. Notifications are not the problem.",
+      "Compare the alert rule's scope with the resource group of the deleted storage account."
+    ],
+    "solution": [
+      "The alert rule watched the wrong resource group, so the delete in rg-az104-lab never matched its condition.",
+      "Set the scope back to rg-az104-lab. The next storage account delete fires the alert and sends the email."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

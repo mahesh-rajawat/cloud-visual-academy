@@ -1,0 +1,57 @@
+{
+  "lessonId": "az104-nsg-asg",
+  "learningObjective": "You can write NSG (network security group) rules that target an ASG (application security group), predict which rule wins by priority, and read effective rules when a subnet NSG and a NIC (network interface) NSG both apply.",
+  "permissions": [
+    "Network Contributor on rg-az104-lab (NSGs, ASGs, rules, subnet association and the NIC's ASG membership)",
+    "Network Contributor on NetworkWatcherRG to run IP flow verify"
+  ],
+  "prerequisites": [
+    "Any subscription (free trial or pay-as-you-go). No extra licence.",
+    "vm-lab running in snet-app with its NIC NSG vm-lab-nsg."
+  ],
+  "tiers": [
+    "NSGs and ASGs are free.",
+    "Standard_B1s VM: billed per hour while it runs."
+  ],
+  "regionQuota": [
+    "An ASG must be in the same region as the NICs you add to it. All NICs in one ASG must be in the same virtual network.",
+    "Needs 1 free B-family vCPU (virtual CPU) in the region for the Standard_B1s VM. A free trial has low vCPU limits; check Subscriptions > Usage + quotas if the VM will not deploy."
+  ],
+  "expected": [
+    "vm-lab > Networking shows asg-web on its NIC.",
+    "IP flow verify on port 80: Denied by deny-http-test while it exists (priority 100 beats 200).",
+    "After you delete deny-http-test: Allowed by allow-http-web.",
+    "After nsg-subnet is associated with snet-app: Denied again, by the subnet NSG's DenyAllInBound.",
+    "Effective security rules shows two sections: one for nsg-subnet and one for vm-lab-nsg."
+  ],
+  "failures": [
+    {
+      "problem": "asg-web is not offered when you add it to the VM.",
+      "fix": "The ASG must be in the same region as vm-lab. Create it again in the VM's region."
+    },
+    {
+      "problem": "You cannot pick asg-web as a destination in the rule.",
+      "fix": "Make sure you are editing an NSG in the same region, and choose Destination: Application security group, not IP addresses."
+    },
+    {
+      "problem": "Traffic is still denied after you add the allow rule.",
+      "fix": "Both NSGs must allow it. Check Effective security rules: the subnet NSG or a rule with a lower priority number may be denying it first."
+    }
+  ],
+  "challenge": {
+    "goal": "Add a database tier: only web servers may reach the database server on SQL port 1433.",
+    "requirements": [
+      "A second VM vm-db (Standard_B1s, no public IP) in snet-app, in a new ASG asg-db.",
+      "A rule allows TCP 1433 from asg-web to asg-db.",
+      "A rule with a higher priority number denies TCP 1433 from VirtualNetwork to asg-db, so other VMs in the network are blocked.",
+      "Rules are in place on the NSG(s) that apply to vm-db."
+    ],
+    "successCriteria": [
+      "az network watcher test-ip-flow -g rg-az104-lab --vm vm-db --direction Inbound --protocol TCP --local <vm-db IP>:1433 --remote <vm-lab IP>:50000 returns Access Allow.",
+      "Remove vm-lab from asg-web and run the same command: Access Deny, by your deny rule.",
+      "vm-db > Networking > Effective security rules shows both rules."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

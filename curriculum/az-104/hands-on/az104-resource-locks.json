@@ -1,0 +1,67 @@
+{
+  "lessonId": "az104-resource-locks",
+  "learningObjective": "You can protect a resource group with Delete and Read-only locks and explain what each lock blocks.",
+  "permissions": [
+    "Owner or User Access Administrator on rg-az104-lab: only these built-in roles can create and delete locks",
+    "Contributor on rg-az104-lab to create the test storage account"
+  ],
+  "prerequisites": [
+    "Any subscription (free or pay-as-you-go)",
+    "A storage account in rg-az104-lab"
+  ],
+  "tiers": [
+    "Locks are free.",
+    "Storage account: Standard performance, locally redundant storage (LRS). An empty account costs cents."
+  ],
+  "regionQuota": [
+    "No quota for locks. The storage account uses your usual lab region."
+  ],
+  "expected": [
+    "With the Delete lock, deleting the storage account fails with a message that the resource is locked.",
+    "With the Read-only lock, Access keys do not load and saving a tag fails.",
+    "After you delete the lock, the Locks page is empty."
+  ],
+  "failures": [
+    {
+      "problem": "You cannot add a lock (permission error).",
+      "fix": "Only Owner or User Access Administrator can manage locks. Contributor is not enough."
+    },
+    {
+      "problem": "Access keys still show with the Read-only lock.",
+      "fix": "Wait a minute and refresh, or reopen the page. Listing keys is a POST request, and a Read-only lock blocks it."
+    },
+    {
+      "problem": "At the end the resource group will not delete.",
+      "fix": "A lock is still there. Delete every lock on the group (and on resources inside it), then delete the group."
+    }
+  ],
+  "challenge": {
+    "goal": "Protect the lab's storage account from being deleted by mistake, while the team can still change its settings.",
+    "requirements": [
+      "A lock on the storage account itself, not on the resource group.",
+      "Settings changes (for example adding a tag) still work.",
+      "Deleting the storage account fails."
+    ],
+    "successCriteria": [
+      "az lock list -g rg-az104-lab -o table shows one CanNotDelete lock with the storage account as its resource.",
+      "az storage account update -n <name> -g rg-az104-lab --tags env=lab succeeds.",
+      "az storage account delete -n <name> -g rg-az104-lab --yes fails with ScopeLocked."
+    ]
+  },
+  "troubleshoot": {
+    "scenario": "An app team says their app suddenly cannot read the storage account keys, and they cannot add tags, although they are Owner.",
+    "breakIt": [
+      "Add a Read-only lock named freeze on rg-az104-lab (not on the storage account)."
+    ],
+    "hints": [
+      "Owner rights are fine. Is something above the role blocking changes?",
+      "Look at Locks on the storage account and on its resource group."
+    ],
+    "solution": [
+      "A Read-only lock on the resource group is inherited by the storage account. It blocks changes and the POST call that lists keys, even for Owners.",
+      "If the goal is only to stop deletion, replace it with a Delete (CanNotDelete) lock. Otherwise remove the lock."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

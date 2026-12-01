@@ -1,0 +1,65 @@
+{
+  "lessonId": "az104-bastion",
+  "learningObjective": "You can open an SSH (Secure Shell) session to a VM (virtual machine) that has no public IP address by using Azure Bastion, and choose the right Bastion tier.",
+  "permissions": [
+    "Network Contributor on rg-az104-lab (to deploy Bastion, the AzureBastionSubnet and its public IP)",
+    "To connect only: Reader on vm-lab, Reader on vm-lab's network interface and Reader on the Bastion resource",
+    "Virtual Machine Contributor on vm-lab only if you must reset the VM's password"
+  ],
+  "prerequisites": [
+    "Any subscription (free trial or pay-as-you-go). No extra licence.",
+    "vm-lab with a username and password you know (azureuser)."
+  ],
+  "tiers": [
+    "Bastion Developer: free. A shared service, one VM connection at a time, no extra subnet or public IP, no virtual network peering. Only for dev and test, and only in some regions.",
+    "Bastion Basic, Standard and Premium: billed per hour from the moment they are deployed until you delete them, even when nobody connects (Basic is about US$0.19 per hour). Outbound data is free for the first 5 GB a month, then billed per GB.",
+    "Basic and higher need a subnet named AzureBastionSubnet of size /26 or larger, and a Standard SKU (stock-keeping unit) static public IP, which is also billed per hour.",
+    "Native client (connect with az network bastion ssh) and shareable links need Standard or Premium.",
+    "Standard_B1s VM: billed per hour while it runs."
+  ],
+  "regionQuota": [
+    "Bastion Developer is offered only in some regions. UAE North, West Europe, North Europe, UK South and Central India are in the list; East US is not. If Developer is not offered, you must use Basic (paid).",
+    "Cost warning: delete a Basic, Standard or Premium Bastion straight after the lab. Leaving it overnight costs several US dollars a day.",
+    "Needs 1 free B-family vCPU (virtual CPU) in the region for the Standard_B1s VM. A free trial has low vCPU limits; check Subscriptions > Usage + quotas if the VM will not deploy."
+  ],
+  "expected": [
+    "vm-lab > Connect > Bastion shows 'Deploy Bastion Developer' in a supported region, or the option to deploy a dedicated Bastion.",
+    "A new browser tab opens with a Linux prompt azureuser@vm-lab.",
+    "hostname && ip addr shows vm-lab and a 10.10.1.x private address only.",
+    "The Bastion resource > Configuration page shows the tier and which features are on."
+  ],
+  "failures": [
+    {
+      "problem": "'Deploy Bastion Developer' is not offered.",
+      "fix": "Your region does not support Developer. Either use a VM in a supported region such as UAE North, or create AzureBastionSubnet (10.10.3.0/26) and deploy Basic. Basic is paid per hour: delete it as soon as you finish."
+    },
+    {
+      "problem": "Deployment fails with a subnet size error.",
+      "fix": "AzureBastionSubnet must be /26 or larger. Delete it and create it again as 10.10.3.0/26."
+    },
+    {
+      "problem": "The Bastion tab says authentication failed.",
+      "fix": "Check the username (azureuser) and password. If you forgot the password, open vm-lab > Help > Reset password and set a new one."
+    },
+    {
+      "problem": "Connect is greyed out for a colleague.",
+      "fix": "They need Reader on the VM, on its network interface and on the Bastion resource."
+    }
+  ],
+  "challenge": {
+    "goal": "A second admin VM, vm-admin, must be reachable only through Bastion: no public IP and no SSH port open to the internet.",
+    "requirements": [
+      "vm-admin (Ubuntu, Standard_B1s) in vnet-lab / snet-app with no public IP.",
+      "No inbound network security group rule on vm-admin allows port 22 from Any or Internet.",
+      "You can open an SSH session to vm-admin through Bastion.",
+      "If you use Developer, connect to vm-lab and vm-admin one after the other (Developer allows one connection at a time)."
+    ],
+    "successCriteria": [
+      "az vm list-ip-addresses -g rg-az104-lab -n vm-admin --query \"[].virtualMachine.network.publicIpAddresses\" -o json returns an empty list.",
+      "az network nsg rule list -g rg-az104-lab --nsg-name vm-admin-nsg -o table shows no rule that allows port 22 from * or Internet.",
+      "In the Bastion session, hostname prints vm-admin."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

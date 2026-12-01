@@ -232,6 +232,9 @@ function Related({ lab }: { lab: Lab }) {
         <p className="mt-2 font-semibold">Steps</p><ol className="ml-5 list-decimal text-xs">{lab.realAzure.steps.map((p) => <li key={p}>{p}</li>)}</ol>
         <p className="mt-2 font-semibold">Check it</p>{lab.realAzure.verify.map((v) => <div key={v.command} className="text-xs"><pre className="mt-1 overflow-x-auto rounded bg-slate-900 p-2 text-slate-100">{v.command}</pre><p>Expect: {v.expect}</p></div>)}
         <p className="mt-2 text-xs"><strong>Cost:</strong> {lab.realAzure.cost}</p>
+        {([['Subscription and licences', lab.realAzure.prerequisites], ['Tiers used', lab.realAzure.tiers], ['Region and quota', lab.realAzure.regionQuota], ['Expected results', lab.realAzure.expected]] as const).map(([t, items]) => items?.length ? <div key={t}><p className="mt-2 font-semibold">{t}</p><ul className="ml-5 list-disc text-xs">{items.map((x) => <li key={x}>{x}</li>)}</ul></div> : null)}
+        {lab.realAzure.failures?.length ? <><p className="mt-2 font-semibold">If it fails</p><ul className="ml-5 list-disc text-xs">{lab.realAzure.failures.map((f) => <li key={f.problem}>{f.problem} → {f.fix}</li>)}</ul></> : null}
+        <p className="mt-2 text-xs text-slate-500">{lab.realAzure.executionVerified ? 'These steps have been run end to end in a real subscription.' : 'Not yet run end to end in a real subscription: written from Microsoft documentation.'}</p>
         <p className="mt-2 font-semibold">Clean up</p>{lab.realAzure.cleanup.map((c) => <pre key={c} className="mt-1 overflow-x-auto rounded bg-slate-900 p-2 text-xs text-slate-100">{c}</pre>)}
       </details>
     </section>

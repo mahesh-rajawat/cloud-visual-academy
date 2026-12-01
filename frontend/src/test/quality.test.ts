@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import evidence from '../../../docs/az104-upgrade/evidence.json'
 import notes from '../../../docs/az104-upgrade/review-notes.json'
-import { allLessons, allObjectives, caseStudiesFor, caseStudyQuestions, findCaseStudy, findObjective, mockExam, mockExamNumbers, mockQuestions, questions, questionsFor, registries } from '../services/curriculum'
+import { allLessons, allObjectives, handsOnDetails, labs, caseStudiesFor, caseStudyQuestions, findCaseStudy, findObjective, mockExam, mockExamNumbers, mockQuestions, questions, questionsFor, registries } from '../services/curriculum'
 
 // Structural checks on the upgrade records. They prove the records are consistent, not that the content is accurate.
 describe('AZ-104 upgrade records', () => {
@@ -70,5 +70,32 @@ describe('AZ-104 stage 7: question bank, case studies, mock exams', () => {
   it('every objective appears in at least one mock exam', () => {
     const covered = new Set(mockQuestions.filter((q) => q.exam === 'az-104').map((q) => q.objectiveId))
     expect(allObjectives('az-104').filter((o) => !covered.has(o.id)).map((o) => o.id)).toEqual([])
+  })
+})
+
+describe('AZ-104 stage 8: lab details', () => {
+  it('every real-Azure lab lists permissions, licences, tiers, limits, results, failures and an independent challenge', () => {
+    for (const l of allLessons.filter((x) => x.exam === 'az-104' && x.handsOn)) {
+      const d = handsOnDetails(l.id)
+      expect(d, l.id).toBeTruthy()
+      for (const k of ['permissions', 'prerequisites', 'tiers', 'regionQuota', 'expected'] as const) expect(d![k].length, `${l.id} ${k}`).toBeGreaterThan(0)
+      expect(d!.failures.length, l.id).toBeGreaterThan(0)
+      expect(d!.challenge.goal && d!.challenge.successCriteria.length, l.id).toBeTruthy()
+      expect(d!.executionVerified, `${l.id}: only true after a real run`).toBe(false)
+    }
+  })
+
+  it('has troubleshooting challenges in real Azure as well as in the sandbox', () => {
+    const n = allLessons.filter((x) => x.exam === 'az-104' && handsOnDetails(x.id)?.troubleshoot).length
+    expect(n).toBeGreaterThanOrEqual(10)
+  })
+
+  it('sandbox labs describe real-Azure prerequisites and are not marked as executed', () => {
+    for (const l of labs.filter((x) => x.exam === 'az-104')) {
+      expect(l.realAzure.prerequisites?.length, l.id).toBeGreaterThan(0)
+      expect(l.realAzure.tiers?.length, l.id).toBeGreaterThan(0)
+      expect(l.realAzure.expected?.length, l.id).toBeGreaterThan(0)
+      expect(l.realAzure.executionVerified, l.id).toBe(false)
+    }
   })
 })

@@ -226,7 +226,46 @@
     "cost": "Two small VMs cost per hour while running. Deallocate or delete them straight after.",
     "cleanup": [
       "az group delete -n rg-web --yes"
-    ]
+    ],
+    "prerequisites": [
+      "Any Azure subscription (free or pay-as-you-go).",
+      "rg-web with vnet-web and subnet web created first, in a region with availability zones such as West Europe.",
+      "Optional: the 'Allowed virtual machine sizes' Azure Policy assignment, to see the policy block other sizes."
+    ],
+    "tiers": [
+      "Standard_B2s (burstable, 2 virtual CPUs (vCPUs)): the cheapest size the company policy allows. Standard_D2s_v5 also passes the policy but costs more.",
+      "No public IP address: you save its hourly charge and nothing is exposed to the internet. Use Azure Bastion or Cloud Shell commands instead of SSH from the internet.",
+      "Each VM's OS disk is billed until you delete it, even when the VM is stopped (deallocated)."
+    ],
+    "regionQuota": [
+      "The region must have availability zones. West Europe has three.",
+      "Needs 4 free vCPUs (2 per VM) in the chosen size family and in Total Regional vCPUs. Check with: az vm list-usage -l westeurope -o table",
+      "A size may not be offered in every zone. Check with: az vm list-skus -l westeurope --size Standard_B2s --zone -o table"
+    ],
+    "expected": [
+      "az vm list shows vm-web1 in zone 1 and vm-web2 in zone 2.",
+      "Neither VM has a public IP address (az vm list-ip-addresses -g rg-web -o table shows no public IP).",
+      "Both VMs are in vnet-web/web and use an allowed size."
+    ],
+    "failures": [
+      {
+        "problem": "Create fails with RequestDisallowedByPolicy.",
+        "fix": "The size is not allowed by the policy. Use Standard_B2s or Standard_D2s_v5."
+      },
+      {
+        "problem": "Create fails with SkuNotAvailable or ZonalAllocationFailed in one zone.",
+        "fix": "That size is not available in that zone now. Try the other allowed size or another zone pair."
+      },
+      {
+        "problem": "A public IP address was created.",
+        "fix": "In the CLI pass --public-ip-address \"\"; in the portal choose None. Delete the public IP address after detaching it from the network interface."
+      },
+      {
+        "problem": "You need to move an existing VM to another zone.",
+        "fix": "The zone cannot be changed after creation. Delete the VM (keep or snapshot the disk) and create it again in the right zone."
+      }
+    ],
+    "executionVerified": false
   },
   "examMinutes": 12,
   "referenceSolution": [

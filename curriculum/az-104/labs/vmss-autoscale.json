@@ -216,7 +216,40 @@
     "cost": "You pay for each running instance. Keep the set small and delete it after the lab.",
     "cleanup": [
       "az group delete -n rg-shop --yes"
-    ]
+    ],
+    "prerequisites": [
+      "Any Azure subscription (free or pay-as-you-go).",
+      "rg-shop with vnet-shop and a scale set vmss-shop created first (the lab's steps say how)."
+    ],
+    "tiers": [
+      "Standard_B1s instances (1 virtual CPU (vCPU) each): the cheapest size; every running instance is billed.",
+      "Flexible orchestration mode: the default for new scale sets.",
+      "The autoscale setting (Azure Monitor) is free. It uses host CPU metrics, so no agent is needed."
+    ],
+    "regionQuota": [
+      "At the maximum of 6 instances you need 6 free vCPUs in the size family and in Total Regional vCPUs. Check with: az vm list-usage -l <region> -o table",
+      "If the size is not offered in the region, pick another small B-series size."
+    ],
+    "expected": [
+      "az monitor autoscale show returns min 2, max 6 and 2 rules.",
+      "At normal CPU the instance count stays at 3.",
+      "With low CPU for 10 minutes, Run history shows scale-in actions down to 2 instances."
+    ],
+    "failures": [
+      {
+        "problem": "az monitor autoscale create fails with an authorization error.",
+        "fix": "You need Monitoring Contributor (or Contributor) on rg-shop to create autoscale settings."
+      },
+      {
+        "problem": "Scale-out stops before 6 instances.",
+        "fix": "The region's vCPU quota is used up. Check az vm list-usage and request more quota or use a smaller size."
+      },
+      {
+        "problem": "The count goes up and down every few minutes.",
+        "fix": "The thresholds are too close or the time window too short. Use 70% and 30% with a 10-minute average."
+      }
+    ],
+    "executionVerified": false
   },
   "examMinutes": 12,
   "referenceSolution": [

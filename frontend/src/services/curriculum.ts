@@ -1,6 +1,6 @@
 import type { LabDefinition } from '../sandbox/labs/schema'
 import { shuffle } from './exam'
-import type { AnimationMeta, CaseStudy, CoverageReport, ExamSlug, Lesson, Objective, Question, Registry } from './types'
+import type { AnimationMeta, CaseStudy, CoverageReport, HandsOnDetails, ExamSlug, Lesson, Objective, Question, Registry } from './types'
 import az900 from '@curriculum/az-900/objectives.json'
 import az104 from '@curriculum/az-104/objectives.json'
 import ai901 from '@curriculum/ai-901/objectives.json'
@@ -61,6 +61,11 @@ export function mockExamNumbers(exam: ExamSlug): number[] {
 export function mockExam(exam: ExamSlug, n: number): Question[] {
   return shuffle(mockQuestions.filter((q) => q.exam === exam && q.mockExam === n), 7919 * n)
 }
+
+const handsOnModules = import.meta.glob<HandsOnDetails>('../../../curriculum/*/hands-on/*.json', { eager: true, import: 'default' })
+const handsOnIndex = new Map(Object.values(handsOnModules).map((h) => [h.lessonId, h]))
+/** Planning details, independent challenge and troubleshooting challenge for a lesson's real-Azure lab. */
+export const handsOnDetails = (lessonId: string): HandsOnDetails | undefined => handsOnIndex.get(lessonId)
 
 const caseModules = import.meta.glob<Omit<CaseStudy, 'exam'>[]>('../../../curriculum/*/case-studies.json', { eager: true, import: 'default' })
 export const caseStudies: CaseStudy[] = Object.entries(caseModules)

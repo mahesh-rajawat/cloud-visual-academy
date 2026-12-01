@@ -1,0 +1,78 @@
+{
+  "lessonId": "az104-entra-licensing-guests",
+  "learningObjective": "You can give a licence to a whole group so members inherit it, and invite an external guest user into your tenant.",
+  "permissions": [
+    "License Administrator (or User Administrator) in Microsoft Entra ID to assign licences to a group",
+    "Guest Inviter or User Administrator to invite a guest",
+    "Global Administrator only to start the free trial (the account that created your subscription already has it)"
+  ],
+  "prerequisites": [
+    "Your own Microsoft Entra tenant, the one created with your Azure subscription",
+    "Assigning a licence to a group needs Microsoft Entra ID P1 or higher; the free Microsoft Entra ID P2 trial covers this",
+    "Ana Lab has a usage location set (from the users lab); a licence cannot be assigned to a user without one",
+    "A second email address you own, for the guest"
+  ],
+  "tiers": [
+    "Microsoft Entra ID P2 free trial: 30 days, no charge, and it simply ends.",
+    "Guest (business-to-business, B2B) users need no extra licence for this lab."
+  ],
+  "regionQuota": [
+    "No Azure region or quota. Microsoft Entra ID is a global service.",
+    "A brand-new tenant can create only 600 directory objects in its first two days; this lab uses far fewer."
+  ],
+  "expected": [
+    "Microsoft Entra ID P2 is listed under Licenses > All products.",
+    "grp-it-lab > Licenses shows Microsoft Entra ID P2 with status Active.",
+    "Ana Lab > Licenses shows P2 with assignment path 'Inherited' from grp-it-lab.",
+    "The guest appears in Users with User type Guest, and Invitation state Accepted after they accept."
+  ],
+  "failures": [
+    {
+      "problem": "Ana's licence shows an error such as 'usage location' or does not appear.",
+      "fix": "Open Ana Lab > Properties, set Usage location, save, then open grp-it-lab > Licenses and select Reprocess."
+    },
+    {
+      "problem": "The Free trial option for P2 is missing.",
+      "fix": "Some account types cannot start trials. Skip the licence steps, do the guest steps, and learn the rest from the lesson screens."
+    },
+    {
+      "problem": "The invitation email never arrives.",
+      "fix": "Check the spam folder. You can also open the guest user and select Resend invitation, or copy the redemption link from the guest's profile."
+    },
+    {
+      "problem": "You cannot see the guest's Invitation state as Accepted.",
+      "fix": "The guest must open the email and finish the consent screen. Refresh the user's Overview page after that."
+    }
+  ],
+  "challenge": {
+    "goal": "A contractor from a partner company needs to join the IT team's group, and the IT group must keep its licence.",
+    "requirements": [
+      "Invite a guest with a second email you own and set their display name to 'Contractor Lab'.",
+      "Add the guest to grp-it-lab.",
+      "grp-it-lab still has Microsoft Entra ID P2 assigned with no licence errors."
+    ],
+    "successCriteria": [
+      "Users > Contractor Lab shows User type Guest and Invitation state Accepted.",
+      "grp-it-lab > Members lists both Ana Lab and Contractor Lab.",
+      "grp-it-lab > Licenses shows P2 Active and no users in an error state."
+    ]
+  },
+  "troubleshoot": {
+    "scenario": "A new IT member says the portal shows no P2 licence for them, even though they are in grp-it-lab, which has P2.",
+    "breakIt": [
+      "Create a user named Ben Lab without a usage location (leave it empty).",
+      "Add Ben Lab to grp-it-lab."
+    ],
+    "hints": [
+      "Look at the group's Licenses page. Are all members fine?",
+      "Some licences can only be given to users in certain countries. Which user property says the country?"
+    ],
+    "solution": [
+      "Ben Lab has no usage location, so the group licence cannot be assigned to him and he is in an error state.",
+      "Set Usage location on Ben Lab, then on grp-it-lab > Licenses select Reprocess. Ben now shows P2 as Inherited.",
+      "Clean up: delete Ben Lab."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

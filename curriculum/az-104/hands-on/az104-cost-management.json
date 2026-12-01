@@ -1,0 +1,56 @@
+{
+  "lessonId": "az104-cost-management",
+  "learningObjective": "You can read your Azure costs by resource group and service, set a monthly budget with email alerts, and find cost advice in Azure Advisor.",
+  "permissions": [
+    "Cost Management Contributor (or Contributor) on the subscription to create the budget",
+    "Reader on the subscription is enough to read Cost analysis and Advisor"
+  ],
+  "prerequisites": [
+    "A subscription that Cost Management supports, for example pay-as-you-go or a free account",
+    "A new subscription can need up to 48 hours before budgets and other Cost Management features work",
+    "An email address you can read, for the alerts"
+  ],
+  "tiers": [
+    "Cost Management, budgets and Azure Advisor are free. No service tier to choose."
+  ],
+  "regionQuota": [
+    "No region or quota needed: a budget is not a regional resource.",
+    "Cost data usually arrives 8 to 24 hours late, and budgets are checked every 24 hours. Alerts are not instant."
+  ],
+  "expected": [
+    "Cost analysis shows a chart for this month, grouped first by resource group and then by service name.",
+    "budget-lab is listed under Budgets with a monthly amount of 10.",
+    "budget-lab has three alert conditions: actual 80%, actual 100% and forecasted 100%.",
+    "Advisor > Cost shows recommendations, or says that none were found."
+  ],
+  "failures": [
+    {
+      "problem": "The Budgets page says the feature is not available yet, or the + Add button is greyed out.",
+      "fix": "A new subscription can need up to 48 hours. Also check you have Contributor or Cost Management Contributor on the subscription, not only Reader."
+    },
+    {
+      "problem": "Cost analysis shows zero or almost nothing.",
+      "fix": "That is normal for a new or almost empty subscription. Cost data arrives 8 to 24 hours after use."
+    },
+    {
+      "problem": "You never get an alert email.",
+      "fix": "Alerts only fire when spending crosses a threshold, and budgets are checked once a day. Check the email address in the alert conditions and your spam folder."
+    }
+  ],
+  "challenge": {
+    "goal": "Finance wants to know early if the lab resource group spends too much. Set this up without changing the subscription budget.",
+    "requirements": [
+      "A budget named budget-rg-lab on the resource group rg-az104-lab only.",
+      "Monthly reset, amount 5 in your billing currency.",
+      "An email alert at 50% actual cost and at 100% forecasted cost.",
+      "The subscription budget budget-lab still exists and is unchanged."
+    ],
+    "successCriteria": [
+      "In rg-az104-lab > Cost Management > Budgets, budget-rg-lab is listed with amount 5 and two alert conditions.",
+      "az consumption budget list --resource-group rg-az104-lab -o table shows budget-rg-lab with amount 5.",
+      "Subscription > Budgets still lists budget-lab with amount 10."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

@@ -1,0 +1,57 @@
+{
+  "lessonId": "az104-app-service-domains",
+  "learningObjective": "Force HTTPS and a minimum Transport Layer Security (TLS) version on a web app, and find what you need to add a custom domain and certificate.",
+  "permissions": [
+    "Contributor on rg-az104-lab (Contributor on the subscription only if you must create the resource group yourself). Website Contributor on the web app is enough for the settings in this lab.",
+    "Optional part: access to change DNS records at your own domain's DNS host."
+  ],
+  "prerequisites": [
+    "Any Azure subscription (free or pay-as-you-go).",
+    "The web app on the Free plan from the App Service plans lab.",
+    "Optional part only: a domain name you own."
+  ],
+  "tiers": [
+    "Free F1: enough for HTTPS Only, minimum TLS and reading the Custom domains and Certificates pages.",
+    "Optional part: Basic B1 or higher, billed by the hour. The free App Service managed certificate needs Basic or higher and does not support wildcard names."
+  ],
+  "regionQuota": [
+    "No special quota. The free managed certificate supports domain names up to 64 characters.",
+    "For a root domain (like contoso.com) with a managed certificate, the app must be reachable from the internet (no IP restrictions)."
+  ],
+  "expected": [
+    "http://<app>.azurewebsites.net redirects to https://.",
+    "Minimum Inbound TLS Version shows 1.2.",
+    "On Free, Custom domains says a higher tier is needed, and the Custom Domain Verification ID is shown.",
+    "Certificates shows tabs for managed certificates, bring your own certificates (.pfx) and public key certificates.",
+    "Optional part: your domain opens over HTTPS with a valid certificate."
+  ],
+  "failures": [
+    {
+      "problem": "Adding the custom domain fails validation.",
+      "fix": "Check the records at your DNS host: a CNAME to <app>.azurewebsites.net (or an A record for a root domain) and a TXT record asuid.<subdomain> with the verification ID. Wait for DNS to update."
+    },
+    {
+      "problem": "Managed certificate creation fails.",
+      "fix": "The plan must be Basic or higher, the name must not be a wildcard, and for some domains a CAA record must allow digicert.com."
+    },
+    {
+      "problem": "The browser still opens the http:// page.",
+      "fix": "Save the HTTPS Only setting, then clear the browser cache or try a private window."
+    }
+  ],
+  "challenge": {
+    "goal": "Security asks that the web app accept only encrypted traffic with modern TLS, and that no one can take over its domain names.",
+    "requirements": [
+      "HTTPS Only is on.",
+      "Minimum inbound TLS version is 1.2 or higher.",
+      "You can name the DNS records (type, host and value) that would map www.<yourdomain> to the app with a verification record."
+    ],
+    "successCriteria": [
+      "az webapp show -g rg-az104-lab -n <app> --query httpsOnly returns true.",
+      "az webapp config show -g rg-az104-lab -n <app> --query minTlsVersion -o tsv returns 1.2 or 1.3.",
+      "curl -sI http://<app>.azurewebsites.net shows a 301 redirect to https://."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

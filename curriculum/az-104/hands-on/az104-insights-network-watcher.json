@@ -1,0 +1,61 @@
+{
+  "lessonId": "az104-insights-network-watcher",
+  "learningObjective": "You can turn on VM insights for a VM (virtual machine) and create a Network Watcher connection monitor that tests a destination on a schedule.",
+  "permissions": [
+    "Monitoring Contributor on rg-az104-lab (data collection rule)",
+    "Virtual Machine Contributor on vm-lab (installs the Azure Monitor agent and Network Watcher agent extensions)",
+    "Log Analytics Contributor on rg-az104-lab if you create the workspace",
+    "Network Contributor on NetworkWatcherRG (connection monitor)"
+  ],
+  "prerequisites": [
+    "Any subscription (free trial or pay-as-you-go). No extra licence.",
+    "vm-lab running. Outbound internet is needed for the www.microsoft.com test to pass."
+  ],
+  "tiers": [
+    "Azure Monitor agent with a DCR (data collection rule): no charge for the agent; you pay for the data it sends.",
+    "Log Analytics workspace: billed per GB of data ingested, with 31 days of retention included. A few MB from a lab costs cents.",
+    "The portal may also offer OpenTelemetry metrics sent to an Azure Monitor workspace. For this lab choose the log-based (Log Analytics) option so the Performance charts match the steps.",
+    "Connection monitor: tests are billed (see the Network Watcher pricing page). Delete cm-lab when you finish.",
+    "Standard_B1s VM: billed per hour while it runs."
+  ],
+  "regionQuota": [
+    "Create the connection monitor in the VM's region; Network Watcher must be enabled there.",
+    "Needs 1 free B-family vCPU (virtual CPU) in the region for the Standard_B1s VM. A free trial has low vCPU limits; check Subscriptions > Usage + quotas if the VM will not deploy."
+  ],
+  "expected": [
+    "vm-lab > Insights shows Enabled after a few minutes.",
+    "After about 10 minutes, Performance shows CPU, available memory, logical disk space and network charts.",
+    "cm-lab is listed in Connection monitor; the portal installs the Network Watcher agent on vm-lab for you.",
+    "cm-lab shows checks failed % and round-trip time, or 100% failed if the subnet has no outbound internet."
+  ],
+  "failures": [
+    {
+      "problem": "Insights shows no data after 15 minutes.",
+      "fix": "Check vm-lab > Extensions shows AzureMonitorLinuxAgent as Provisioning succeeded and the VM is running. The agent needs outbound access to Azure Monitor."
+    },
+    {
+      "problem": "cm-lab shows 100% checks failed.",
+      "fix": "snet-app is probably private with no outbound internet. Untick 'Enable private subnet' and stop/start the VM, or test an internal address instead."
+    },
+    {
+      "problem": "vm-lab is not offered as a source.",
+      "fix": "Pick the VM's region and subscription in the source filter, and make sure the VM is running."
+    }
+  ],
+  "challenge": {
+    "goal": "The app team wants to know at once if vm-lab can no longer reach its storage account over HTTPS.",
+    "requirements": [
+      "A connection monitor cm-storage in the VM's region.",
+      "Source vm-lab; destination <account>.blob.core.windows.net, TCP port 443.",
+      "Test every 60 seconds.",
+      "An alert when checks failed % is above 50 (you may use ag-lab)."
+    ],
+    "successCriteria": [
+      "Network Watcher > Connection monitor lists cm-storage with a recent result.",
+      "az network watcher connection-monitor list -l <region> -o table lists cm-storage.",
+      "Monitor > Alerts > Alert rules lists the new alert rule for cm-storage."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

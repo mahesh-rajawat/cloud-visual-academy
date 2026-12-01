@@ -1,0 +1,57 @@
+{
+  "lessonId": "az104-public-ip",
+  "learningObjective": "You can create a static Standard public IP address, attach it to and detach it from a VM (virtual machine), and explain why it stays closed until an NSG (network security group) allows traffic.",
+  "permissions": [
+    "Network Contributor on rg-az104-lab (public IP and the NIC (network interface) IP configuration)"
+  ],
+  "prerequisites": [
+    "Any subscription (free trial or pay-as-you-go). No extra licence.",
+    "vm-lab with no public IP."
+  ],
+  "tiers": [
+    "Standard SKU (stock-keeping unit) public IP: always static, closed to inbound traffic by default, billed per hour (about US$0.005) even when not attached. Basic SKU public IPs were retired on 30 September 2025.",
+    "Regional tier: the address lives in one region. Zone-redundant: it keeps working if one availability zone fails.",
+    "Standard_B1s VM: billed per hour while it runs."
+  ],
+  "regionQuota": [
+    "Each subscription has a quota of public IP addresses per region. Check Subscriptions > Usage + quotas if creation fails.",
+    "Zone-redundant needs a region with availability zones. In other regions choose 'No zone'. You cannot change the zone after creation.",
+    "Needs 1 free B-family vCPU (virtual CPU) in the region for the Standard_B1s VM. A free trial has low vCPU limits; check Subscriptions > Usage + quotas if the VM will not deploy."
+  ],
+  "expected": [
+    "pip-lab shows an IP address straight after creation, assignment Static, 'Associated to: -'.",
+    "After association, pip-lab shows 'Associated to' the VM's NIC.",
+    "curl --max-time 5 http://<IP> from Cloud Shell times out.",
+    "After you disassociate it, vm-lab > Networking shows no public IP."
+  ],
+  "failures": [
+    {
+      "problem": "You cannot pick Dynamic assignment.",
+      "fix": "Expected. Standard public IPs are always static."
+    },
+    {
+      "problem": "You cannot delete pip-lab.",
+      "fix": "It is still associated with the NIC. Disassociate it first, then delete it."
+    },
+    {
+      "problem": "pip-lab is not offered in the NIC's list.",
+      "fix": "The public IP must be in the same region as the VM, and not attached to another resource."
+    }
+  ],
+  "challenge": {
+    "goal": "Marketing needs a temporary test page on vm-lab with a DNS name, open only to your own computer, and closed again after the test.",
+    "requirements": [
+      "pip-lab has the DNS name label lab<yourinitials>web.",
+      "vm-lab serves a page on port 80 (use the python3 -m http.server command from the load balancer lab).",
+      "An inbound NSG rule allows TCP 80 only from your own public IP (search 'what is my IP'). Not from Any.",
+      "After the test, delete the rule and disassociate pip-lab."
+    ],
+    "successCriteria": [
+      "az network public-ip show -g rg-az104-lab -n pip-lab --query dnsSettings.fqdn -o tsv returns lab<yourinitials>web.<region>.cloudapp.azure.com.",
+      "Your browser opens http://lab<yourinitials>web.<region>.cloudapp.azure.com; curl from Cloud Shell (a different IP) still times out.",
+      "After cleanup, az network public-ip show -g rg-az104-lab -n pip-lab --query ipConfiguration -o tsv returns nothing."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

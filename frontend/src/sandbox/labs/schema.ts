@@ -71,7 +71,12 @@ export interface LabDefinition {
   wrapUp: string
   docs: Array<{ title: string; url: string }>
   /** Doing the same in a real subscription; never run automatically. */
-  realAzure: { permissions: string[]; steps: string[]; verify: Array<{ command: string; expect: string }>; cost: string; cleanup: string[] }
+  realAzure: {
+    permissions: string[]; steps: string[]; verify: Array<{ command: string; expect: string }>; cost: string; cleanup: string[]
+    prerequisites?: string[]; tiers?: string[]; regionQuota?: string[]; expected?: string[]; failures?: Array<{ problem: string; fix: string }>
+    /** True only after someone has run these steps end to end in a real subscription. */
+    executionVerified?: boolean
+  }
   examMinutes: number
   /** Sandbox az commands that fully solve the lab. Tests run them; the student can reveal them after submitting. */
   referenceSolution: string[]

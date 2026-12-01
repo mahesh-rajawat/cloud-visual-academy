@@ -1,0 +1,53 @@
+{
+  "lessonId": "az104-storage-redundancy",
+  "learningObjective": "You can change a storage account from locally redundant storage (LRS) to read-access geo-redundant storage (RA-GRS) and find the secondary region and endpoints.",
+  "permissions": [
+    "Contributor on rg-az104-lab (or Storage Account Contributor) to change redundancy"
+  ],
+  "prerequisites": [
+    "Any subscription (free or pay-as-you-go)",
+    "A Standard general-purpose v2 storage account in a region that has a paired region (for example UAE North, paired with UAE Central)"
+  ],
+  "tiers": [
+    "Standard performance. LRS to start; RA-GRS costs more per GB and adds a charge for data copied to the secondary region. With an empty account this is close to zero.",
+    "Moving between LRS and GRS/RA-GRS is a simple change; any change that adds or removes zone redundancy (ZRS) needs a conversion."
+  ],
+  "regionQuota": [
+    "Use the same region for all lab resources. Default limit: 250 storage accounts per region per subscription.",
+    "Geo-redundant options need a region with a pair. Zone-redundant options need a region with availability zones."
+  ],
+  "expected": [
+    "Redundancy shows a primary and a secondary region on the map.",
+    "Endpoints lists secondary endpoints such as https://<name>-secondary.blob.core.windows.net.",
+    "After changing back, the map shows one location."
+  ],
+  "failures": [
+    {
+      "problem": "RA-GRS is not in the list.",
+      "fix": "The account may be Premium, or the region has no pair. Use a Standard general-purpose v2 account in a paired region."
+    },
+    {
+      "problem": "Changing to ZRS asks for a conversion.",
+      "fix": "That is expected: adding zone redundancy is a conversion, not a simple change. Do not start it in this lab."
+    },
+    {
+      "problem": "Secondary endpoints are missing.",
+      "fix": "They appear only for RA-GRS or RA-GZRS, not GRS. Check you picked the read-access option."
+    }
+  ],
+  "challenge": {
+    "goal": "The reports app must still be able to read data if the primary region goes down.",
+    "requirements": [
+      "The account uses a read-access geo-redundant option.",
+      "You can name the secondary region.",
+      "You can read a blob through the secondary endpoint (wait until the secondary status is Available)."
+    ],
+    "successCriteria": [
+      "az storage account show -n <name> --query \"{sku:sku.name, secondary:secondaryLocation, status:statusOfSecondary}\" returns Standard_RAGRS, the paired region and available.",
+      "az storage account show -n <name> --query primaryEndpoints.blob,secondaryEndpoints.blob shows the normal endpoint and the -secondary endpoint.",
+      "Opening a blob SAS URL with <name>-secondary in the host name returns the file (after replication, which can take some minutes)."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

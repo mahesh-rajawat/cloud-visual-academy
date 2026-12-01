@@ -1,0 +1,74 @@
+{
+  "lessonId": "az104-monitor-metrics-logs",
+  "learningObjective": "You can read and split platform metrics for a storage account, and send its blob resource logs to a Log Analytics workspace with a diagnostic setting.",
+  "permissions": [
+    "Monitoring Contributor on the storage account (diagnostic settings) and Reader to view metrics",
+    "Log Analytics Contributor on rg-az104-lab (create law-lab)",
+    "Storage Blob Data Contributor on the storage account, or access-key access, to upload and download files"
+  ],
+  "prerequisites": [
+    "Any subscription (free trial or pay-as-you-go). No extra licence.",
+    "A general-purpose v2 storage account with a container and one file."
+  ],
+  "tiers": [
+    "Platform metrics: collected automatically, no charge to view.",
+    "Log Analytics workspace: billed per GB of data ingested, with 31 days of retention included. A few MB from a lab costs cents.",
+    "Diagnostic settings: no charge for the setting itself.",
+    "Activity log: kept for 90 days at no charge."
+  ],
+  "regionQuota": [
+    "Logs can take 5-10 minutes to appear in the workspace after the first activity.",
+    "Keep law-lab in the same region as the storage account to keep things simple."
+  ],
+  "expected": [
+    "Metrics shows a Transactions chart; splitting by API name shows lines such as GetBlob and ListBlobs.",
+    "Diagnostic settings for blob lists diag-blob sending to law-lab.",
+    "Activity log shows 'Create or Update Diagnostic Setting' with your name.",
+    "StorageBlobLogs | take 20 returns rows for your uploads and downloads with CallerIpAddress and StatusCode."
+  ],
+  "failures": [
+    {
+      "problem": "StorageBlobLogs does not exist or returns nothing.",
+      "fix": "Wait 5-10 minutes after new activity. Check the diagnostic setting is on the blob service, not only on the storage account level, and that StorageRead and StorageWrite are ticked."
+    },
+    {
+      "problem": "The Metrics chart is flat.",
+      "fix": "Set the time range to the last hour and the aggregation to Sum, then upload or download a file."
+    },
+    {
+      "problem": "Upload fails with an authorisation error.",
+      "fix": "Your account needs a data role such as Storage Blob Data Contributor, or switch the upload authentication method to access key."
+    }
+  ],
+  "challenge": {
+    "goal": "The security team wants to see every blob that was deleted in the last day, and from which IP address.",
+    "requirements": [
+      "StorageDelete logs from the blob service go to law-lab.",
+      "Delete one test file in the container.",
+      "A KQL (Kusto Query Language) query that shows time, caller IP and blob URI for deletes in the last day."
+    ],
+    "successCriteria": [
+      "az monitor diagnostic-settings list --resource <storage account id>/blobServices/default -o table lists diag-blob.",
+      "In law-lab > Logs, StorageBlobLogs | where TimeGenerated > ago(1d) | where OperationName == \"DeleteBlob\" | project TimeGenerated, CallerIpAddress, Uri returns your delete.",
+      "The CallerIpAddress matches your public IP."
+    ]
+  },
+  "troubleshoot": {
+    "scenario": "An auditor says: 'You told me blob access is logged, but StorageBlobLogs in law-lab is empty for today.'",
+    "breakIt": [
+      "Delete diag-blob from the blob service's diagnostic settings.",
+      "Open the storage account > Monitoring > Diagnostic settings, choose the storage account level (not blob), and add a setting diag-account that sends Transaction metrics to law-lab.",
+      "Upload and download a file."
+    ],
+    "hints": [
+      "A diagnostic setting is linked to one exact resource. Blob logs belong to the blob service.",
+      "Open Diagnostic settings and look at which resource each setting is attached to."
+    ],
+    "solution": [
+      "The only setting was on the storage account level, which offers metrics only. Blob read and write logs need a setting on the blob service.",
+      "Add a diagnostic setting on blob with StorageRead, StorageWrite and StorageDelete to law-lab. New activity appears in StorageBlobLogs after a few minutes."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

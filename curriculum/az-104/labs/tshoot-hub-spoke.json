@@ -321,7 +321,43 @@
     "cost": "Peering is billed per GB and the VMs per hour. Delete everything after the lab.",
     "cleanup": [
       "az group delete -n rg-hub --yes"
-    ]
+    ],
+    "prerequisites": [
+      "Any subscription (free trial or pay-as-you-go). No extra licence.",
+      "You build the broken setup yourself first: vnet-hub (10.0.0.0/16), vnet-spoke-a (10.1.0.0/16), vnet-spoke-b (10.2.0.0/16), peerings hub<->spokes, route table rt-spoke-a, and three Linux VMs (virtual machines)."
+    ],
+    "tiers": [
+      "Three Standard_B1s VMs: billed per hour while they run. No public IPs needed; use Run command or Bastion Developer to sign in.",
+      "Virtual network peering: free to create, data billed per GB in each direction (a few test packets cost nearly nothing).",
+      "Route tables and Network Watcher Next hop: no charge.",
+      "vm-nva is a plain Ubuntu VM acting as an NVA (network virtual appliance): it needs 'IP forwarding' on its NIC (network interface) in Azure and net.ipv4.ip_forward=1 in Linux."
+    ],
+    "regionQuota": [
+      "Needs 3 free B-family vCPUs (virtual CPUs) in the region.",
+      "Keep all three networks in one region to avoid global peering data charges.",
+      "The three address spaces must not overlap, or peering is refused."
+    ],
+    "expected": [
+      "az network watcher show-next-hop from vm-a to 10.2.1.4 returns nextHopType VirtualAppliance, nextHopIpAddress 10.0.1.4.",
+      "vnet-spoke-b > Peerings shows the link to vnet-hub as Connected, with forwarded traffic allowed.",
+      "vm-nva's NIC shows IP forwarding Enabled.",
+      "ssh from vm-a to vm-b connects, and a traceroute from vm-a shows 10.0.1.4 as the first hop."
+    ],
+    "failures": [
+      {
+        "problem": "Next hop is right, but SSH from vm-a to vm-b still times out.",
+        "fix": "Check IP forwarding on vm-nva's NIC and inside Linux (sysctl net.ipv4.ip_forward). Check the spoke-b peering allows forwarded traffic. Spoke-b also needs a route back to 10.1.0.0/16 through 10.0.1.4, or replies take a different path."
+      },
+      {
+        "problem": "vm-nva cannot reach vm-b at all.",
+        "fix": "The peering between vnet-hub and vnet-spoke-b is missing or only one side exists (status Initiated). Create both sides until both show Connected."
+      },
+      {
+        "problem": "Everything works after you peer the spokes directly.",
+        "fix": "That breaks the requirement: traffic skips the firewall. Delete the direct spoke-to-spoke peering."
+      }
+    ],
+    "executionVerified": false
   },
   "examMinutes": 18,
   "referenceSolution": [

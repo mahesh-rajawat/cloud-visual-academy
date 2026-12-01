@@ -1,0 +1,70 @@
+{
+  "lessonId": "az104-object-replication",
+  "learningObjective": "You can set up object replication from a container in one storage account to a container in another, and see new blobs copied automatically.",
+  "permissions": [
+    "Contributor on rg-az104-lab (or Storage Account Contributor on both accounts) to create the replication policy",
+    "The same rights on both accounts, because the policy is created on the destination and the source"
+  ],
+  "prerequisites": [
+    "Any subscription (free or pay-as-you-go)",
+    "Two general-purpose v2 storage accounts in the same tenant, without hierarchical namespace: object replication is not supported on Data Lake Storage accounts",
+    "Blob versioning on both accounts and change feed on the source; the portal turns these on for you"
+  ],
+  "tiers": [
+    "Two storage accounts: Standard performance, locally redundant storage (LRS), general-purpose v2.",
+    "Versioning and change feed can add small storage costs. Copy traffic between regions is billed; keep both accounts in one region for this lab."
+  ],
+  "regionQuota": [
+    "Use the same region for all lab resources. Default limit: 250 storage accounts per region per subscription.",
+    "A source account can replicate to at most two destination accounts."
+  ],
+  "expected": [
+    "Object replication on the source lists a policy to the destination with images > images-copy.",
+    "A few minutes after upload, the same blob appears in images-copy.",
+    "Uploading directly into images-copy fails, because it is read-only while the policy exists."
+  ],
+  "failures": [
+    {
+      "problem": "Object replication is greyed out or the rule cannot be created.",
+      "fix": "One account has hierarchical namespace on, or versioning cannot be turned on. Use two plain general-purpose v2 accounts."
+    },
+    {
+      "problem": "The blob does not appear in the destination.",
+      "fix": "Replication is asynchronous. Wait 5 to 10 minutes. Check the rule's container pair and that the blob was uploaded after the policy was created (if you chose 'only new objects')."
+    },
+    {
+      "problem": "You cannot pick a destination account in another tenant.",
+      "fix": "Cross-tenant replication is off by default for accounts created since December 2023. Keep both accounts in your own tenant."
+    }
+  ],
+  "challenge": {
+    "goal": "Keep a read-only copy of only the invoice files in a second account for the reporting team.",
+    "requirements": [
+      "A new container pair: invoices (source) to invoices-copy (destination).",
+      "Only blobs whose names start with 2026/ are copied.",
+      "Existing objects are also copied, not only new ones."
+    ],
+    "successCriteria": [
+      "az storage account or-policy list --account-name <destination> -g rg-az104-lab shows a rule with prefixMatch 2026/.",
+      "A blob uploaded as 2026/a.txt appears in invoices-copy; a blob uploaded as 2025/b.txt does not.",
+      "az storage blob show --account-name <source> -c invoices -n 2026/a.txt --query objectReplicationSourceProperties shows status Complete."
+    ]
+  },
+  "troubleshoot": {
+    "scenario": "The reporting team says new files stopped arriving in the copy, but the files are in the source container.",
+    "breakIt": [
+      "Upload a blob named reports/q1.txt to images in the source account.",
+      "Edit the replication rule and add a prefix filter: copy only blobs starting with photos/."
+    ],
+    "hints": [
+      "Is the blob name covered by the rule?",
+      "Open the rule's filters on the source account."
+    ],
+    "solution": [
+      "The rule now copies only blobs whose names start with photos/, so reports/q1.txt is skipped.",
+      "Remove or correct the prefix filter, then upload the file again and wait a few minutes."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

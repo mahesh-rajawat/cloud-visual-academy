@@ -2,9 +2,10 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Badge } from '../animations/primitives'
+import { ReadinessPanel } from '../components/ReadinessPanel'
 import { domainMastery, studiedObjectives, useProgress, weakObjectives } from '../hooks/useProgress'
 import { useApp } from '../services/AppContext'
-import { EXAMS, allObjectives, findLesson, findObjective, lessonForObjective, lessons, questions, registries } from '../services/curriculum'
+import { EXAMS, allObjectives, findLesson, lessonForObjective, lessons, questions, registries } from '../services/curriculum'
 import type { ExamSlug } from '../services/types'
 
 export function Analytics() {
@@ -29,15 +30,7 @@ export function Analytics() {
         <div className="card p-3"><p className="label">Weak objectives</p><p className="text-2xl font-semibold">{weak.length}</p></div>
         <div className="card p-3"><p className="label">Lesson study time</p><p className="text-2xl font-semibold">{studyMinutes} min</p></div>
       </div>
-      <section className="card p-4">
-        <h2 className="mb-2 font-semibold">Readiness report</h2>
-        <ul className="ml-5 list-disc text-sm">
-          <li>{total - studied} official objective(s) not yet studied.</li>
-          <li>{total - assessed} objective(s) have no mastery evidence (fewer than 3 answers).</li>
-          {weak.map((w) => <li key={w.id}>Weak: {findObjective(w.id)?.objective.text} ({w.info.mastery}%{w.info.confidentWrong ? `, ${w.info.confidentWrong} confident-wrong` : ''})</li>)}
-        </ul>
-        <p className="mt-2 text-xs text-slate-500">This report reflects only questions on this platform. High practice scores do not guarantee passing the official exam, and the official outline cannot cover every question you might see.</p>
-      </section>
+      <ReadinessPanel exam={exam} />
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card p-4">
           <h2 className="mb-2 font-semibold">Mastery by domain</h2>

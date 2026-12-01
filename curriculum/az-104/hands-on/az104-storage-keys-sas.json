@@ -1,0 +1,73 @@
+{
+  "lessonId": "az104-storage-keys-sas",
+  "learningObjective": "You can share one blob with a time-limited shared access signature (SAS), revoke a SAS by deleting its stored access policy, and see the effect of rotating a key.",
+  "permissions": [
+    "Contributor on rg-az104-lab (or Storage Account Contributor): needed to read and rotate account keys and to edit stored access policies",
+    "Least privilege for the link itself: Read permission only"
+  ],
+  "prerequisites": [
+    "Any subscription (free or pay-as-you-go)",
+    "A storage account with 'Allow storage account key access' enabled (the default), because these SAS types are signed with an account key"
+  ],
+  "tiers": [
+    "Storage account: Standard performance, locally redundant storage (LRS), general-purpose v2. A few small files cost cents."
+  ],
+  "regionQuota": [
+    "Use the same region for all lab resources. Default limit: 250 storage accounts per region per subscription.",
+    "A container can have at most five stored access policies."
+  ],
+  "expected": [
+    "The plain blob URL fails in a private tab; the Blob SAS URL shows the file.",
+    "read1h appears under Stored access policies, and the SAS built on it shows the file.",
+    "After deleting read1h, the policy-based link returns an authentication error.",
+    "After rotating key1, the first SAS link also fails."
+  ],
+  "failures": [
+    {
+      "problem": "The SAS link returns 'AuthenticationFailed' straight away.",
+      "fix": "Check the start time (the portal may set it a few minutes ahead or behind) and that you copied the whole URL including the ? part."
+    },
+    {
+      "problem": "The policy-based SAS returns 'ResourceNotFound'.",
+      "fix": "The URL from the container page points to the container. Add /<file name> after the container name, before the ?."
+    },
+    {
+      "problem": "The revoked link still works.",
+      "fix": "Changes to stored access policies can take up to 30 seconds. Wait, then reload."
+    },
+    {
+      "problem": "Generate SAS is greyed out or fails.",
+      "fix": "Account key access may be disabled in Settings > Configuration. Turn it on for this lab, or use a user delegation SAS signed with Microsoft Entra credentials."
+    }
+  ],
+  "challenge": {
+    "goal": "An external auditor needs to download reports for one week, and you must be able to cut their access at any moment without rotating keys.",
+    "requirements": [
+      "A stored access policy audit7d on the reports container with Read and List, expiring in 7 days.",
+      "A SAS URL that uses audit7d.",
+      "Deleting audit7d stops the link from working."
+    ],
+    "successCriteria": [
+      "az storage container policy list -c reports --account-name <name> shows audit7d with permission rl.",
+      "curl -I '<blob SAS URL>' returns HTTP 200 while the policy exists.",
+      "After az storage container policy delete -c reports -n audit7d --account-name <name> and 30 seconds, the same curl returns HTTP 403."
+    ]
+  },
+  "troubleshoot": {
+    "scenario": "A partner says the download link you sent this morning now fails with an authentication error, although it should be valid until tomorrow.",
+    "breakIt": [
+      "Create a blob SAS with Read and an expiry of tomorrow, signed with key2 (choose Key 2 under Signing key).",
+      "Open Access keys and rotate key2."
+    ],
+    "hints": [
+      "Which key signed the link?",
+      "Look at the 'Last rotated' date on Access keys."
+    ],
+    "solution": [
+      "Rotating key2 made every SAS signed with key2 invalid.",
+      "Create a new SAS (sign it with the key you will not rotate next) and send it again. In real life use stored access policies or user delegation SAS so you can revoke without rotating keys."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

@@ -221,7 +221,37 @@
     "cleanup": [
       "az lock delete -n <lock> -g <rg>",
       "az group delete -n <rg> --yes"
-    ]
+    ],
+    "prerequisites": [
+      "Any subscription you own (free or pay-as-you-go), with a test resource group standing in for rg-finance.",
+      "A test user standing in for Ben, and Owner on the test group for yourself."
+    ],
+    "tiers": [
+      "Storage account: Standard, locally redundant storage (LRS); an empty account costs almost nothing. Locks and role assignments are free."
+    ],
+    "regionQuota": [
+      "No special quota. Default limit: 250 storage accounts per region per subscription."
+    ],
+    "expected": [
+      "With a ReadOnly lock, az storage account update fails with ScopeLocked, even for an Owner.",
+      "With a CanNotDelete lock, the same update succeeds, and deleting the account fails with ScopeLocked.",
+      "Ben has Storage Account Contributor on the test group (not Owner) and can change storage settings."
+    ],
+    "failures": [
+      {
+        "problem": "The update fails with AuthorizationFailed, not ScopeLocked.",
+        "fix": "The user has no write role. Give Storage Account Contributor on the resource group, then wait a few minutes."
+      },
+      {
+        "problem": "Giving Owner did not help.",
+        "fix": "Locks apply to everyone, including Owners. Replace the ReadOnly lock with CanNotDelete."
+      },
+      {
+        "problem": "Cleanup fails.",
+        "fix": "Delete the lock first, then the resource group."
+      }
+    ],
+    "executionVerified": false
   },
   "examMinutes": 12,
   "referenceSolution": [

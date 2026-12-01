@@ -1,0 +1,54 @@
+{
+  "lessonId": "az104-kql",
+  "learningObjective": "You can write KQL (Kusto Query Language) queries with where, summarize, bin, top and render against log data.",
+  "permissions": [
+    "None in your own subscription: the Log Analytics demo workspace is provided by Microsoft.",
+    "If you use your own workspace instead: Log Analytics Reader on it"
+  ],
+  "prerequisites": [
+    "A web browser. Microsoft says the demo environment needs no Azure subscription.",
+    "The demo link from the lab: portal.azure.com/#blade/Microsoft_Azure_Monitoring_Logs/DemoLogsBlade"
+  ],
+  "tiers": [
+    "Demo workspace: free, read-only sample data. Nothing is created or billed in your subscription."
+  ],
+  "regionQuota": [
+    "No region or quota limits. The demo data changes over time, so your numbers will differ from screenshots."
+  ],
+  "expected": [
+    "Heartbeat | take 10 returns 10 rows with Computer, OSType and TimeGenerated.",
+    "The summarize query returns one row per computer with a Beats count.",
+    "The Perf query draws a line chart of CPU per computer.",
+    "The Event query returns the five most common EventID and Source pairs."
+  ],
+  "failures": [
+    {
+      "problem": "A query says a table or column cannot be found.",
+      "fix": "Names are case-sensitive: Heartbeat, not heartbeat; TimeGenerated, not timegenerated. Expand the table on the left to see its real columns."
+    },
+    {
+      "problem": "A query returns no results.",
+      "fix": "Check the time range picker above the editor and the ago() value in your query. Widen it, for example ago(1d)."
+    },
+    {
+      "problem": "A comparison gives a syntax error.",
+      "fix": "Use == to compare and \"double quotes\" around text, for example where ObjectName == \"Processor\"."
+    }
+  ],
+  "challenge": {
+    "goal": "Your manager asks: which computers had an average CPU above 50% in the last hour?",
+    "requirements": [
+      "One query on the Perf table.",
+      "Only the counter % Processor Time for the Processor object.",
+      "The average for the last hour per computer.",
+      "Only computers above 50, highest first."
+    ],
+    "successCriteria": [
+      "The query runs with no error and has columns Computer and AvgCPU (zero rows is fine if no computer is that busy).",
+      "Change 50 to 0: every computer with CPU data appears, sorted by AvgCPU descending.",
+      "Example answer: Perf | where TimeGenerated > ago(1h) | where ObjectName == \"Processor\" and CounterName == \"% Processor Time\" | summarize AvgCPU = avg(CounterValue) by Computer | where AvgCPU > 50 | sort by AvgCPU desc"
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

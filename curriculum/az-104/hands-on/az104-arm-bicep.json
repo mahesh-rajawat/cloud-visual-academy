@@ -1,0 +1,56 @@
+{
+  "lessonId": "az104-arm-bicep",
+  "learningObjective": "Preview, deploy and export a resource group with Bicep and Azure Resource Manager (ARM) templates, and convert an exported ARM template to Bicep.",
+  "permissions": [
+    "Contributor on rg-az104-lab (Contributor on the subscription only if you must create the resource group yourself)"
+  ],
+  "prerequisites": [
+    "Any Azure subscription (free or pay-as-you-go).",
+    "Azure Cloud Shell (Bash). It already has the Azure command-line interface (CLI) and the Bicep tools."
+  ],
+  "tiers": [
+    "Storage account: Standard_LRS (locally redundant storage), StorageV2. It is the cheapest choice and costs cents while empty.",
+    "Deployments, what-if and template export are free."
+  ],
+  "regionQuota": [
+    "Any region. The storage account uses the resource group's region.",
+    "Storage account names must be 3-24 lowercase letters and numbers and unique in all of Azure.",
+    "A resource group keeps up to 800 deployments in its history. Azure deletes the oldest ones automatically when the history passes 700.",
+    "Export template works only for resource groups with 200 resources or fewer."
+  ],
+  "expected": [
+    "what-if shows one resource with + Create.",
+    "az deployment group create returns provisioningState Succeeded and an id output.",
+    "rg-az104-lab > Deployments lists a deployment named main.",
+    "exported.bicep exists in Cloud Shell and describes the storage account."
+  ],
+  "failures": [
+    {
+      "problem": "The deployment fails with StorageAccountAlreadyTaken or AccountNameInvalid.",
+      "fix": "Use a new name with only lowercase letters and numbers, 3-24 characters, for example st<yourinitials>bicep2."
+    },
+    {
+      "problem": "az bicep decompile prints warnings.",
+      "fix": "Warnings are normal. Decompiling is a best effort: read the file and fix the lines the warnings name."
+    },
+    {
+      "problem": "Some properties or password parameters are missing from the exported template.",
+      "fix": "Export is not guaranteed to be complete. Add the missing values by hand, using the template reference for that resource type."
+    }
+  ],
+  "challenge": {
+    "goal": "The team wants every lab storage account to be created from one reusable Bicep file, with the redundancy chosen at deploy time.",
+    "requirements": [
+      "One Bicep file with a parameter for the SKU name that only allows Standard_LRS or Standard_ZRS.",
+      "The file outputs the storage account's primary blob endpoint.",
+      "Deploy it once to rg-az104-lab with Standard_ZRS (zone-redundant storage)."
+    ],
+    "successCriteria": [
+      "az deployment group what-if with a SKU of Premium_LRS fails before deploying because the value is not allowed.",
+      "az storage account show -g rg-az104-lab -n <name> --query sku.name -o tsv returns Standard_ZRS.",
+      "The deployment's Outputs page in the portal shows a blob endpoint like https://<name>.blob.core.windows.net/."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

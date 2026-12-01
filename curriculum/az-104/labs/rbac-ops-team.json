@@ -269,7 +269,38 @@
     "cost": "Free: role assignments and groups cost nothing.",
     "cleanup": [
       "az role assignment delete --assignee \"<group object id>\" --role \"Virtual Machine Contributor\" -g <rg>"
-    ]
+    ],
+    "prerequisites": [
+      "Any subscription you own (free or pay-as-you-go), with a test resource group standing in for rg-app.",
+      "Microsoft Entra ID Free is enough for the group and the test user.",
+      "User Administrator or Groups Administrator in Microsoft Entra ID to create the user and the group."
+    ],
+    "tiers": [
+      "Role assignments and groups are free. You do not need a real VM to test the assignment; if you create one, use a small size such as Standard_B1s and delete it after the lab."
+    ],
+    "regionQuota": [
+      "No region needed for role assignments.",
+      "If you create a test VM, the region needs a free B-family vCPU in your quota."
+    ],
+    "expected": [
+      "az role assignment list -g <rg> shows one row: Virtual Machine Contributor for Ops team.",
+      "Signed in as the test user, they can stop and start VMs in the group, but cannot add role assignments and see nothing in rg-shared."
+    ],
+    "failures": [
+      {
+        "problem": "The test user sees no resources.",
+        "fix": "Role assignments can take a few minutes. Sign out and in again."
+      },
+      {
+        "problem": "The role was given to the user, not the group.",
+        "fix": "Remove it and assign it to Ops team, so new team members get access by joining the group."
+      },
+      {
+        "problem": "You cannot add the role assignment.",
+        "fix": "You need Owner, User Access Administrator or Role Based Access Control Administrator on the resource group."
+      }
+    ],
+    "executionVerified": false
   },
   "examMinutes": 10,
   "referenceSolution": [

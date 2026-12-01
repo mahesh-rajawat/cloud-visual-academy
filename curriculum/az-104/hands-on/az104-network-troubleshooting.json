@@ -1,0 +1,56 @@
+{
+  "lessonId": "az104-network-troubleshooting",
+  "learningObjective": "You can use Network Watcher tools (IP flow verify, effective security rules, connection troubleshoot and topology) to find which rule blocks traffic to a VM (virtual machine).",
+  "permissions": [
+    "Network Contributor on rg-az104-lab (to add the NSG (network security group) rule)",
+    "Network Contributor on NetworkWatcherRG, the resource group where Azure keeps the Network Watcher resource (Network Watcher tools need Owner, Contributor or Network Contributor)"
+  ],
+  "prerequisites": [
+    "Any subscription (free trial or pay-as-you-go). No extra licence.",
+    "vm-lab must be running: IP flow verify and connection troubleshoot test a running VM."
+  ],
+  "tiers": [
+    "Network Watcher: turned on automatically, at no charge, in each region where you create a virtual network. The diagnostic checks in this lab cost little or nothing.",
+    "Standard_B1s VM: billed per hour while it runs."
+  ],
+  "regionQuota": [
+    "Network Watcher must be enabled in the VM's region. It is automatic unless your subscription opted out.",
+    "Needs 1 free B-family vCPU (virtual CPU) in the region for the Standard_B1s VM. A free trial has low vCPU limits; check Subscriptions > Usage + quotas if the VM will not deploy."
+  ],
+  "expected": [
+    "First IP flow verify: Access denied, rule DenyAllInBound.",
+    "Second IP flow verify: Access allowed, rule allow-ssh-test.",
+    "Effective security rules lists your rule plus the default rules at priorities 65000, 65001 and 65500.",
+    "Connection troubleshoot to www.microsoft.com:443 shows Reachable, or Unreachable with the hop that failed.",
+    "Topology shows vnet-lab, snet-app, the VM's NIC (network interface) and its NSG."
+  ],
+  "failures": [
+    {
+      "problem": "Network Watcher tools say Network Watcher is not enabled in the region.",
+      "fix": "Open Network Watcher > Overview, select your region and enable it. Your subscription may have opted out of automatic enablement."
+    },
+    {
+      "problem": "IP flow verify or connection troubleshoot gives an error about the VM.",
+      "fix": "Start vm-lab. These tools test a running VM."
+    },
+    {
+      "problem": "Connection troubleshoot says Unreachable for www.microsoft.com.",
+      "fix": "Not a mistake in the lab: snet-app is probably a private subnet with no outbound internet. Read the hop details, then untick 'Enable private subnet' and stop/start the VM if you want internet access."
+    }
+  ],
+  "challenge": {
+    "goal": "A partner network 198.51.100.0/24 must reach vm-lab on HTTPS. Nobody else may, and SSH from the test address must be closed again.",
+    "requirements": [
+      "An inbound rule on vm-lab's NSG allows TCP 443 only from 198.51.100.0/24.",
+      "The rule allow-ssh-test is deleted.",
+      "No other new allow rules."
+    ],
+    "successCriteria": [
+      "az network watcher test-ip-flow -g rg-az104-lab --vm vm-lab --direction Inbound --protocol TCP --local <vm-lab private IP>:443 --remote 198.51.100.7:50000 returns Access Allow.",
+      "The same command with --remote 203.0.113.50:50000 returns Access Deny with rule DenyAllInBound.",
+      "The same command on port 22 with --remote 203.0.113.10:50000 returns Access Deny."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

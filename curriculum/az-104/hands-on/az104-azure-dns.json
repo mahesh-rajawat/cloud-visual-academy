@@ -1,0 +1,75 @@
+{
+  "lessonId": "az104-azure-dns",
+  "learningObjective": "You can create a public and a private Azure DNS (Domain Name System) zone, add records, and prove that each one answers queries.",
+  "permissions": [
+    "DNS Zone Contributor on rg-az104-lab (public zone and its records)",
+    "Private DNS Zone Contributor on rg-az104-lab (private zone, records and virtual network links)",
+    "Network Contributor on vnet-lab (linking a virtual network to a private zone needs join rights on that network)",
+    "Virtual Machine Contributor on vm-lab (to use Run command)"
+  ],
+  "prerequisites": [
+    "Any subscription (free trial or pay-as-you-go). No extra licence.",
+    "You do not need to own the public domain name: you query the Azure name servers directly."
+  ],
+  "tiers": [
+    "Azure DNS public zone: billed per zone per month plus per million queries (cents for this lab).",
+    "Azure DNS private zone: billed per zone per month plus queries (cents for this lab).",
+    "Standard_B1s VM (virtual machine): billed per hour while it runs. Delete it the same day."
+  ],
+  "regionQuota": [
+    "DNS zones are global resources: the region you pick only stores the resource group metadata.",
+    "A virtual network can be linked with auto registration to only 1 private zone. It can be linked without auto registration to up to 1,000 private zones.",
+    "Up to 250 public zones and 1,000 private zones per subscription by default.",
+    "Needs 1 free B-family vCPU (virtual CPU) in the region for the Standard_B1s VM. A free trial has low vCPU limits; check Subscriptions > Usage + quotas if the VM will not deploy."
+  ],
+  "expected": [
+    "The public zone shows four Azure name servers (ns1-..., ns2-..., ns3-..., ns4-...).",
+    "nslookup www.<your zone> <name server> returns 203.0.113.10.",
+    "The private zone contoso.internal has an A record for vm-lab that you did not create by hand.",
+    "Run command nslookup vm-lab.contoso.internal on vm-lab returns the VM's 10.10.1.x address."
+  ],
+  "failures": [
+    {
+      "problem": "nslookup www.<your zone> without a server name says the name does not exist.",
+      "fix": "Expected: the domain is not delegated to Azure. Add the Azure name server at the end of the command, for example nslookup www.labxy.com ns1-01.azure-dns.com."
+    },
+    {
+      "problem": "'Enable auto registration' fails with an error on the virtual network link.",
+      "fix": "vnet-lab is already auto-registering in another private zone. Only one is allowed. Remove auto registration from the other link, or untick it here."
+    },
+    {
+      "problem": "No A record for vm-lab appears in the private zone.",
+      "fix": "Wait 1-2 minutes and refresh. Check the link has auto registration ticked and that vm-lab is running in vnet-lab. Auto registration works only for virtual machines."
+    }
+  ],
+  "challenge": {
+    "goal": "The app team wants to reach vm-lab by the friendly name app.contoso.internal, and the public zone needs a name for a future web site.",
+    "requirements": [
+      "A CNAME record app in contoso.internal that points to vm-lab.contoso.internal, TTL (time to live) 300 seconds.",
+      "A public A record web in your public zone pointing to 203.0.113.20.",
+      "No change to the virtual network link."
+    ],
+    "successCriteria": [
+      "az network private-dns record-set cname show -g rg-az104-lab -z contoso.internal -n app --query cnameRecord.cname -o tsv returns vm-lab.contoso.internal.",
+      "Run command on vm-lab: nslookup app.contoso.internal returns the VM's 10.10.1.x address.",
+      "Cloud Shell: nslookup web.<your zone> <first name server> returns 203.0.113.20."
+    ]
+  },
+  "troubleshoot": {
+    "scenario": "A developer reports: 'Since this morning vm-lab cannot find vm-lab.contoso.internal. The record is still in the zone.'",
+    "breakIt": [
+      "Open contoso.internal > DNS Management > Virtual network links.",
+      "Delete link-lab."
+    ],
+    "hints": [
+      "A private zone only answers for networks that are connected to it.",
+      "Look at the list of virtual network links on contoso.internal."
+    ],
+    "solution": [
+      "The virtual network link between contoso.internal and vnet-lab was deleted, so vm-lab's DNS queries no longer see the zone.",
+      "Add the link again (name link-lab, vnet-lab, Enable auto registration ticked), wait a minute, and run nslookup vm-lab.contoso.internal again: it returns the private IP."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

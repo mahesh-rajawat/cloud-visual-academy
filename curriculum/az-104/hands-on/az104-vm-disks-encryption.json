@@ -1,0 +1,63 @@
+{
+  "lessonId": "az104-vm-disks-encryption",
+  "learningObjective": "Attach, grow and snapshot a managed data disk, and turn on encryption at host for a virtual machine (VM).",
+  "permissions": [
+    "Contributor on rg-az104-lab (Contributor on the subscription only if you must create the resource group yourself)",
+    "Contributor on the subscription once, to register the EncryptionAtHost feature (az feature register works at subscription scope)."
+  ],
+  "prerequisites": [
+    "Any Azure subscription (free or pay-as-you-go).",
+    "The VM vm-lab from the lab's 'before' steps."
+  ],
+  "tiers": [
+    "Standard_B1s VM: cheapest size. If it does not support encryption at host, use a small D-series v5 size, which costs more per hour.",
+    "Standard SSD data disk, 4 GiB then 8 GiB: cents per month. Premium SSD is only tried and then changed back.",
+    "Incremental snapshot: billed only for the used data, so cents for an empty disk.",
+    "Encryption at host uses platform-managed keys unless you add a disk encryption set with your own key (Azure Key Vault costs extra)."
+  ],
+  "regionQuota": [
+    "Needs 1 free vCPU (virtual CPU) in the VM's family in the region.",
+    "Encryption at host must be supported by the VM size in that region. Check with the az vm list-skus command in the lab.",
+    "Feature registration can take a few minutes."
+  ],
+  "expected": [
+    "The data disk vm-lab-data1 shows LUN 0, then 8 GiB after the resize.",
+    "Size + performance offers only bigger sizes, never smaller.",
+    "snap-data1 appears in rg-az104-lab as an incremental snapshot.",
+    "az vm show ... --query securityProfile.encryptionAtHost returns true.",
+    "After detaching, vm-lab-data1 is listed with disk state Unattached."
+  ],
+  "failures": [
+    {
+      "problem": "Encryption at host is greyed out or the save fails.",
+      "fix": "Check that az feature show returns Registered and that the VM is stopped (deallocated). If the size does not support it, resize to a supported size."
+    },
+    {
+      "problem": "The disk resize or disk type change is not allowed.",
+      "fix": "Stop (deallocate) the VM first, then change the disk."
+    },
+    {
+      "problem": "The bigger disk does not show more space inside Linux.",
+      "fix": "Resizing the disk does not grow the partition. Grow the partition and file system in the operating system."
+    },
+    {
+      "problem": "The detached disk still costs money.",
+      "fix": "Unattached managed disks and snapshots are billed. Delete them, or delete the resource group, when you finish."
+    }
+  ],
+  "challenge": {
+    "goal": "A database VM needs a second data disk that is protected by host encryption and can be rolled back to yesterday's state.",
+    "requirements": [
+      "A new 16 GiB Standard SSD data disk attached to vm-lab at LUN 1.",
+      "Encryption at host stays on for vm-lab.",
+      "An incremental snapshot of the new disk exists."
+    ],
+    "successCriteria": [
+      "az vm show -g rg-az104-lab -n vm-lab --query \"storageProfile.dataDisks[?lun==`1`].diskSizeGb\" -o tsv returns 16.",
+      "az vm show -g rg-az104-lab -n vm-lab --query securityProfile.encryptionAtHost returns true.",
+      "az snapshot list -g rg-az104-lab --query \"[].{name:name, incremental:incremental}\" -o table shows the new snapshot with incremental True."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

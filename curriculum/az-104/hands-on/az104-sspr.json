@@ -1,0 +1,60 @@
+{
+  "lessonId": "az104-sspr",
+  "learningObjective": "You can turn on self-service password reset (SSPR) for one group, make users register a method, and see a user reset their own password.",
+  "permissions": [
+    "Authentication Policy Administrator (or higher) in Microsoft Entra ID to configure SSPR",
+    "No Azure role is needed: this lab does not touch Azure resources"
+  ],
+  "prerequisites": [
+    "Your own Microsoft Entra tenant",
+    "Password reset for cloud users needs Microsoft Entra ID P1 or P2 (or Microsoft 365 Business Standard or higher); the free P2 trial from the licences lab works",
+    "grp-it-lab with Ana Lab, who must be a normal user (not an admin)",
+    "An email address or phone you can use for Ana's verification code"
+  ],
+  "tiers": [
+    "Microsoft Entra ID P2 trial (includes P1): 30 days, no charge.",
+    "Microsoft Entra ID Free only lets users change a password they know, not reset a forgotten one."
+  ],
+  "regionQuota": [
+    "No Azure region or quota. Microsoft Entra ID is a global service."
+  ],
+  "expected": [
+    "Password reset > Properties shows SSPR set to Selected with grp-it-lab.",
+    "At Ana's first sign-in to My Apps, she is asked to register security information.",
+    "At aka.ms/sspr, Ana gets a code, enters it and sets a new password.",
+    "Password reset > Audit logs lists Ana's reset."
+  ],
+  "failures": [
+    {
+      "problem": "Ana is never asked to register.",
+      "fix": "Check that 'Require users to register when signing in' is Yes and that Ana is in grp-it-lab. Sign in at myapps.microsoft.com in a new private window."
+    },
+    {
+      "problem": "aka.ms/sspr says Ana's account is not allowed to reset.",
+      "fix": "SSPR must be set to Selected with grp-it-lab (or All), and Ana must have a registered method. Changes can take a few minutes."
+    },
+    {
+      "problem": "You test with your own admin account and it asks for two methods.",
+      "fix": "Admins have their own, stricter reset policy and always need two methods. Test with Ana, a normal user."
+    },
+    {
+      "problem": "Email is not offered as a method.",
+      "fix": "In some tenants methods are set in Protection > Authentication methods > Policies. Enable Email OTP there."
+    }
+  ],
+  "challenge": {
+    "goal": "The help desk wants fewer password calls from the IT team, but resets must be safer than one code.",
+    "requirements": [
+      "SSPR enabled only for grp-it-lab.",
+      "Two methods required to reset.",
+      "Users must confirm their registered methods again every 90 days."
+    ],
+    "successCriteria": [
+      "Password reset > Authentication methods shows 'Number of methods required to reset' = 2.",
+      "Password reset > Registration shows 'Number of days before users are asked to re-confirm their authentication information' = 90.",
+      "At aka.ms/sspr, Ana is asked for two verification steps before she can set a new password."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

@@ -1,0 +1,53 @@
+{
+  "lessonId": "az104-vnet-subnets",
+  "learningObjective": "You can create a VNet (virtual network) with subnets, work out the usable addresses in each subnet, and spot overlapping ranges.",
+  "permissions": [
+    "Network Contributor on rg-az104-lab"
+  ],
+  "prerequisites": [
+    "Any subscription (free trial or pay-as-you-go). No extra licence."
+  ],
+  "tiers": [
+    "Virtual networks and subnets are free."
+  ],
+  "regionQuota": [
+    "Azure reserves 5 addresses in every subnet: the first four and the last one.",
+    "The smallest IPv4 subnet is /29 (8 addresses, 3 usable) and the largest is /2.",
+    "Some services need a fixed subnet name and minimum size, for example AzureBastionSubnet /26 or larger."
+  ],
+  "expected": [
+    "vnet-lab > Subnets: snet-app 10.10.1.0/24 with 251 available IPs, snet-web 10.10.2.0/27 with 27 available IPs.",
+    "Subnet purpose Azure Bastion fixes the name to AzureBastionSubnet.",
+    "Address space shows 10.10.0.0/16 and 10.11.0.0/16.",
+    "10.10.1.128/25 is refused because it overlaps snet-app."
+  ],
+  "failures": [
+    {
+      "problem": "You cannot add a new address space.",
+      "fix": "The new range overlaps the existing one or a peered network. Choose a range such as 10.11.0.0/16 that is not used anywhere."
+    },
+    {
+      "problem": "Available IPs is 5 less than you expected.",
+      "fix": "Expected: Azure keeps 5 addresses in every subnet."
+    },
+    {
+      "problem": "Later, lab VMs cannot reach the internet.",
+      "fix": "The subnet is private ('Enable private subnet' ticked). Untick it for these labs, then stop and start the VM. In production use a NAT gateway."
+    }
+  ],
+  "challenge": {
+    "goal": "The database team needs a subnet in vnet-lab for 50 servers, using the smallest possible range.",
+    "requirements": [
+      "Subnet snet-db with at least 50 usable addresses after Azure's 5 reserved ones.",
+      "The smallest prefix that fits (no bigger than needed).",
+      "No overlap with snet-app, snet-web or 10.10.3.0/26 (kept for AzureBastionSubnet)."
+    ],
+    "successCriteria": [
+      "az network vnet subnet show -g rg-az104-lab --vnet-name vnet-lab -n snet-db --query addressPrefix -o tsv returns a /26 range, for example 10.10.4.0/26.",
+      "vnet-lab > Subnets shows 59 available IPs for snet-db.",
+      "You can explain why /27 is too small: 32 - 5 = 27 usable addresses."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

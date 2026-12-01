@@ -1,0 +1,53 @@
+{
+  "lessonId": "az104-vm-availability",
+  "learningObjective": "Create an availability set and find where availability zones and availability sets are chosen for a new virtual machine (VM).",
+  "permissions": [
+    "Contributor on rg-az104-lab (Contributor on the subscription only if you must create the resource group yourself)"
+  ],
+  "prerequisites": [
+    "Any Azure subscription (free or pay-as-you-go)."
+  ],
+  "tiers": [
+    "Availability set: no charge. You pay only for VMs placed in it.",
+    "No VM is created in this lab."
+  ],
+  "regionQuota": [
+    "Availability zones exist only in some regions. UAE North has zones; if your region shows no zones, pick a region that has them.",
+    "An availability set can have up to 3 fault domains and 20 update domains. Some regions allow only 2 fault domains.",
+    "Fault and update domain counts cannot be changed after the set is created."
+  ],
+  "expected": [
+    "avset-lab exists with 2 fault domains and 5 update domains and no VMs.",
+    "The VM form lists No infrastructure redundancy required, Availability zone, Virtual machine scale set and Availability set.",
+    "Choosing zones 1, 2 and 3 shows that one VM is created per zone.",
+    "avset-lab has no button to add an existing VM."
+  ],
+  "failures": [
+    {
+      "problem": "The Availability zone option is missing or greyed out.",
+      "fix": "Your region or chosen size has no zones. Change the region or the size."
+    },
+    {
+      "problem": "avset-lab does not appear in the Availability set list on the VM form.",
+      "fix": "The VM must be in the same region and resource group as the set. Change the region or group on the Basics tab."
+    },
+    {
+      "problem": "You want to put an existing VM into the set.",
+      "fix": "You cannot. A VM joins a set only when it is created. Recreate the VM from its disk into the set."
+    }
+  ],
+  "challenge": {
+    "goal": "An app in a region without zones needs two web VMs that are never restarted together for host maintenance.",
+    "requirements": [
+      "An availability set avset-web in rg-az104-lab with 2 fault domains and 5 update domains.",
+      "Managed disks (aligned) setting is used.",
+      "No VM is required; prove the set is ready for VMs."
+    ],
+    "successCriteria": [
+      "az vm availability-set show -g rg-az104-lab -n avset-web --query \"{fd:platformFaultDomainCount, ud:platformUpdateDomainCount, sku:sku.name}\" returns fd 2, ud 5, sku Aligned.",
+      "The VM create form lists avset-web under Availability set."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

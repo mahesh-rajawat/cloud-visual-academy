@@ -124,3 +124,12 @@ def test_lab_results_count_as_objective_evidence(client):
         assert r.status_code == 200
     m = client.get("/api/mastery/az-104").json()["AZ104-4.2.1"]
     assert m["attempts"] == 3 and m["mastery"] == 67
+
+
+def test_attempts_summary_first_and_latest(client):
+    base = {"exam": "az-104", "question_id": "az104-q-x", "objective_id": "AZ104-1.1.1", "confidence": 2, "seconds": 5}
+    client.post("/api/attempts", json={**base, "correct": False, "mode": "mock"})
+    client.post("/api/attempts", json={**base, "correct": True, "mode": "practice"})
+    rows = {r["questionId"]: r for r in client.get("/api/attempts/summary?exam=az-104").json()}
+    r = rows["az104-q-x"]
+    assert (r["attempts"], r["firstCorrect"], r["firstMode"], r["latestCorrect"], r["latestMode"]) == (2, False, "mock", True, "practice")

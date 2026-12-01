@@ -1,0 +1,63 @@
+{
+  "lessonId": "az104-site-recovery",
+  "learningObjective": "You can replicate an Azure VM (virtual machine) to a second region with Azure Site Recovery and run and clean up a test failover without touching production.",
+  "permissions": [
+    "Owner on the subscription, so Site Recovery can create the vault and the target resource groups (Microsoft's prerequisite; a free or pay-as-you-go account owner already has it)",
+    "Site Recovery Contributor on the Recovery Services vault (manage replication and failovers)",
+    "Virtual Machine Contributor in the target region (create the test VM)"
+  ],
+  "prerequisites": [
+    "Any subscription (free trial or pay-as-you-go). No extra licence.",
+    "vm-lab must have outbound internet access (port 443) so replication can send data. Untick 'Enable private subnet' on snet-app if needed."
+  ],
+  "tiers": [
+    "Site Recovery: free for each protected instance for the first 31 days, then billed per instance per month.",
+    "Replication also uses a cache storage account in the source region and managed disks in the target region, both billed (cents for one day).",
+    "The test failover VM is billed per hour while it exists. Clean it up straight after the drill.",
+    "Standard_B1s VM: billed per hour while it runs."
+  ],
+  "regionQuota": [
+    "The target region must allow your subscription to create VMs. If a region, such as UAE Central, is not in the list, pick another nearby region.",
+    "Needs 1 free B-family vCPU (virtual CPU) in the target region for the test VM, as well as in the source region.",
+    "Allow 30-60 minutes for initial replication."
+  ],
+  "expected": [
+    "vm-lab > Disaster recovery shows a source-to-target map, Replication health Healthy and status Protected.",
+    "The test failover job completes and a VM named like vm-lab-test runs in the target region in vnet-test.",
+    "Production vm-lab keeps running, unchanged.",
+    "After Cleanup test failover, the test VM is gone and replication health is still Healthy."
+  ],
+  "failures": [
+    {
+      "problem": "Enable replication fails or stays Critical.",
+      "fix": "vm-lab has no outbound access. Make the subnet non-private (or add a NAT gateway), stop and start the VM, and try again. NSGs (network security groups) must allow outbound HTTPS to the needed service tags."
+    },
+    {
+      "problem": "Your target region is missing from the list.",
+      "fix": "Your subscription cannot create VMs there. Choose another region."
+    },
+    {
+      "problem": "Test failover fails with a quota or size error.",
+      "fix": "Request B-family vCPU quota in the target region, or pick another target region."
+    },
+    {
+      "problem": "Costs continue after the lab.",
+      "fix": "Disable replication, then delete the -asr resource groups, the cache storage account and vnet-test in the target region."
+    }
+  ],
+  "challenge": {
+    "goal": "The auditor asks for proof that vm-lab can start in the second region from an older recovery point, with no effect on production.",
+    "requirements": [
+      "A second test failover that uses a recovery point other than 'Latest processed' (for example Latest app-consistent or a specific point).",
+      "The test VM runs in an isolated network, not one connected to production.",
+      "Clean up the test when you are done."
+    ],
+    "successCriteria": [
+      "The vault > Monitoring > Site Recovery jobs shows Test failover and Test failover cleanup both Successful.",
+      "While the test runs, az vm list -o table shows the test VM in the target region; after cleanup it is gone.",
+      "vm-lab > Disaster recovery still shows Protected and Healthy."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

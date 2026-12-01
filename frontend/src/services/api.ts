@@ -19,6 +19,18 @@ export interface LessonProgress {
   last_studied_at: string
 }
 
+/** First and latest result for one question or lab (question_id "lab:<id>"). */
+export interface AttemptSummary {
+  questionId: string
+  objectiveId: string
+  attempts: number
+  firstCorrect: boolean
+  firstMode: string
+  latestCorrect: boolean
+  latestMode: string
+  lastAttemptAt: string
+}
+
 export interface ExamSession {
   id: number
   exam: ExamSlug
@@ -97,6 +109,7 @@ export const api = {
   attempt: (body: { exam: ExamSlug; question_id: string; objective_id: string; correct: boolean; confidence: number; seconds: number; mode: string }) =>
     request<{ ok: boolean }>('/attempts', { method: 'POST', ...json(body) }),
   mastery: (exam: ExamSlug) => request<Record<string, MasteryInfo>>(`/mastery/${exam}`),
+  attemptsSummary: (exam: ExamSlug) => request<AttemptSummary[]>(`/attempts/summary?exam=${exam}`),
   mistakes: (exam: ExamSlug) => request<Array<{ questionId: string; objectiveId: string; timesWrong: number }>>(`/attempts/mistakes?exam=${exam}`),
   dueReviews: () => request<Review[]>('/reviews/due'),
   upcomingReviews: (days = 7) => request<Review[]>(`/reviews/upcoming?days=${days}`),

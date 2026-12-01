@@ -218,7 +218,39 @@
     "cost": "An empty account costs almost nothing. Storage account names are global, so add a suffix in real Azure.",
     "cleanup": [
       "az group delete -n rg-audit --yes"
-    ]
+    ],
+    "prerequisites": [
+      "Any subscription you own (free or pay-as-you-go).",
+      "Storage Account Contributor on rg-audit.",
+      "A globally unique account name: stauditlogs01 is probably taken, so add a suffix."
+    ],
+    "tiers": [
+      "Standard general-purpose v2 with zone-redundant storage (Standard_ZRS): costs a little more than LRS; an empty account costs almost nothing.",
+      "Soft-deleted blobs and versions are billed as stored data."
+    ],
+    "regionQuota": [
+      "ZRS needs a region with availability zones.",
+      "Default limit: 250 storage accounts per region per subscription."
+    ],
+    "expected": [
+      "az storage account show returns Standard_ZRS, TLS1_2 and allowBlobPublicAccess false.",
+      "blob-service-properties show deleteRetentionPolicy enabled with 14 days and isVersioningEnabled true."
+    ],
+    "failures": [
+      {
+        "problem": "Creation fails because the name is taken.",
+        "fix": "Storage account names are global. Add digits, for example stauditlogs01x7."
+      },
+      {
+        "problem": "Standard_ZRS is not offered.",
+        "fix": "The region has no availability zones. Pick a region that supports zones."
+      },
+      {
+        "problem": "Versioning cannot be turned on.",
+        "fix": "The account has hierarchical namespace (Data Lake Storage) enabled, which does not support versioning. Create it without hierarchical namespace."
+      }
+    ],
+    "executionVerified": false
   },
   "examMinutes": 10,
   "referenceSolution": [

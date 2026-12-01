@@ -261,7 +261,48 @@
     "cleanup": [
       "az backup protection disable -g rg-prod -v rsv-prod -c vm-prod1 -i vm-prod1 --delete-backup-data true --yes",
       "az group delete -n rg-prod --yes"
-    ]
+    ],
+    "prerequisites": [
+      "Any subscription (free trial or pay-as-you-go). No extra licence.",
+      "rg-prod in West Europe with a key vault kv-prod and a small test VM (virtual machine) vm-prod1, created by you for the lab. Never use a real production key vault or VM."
+    ],
+    "tiers": [
+      "Log Analytics workspace law-ops: billed per GB ingested, with 31 days of retention included. Key Vault audit logs from a lab are a few KB.",
+      "Key Vault Standard tier: billed per operation (cents for a lab).",
+      "Recovery Services vault with an Enhanced backup policy: needed because only Enhanced policies can back up every 4 hours. You pay a monthly fee per protected instance plus backup storage, and instant restore snapshots.",
+      "vm-prod1 as Standard_B1s: billed per hour while it runs."
+    ],
+    "regionQuota": [
+      "The vault must be in West Europe, the same region as vm-prod1.",
+      "Needs 1 free B-family vCPU (virtual CPU) in West Europe.",
+      "Enhanced policy hourly schedules can be every 4, 6, 8, 12 or 24 hours.",
+      "The first backup can take 30-60 minutes. Soft delete keeps deleted backup data for 14 days."
+    ],
+    "expected": [
+      "az monitor diagnostic-settings list --resource <kv-prod id> -o table lists kv-audit with workspace law-ops.",
+      "After you read a secret, AzureDiagnostics or the Key Vault table in law-ops shows the SecretGet operation within about 10-15 minutes.",
+      "az backup item list -g rg-prod -v rsv-prod -o table lists vm-prod1 with policy vm-every-4h.",
+      "rsv-prod > Backup policies > vm-every-4h shows Hourly, every 4 hours, daily retention 30 days."
+    ],
+    "failures": [
+      {
+        "problem": "vm-prod1 is not offered when you enable backup.",
+        "fix": "The vault is in another region. Create the vault in West Europe."
+      },
+      {
+        "problem": "You cannot set a 4-hour schedule.",
+        "fix": "You are editing a Standard policy. Create an Enhanced policy (policy subtype Enhanced / V2)."
+      },
+      {
+        "problem": "No Key Vault logs in law-ops.",
+        "fix": "Check the diagnostic setting is on kv-prod with the audit category (AuditEvent) ticked, then read a secret and wait 10-15 minutes."
+      },
+      {
+        "problem": "az group delete fails because of the vault.",
+        "fix": "Stop protection with delete backup data first. Soft-deleted items must be gone (or undeleted and deleted again as the portal shows) before the vault can be removed."
+      }
+    ],
+    "executionVerified": false
   },
   "examMinutes": 15,
   "referenceSolution": [

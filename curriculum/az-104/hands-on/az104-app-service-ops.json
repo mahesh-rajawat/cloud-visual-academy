@@ -1,0 +1,73 @@
+{
+  "lessonId": "az104-app-service-ops",
+  "learningObjective": "Add a staging deployment slot, swap it into production, and see which settings stay with each slot.",
+  "permissions": [
+    "Contributor on rg-az104-lab (Contributor on the subscription only if you must create the resource group yourself)",
+    "Or least privilege: Web Plan Contributor (to scale the plan) and Website Contributor (for slots and settings) on rg-az104-lab."
+  ],
+  "prerequisites": [
+    "Any Azure subscription that can pay for a Standard plan for about an hour.",
+    "The web app from the App Service plans lab."
+  ],
+  "tiers": [
+    "Standard S1: the lowest tier with deployment slots (up to 5 slots). It is billed by the hour, roughly US$0.10, so finish in one sitting.",
+    "Slots are free; they run on the plan's machines.",
+    "Backups (automatic and custom) work on Basic and higher. Custom backups need a storage account, which costs cents."
+  ],
+  "regionQuota": [
+    "Needs one Standard instance in the plan's region.",
+    "Linked database backups are being removed: new custom backups can no longer include MySQL or PostgreSQL (since November 2025) or Azure SQL and SQL Server (since April 2026). Existing ones work until 31 March 2028. Use the database's own backups."
+  ],
+  "expected": [
+    "The plan shows Standard S1.",
+    "Deployment slots lists production and staging, each with its own URL.",
+    "The swap preview shows GREETING moving and VERSION staying.",
+    "After the swap, production has GREETING = hello-v2 and VERSION = v1.",
+    "Backups shows automatic backups."
+  ],
+  "failures": [
+    {
+      "problem": "Add slot is greyed out or asks you to upgrade.",
+      "fix": "Scale the plan to Standard S1 or higher first."
+    },
+    {
+      "problem": "A setting moved to production that should have stayed in staging.",
+      "fix": "Tick 'Deployment slot setting' on that setting in both slots before you swap."
+    },
+    {
+      "problem": "The plan keeps costing money after the lab.",
+      "fix": "Delete the resource group, or scale the plan back to Free F1 after deleting the staging slot."
+    }
+  ],
+  "challenge": {
+    "goal": "Releases must go to staging first and reach production without downtime, while each slot keeps its own database connection.",
+    "requirements": [
+      "A staging slot on the web app.",
+      "An app setting DB_NAME that is a slot setting, with a different value in each slot.",
+      "One swap from staging to production done with 'Perform swap with preview'."
+    ],
+    "successCriteria": [
+      "az webapp deployment slot list -g rg-az104-lab -n <app> -o table lists staging.",
+      "az webapp config appsettings list -g rg-az104-lab -n <app> --query \"[?name=='DB_NAME']\" shows slotSetting true and the production value after the swap.",
+      "The Activity log shows the swap with preview operations completed."
+    ]
+  },
+  "troubleshoot": {
+    "scenario": "After this morning's release swap, the production site shows the staging banner and talks to the staging configuration.",
+    "breakIt": [
+      "Open the staging slot > Settings > Environment variables.",
+      "Add BANNER = STAGING without ticking 'Deployment slot setting'. In production add BANNER = PRODUCTION without the tick. Apply.",
+      "Swap staging into production."
+    ],
+    "hints": [
+      "Compare the settings in both slots before and after the swap.",
+      "Which settings travel with the code during a swap, and which stay in the slot?"
+    ],
+    "solution": [
+      "BANNER was not a deployment slot setting, so its value moved with the swap.",
+      "Set BANNER = PRODUCTION in production and BANNER = STAGING in staging, and tick 'Deployment slot setting' on both. Future swaps leave them in place."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

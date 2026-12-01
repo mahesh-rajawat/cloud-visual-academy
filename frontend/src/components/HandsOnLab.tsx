@@ -3,6 +3,8 @@ import { Badge } from '../animations/primitives'
 import { api, type Screenshot } from '../services/api'
 import type { HandsOnLab as Lab } from '../services/types'
 import { Rich } from './RichText'
+import { handsOnDetails } from '../services/curriculum'
+import { ExecutionBadge, LabChallenges, LabPlanning, LabResults } from './HandsOnDetailsPanel'
 
 const COST_TONE = { free: 'allow', low: 'info', watch: 'warn' } as const
 const COST_LABEL = { free: 'Free', low: 'Low cost', watch: 'Billed hourly: delete right after' } as const
@@ -27,6 +29,7 @@ function toDataUrl(file: Blob): Promise<string> {
  * The app itself never creates cloud resources.
  */
 export function HandsOnLab({ lessonId, lab, online }: { lessonId: string; lab: Lab; online: boolean | null }) {
+  const details = handsOnDetails(lessonId)
   const [done, setDone] = useState<number[]>(() => readDone(lessonId))
   const [shots, setShots] = useState<Screenshot[]>([])
   const [active, setActive] = useState<number | null>(null)
@@ -77,11 +80,14 @@ export function HandsOnLab({ lessonId, lab, online }: { lessonId: string; lab: L
         <h2 id="handson-h" className="text-base font-semibold">Hands-on in Azure: {lab.title}</h2>
         <Badge tone="muted">{lab.minutes} min</Badge>
         <Badge tone={COST_TONE[lab.costLevel]}>{COST_LABEL[lab.costLevel]}</Badge>
+        {details && <ExecutionBadge verified={details.executionVerified} />}
         <span className="ml-auto text-xs text-slate-500">{done.length} / {lab.steps.length} steps done</span>
       </header>
       <p className="rounded-lg bg-amber-50 p-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
         You do this in your own Azure account (portal.azure.com). This app never creates anything in Azure. Cost: {lab.cost}
       </p>
+
+      {details && <LabPlanning d={details} />}
 
       {lab.before.length > 0 && (
         <div><h3 className="font-semibold">Before you start</h3><ul className="ml-5 list-disc">{lab.before.map((b) => <li key={b}>{b}</li>)}</ul></div>
@@ -121,6 +127,8 @@ export function HandsOnLab({ lessonId, lab, online }: { lessonId: string; lab: L
         <div><h3 className="font-semibold">Check it worked</h3><ul className="ml-5 list-disc">{lab.check.map((c) => <li key={c}><Rich text={c} /></li>)}</ul></div>
         <div className="rounded-lg border border-red-200 p-2 dark:border-red-900"><h3 className="font-semibold text-red-800 dark:text-red-300">Clean up (don't skip)</h3><ul className="ml-5 list-disc">{lab.cleanup.map((c) => <li key={c}><Rich text={c} /></li>)}</ul></div>
       </div>
+      {details && <LabResults d={details} />}
+      {details && <LabChallenges d={details} />}
       <div>
         <h3 className="font-semibold">See the real portal screens</h3>
         <p className="text-xs text-slate-500">Microsoft's own step-by-step pages, with up-to-date screenshots of the Azure portal:</p>

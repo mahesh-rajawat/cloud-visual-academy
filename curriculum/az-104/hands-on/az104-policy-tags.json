@@ -1,0 +1,74 @@
+{
+  "lessonId": "az104-policy-tags",
+  "learningObjective": "You can use Azure Policy to block resources outside an allowed region and to copy a tag from the resource group to new resources automatically.",
+  "permissions": [
+    "Resource Policy Contributor on the subscription to create policy assignments",
+    "Owner (or User Access Administrator) as well, because the tag policy's managed identity needs a role assignment that the portal creates for you",
+    "Contributor on rg-az104-lab to create the test storage account"
+  ],
+  "prerequisites": [
+    "Any subscription (free or pay-as-you-go)",
+    "Resource group rg-az104-lab in your allowed region"
+  ],
+  "tiers": [
+    "Azure Policy and tags are free.",
+    "Test storage account: Standard performance, locally redundant storage (LRS), the cheapest option. It costs cents if left empty."
+  ],
+  "regionQuota": [
+    "Pick one allowed region, for example UAE North, and create all lab resources there.",
+    "A new assignment takes about five minutes to apply. Compliance results for a new resource appear about 15 minutes after it is created; the full check runs every 24 hours."
+  ],
+  "expected": [
+    "Creating a storage account in East US fails with 'Resource was disallowed by policy' and names the Allowed locations assignment.",
+    "The new storage account in the allowed region shows env = lab under Tags, without you adding it.",
+    "Policy > Compliance lists both assignments with a compliance state."
+  ],
+  "failures": [
+    {
+      "problem": "The East US storage account is created anyway.",
+      "fix": "The assignment was not active yet (wait about five minutes), or its scope does not include rg-az104-lab. Check the assignment's scope and parameters."
+    },
+    {
+      "problem": "The new storage account has no env tag.",
+      "fix": "Check the tag name parameter is exactly env, the resource group really has env = lab, and the assignment had time to apply before you created the account."
+    },
+    {
+      "problem": "The tag policy assignment fails with a role or identity error.",
+      "fix": "Modify policies need a managed identity with a role. You need Owner or User Access Administrator so the portal can grant that role."
+    },
+    {
+      "problem": "Compliance shows 'Not started' for a long time.",
+      "fix": "New results can take up to 30 minutes. Use Policy > Compliance later, or run az policy state trigger-scan --resource-group rg-az104-lab."
+    }
+  ],
+  "challenge": {
+    "goal": "Every new resource in the lab must carry a cost centre tag, and nobody may create resources in the wrong region.",
+    "requirements": [
+      "rg-az104-lab has the tag costcenter = lab-104.",
+      "A policy assignment copies costcenter from the resource group to new resources that miss it.",
+      "Allowed locations stays assigned with only your chosen region."
+    ],
+    "successCriteria": [
+      "After creating a new empty storage account in rg-az104-lab, az resource show --ids <id> --query tags shows costcenter = lab-104.",
+      "az policy assignment list --resource-group rg-az104-lab -o table lists the Allowed locations and tag-inheritance assignments.",
+      "A deployment to another region fails with RequestDisallowedByPolicy."
+    ]
+  },
+  "troubleshoot": {
+    "scenario": "A developer says they followed the rules, but their new storage account in UAE North is still blocked by policy.",
+    "breakIt": [
+      "Edit the Allowed locations assignment and change its parameter so that only East US is allowed.",
+      "Wait about five minutes, then try to create a storage account in UAE North in rg-az104-lab."
+    ],
+    "hints": [
+      "The error message names the policy assignment. Open it.",
+      "Compare the assignment's parameters with the region you chose."
+    ],
+    "solution": [
+      "The Allowed locations parameter lists the wrong region, so the correct region is denied.",
+      "Edit the assignment > Parameters, set the allowed region back to UAE North, save, wait about five minutes and try again."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

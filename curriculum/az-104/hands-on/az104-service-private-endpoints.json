@@ -1,0 +1,75 @@
+{
+  "lessonId": "az104-service-private-endpoints",
+  "learningObjective": "You can give a subnet private access to a storage account with a service endpoint and a private endpoint, and prove with DNS (Domain Name System) that the name now resolves to a private IP address.",
+  "permissions": [
+    "Network Contributor on rg-az104-lab (subnet service endpoint, private endpoint and its NIC (network interface))",
+    "Storage Account Contributor on the storage account (network rules and public access)",
+    "Private DNS Zone Contributor on rg-az104-lab (the privatelink zone and its records)",
+    "Virtual Machine Contributor on vm-lab (to use Run command)"
+  ],
+  "prerequisites": [
+    "Any subscription (free trial or pay-as-you-go). No extra licence.",
+    "A general-purpose v2 storage account in rg-az104-lab."
+  ],
+  "tiers": [
+    "Service endpoint: a subnet setting; it does not create a billed resource.",
+    "Private endpoint: billed per hour (about US$0.01) and per GB of data processed.",
+    "Private DNS zone privatelink.blob.core.windows.net: billed per zone per month (cents).",
+    "Standard_B1s VM (virtual machine): billed per hour while it runs."
+  ],
+  "regionQuota": [
+    "The private endpoint must be in the same region and subscription as vnet-lab. The storage account may be in another region.",
+    "Needs 1 free B-family vCPU (virtual CPU) in the region for the Standard_B1s VM. A free trial has low vCPU limits; check Subscriptions > Usage + quotas if the VM will not deploy."
+  ],
+  "expected": [
+    "First nslookup: the storage name resolves to a public IP.",
+    "Storage account > Networking lists vnet-lab / snet-app with endpoint status Enabled.",
+    "pe-blob shows connection state Approved.",
+    "Second nslookup: the answer goes through <account>.privatelink.blob.core.windows.net to a 10.10.1.x address.",
+    "The privatelink.blob.core.windows.net zone has an A record for your storage account."
+  ],
+  "failures": [
+    {
+      "problem": "nslookup still returns a public IP after the private endpoint is created.",
+      "fix": "Check the private DNS zone privatelink.blob.core.windows.net exists, has an A record for the account, and has a virtual network link to vnet-lab. Wait a minute and try again."
+    },
+    {
+      "problem": "The portal storage browser says you are not authorised after public access is Disabled.",
+      "fix": "Expected: your PC is outside the virtual network. For the lab, set Public network access back to Enabled from selected networks and add your client IP, or work from inside the VNet."
+    },
+    {
+      "problem": "pe-blob shows connection state Pending.",
+      "fix": "The connection needs approval. Open the storage account > Networking > Private endpoint connections, select it and Approve."
+    }
+  ],
+  "challenge": {
+    "goal": "The app on vm-lab will also use Azure Files on the same storage account. It must reach the file service only over a private address.",
+    "requirements": [
+      "A private endpoint pe-file for the 'file' sub-resource in vnet-lab / snet-app.",
+      "A private DNS zone privatelink.file.core.windows.net linked to vnet-lab, with an A record for the account.",
+      "Public network access stays Disabled."
+    ],
+    "successCriteria": [
+      "Run command on vm-lab: nslookup <account>.file.core.windows.net returns a 10.10.1.x address.",
+      "az network private-endpoint show -g rg-az104-lab -n pe-file --query \"privateLinkServiceConnections[0].privateLinkServiceConnectionState.status\" -o tsv returns Approved.",
+      "az network private-dns link vnet list -g rg-az104-lab -z privatelink.file.core.windows.net -o table lists vnet-lab."
+    ]
+  },
+  "troubleshoot": {
+    "scenario": "The app owner reports: 'vm-lab suddenly gets authorisation errors from the storage account. Nobody changed the storage account.'",
+    "breakIt": [
+      "Open the private DNS zone privatelink.blob.core.windows.net > Virtual network links.",
+      "Delete the link to vnet-lab."
+    ],
+    "hints": [
+      "Find out which IP address vm-lab gets for the storage name.",
+      "The private endpoint is fine. Look at how the name is resolved inside vnet-lab."
+    ],
+    "solution": [
+      "The privatelink zone lost its link to vnet-lab, so vm-lab resolved the storage name to the public IP. Public access is Disabled, so the request was refused.",
+      "Add a virtual network link from privatelink.blob.core.windows.net to vnet-lab. nslookup returns the 10.10.1.x address again and access works."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

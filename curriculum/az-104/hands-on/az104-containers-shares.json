@@ -1,0 +1,54 @@
+{
+  "lessonId": "az104-containers-shares",
+  "learningObjective": "You can create a private blob container and an Azure file share with a folder, and explain why anonymous access is blocked.",
+  "permissions": [
+    "Contributor on rg-az104-lab (or Storage Account Contributor on the account) to create containers and file shares",
+    "Upload in the portal uses the account key by default, which Contributor can read"
+  ],
+  "prerequisites": [
+    "Any subscription (free or pay-as-you-go)",
+    "A storage account in rg-az104-lab with anonymous blob access turned off (the default)"
+  ],
+  "tiers": [
+    "Storage account: Standard performance, locally redundant storage (LRS), general-purpose v2. A few small files cost cents.",
+    "File share: the default tier on a standard account (Transaction optimized). You pay only for the small files stored."
+  ],
+  "regionQuota": [
+    "Use the same region for all lab resources. Default limit: 250 storage accounts per region per subscription."
+  ],
+  "expected": [
+    "The site container shows access level Private.",
+    "Opening the blob URL in a private window returns an error such as ResourceNotFound or PublicAccessNotPermitted.",
+    "In 'Change access level', Blob and Container are greyed out.",
+    "team-drive shows the reports folder with your file and a quota value."
+  ],
+  "failures": [
+    {
+      "problem": "The blob URL opens the image in the private window.",
+      "fix": "Anonymous access is on. Set the container to Private, and in Settings > Configuration set 'Allow Blob anonymous access' to Disabled."
+    },
+    {
+      "problem": "Upload fails with 'This request is not authorized'.",
+      "fix": "Check Settings > Configuration: if 'Allow storage account key access' is Disabled, switch the upload's authentication type to Microsoft Entra user account and give yourself Storage Blob Data Contributor."
+    },
+    {
+      "problem": "Storage account creation fails because the name is taken or not valid.",
+      "fix": "Names must be 3 to 24 lowercase letters and numbers, and unique in all of Azure. Add more digits to st<yourinitials><number>."
+    }
+  ],
+  "challenge": {
+    "goal": "The design team needs a private place for images and a shared drive for documents, each with a size limit.",
+    "requirements": [
+      "A private container named design.",
+      "A file share named design-docs with a quota of 10 GiB.",
+      "No anonymous access anywhere in the account."
+    ],
+    "successCriteria": [
+      "az storage container show -n design --account-name <name> --query properties.publicAccess returns null.",
+      "az storage share-rm show -g rg-az104-lab --storage-account <name> -n design-docs --query shareQuota returns 10.",
+      "az storage account show -n <name> --query allowBlobPublicAccess returns false."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

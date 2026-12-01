@@ -100,6 +100,24 @@ def mistakes(exam: str, db: Session = Depends(get_db)):
             for q, a in latest.items() if not a.correct]
 
 
+@router.get("/attempts/summary")
+def attempts_summary(exam: str, db: Session = Depends(get_db)):
+    """First and latest result per question (and per lab). The first answer to a reserved mock question is the
+    'unseen' result the readiness check uses; the latest shows the current state."""
+    rows = db.scalars(select(QuestionAttempt).where(QuestionAttempt.exam == exam)
+                      .order_by(QuestionAttempt.created_at, QuestionAttempt.id)).all()
+    out: dict[str, dict] = {}
+    for r in rows:
+        cur = out.get(r.question_id)
+        if cur is None:
+            cur = out[r.question_id] = {"questionId": r.question_id, "objectiveId": r.objective_id, "attempts": 0,
+                                        "firstCorrect": r.correct, "firstMode": r.mode}
+        cur["attempts"] += 1
+        cur["latestCorrect"], cur["latestMode"] = r.correct, r.mode
+        cur["lastAttemptAt"] = r.created_at.isoformat()
+    return list(out.values())
+
+
 # ------------------------------------------------------------------ reviews
 @router.get("/reviews/due", response_model=list[schemas.ReviewOut])
 def due_reviews(exam: str | None = None, db: Session = Depends(get_db)):

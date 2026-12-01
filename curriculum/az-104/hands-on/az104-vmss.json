@@ -1,0 +1,70 @@
+{
+  "lessonId": "az104-vmss",
+  "learningObjective": "Create a small Virtual Machine Scale Set (VMSS) and give it CPU-based autoscale rules that scale out and in.",
+  "permissions": [
+    "Contributor on rg-az104-lab (Contributor on the subscription only if you must create the resource group yourself)",
+    "Or least privilege: Virtual Machine Contributor and Network Contributor for the scale set, plus Monitoring Contributor for the autoscale setting, on rg-az104-lab."
+  ],
+  "prerequisites": [
+    "Any Azure subscription (free or pay-as-you-go)."
+  ],
+  "tiers": [
+    "Standard_B1s instances: the cheapest size; each running instance is billed.",
+    "Flexible orchestration mode: the default for new scale sets.",
+    "Autoscale settings (Azure Monitor) are free. No load balancer is added, so it costs nothing."
+  ],
+  "regionQuota": [
+    "Needs up to 3 free vCPUs (virtual CPUs) in the B-series family and in Total Regional vCPUs (maximum of 3 instances x 1 vCPU). Check with: az vm list-usage -l <region> -o table",
+    "If the size is not offered, pick another small B-series size."
+  ],
+  "expected": [
+    "vmss-lab shows 2 running instances right after creation.",
+    "Scaling shows minimum 1, maximum 3, default 2 and two rules.",
+    "After about 15 minutes with low CPU, Run history shows a scale-in action and 1 instance remains."
+  ],
+  "failures": [
+    {
+      "problem": "Deployment fails with a quota error.",
+      "fix": "Lower the maximum count, use another region, or request more B-series vCPU quota."
+    },
+    {
+      "problem": "The instance count never goes down.",
+      "fix": "Check that a scale-in rule exists and that its threshold is well below the scale-out threshold (for example 30% and 70%). Also wait for the cool-down time."
+    },
+    {
+      "problem": "The count jumps up and down (flapping).",
+      "fix": "Move the thresholds further apart and use a longer time window such as 10 minutes."
+    }
+  ],
+  "challenge": {
+    "goal": "The shop's web tier must grow when busy and shrink at quiet times, but never run fewer than 2 or more than 4 instances.",
+    "requirements": [
+      "A scale set in rg-az104-lab with an autoscale setting: minimum 2, maximum 4.",
+      "Scale out by 1 when average CPU is above 75% for 10 minutes.",
+      "Scale in by 1 when average CPU is below 25% for 10 minutes."
+    ],
+    "successCriteria": [
+      "az monitor autoscale show -g rg-az104-lab -n <setting> --query \"profiles[0].capacity\" returns minimum 2 and maximum 4.",
+      "az monitor autoscale rule list -g rg-az104-lab --autoscale-name <setting> -o table shows one Increase and one Decrease rule with the right thresholds.",
+      "After 15 idle minutes, the Instances page shows 2 instances."
+    ]
+  },
+  "troubleshoot": {
+    "scenario": "The operations team says the scale set grew to its maximum during a busy hour and has stayed at maximum all night, so the bill keeps growing.",
+    "breakIt": [
+      "Open vmss-lab > Availability + scale > Scaling.",
+      "Delete the scale-in rule (CPU below 30%). Set the minimum to 3 and save.",
+      "Wait until 3 instances run, then set the minimum back to 1 and save."
+    ],
+    "hints": [
+      "Look at what the autoscale setting is allowed to do, not at the instances.",
+      "Count the rules. Which direction can autoscale move the instance count?"
+    ],
+    "solution": [
+      "Only a scale-out rule was left, so autoscale could add instances but never remove them.",
+      "Add a scale-in rule again: average CPU below 30% over 10 minutes, decrease count by 1. Save, then watch Run history show a scale-in."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

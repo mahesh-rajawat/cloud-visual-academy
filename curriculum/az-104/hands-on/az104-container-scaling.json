@@ -1,0 +1,69 @@
+{
+  "lessonId": "az104-container-scaling",
+  "learningObjective": "Deploy an Azure Container Apps app with public ingress and an HTTP scale rule that scales to zero.",
+  "permissions": [
+    "Contributor on rg-az104-lab (Contributor on the subscription only if you must create the resource group yourself)",
+    "The Microsoft.App and Microsoft.OperationalInsights resource providers must be registered in the subscription. The portal can do this for a Contributor on the subscription; ask an admin if it is not done yet."
+  ],
+  "prerequisites": [
+    "Any Azure subscription (free or pay-as-you-go)."
+  ],
+  "tiers": [
+    "Consumption plan: each subscription gets 180,000 vCPU-seconds (virtual CPU seconds), 360,000 GiB-seconds and 2 million HTTP requests free per month.",
+    "Quickstart image with 0.5 vCPU and 1 GiB memory.",
+    "The portal also creates a Log Analytics workspace for the environment. Log data is billed per GB beyond any free amount, so delete the group after the lab."
+  ],
+  "regionQuota": [
+    "Container Apps is not offered in every region. If your region is not in the list, choose another near you.",
+    "Replicas per revision: minimum 0 to maximum 1,000 (default maximum 10)."
+  ],
+  "expected": [
+    "The Application Url shows a hello world page.",
+    "A new revision has min replicas 0, max replicas 5 and an HTTP rule with 10 concurrent requests.",
+    "With no traffic, Revisions and replicas shows 0 running replicas after about 5 minutes (the default cool-down is 300 seconds).",
+    "The first request after scale-to-zero is slower because a replica starts (cold start)."
+  ],
+  "failures": [
+    {
+      "problem": "Creation fails because the resource provider is not registered.",
+      "fix": "Subscription > Resource providers > register Microsoft.App and Microsoft.OperationalInsights, then try again."
+    },
+    {
+      "problem": "The Application Url returns an error or times out.",
+      "fix": "Check Ingress: enabled, traffic from anywhere (not limited to the environment), target port 80."
+    },
+    {
+      "problem": "The replica count never drops to 0.",
+      "fix": "Check that min replicas is 0 in the active revision and that nothing keeps calling the app, then wait at least 5 minutes."
+    }
+  ],
+  "challenge": {
+    "goal": "The marketing site must answer at once during the working day but must never run more than 3 copies.",
+    "requirements": [
+      "ca-lab always has at least 1 replica (no cold start).",
+      "It scales out to at most 3 replicas.",
+      "A new replica is added when concurrent HTTP requests pass 50."
+    ],
+    "successCriteria": [
+      "az containerapp show -g rg-az104-lab -n ca-lab --query \"properties.template.scale\" shows minReplicas 1, maxReplicas 3 and an http rule with concurrentRequests 50.",
+      "After 10 idle minutes, az containerapp replica list -g rg-az104-lab -n ca-lab -o table still lists 1 replica."
+    ]
+  },
+  "troubleshoot": {
+    "scenario": "A user reports that the hello world site stopped working from the internet, but the revision is healthy and running.",
+    "breakIt": [
+      "Open ca-lab > Settings > Ingress.",
+      "Change Ingress traffic to 'Limited to Container Apps Environment'. Save."
+    ],
+    "hints": [
+      "The app is running, so look at how traffic reaches it.",
+      "Who is allowed to send traffic to the app right now?"
+    ],
+    "solution": [
+      "Ingress was limited to the Container Apps environment, so requests from the internet were refused.",
+      "Set Ingress traffic back to 'Accepting traffic from anywhere' and save. The Application Url works again."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

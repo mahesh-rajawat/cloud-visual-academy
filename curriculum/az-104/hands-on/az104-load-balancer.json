@@ -1,0 +1,73 @@
+{
+  "lessonId": "az104-load-balancer",
+  "learningObjective": "You can build a public Standard load balancer for two web VMs (virtual machines), and use its health probe to move traffic away from a failed VM.",
+  "permissions": [
+    "Network Contributor on rg-az104-lab (load balancer, public IP, network security group rules)",
+    "Virtual Machine Contributor on rg-az104-lab (create the two VMs and use Run command)"
+  ],
+  "prerequisites": [
+    "Any subscription (free trial or pay-as-you-go). No extra licence.",
+    "vnet-lab with snet-app."
+  ],
+  "tiers": [
+    "Standard load balancer: the only SKU (stock-keeping unit) for new work. Basic load balancer was retired on 30 September 2025. Standard is billed per hour for its rules and per GB of data processed.",
+    "Standard public IP (pip-lb): static, billed per hour.",
+    "Two Standard_B1s VMs: billed per hour while they run.",
+    "Standard load balancers are secure by default: inbound traffic is closed until a network security group (NSG) allows it."
+  ],
+  "regionQuota": [
+    "Needs 2 free B-family vCPUs (virtual CPUs) and 1 free public IP address in the region. Check Subscriptions > Usage + quotas if a deployment fails.",
+    "The public IP and load balancer must be in the same region as the VMs."
+  ],
+  "expected": [
+    "lb-lab > Backend pools > pool-web lists vm-web1 and vm-web2.",
+    "curl http://<load balancer IP> from Cloud Shell returns 'Hello from vm-web1' or 'Hello from vm-web2', and repeated calls show both names.",
+    "After sudo systemctl stop web on vm-web1, every answer is 'Hello from vm-web2' within about 15 seconds.",
+    "lb-lab > Metrics > Health Probe Status drops for one backend."
+  ],
+  "failures": [
+    {
+      "problem": "The browser or curl times out on the public IP.",
+      "fix": "Add an inbound NSG rule on each VM's NSG that allows TCP 80 (priority 300). Standard load balancers block traffic that no NSG allows. Also check the web server runs: Run command curl -s localhost on each VM."
+    },
+    {
+      "problem": "The browser always shows the same VM.",
+      "fix": "The browser reuses one connection, and the load balancer keeps a connection on one VM. Use a loop in Cloud Shell: for i in 1 2 3 4 5 6; do curl -s http://<IP>; done."
+    },
+    {
+      "problem": "Only one VM ever answers, even when both run.",
+      "fix": "Check pool-web has both NICs (network interfaces). Check the probe is HTTP port 80 path / and both backends show healthy in Metrics > Health Probe Status."
+    }
+  ],
+  "challenge": {
+    "goal": "The shop wants each customer to stay on the same server during a visit, and the probe must check a dedicated health page.",
+    "requirements": [
+      "Each VM serves /health.html.",
+      "The health probe is HTTP on port 80 with path /health.html.",
+      "The load-balancing rule uses session persistence 'Client IP'.",
+      "Both backends are healthy."
+    ],
+    "successCriteria": [
+      "az network lb rule list -g rg-az104-lab --lb-name lb-lab --query \"[].loadDistribution\" -o tsv returns SourceIP.",
+      "az network lb probe list -g rg-az104-lab --lb-name lb-lab --query \"[].requestPath\" -o tsv returns /health.html.",
+      "Five curl calls in a row from Cloud Shell return the same VM name."
+    ]
+  },
+  "troubleshoot": {
+    "scenario": "Users report: 'The shop web site is down. Both web servers are running and answer locally.'",
+    "breakIt": [
+      "Open lb-lab > Settings > Health probes > the HTTP probe.",
+      "Change the port from 80 to 8080. Save."
+    ],
+    "hints": [
+      "The load balancer only sends traffic to backends it thinks are healthy.",
+      "Compare the port the probe checks with the port the web server listens on."
+    ],
+    "solution": [
+      "The health probe checked port 8080, where nothing listens, so both VMs were marked unhealthy and the load balancer sent traffic nowhere.",
+      "Set the probe back to HTTP port 80 path /. After about 15 seconds Health Probe Status goes up and the site answers again."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

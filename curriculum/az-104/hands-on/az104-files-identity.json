@@ -1,0 +1,54 @@
+{
+  "lessonId": "az104-files-identity",
+  "learningObjective": "You can give a group share-level access to an Azure file share with an Azure role, and explain how that differs from mounting with the account key.",
+  "permissions": [
+    "Contributor on rg-az104-lab to create the file share",
+    "Owner, User Access Administrator or Role Based Access Control Administrator on the share (or above) to add the role assignment"
+  ],
+  "prerequisites": [
+    "Any subscription (free or pay-as-you-go)",
+    "grp-it-lab (or any group) in your Microsoft Entra tenant",
+    "Identity-based sign-in to shares needs Active Directory Domain Services, Microsoft Entra Domain Services or Microsoft Entra Kerberos; this lab only reads those options and does not set one up",
+    "Optional mount test: a Windows PC whose network allows outbound TCP port 445"
+  ],
+  "tiers": [
+    "Storage account: Standard performance, locally redundant storage (LRS), general-purpose v2. A few small files cost cents.",
+    "File share: default tier on a standard account. Microsoft Entra Domain Services is a paid service; do not create it for this lab."
+  ],
+  "regionQuota": [
+    "Use the same region for all lab resources. Default limit: 250 storage accounts per region per subscription."
+  ],
+  "expected": [
+    "File shares shows 'Identity-based access' as Not configured, with the three identity sources listed.",
+    "team > Access control (IAM) > Role assignments lists Storage File Data SMB Share Contributor for grp-it-lab.",
+    "team > Connect shows a PowerShell script that mounts the share with the storage account key."
+  ],
+  "failures": [
+    {
+      "problem": "The optional mount times out.",
+      "fix": "Your internet provider or network probably blocks port 445. Test with Test-NetConnection <account>.file.core.windows.net -Port 445. Skip the mount if it is blocked."
+    },
+    {
+      "problem": "Group members still cannot use their own identity on the share after the role is added.",
+      "fix": "Share-level roles only work when identity-based access is set up with a domain. Without it, only the account key works."
+    },
+    {
+      "problem": "Add role assignment is greyed out.",
+      "fix": "Contributor cannot assign roles. You need Owner, User Access Administrator or Role Based Access Control Administrator."
+    }
+  ],
+  "challenge": {
+    "goal": "Auditors need read-only access to a new share, and the IT team needs full read-write access, with each group's rights set at share level.",
+    "requirements": [
+      "A file share named audit.",
+      "grp-it-lab has Storage File Data SMB Share Contributor on audit.",
+      "A second group grp-audit-lab has Storage File Data SMB Share Reader on audit only."
+    ],
+    "successCriteria": [
+      "az role assignment list --scope <audit share resource ID> -o table shows both roles with the right groups.",
+      "grp-audit-lab has no role on the storage account or the team share (check with az role assignment list --assignee <group ID> --all)."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

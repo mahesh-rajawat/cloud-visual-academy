@@ -1,0 +1,70 @@
+{
+  "lessonId": "az104-rbac",
+  "learningObjective": "You can give a user a built-in Azure role at resource-group scope, check their access, and prove the difference between Reader and Contributor.",
+  "permissions": [
+    "Owner, User Access Administrator or Role Based Access Control Administrator on rg-az104-lab to add role assignments",
+    "Ana only gets Reader, then Contributor, on rg-az104-lab, never on the subscription"
+  ],
+  "prerequisites": [
+    "Any subscription (free or pay-as-you-go)",
+    "Ana Lab from the users lab and her password",
+    "A phone with an authenticator app for Ana: the Azure portal requires multifactor authentication (MFA) at sign-in"
+  ],
+  "tiers": [
+    "Azure role-based access control (RBAC) is free. No service tier to choose.",
+    "No resource is created; Ana's storage account is blocked or cancelled."
+  ],
+  "regionQuota": [
+    "No region needed for role assignments.",
+    "A subscription can hold up to 5,000 role assignments, so use groups in real life."
+  ],
+  "expected": [
+    "rg-az104-lab > Access control (IAM) > Role assignments lists Ana Lab with role Reader and scope 'This resource'.",
+    "Signed in as Ana, Resource groups shows only rg-az104-lab.",
+    "As Reader, Ana's storage account deployment fails with an authorization error.",
+    "As Contributor, Ana reaches the Review page of the create wizard."
+  ],
+  "failures": [
+    {
+      "problem": "Ana sees no resource groups after you add the role.",
+      "fix": "Role changes can take a few minutes. Sign Ana out and in again, or open a new private window."
+    },
+    {
+      "problem": "Ana is asked to set up MFA and cannot finish.",
+      "fix": "The Azure portal requires MFA. Install Microsoft Authenticator on a phone and follow the prompts once."
+    },
+    {
+      "problem": "You cannot add a role assignment (the Add button is greyed out).",
+      "fix": "You need Owner, User Access Administrator or Role Based Access Control Administrator on the scope. Contributor cannot assign roles."
+    }
+  ],
+  "challenge": {
+    "goal": "The IT team must manage resources in the lab group, but must not be able to give access to other people.",
+    "requirements": [
+      "Assign a role to the group grp-it-lab, not to a single user.",
+      "Scope: rg-az104-lab only.",
+      "Members can create and delete resources but cannot add role assignments."
+    ],
+    "successCriteria": [
+      "az role assignment list -g rg-az104-lab --query \"[].{role:roleDefinitionName, who:principalName}\" -o table shows Contributor for grp-it-lab.",
+      "Signed in as Ana, IAM > Add role assignment is greyed out or fails with an authorization error.",
+      "Signed in as Ana, creating a resource in rg-az104-lab works, and Ana sees no other resource groups."
+    ]
+  },
+  "troubleshoot": {
+    "scenario": "Ana says she cannot create anything in rg-az104-lab, but her manager says she was given Contributor.",
+    "breakIt": [
+      "Give Ana Contributor on a different resource group, rg-az104-lab-2 (create it if needed), and Reader on rg-az104-lab."
+    ],
+    "hints": [
+      "Use Check access on rg-az104-lab for Ana. Which role do you see there?",
+      "Look at the scope of each of Ana's role assignments."
+    ],
+    "solution": [
+      "Contributor was assigned at the wrong scope (rg-az104-lab-2). On rg-az104-lab she only has Reader.",
+      "Remove the wrong assignment and add Contributor on rg-az104-lab. Delete rg-az104-lab-2 when done."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

@@ -256,7 +256,35 @@ Six independent reviewer agents checked all lessons, 787 questions and 22 case s
 re-checked the evidence and applied them; duplicates were rewritten to test new points. Full report, main
 corrections and the remaining open items: [REVIEW-STAGE9.md](REVIEW-STAGE9.md).
 
-## 13. What this audit does not show
+## 13. Stage 8 (1 December 2026): labs and readiness
+
+**Readiness** (Analytics page, `frontend/src/services/readiness.ts`): six recommended criteria from the brief, each
+with its status and links to what to do next. Finished lessons alone never count as ready.
+
+| Criterion | Measured from |
+|---|---|
+| All objectives studied | Completed lessons |
+| 80%+ mastery in every domain (at least half its objectives assessed) | Mastery per objective |
+| 90%+ of independent sandbox labs passed | Lab results in challenge, troubleshooting or exam mode (guided isn't counted) |
+| 85%+ in 3 different mock exams | First try only (a retake is no longer unseen); new `/api/attempts/summary` |
+| 80% of case studies at 75%+ | Latest answers to each case study's questions |
+| 80%+ on CLI, PowerShell, ARM and Bicep questions (20+ answered) | Command and code questions |
+
+It also lists the weakest objectives with re-study and practice links, and points to Microsoft's free official
+Practice Assessment as the final independent check. The criteria are study targets, not a prediction.
+
+**Labs**: every real-Azure lab (47) now has a details file (`curriculum/az-104/hands-on/`) with the learning
+objective, least-privilege permissions, subscription and licence needs, tiers, region and quota limits, expected
+results, common failures, an **independent challenge** (outcome only) and, in 16 lessons, a **troubleshooting
+challenge**. The 10 sandbox labs got the same planning details in `realAzure`. Every lab is marked **not yet run in
+real Azure** (`executionVerified: false`); tests enforce that no lab claims a run that hasn't happened.
+
+Not confirmed from a fetched page: some CLI query paths in success criteria (not executed), a few price figures
+reused from the lessons, the group-licensing P1 rule (article moved), and that an ASG must be in the VM's region.
+New finding for the backup lab: new Ubuntu VMs are Trusted Launch, so the portal may offer only the Enhanced policy;
+added as a failure with its fix.
+
+## 14. What this audit does not show
 
 - The expert review and all new questions are AI-written against fetched documentation. No human expert has checked
   them, and mock-exam scores are a rough guide, not a prediction of the official result.

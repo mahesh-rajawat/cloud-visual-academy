@@ -1,0 +1,59 @@
+{
+  "lessonId": "az104-azcopy-explorer",
+  "learningObjective": "You can upload and list files in a blob container with AzCopy in Cloud Shell, using a shared access signature (SAS) URL.",
+  "permissions": [
+    "Contributor on rg-az104-lab to create the storage account and container",
+    "Permission to read the account keys (Contributor has it), because the portal signs the SAS with an account key",
+    "The SAS itself only needs Read, Add, Create, Write and List on the container"
+  ],
+  "prerequisites": [
+    "Any subscription (free or pay-as-you-go)",
+    "Azure Cloud Shell in Bash mode (AzCopy is already installed there)",
+    "Optional: Azure Storage Explorer installed on your own PC"
+  ],
+  "tiers": [
+    "Storage account: Standard performance, locally redundant storage (LRS), general-purpose v2. A few small files cost cents.",
+    "Cloud Shell with 'No storage account required' adds no storage cost; files you create there are lost when the session ends."
+  ],
+  "regionQuota": [
+    "Use the same region for all lab resources. Default limit: 250 storage accounts per region per subscription."
+  ],
+  "expected": [
+    "azcopy copy ends with a job summary showing 3 transfers completed and 0 failed.",
+    "azcopy list shows f1.txt, f2.txt and f3.txt.",
+    "The upload container in the portal shows the same three files."
+  ],
+  "failures": [
+    {
+      "problem": "AzCopy fails with 'AuthorizationPermissionMismatch' or 403.",
+      "fix": "The SAS is missing a permission (for example Write or List) or has expired. Generate a new SAS with Read, Add, Create, Write and List."
+    },
+    {
+      "problem": "Bash prints errors about '&' or the command hangs.",
+      "fix": "Put the whole SAS URL inside single quotes. Without them, Bash treats each & as a new command."
+    },
+    {
+      "problem": "AzCopy copies files to the wrong place or fails with 'container not found'.",
+      "fix": "Use the container-level SAS URL from the container's Shared access tokens page, not the account URL."
+    },
+    {
+      "problem": "Storage account creation fails because the name is taken or not valid.",
+      "fix": "Names must be 3 to 24 lowercase letters and numbers, and unique in all of Azure. Add more digits to st<yourinitials><number>."
+    }
+  ],
+  "challenge": {
+    "goal": "A team needs a copy of the 'upload' container in a second container for testing, done from the command line.",
+    "requirements": [
+      "A container named upload-copy in the same account.",
+      "All files from upload copied into upload-copy with AzCopy (server to server, not downloaded to Cloud Shell first).",
+      "The SAS tokens you use expire within 2 hours."
+    ],
+    "successCriteria": [
+      "azcopy list '<upload-copy SAS URL>' shows f1.txt, f2.txt and f3.txt.",
+      "az storage blob list --account-name <name> -c upload-copy --auth-mode key --query \"length(@)\" returns 3.",
+      "The SAS URLs you used have an se= (expiry) value less than 2 hours after you created them."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

@@ -1,0 +1,60 @@
+{
+  "lessonId": "az104-vm-create",
+  "learningObjective": "Create a small Linux virtual machine (VM), resize it and move it with its dependent resources to another resource group.",
+  "permissions": [
+    "Contributor on rg-az104-lab and on rg-az104-lab-2 (a move needs moveResources on the source group and write on the target group).",
+    "Contributor on the subscription only if you must create the resource groups yourself."
+  ],
+  "prerequisites": [
+    "Any Azure subscription (free or pay-as-you-go). A free account includes 750 hours a month of B1s."
+  ],
+  "tiers": [
+    "Standard_B1s VM (burstable B-series, 1 virtual CPU (vCPU)): the cheapest size for a short test.",
+    "Standard_B1ms for the resize: same family, more memory, small extra cost per hour.",
+    "Standard SSD or Premium SSD OS disk: billed even while the VM is stopped (deallocated)."
+  ],
+  "regionQuota": [
+    "Needs 1-2 free vCPUs in the B-series family and in Total Regional vCPUs. Check with: az vm list-usage -l uaenorth -o table",
+    "Not every size is offered in every region. Check with: az vm list-skus -l uaenorth --size Standard_B -o table",
+    "A move keeps the resources in the same region. Moving to another region is a different tool (Azure Resource Mover)."
+  ],
+  "expected": [
+    "vm-lab shows Running, then Size Standard_B1ms after the resize.",
+    "rg-az104-lab shows the VM plus its disk, network interface, virtual network, network security group and maybe a public IP address.",
+    "After the move, all these resources appear in rg-az104-lab-2 in the same region.",
+    "The VM starts and stops normally from its new group."
+  ],
+  "failures": [
+    {
+      "problem": "Create fails with SkuNotAvailable or a quota error for Standard_B1s.",
+      "fix": "Pick another small B-series size such as Standard_B2ats_v2, or another region near you. Request more quota only if you need it."
+    },
+    {
+      "problem": "The new size is greyed out in the Size list.",
+      "fix": "The current hardware cluster does not offer it. Stop (deallocate) the VM, then resize."
+    },
+    {
+      "problem": "Move validation fails because a dependent resource is missing.",
+      "fix": "Select the VM together with its disk, network interface, network security group, virtual network and public IP address, then validate again."
+    },
+    {
+      "problem": "During the move you cannot change or delete anything in either group.",
+      "fix": "Both groups are locked while a move runs (up to four hours). Wait for it to finish."
+    }
+  ],
+  "challenge": {
+    "goal": "A developer needs a test Linux VM that nobody can reach from the internet and that costs nothing at night.",
+    "requirements": [
+      "VM named vm-dev in rg-az104-lab, size Standard_B1s or Standard_B2ats_v2.",
+      "No public IP address and no inbound port rules open to the internet.",
+      "Auto-shutdown at 19:00 in your time zone."
+    ],
+    "successCriteria": [
+      "az vm show -d -g rg-az104-lab -n vm-dev --query publicIps -o tsv returns nothing.",
+      "az vm show -g rg-az104-lab -n vm-dev --query hardwareProfile.vmSize -o tsv returns the chosen size.",
+      "The VM's Operations > Auto-shutdown page shows Enabled with 19:00."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

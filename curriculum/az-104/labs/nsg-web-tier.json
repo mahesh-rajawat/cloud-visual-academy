@@ -239,7 +239,42 @@
     "cost": "Three small VMs and a public IP cost per hour. Delete them after the lab.",
     "cleanup": [
       "az group delete -n rg-shop --yes"
-    ]
+    ],
+    "prerequisites": [
+      "Any subscription (free trial or pay-as-you-go). No extra licence.",
+      "rg-shop with vnet-shop and subnets web (10.50.1.0/24), db (10.50.2.0/24) and test (10.50.3.0/24), built by you before the lab."
+    ],
+    "tiers": [
+      "Three Standard_B1s VMs (virtual machines): the smallest useful size, billed per hour while they run. No data or SQL software is needed: IP flow verify checks the rules, not the app.",
+      "One Standard SKU (stock-keeping unit) public IP for vm-web: static, closed to inbound traffic until an NSG (network security group) allows it, billed per hour. Basic public IPs were retired in September 2025.",
+      "NSGs and Network Watcher IP flow verify: no charge."
+    ],
+    "regionQuota": [
+      "Needs 3 free B-family vCPUs (virtual CPUs) and 1 public IP address in the region. A free trial may need a smaller test, for example only vm-web and vm-db.",
+      "Network Watcher must be enabled in the region (automatic when you create a virtual network, unless your subscription opted out).",
+      "Open only port 443 from the internet. Never leave RDP (port 3389) open; delete rg-shop after the lab."
+    ],
+    "expected": [
+      "IP flow verify Internet -> vm-web TCP 443: Access Allow, rule allow-https.",
+      "IP flow verify Internet -> vm-web TCP 3389: Access Deny, rule DenyAllInBound.",
+      "IP flow verify vm-web (10.50.1.x) -> vm-db TCP 1433: Access Allow, rule allow-sql-web.",
+      "IP flow verify vm-test (10.50.3.x) -> vm-db TCP 1433: Access Deny, rule deny-sql-vnet."
+    ],
+    "failures": [
+      {
+        "problem": "Port 443 to vm-web is still denied after you add allow-https.",
+        "fix": "The NSG is not associated with the web subnet (or vm-web's NIC). Associate nsg-web with the subnet."
+      },
+      {
+        "problem": "vm-test can still reach vm-db on 1433.",
+        "fix": "The default rule AllowVnetInBound lets all VNet traffic in. Add deny-sql-vnet (source VirtualNetwork, port 1433) with a higher priority number than allow-sql-web."
+      },
+      {
+        "problem": "IP flow verify gives an error for a VM.",
+        "fix": "Start the VM; the tool tests a running VM. Use the VM's real private IP in --local."
+      }
+    ],
+    "executionVerified": false
   },
   "examMinutes": 15,
   "referenceSolution": [

@@ -1,0 +1,54 @@
+{
+  "lessonId": "az104-tiers-lifecycle",
+  "learningObjective": "You can move a blob between Hot, Cool and Archive tiers, start rehydration, and create a lifecycle management rule that tiers old blobs automatically.",
+  "permissions": [
+    "Contributor on rg-az104-lab (or Storage Account Contributor) to change tiers and lifecycle rules"
+  ],
+  "prerequisites": [
+    "Any subscription (free or pay-as-you-go)",
+    "A Standard general-purpose v2 account with LRS, GRS or RA-GRS: the Archive tier is not supported on ZRS, GZRS or RA-GZRS accounts"
+  ],
+  "tiers": [
+    "Storage account: Standard performance, locally redundant storage (LRS), general-purpose v2. A few small files cost cents.",
+    "Archive has a 180-day minimum; moving a tiny blob out early costs a fraction of a cent. Rehydration from Archive is billed per GB.",
+    "Lifecycle management is free; you pay only for the operations it runs."
+  ],
+  "regionQuota": [
+    "Use the same region for all lab resources. Default limit: 250 storage accounts per region per subscription.",
+    "Rehydration from Archive can take up to 15 hours. A new or changed lifecycle rule can take up to 24 hours before its first run."
+  ],
+  "expected": [
+    "The blob shows Access tier Cool, then Archive.",
+    "Downloading the archived blob is not possible.",
+    "After choosing Hot with Standard priority, the blob shows 'Rehydrate pending to hot'.",
+    "move-old is listed and enabled, and Code view shows it as JSON."
+  ],
+  "failures": [
+    {
+      "problem": "Archive is not offered as a tier.",
+      "fix": "The account uses ZRS, GZRS or RA-GZRS, or is a Premium account. Use a Standard account with LRS for this lab."
+    },
+    {
+      "problem": "The lifecycle rule did nothing to old blobs.",
+      "fix": "The first run can take up to 24 hours. Also check the prefix: it must include the container name, for example invoices/."
+    },
+    {
+      "problem": "You need the archived file now.",
+      "fix": "Use High rehydrate priority (costs more), or copy the blob to an online tier. Standard priority can take up to 15 hours."
+    }
+  ],
+  "challenge": {
+    "goal": "Old log files should cost less over time and be deleted after one year, with no manual work.",
+    "requirements": [
+      "A lifecycle rule named logs-policy for block blobs with prefix logs/.",
+      "Move to Cool after 30 days, to Archive after 90 days since last modified.",
+      "Delete after 365 days."
+    ],
+    "successCriteria": [
+      "az storage account management-policy show --account-name <name> -g rg-az104-lab shows logs-policy with tierToCool 30, tierToArchive 90 and delete 365 under baseBlob, and prefixMatch logs/.",
+      "Lifecycle management in the portal lists logs-policy as Enabled."
+    ]
+  },
+  "executionVerified": false,
+  "reviewedOn": "2026-12-01"
+}

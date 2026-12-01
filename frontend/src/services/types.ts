@@ -211,6 +211,25 @@ export interface HandsOnStep {
   code?: string
 }
 
+/** Extra planning and practice details for a lesson's real-Azure lab (curriculum/<exam>/hands-on/<lessonId>.json). */
+export interface HandsOnDetails {
+  lessonId: string
+  learningObjective: string
+  permissions: string[]
+  prerequisites: string[]
+  tiers: string[]
+  regionQuota: string[]
+  expected: string[]
+  failures: Array<{ problem: string; fix: string }>
+  /** Independent challenge: the outcome only, no steps. */
+  challenge: { goal: string; requirements: string[]; successCriteria: string[] }
+  /** Troubleshooting challenge: break the lab on purpose, then find and fix the fault. */
+  troubleshoot?: { scenario: string; breakIt: string[]; hints: string[]; solution: string[] }
+  /** True only after someone has run the lab end to end in a real subscription. */
+  executionVerified: boolean
+  reviewedOn: string
+}
+
 export interface HandsOnLab {
   title: string
   minutes: number
