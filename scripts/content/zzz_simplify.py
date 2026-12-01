@@ -55,7 +55,14 @@ for path in sorted(SIMPLE.glob("*/questions.json")):
             opt = next((o for o in q["options"] if o["id"] == oid), None)
             assert opt is not None, f"{path}: {qid} has no option {oid}"
             opt["explanation"] = text
-        for key in ("explanation", "memory", "stem"):
+        for oid, text in fix.get("optionText", {}).items():  # corrected option wording (review fixes)
+            opt = next((o for o in q["options"] if o["id"] == oid), None)
+            assert opt is not None, f"{path}: {qid} has no option {oid}"
+            opt["text"] = text
+        if "correct" in fix:  # corrected answer key (review fixes)
+            assert set(fix["correct"]) <= {o["id"] for o in q["options"]}, f"{path}: {qid} bad correct"
+            q["correct"] = fix["correct"]
+        for key in ("explanation", "memory", "stem", "code", "docs"):
             if key in fix:
                 q[key] = fix[key]
         q["simplified"] = fix["from"]

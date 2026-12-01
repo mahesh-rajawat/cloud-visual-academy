@@ -360,7 +360,7 @@
         {
           "id": "a",
           "text": "Expand datadisk1 from 512 GiB to 1,024 GiB",
-          "explanation": "Data disks up to 4 TiB can be expanded without deallocating the VM. Then you extend the volume in Windows."
+          "explanation": "A data disk can grow while the VM runs, as long as it doesn't cross the 4 TiB line (512 GiB to 1,024 GiB is fine). Then you extend the volume in Windows."
         },
         {
           "id": "b",
@@ -531,7 +531,7 @@
         {
           "id": "b",
           "text": "--vnet vnet-data --subnet snet-aci",
-          "explanation": "Correct. OnFailure restarts the container only if it exits with an error, and stops it when it succeeds."
+          "explanation": "Correct. Deploying into the delegated subnet snet-aci puts the container inside vnet-data, so it can reach the SQL private endpoint."
         },
         {
           "id": "c",
@@ -616,7 +616,7 @@
         {
           "id": "b",
           "text": "Min replicas 1, max replicas 30, HTTP rule with 50 concurrent requests",
-          "explanation": "Correct. Step 1: no cold start means min replicas 1."
+          "explanation": "Correct. Min 1 avoids cold starts. Each replica handles 50 requests, so the rule uses 50. 1,500 ÷ 50 = 30 replicas at peak, so raise the maximum from 10 to 30."
         },
         {
           "id": "c",
@@ -814,13 +814,13 @@
         },
         {
           "id": "b",
-          "text": "Turn on Route All (vnetRouteAllEnabled) for the app",
-          "explanation": "Correct. VNet integration handles outbound traffic and needs its own empty, delegated subnet."
+          "text": "Turn on Route All for the app (outboundVnetRouting.allTraffic; legacy name vnetRouteAllEnabled)",
+          "explanation": "Correct. Route All sends all outbound traffic, not only private traffic, into the VNet, so the NSG and the NAT gateway apply to it."
         },
         {
           "id": "c",
           "text": "Attach a NAT gateway with a static public IP to the integration subnet",
-          "explanation": "Correct. VNet integration handles outbound traffic and needs its own empty, delegated subnet."
+          "explanation": "Correct. A NAT gateway on the integration subnet gives all outbound traffic one static public IP that partners can allowlist."
         },
         {
           "id": "d",
@@ -842,7 +842,8 @@
       "memory": "Outbound from App Service: VNet integration + Route All + NAT gateway.",
       "docs": [
         "https://learn.microsoft.com/azure/app-service/overview-vnet-integration",
-        "https://learn.microsoft.com/azure/app-service/overview-nat-gateway-integration"
+        "https://learn.microsoft.com/azure/app-service/overview-nat-gateway-integration",
+        "https://learn.microsoft.com/azure/app-service/configure-vnet-integration-routing"
       ],
       "caseStudy": "az104-cs-d3-adatum-portal"
     },
@@ -1009,34 +1010,34 @@
       "difficulty": 2,
       "type": "command",
       "answerMode": "single",
-      "stem": "VM1 is running. The EncryptionAtHost feature is registered and VM1's size supports it. Which Azure CLI sequence turns on encryption at host?",
+      "stem": "You want encryption at host on VM1, the first VM in a new subscription to use it. VM1 is deallocated and its size supports the feature. az vm update fails with an error that the EncryptionAtHost feature isn't enabled for the subscription. Which command do you run first?",
       "options": [
         {
           "id": "a",
-          "text": "az vm deallocate -g rg1 -n VM1; az vm update -g rg1 -n VM1 --set securityProfile.encryptionAtHost=true; az vm start -g rg1 -n VM1",
-          "explanation": "Correct. Encryption at host can only be changed on a deallocated VM."
+          "text": "az feature register --namespace Microsoft.Compute --name EncryptionAtHost",
+          "explanation": "Correct. Register the feature once per subscription, then wait until az feature show reports Registered."
         },
         {
           "id": "b",
-          "text": "az vm update -g rg1 -n VM1 --set securityProfile.encryptionAtHost=true",
-          "explanation": "On a running VM this change fails. The VM must be deallocated first."
+          "text": "az provider register --namespace Microsoft.KeyVault",
+          "explanation": "Encryption at host with platform keys doesn't need Key Vault. The error is about the Microsoft.Compute feature."
         },
         {
           "id": "c",
-          "text": "az vm stop -g rg1 -n VM1; az vm update -g rg1 -n VM1 --set securityProfile.encryptionAtHost=true; az vm start -g rg1 -n VM1",
-          "explanation": "az vm stop keeps the VM on its host (Stopped, not deallocated). The setting needs a deallocated VM."
+          "text": "az vm encryption enable -g rg1 -n VM1 --disk-key-vault kv1",
+          "explanation": "This turns on Azure Disk Encryption inside the guest. It is a different feature, and it would block encryption at host."
         },
         {
           "id": "d",
-          "text": "az vm encryption enable -g rg1 -n VM1 --disk-key-vault kv1",
-          "explanation": "This turns on Azure Disk Encryption inside the guest. It is a different feature, and it would block encryption at host."
+          "text": "az vm deallocate -g rg1 -n VM1",
+          "explanation": "VM1 is already deallocated. The error is about the subscription, not the VM's state."
         }
       ],
       "correct": [
         "a"
       ],
-      "explanation": "Encryption at host can only be changed on a deallocated VM. Deallocate, set securityProfile.encryptionAtHost=true, then start the VM. The temp disk and caches are encrypted from then on.",
-      "memory": "Encryption at host on existing VM: deallocate, update, start.",
+      "explanation": "Encryption at host must be registered once per subscription: az feature register --namespace Microsoft.Compute --name EncryptionAtHost. Wait until az feature show says Registered (a few minutes). Then set securityProfile.encryptionAtHost=true on the deallocated VM and start it.",
+      "memory": "Encryption at host, first time in a subscription: az feature register first.",
       "docs": [
         "https://learn.microsoft.com/azure/virtual-machines/linux/disks-enable-host-based-encryption-cli"
       ]
@@ -1751,7 +1752,7 @@
         {
           "id": "b",
           "text": "Set enabledForTemplateDeployment to true on kv-deploy",
-          "explanation": "Correct. A Key Vault reference only works for a securestring (or secureObject) parameter."
+          "explanation": "Correct. Resource Manager reads the secret during the deployment. The key vault must allow that: set enabledForTemplateDeployment to true."
         },
         {
           "id": "c",
@@ -2551,7 +2552,7 @@
         {
           "id": "b",
           "text": "A Standard HDD disk attached to both VMs with ReadWrite caching",
-          "explanation": "A normal disk can attach to only one VM. Caching doesn't change that."
+          "explanation": "Standard HDD can't be a shared disk, and a normal disk attaches to only one VM. Caching doesn't change that."
         },
         {
           "id": "c",
@@ -2567,7 +2568,7 @@
       "correct": [
         "a"
       ],
-      "explanation": "Shared disks let several VMs attach the same managed disk. Set maxShares above 1 when the disk is not attached. Premium SSD, Premium SSD v2 and Ultra Disk support it.",
+      "explanation": "Shared disks let several VMs attach the same managed disk. Set maxShares above 1 while the disk is not attached. Ultra Disk, Premium SSD v2, Premium SSD and Standard SSD support it. Standard HDD does not.",
       "memory": "Shared disk for clusters: maxShares > 1.",
       "docs": [
         "https://learn.microsoft.com/azure/virtual-machines/disks-shared",
@@ -3788,7 +3789,7 @@
         {
           "id": "a",
           "text": "Add the database to the custom backup as a linked database",
-          "explanation": "Custom backups don't support Azure Database for MySQL flexible server. Linked database backups also end on 31 March 2028."
+          "explanation": "Custom backups never supported MySQL flexible server. Also, since November 2025 new custom backups can't add a linked MySQL or PostgreSQL database at all."
         },
         {
           "id": "b",
@@ -3809,7 +3810,7 @@
       "correct": [
         "b"
       ],
-      "explanation": "App Service backups cover app files and configuration. MySQL and PostgreSQL flexible servers can't be in custom backups, and linked database support ends on 31 March 2028. Use the database's own backups.",
+      "explanation": "App Service backups cover app files and configuration. New custom backups can't include a linked database any more (removed for MySQL and PostgreSQL in November 2025, and for Azure SQL in April 2026), and flexible servers were never supported. Back up the database with its own backup feature.",
       "memory": "Databases: back them up with their own service.",
       "docs": [
         "https://learn.microsoft.com/azure/app-service/manage-backup"

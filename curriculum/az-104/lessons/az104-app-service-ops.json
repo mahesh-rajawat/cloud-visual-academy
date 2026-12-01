@@ -27,12 +27,12 @@
   ],
   "engineer": [
     "Automatic backups: Basic tier and higher. Azure takes them every hour and keeps them 30 days. No storage account needed. Limit 30 GB. They never include databases.",
-    "Custom backups: Basic tier and higher (on Basic, only the production slot). Saved to your own storage account, on demand or on a schedule (at most every 2 hours). Limit 10 GB, of which at most 4 GB can be a linked database; up to 12 backups a day (manual and scheduled). Keep them 0 to 30 days, or forever.",
-    "Databases in backups: custom backups stop supporting linked databases on 31 March 2028. Back up databases with their own backup features.",
+    "Custom backups: Basic tier and higher (on Basic, only the production slot). Saved to your own storage account, on demand or on a schedule (at most every 2 hours). Limit 10 GB; up to 12 backups a day (manual and scheduled). Keep them 0 to 30 days, or forever.",
+    "Databases in backups: you can no longer add a linked database to a new custom backup (removed for MySQL and PostgreSQL in November 2025, and for Azure SQL in April 2026). Older backups that already include a database keep it until 31 March 2028. Back up databases with their own backup features.",
     "Restoring: to the same app, another app, or a slot.",
     "Controlling who can reach the app (inbound): access restrictions are allow and deny rules in priority order, by IP range, service tag, or VNet subnet (with a service endpoint), and the SCM (Kudu) site has its own rules. Private endpoints (Basic and higher) give the app a private IP; you can then turn off public access, and you need the privatelink.azurewebsites.net private Domain Name System (DNS) zone.",
     "Letting the app reach private things (outbound): regional VNet integration (Basic and higher) lets the app call resources in or through a VNet, such as private endpoints, VMs, or on-premises through gateways. It needs its own subnet, delegated to App Service. The subnet's size can't change after the app uses it, and scaling temporarily doubles the IPs used, so Microsoft suggests a /26.",
-    "Route all: turn on vnetRouteAllEnabled to send all outbound traffic through the VNet, so network security groups (NSGs), route tables (UDRs) and network address translation (NAT) gateway apply.",
+    "Route all: send all outbound traffic through the VNet, so network security groups (NSGs), route tables (UDRs) and network address translation (NAT) gateway apply. Microsoft recommends the outboundVnetRouting.allTraffic property; the older vnetRouteAllEnabled setting still works.",
     "Hybrid connections: reach one specific host and port on-premises.",
     "Deployment slots: Standard has 5, Premium and Isolated have 20. Each slot has its own web address and can be deployed on its own.",
     "What a swap moves: the app content and normal settings swap. Settings marked 'Deployment slot setting' (sticky) stay with their slot.",
@@ -135,7 +135,7 @@
     ],
     "limits": [
       "Slots: Standard 5, Premium and Isolated 20",
-      "Custom backups: 10 GB including databases",
+      "Custom backups: 10 GB (new backups can't include a linked database)",
       "Some settings never swap"
     ],
     "portal": [
@@ -144,7 +144,7 @@
       "Web app > Deployment slots > Add slot; Swap (with preview); Traffic %.",
       "Configuration: tick 'Deployment slot setting' on app settings that must stay with a slot."
     ],
-    "cli": "az webapp config backup create -g rg-web --webapp-name app-contoso --backup-name manual1 --container-url \"<container-SAS-URL>\"\naz webapp config backup update -g rg-web --webapp-name app-contoso --container-url \"<container-SAS-URL>\" --frequency 1d --retain-one true --retention 30\naz webapp config access-restriction add -g rg-web -n app-contoso --rule-name office --action Allow --ip-address 203.0.113.0/24 --priority 100\naz webapp vnet-integration add -g rg-web -n app-contoso --vnet vnet-app --subnet snet-integration\naz resource update -g rg-web -n app-contoso --resource-type Microsoft.Web/sites --set properties.vnetRouteAllEnabled=true\naz webapp deployment slot create -g rg-web -n app-contoso --slot staging\naz webapp config appsettings set -g rg-web -n app-contoso --slot staging --slot-settings ConnectionStrings__Db=\"<staging-db>\"\naz webapp traffic-routing set -g rg-web -n app-contoso --distribution staging=10\naz webapp deployment slot swap -g rg-web -n app-contoso --slot staging --target-slot production",
+    "cli": "az webapp config backup create -g rg-web --webapp-name app-contoso --backup-name manual1 --container-url \"<container-SAS-URL>\"\naz webapp config backup update -g rg-web --webapp-name app-contoso --container-url \"<container-SAS-URL>\" --frequency 1d --retain-one true --retention 30\naz webapp config access-restriction add -g rg-web -n app-contoso --rule-name office --action Allow --ip-address 203.0.113.0/24 --priority 100\naz webapp vnet-integration add -g rg-web -n app-contoso --vnet vnet-app --subnet snet-integration\naz resource update -g rg-web -n app-contoso --resource-type Microsoft.Web/sites --set properties.outboundVnetRouting.allTraffic=true\naz webapp deployment slot create -g rg-web -n app-contoso --slot staging\naz webapp config appsettings set -g rg-web -n app-contoso --slot staging --slot-settings ConnectionStrings__Db=\"<staging-db>\"\naz webapp traffic-routing set -g rg-web -n app-contoso --distribution staging=10\naz webapp deployment slot swap -g rg-web -n app-contoso --slot staging --target-slot production",
     "powershell": "New-AzWebAppBackup -ResourceGroupName rg-web -Name app-contoso -StorageAccountUrl '<container-SAS-URL>'\nNew-AzWebAppSlot -ResourceGroupName rg-web -Name app-contoso -Slot staging\nSwitch-AzWebAppSlot -ResourceGroupName rg-web -Name app-contoso -SourceSlotName staging -DestinationSlotName production\nAdd-AzWebAppAccessRestrictionRule -ResourceGroupName rg-web -WebAppName app-contoso -Name office -Priority 100 -Action Allow -IpAddress 203.0.113.0/24"
   },
   "lab": {
@@ -208,8 +208,8 @@
     },
     {
       "symptom": "The backup fails.",
-      "cause": "Content plus database is over 10 GB, or the storage shared access signature (SAS) has expired.",
-      "fix": "Exclude some files, renew the SAS, or back up the database with its own tools."
+      "cause": "The content is over 10 GB, or the storage shared access signature (SAS) has expired.",
+      "fix": "Exclude some files or renew the SAS. Back up databases with their own tools."
     }
   ],
   "comparisons": [
@@ -395,7 +395,7 @@
         "label": "Backups",
         "title": "Backups",
         "body": [
-          "Basic tier and higher take automatic backups. Custom backups (with a storage account and schedule) let you choose what and how often, including linked databases. Restore to the same app, another app or a slot."
+          "Basic tier and higher take automatic backups. Custom backups (with a storage account and schedule) let you choose where and how often. They hold app files and settings only; back up databases with their own tools. Restore to the same app, another app or a slot."
         ],
         "show": [
           "users",

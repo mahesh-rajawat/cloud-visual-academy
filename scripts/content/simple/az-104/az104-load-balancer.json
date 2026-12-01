@@ -16,7 +16,7 @@
     "title": "Three web servers across zones",
     "body": [
       "A zone-redundant public Standard load balancer sits in front of three VMs in zones 1, 2 and 3, with an HTTP probe on /health. During patching, one VM fails the probe and is taken out automatically. Users don't notice.",
-      "An internal load balancer with HA ports sits in front of the SQL tier, for the availability group listener."
+      "An internal Standard load balancer sits in front of the SQL tier for the availability group listener. Its rule for TCP 1433 has Floating IP turned on, so SQL Server sees the listener IP as the destination."
     ]
   },
   "architectureDecisions": [
@@ -104,6 +104,9 @@
     ],
     "misconceptions": [
       "10d456abfdb3"
+    ],
+    "example": [
+      "22b2a7b17508"
     ]
   }
 }

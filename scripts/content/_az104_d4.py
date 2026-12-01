@@ -105,7 +105,7 @@ WALK["az104-public-ip"] = walk(
        "Customers need a fixed address that does not change, and you want nothing else exposed.",
        add=["net"]),
      S("concept", "SKU", "Standard public IPs",
-       "Basic public IPs were retired in September 2025, so new ones are Standard. Standard IPs are static (the address never changes), and can be zone-redundant, zonal or non-zonal. Tier is regional, or global for cross-region load balancers.",
+       "Basic public IPs were retired in September 2025, so new ones are Standard. Standard IPs are static (the address never changes). In a region with zones, they are zone-redundant or zonal (pinned to one zone). Non-zonal exists only in regions without zones. Tier is regional, or global for cross-region load balancers.",
        add=["pip"], edges=[("net", "pip")], learn=[0, 1]),
      S("concept", "Secure", "Closed until you open it",
        "A Standard public IP is secure by default: inbound traffic is blocked unless a network security group allows it.",
@@ -114,7 +114,7 @@ WALK["az104-public-ip"] = walk(
        "Attach to a VM's network interface, a load balancer frontend, a NAT gateway, a VPN gateway, Application Gateway, Azure Firewall or Bastion. A public IP prefix reserves a contiguous block of addresses, handy for allow-lists.",
        add=["vm", "lb", "nat"], edges=[("pip", "vm"), ("pip", "lb"), ("pip", "nat")], learn=[3]),
      S("recap", "Recap", "Public IPs", "Standard, static, closed by default.",
-       recap=["Standard SKU only (Basic retired)", "Static; zone-redundant, zonal or no zone", "Secure by default: NSG must allow",
+       recap=["Standard SKU only (Basic retired)", "Static; zone-redundant or zonal", "Secure by default: NSG must allow",
               "Attach to NIC, LB, NAT gateway, gateways, Bastion", "Public IP prefix = block of addresses"])])
 
 LAB["az104-public-ip"] = H(

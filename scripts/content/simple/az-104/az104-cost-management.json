@@ -9,7 +9,7 @@
     "Cost analysis: group or filter by resource group, service, location or tag. Save views. Schedule exports to a storage account. Tag reports only work if the resources themselves are tagged, or you turn on tag inheritance in Cost Management.",
     "Other alert types: credit alerts (Azure Prepayment); department spending quota alerts (Enterprise Agreement, EA); cost anomaly alerts, for sudden unusual spend.",
     "Advisor cost tips: resize or shut down VMs and scale sets that are hardly used; buy reservations or savings plans; delete idle resources.",
-    "Tuning the VM tip: per subscription, you choose the average CPU level that counts as \"hardly used\" and how far back to look (7, 14, 21, 30, 60 or 90 days). New settings can take up to 24 to 48 hours to show in the tips. You can postpone or dismiss tips, and set Advisor alerts to hear about new ones.",
+    "Tuning the VM tip: per subscription, you can set a CPU filter (5, 10, 15 or 20%) so Advisor only shows tips for VMs under that average CPU. It filters the tips; it doesn't change how Advisor finds them. You can also change how far back Advisor looks (7, 14, 21, 30, 60 or 90 days). Changes can take 24 to 48 hours to show. You can postpone or dismiss tips, and set Advisor alerts to hear about new ones.",
     "Roles: Cost Management Reader to view costs. Cost Management Contributor (or Contributor) to create budgets and exports. Advisor needs at least Reader on the resources."
   ],
   "example": {
@@ -98,7 +98,8 @@
   },
   "previous": {
     "engineer": [
-      "c9252209095f"
+      "c9252209095f",
+      "87290c43b92c"
     ],
     "configuration.limits": [
       "2173d13d7bac"

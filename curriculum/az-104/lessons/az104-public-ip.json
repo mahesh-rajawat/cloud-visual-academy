@@ -284,7 +284,7 @@
         "label": "SKU",
         "title": "Standard public IPs",
         "body": [
-          "Basic public IPs were retired in September 2025, so new ones are Standard. Standard IPs are static (the address never changes), and can be zone-redundant, zonal or non-zonal. Tier is regional, or global for cross-region load balancers."
+          "Basic public IPs were retired in September 2025, so new ones are Standard. Standard IPs are static (the address never changes). In a region with zones, they are zone-redundant or zonal (pinned to one zone). Non-zonal exists only in regions without zones. Tier is regional, or global for cross-region load balancers."
         ],
         "show": [
           "net",
@@ -434,7 +434,7 @@
         ],
         "recap": [
           "Standard SKU only (Basic retired)",
-          "Static; zone-redundant, zonal or no zone",
+          "Static; zone-redundant or zonal",
           "Secure by default: NSG must allow",
           "Attach to NIC, LB, NAT gateway, gateways, Bastion",
           "Public IP prefix = block of addresses"

@@ -27,7 +27,7 @@
   "engineer": [
     "Names: 3 to 24 characters, lowercase letters and numbers only, unique across all of Azure.",
     "Fixed at creation: the name and the performance (Standard or Premium). Usually also hierarchical namespace, though an existing account can be upgraded once to Data Lake Storage Gen2. Redundancy can be changed later (see the redundancy lesson).",
-    "Account types: Standard GPv2, for all services and every redundancy option; Premium block blobs, locally redundant storage (LRS) or zone-redundant storage (ZRS), for fast blobs with lots of transactions; Premium file shares, LRS or ZRS, for Server Message Block (SMB) and Network File System (NFS); Premium page blobs, for page blobs and unmanaged disks. Old GPv1 and BlobStorage accounts should be upgraded to GPv2.",
+    "Account types: Standard GPv2, for all services and every redundancy option; Premium block blobs, locally redundant storage (LRS) or zone-redundant storage (ZRS), for fast blobs with lots of transactions; Premium file shares, LRS or ZRS, for Server Message Block (SMB) and Network File System (NFS); Premium page blobs, LRS only, for page blobs and unmanaged disks. Old GPv1 and BlobStorage accounts should be upgraded to GPv2.",
     "Safe defaults: require secure transfer (HTTPS, and SMB 3 encryption); minimum Transport Layer Security (TLS) 1.2; no anonymous blob access; turn off Shared Key access where you can; limit network access.",
     "Encryption at rest, also called storage service encryption (SSE), a kind of server-side encryption: always on, 256-bit AES, and can't be turned off. Microsoft-managed keys are the default.",
     "Your own keys (customer-managed keys, CMK): keep the key in Key Vault or Managed HSM (hardware security module). The vault needs soft delete and purge protection. The account's managed identity needs get, wrapKey and unwrapKey on the key (the Key Vault Crypto Service Encryption User role). Turn on automatic key version updates so rotated keys are picked up. Queue and Table data is only covered by your key if you choose that when you create the account.",
@@ -107,11 +107,11 @@
     "limits": [
       "Name: 3 to 24 lowercase letters and numbers",
       "Double encryption only at creation",
-      "Premium accounts: LRS or ZRS only"
+      "Premium block blob and premium file share accounts: LRS or ZRS. Premium page blob accounts: LRS only"
     ],
     "portal": [
       "Storage accounts > Create > Basics: subscription, resource group, name, region, performance (Standard/Premium and premium account type), redundancy.",
-      "Advanced: require secure transfer, allow anonymous access, enable storage account key access, minimum TLS version, hierarchical namespace, access tier default (Hot/Cool).",
+      "Advanced: require secure transfer, allow anonymous access, enable storage account key access, minimum TLS version, hierarchical namespace, default access tier (Hot, Cool or Cold).",
       "Networking and Data protection tabs: public access, soft delete, versioning.",
       "Encryption tab: encryption type (MMK/CMK), enable support for CMK on queues and tables, infrastructure encryption.",
       "Existing account > Security + networking > Encryption: switch to customer-managed keys, select key vault/key and identity. Encryption scopes: + Add."
@@ -177,9 +177,9 @@
       "fix": "Create a new account and move the data (AzCopy or object replication)."
     },
     {
-      "symptom": "Some apps fail after setting minimum TLS 1.2.",
-      "cause": "Those apps still use TLS 1.0 or 1.1.",
-      "fix": "Update the apps. Storage logs show which TLS version each request used."
+      "symptom": "An old app can't connect to storage at all.",
+      "cause": "Azure Storage now accepts only TLS 1.2 and TLS 1.3. Requests that use TLS 1.0 or 1.1 are rejected.",
+      "fix": "Update the app, or its .NET or Java runtime, to use TLS 1.2 or later. Storage logs show which TLS version each request used. Keep minimum TLS 1.2 set, because policies and audits check that setting."
     }
   ],
   "comparisons": [

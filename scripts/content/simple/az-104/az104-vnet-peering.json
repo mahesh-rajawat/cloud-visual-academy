@@ -76,7 +76,7 @@
     }
   ],
   "configuration.limits": [
-    "650 peerings per VNet (Azure Virtual Network Manager can connect up to 1,000 spokes to one hub)",
+    "650 peerings per VNet (for bigger designs, Azure Virtual Network Manager can manage the peerings for you)",
     "Address spaces must not overlap",
     "Use remote gateways needs a gateway in the other VNet and none in this one"
   ],
@@ -100,7 +100,8 @@
       "f4bcdfd04236"
     ],
     "configuration.limits": [
-      "e36cef5f9cc8"
+      "e36cef5f9cc8",
+      "134f4033ae16"
     ],
     "misconceptions": [
       "37b4eb25aa86"

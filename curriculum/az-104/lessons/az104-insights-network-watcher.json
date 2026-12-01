@@ -30,6 +30,7 @@
     "Storage insights: no setup, it uses storage platform metrics. Shows capacity, availability, transactions, end-to-end and server latency, and failures by type, across your accounts.",
     "Network insights: a map and health view of network resources (gateways, load balancers, virtual networks or VNets), with links to each resource's insights and to Connection Monitor results.",
     "Network Watcher tools: topology; IP flow verify; network security group (NSG) diagnostics; next hop; effective security rules; connection troubleshoot; packet capture; virtual private network (VPN) troubleshoot; VNet flow logs; Traffic analytics.",
+    "Agent needs: Connection troubleshoot no longer needs an agent (older material says it does). Packet capture and Connection Monitor (Azure VM sources) still need the Network Watcher agent extension.",
     "NSG flow logs are retiring on 30 September 2027. You can no longer create new ones. Use VNet flow logs instead.",
     "Connection Monitor, sources: Azure VMs and scale sets need the Network Watcher agent extension. On-premises machines must be Azure Arc-enabled first, then use the Azure Monitor Agent. Destinations need no agent.",
     "Connection Monitor, destinations and tests: an IP, a domain name (FQDN) or an Azure resource, tested with TCP, HTTP or ICMP. Set thresholds for the % of failed checks and the round-trip time (RTT).",

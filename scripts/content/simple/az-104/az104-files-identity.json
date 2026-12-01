@@ -1,11 +1,11 @@
 {
   "learningObjective": "Turn on identity-based sign-in for Azure Files, give share permissions with role-based access control (RBAC), set NTFS (folder and file) permissions, and fix Server Message Block (SMB) access problems.",
   "engineer": [
-    "Identity sources (pick one per storage account): on-premises AD DS, where you join the storage account to AD with the AzFilesHybrid module and users must be synced to Entra ID; Microsoft Entra Domain Services; Microsoft Entra Kerberos, for synced (hybrid) users, where clients get Kerberos tickets from Entra ID, so they don't need to reach a domain controller.",
+    "Identity sources (pick one per storage account): on-premises AD DS, where you join the storage account to AD with the AzFilesHybrid module and users must be synced to Entra ID; Microsoft Entra Domain Services; Microsoft Entra Kerberos, for hybrid (synced) users and for cloud-only users. With Entra Kerberos, clients get Kerberos tickets from Entra ID, so they don't need to reach a domain controller.",
     "Two layers of permissions: first share-level (Azure RBAC), then folder and file level (NTFS). A user gets the stricter of the two.",
     "Share-level roles: Storage File Data SMB Share Reader, read only; Storage File Data SMB Share Contributor, read, write and delete; Storage File Data SMB Share Elevated Contributor, which can also change NTFS permissions. Or set a default share-level permission for every signed-in identity.",
     "NTFS permissions: normal Windows permissions (ACLs), set with icacls or File Explorer. Usually an admin mounts the share with the account key, or as a user with Elevated Contributor, to set them.",
-    "Who you can give roles to: identities synced to Entra ID (for AD DS and Entra Kerberos). Cloud-only accounts can't use AD DS sign-in.",
+    "Who you can give roles to: AD DS needs identities synced to Entra ID, so cloud-only accounts can't use AD DS sign-in. Entra Kerberos works with synced users and with cloud-only users. Cloud-only users need supported Windows versions (recent Windows 11 builds or Windows Server 2025) and the cloud-only groups setting on the storage account's Entra app.",
     "Network: the client needs outbound TCP port 445, and the storage firewall must allow it. Over the internet, SMB 3.x with encryption is required. If port 445 is blocked, use a virtual private network (VPN), ExpressRoute or a private endpoint."
   ],
   "example": {
@@ -17,7 +17,7 @@
   },
   "architectureDecisions": [
     "Give share roles to groups: and keep the NTFS permissions the same as on the old file server.",
-    "Entra Kerberos for hybrid users: it's the best choice when Entra-joined PCs can't reach a domain controller.",
+    "Entra Kerberos for hybrid and cloud-only users: it's the best choice when Entra-joined PCs can't reach a domain controller, or when users exist only in the cloud.",
     "Use private endpoints: so SMB traffic stays on private connections."
   ],
   "misconceptions": [
@@ -61,9 +61,9 @@
       "fix": "Give admins Storage File Data SMB Share Elevated Contributor."
     },
     {
-      "symptom": "Kerberos sign-in fails for a cloud-only user.",
-      "cause": "AD DS and Entra Kerberos need synced (hybrid) users.",
-      "fix": "Use a synced identity, or check Microsoft's current support for cloud-only users."
+      "symptom": "A cloud-only user can't sign in to a share that uses AD DS.",
+      "cause": "AD DS sign-in needs users that are synced from AD to Entra ID.",
+      "fix": "Use a synced user, or switch the account to Microsoft Entra Kerberos, which also supports cloud-only users."
     }
   ],
   "configuration.limits": [
@@ -77,7 +77,7 @@
     "Storage File Data SMB Share Elevated Contributor or the account key, to set NTFS permissions"
   ],
   "configuration.prerequisites": [
-    "Users synced to Entra ID (for AD DS and Entra Kerberos)",
+    "For AD DS: users synced to Entra ID. For Entra Kerberos: synced users or cloud-only users",
     "Domain-joined PCs (or Entra-joined, for Kerberos)",
     "TCP port 445 open"
   ],
@@ -98,7 +98,17 @@
       "2d86cd69de0b"
     ],
     "engineer": [
-      "b1086d47e69c"
+      "b1086d47e69c",
+      "d67b772eb9bc"
+    ],
+    "architectureDecisions": [
+      "d5487900efd8"
+    ],
+    "troubleshooting": [
+      "576e6378d014"
+    ],
+    "configuration.prerequisites": [
+      "357370e209e1"
     ]
   }
 }

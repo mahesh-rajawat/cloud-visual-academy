@@ -80,14 +80,16 @@
     "from": "eab38c41c96c"
   },
   "az104-q-ent-12": {
-    "explanation": "The reset worked in the cloud, but the new password never reached on-premises Active Directory, so on-premises PCs still accept the old one. Password writeback sends the new password from Entra ID back to AD. Turn it on in Entra Connect or Cloud Sync, and in Password reset > On-premises integration.",
+    "explanation": "A synced user's password lives in on-premises AD. Before a reset, SSPR checks that the writeback service is available. If it isn't, the user is told the password can't be reset. Turn on password writeback in Entra Connect or Cloud Sync, and in Password reset > On-premises integration.",
     "options": {
-      "b": "Password hash synchronisation copies password hashes from AD to the cloud. Here the password must go the other way, from the cloud to AD.",
-      "c": "Licences given through groups don't change where a password is written.",
-      "d": "The number of methods decides whether a user may reset at all. The reset already worked here."
+      "b": "Password hash sync is already on. It copies password hashes from AD to the cloud, not new passwords from the cloud back to AD.",
+      "c": "Licences given through groups don't decide whether a synced user's password can be written back.",
+      "d": "Methods decide how a user proves who they are. Cloud-only users with the same policy can reset, so the methods are not the problem.",
+      "a": "Correct. Writeback lets SSPR write the new password to on-premises AD."
     },
     "memory": "Writeback = cloud to on-premises. Hash sync = on-premises to cloud.",
-    "from": "6b0cca84029d"
+    "from": "6b0cca84029d",
+    "stem": "Users synced from on-premises Active Directory (AD) with password hash sync try to use SSPR. Cloud-only users can reset their passwords, but synced users are told their password can't be reset right now. What is missing?"
   },
   "az104-q-x-001": {
     "explanation": "Creating and managing users and groups is directory work, so it needs a Microsoft Entra role, not an Azure role. User Administrator manages users and groups (and resets passwords for non-admins) without control over the rest of the tenant.",
@@ -100,14 +102,28 @@
     "from": "d066da697018"
   },
   "az104-q-x-004": {
-    "explanation": "Some services are not available in every country, so a licence can only be given directly to a user whose usage location is set. Job title, manager and department are optional details.",
+    "explanation": "Direct assignment needs a usage location on the user. Group-based licensing is more forgiving: if a user has none, it uses the tenant's location. It can still fail if a service in the licence isn't offered in that country. Set usage location when you create users to avoid surprises.",
     "options": {
-      "a": "Job title is optional. It is useful for dynamic group rules, but not needed for licences.",
-      "b": "Manager is optional and has nothing to do with licensing.",
-      "c": "Department is optional. It is often used in dynamic group rules, not for licences."
+      "a": "That happens with direct assignment. With a group, a user without a usage location gets the tenant's location.",
+      "b": "Licensing never changes group membership. Errors show in the group's licence view instead.",
+      "c": "Licence assignment doesn't depend on sign-in. It happens when the user joins the group.",
+      "d": "Correct. Group-based licensing uses the tenant location for users without one."
     },
-    "memory": "No usage location, no direct licence. Group licences fall back to the tenant's country.",
-    "from": "4ce15259f84b"
+    "memory": "Direct licence: usage location needed. Group licence: tenant's country fills the gap.",
+    "from": "4ce15259f84b",
+    "stem": "User3 has no usage location. You add User3 to group G-E3, which assigns Microsoft 365 E3 with group-based licensing. What happens?",
+    "optionText": {
+      "a": "The assignment fails until you set User3's usage location.",
+      "b": "User3 is removed from G-E3.",
+      "c": "The licence waits until User3 signs in for the first time.",
+      "d": "The licence is assigned, using the tenant's country as the usage location."
+    },
+    "correct": [
+      "d"
+    ],
+    "docs": [
+      "https://learn.microsoft.com/entra/identity/users/licensing-groups-assign"
+    ]
   },
   "az104-q-x-008": {
     "explanation": "In B2B collaboration your tenant only holds a guest record. The guest signs in with their own work, school or personal account, so their home organisation keeps control of their password and MFA.",
@@ -210,14 +226,28 @@
     "from": "6b8da11aac04"
   },
   "az104-q-x-021": {
-    "explanation": "Resources don't inherit tags from their resource group, not even new ones. To copy the tag, use an \"Inherit a tag from the resource group\" policy (Modify, with remediation for existing resources) or tag the resources yourself.",
+    "explanation": "The Cost Management tag inheritance setting copies subscription and resource group tags to the usage records of child resources. The resources keep their own tags. It works for EA, MCA and MPA billing accounts and takes 8 to 24 hours to update. Use a Modify policy when the tag must be on the resource itself.",
     "options": {
-      "a": "Tags are not inherited. Only the resource group itself gets the tag.",
-      "c": "Billing doesn't add tags. Cost Management can show inherited tags in cost reports if you turn that on, but the resources stay untagged.",
-      "d": "Adding a tag to the group doesn't remove anything."
+      "a": "This writes the tag onto every resource, so the resources change. The requirement says they must not.",
+      "c": "Resources never inherit tags from their resource group on their own.",
+      "d": "A lock blocks changes or deletion. It doesn't add tags to resources or to cost data.",
+      "b": "Correct. Tag inheritance adds the group's tags to the usage records only, not to the resources."
     },
-    "memory": "Tags never flow down by themselves; Policy copies them.",
-    "from": "24e58760315a"
+    "memory": "Tag in cost reports only = Cost Management tag inheritance. Tag on the resource = Modify policy.",
+    "from": "24e58760315a",
+    "stem": "Your company has an Enterprise Agreement. Finance wants cost analysis to show the cost of every resource in rg-web under the CostCenter tag of rg-web. The resources themselves must not be changed. What should you do?",
+    "optionText": {
+      "a": "Assign the policy 'Inherit a tag from the resource group' and run a remediation task.",
+      "b": "Turn on the tag inheritance setting in Cost Management.",
+      "c": "Nothing. Resources take the tags of their resource group automatically.",
+      "d": "Add a ReadOnly lock to rg-web."
+    },
+    "correct": [
+      "b"
+    ],
+    "docs": [
+      "https://learn.microsoft.com/azure/cost-management-billing/costs/enable-tag-inheritance"
+    ]
   },
   "az104-q-x-022": {
     "explanation": "\"Must be blocked\" means a Deny effect. The built-in \"Require a tag on resources\" denies any create or update request without the Department tag.",
@@ -270,14 +300,28 @@
     "from": "a985bb85e455"
   },
   "az104-q-x-028": {
-    "explanation": "A budget only sends alerts. Resources keep running unless you connect an action group that runs automation, such as a runbook that stops VMs.",
+    "explanation": "Budgets reset automatically at the end of each period (monthly, quarterly or yearly) with the same amount, until the expiration date. The cost they count starts at zero in the new period. When the expiration date passes, the budget is deleted.",
     "options": {
-      "a": "Budgets never stop resources by themselves.",
-      "b": "Budgets never delete anything.",
-      "d": "Budgets don't block deployments. Only Policy or permissions can do that."
+      "a": "A budget is deleted only when its expiration date passes. Using up the amount doesn't end it.",
+      "b": "Each new period starts again at zero. You don't need to change the amount.",
+      "d": "Budgets don't carry cost from one period to the next. Each period is counted on its own.",
+      "c": "Correct. Budgets reset at the end of each period until they expire."
     },
-    "memory": "Budgets warn; automation acts.",
-    "from": "9a3f6acdca1b"
+    "memory": "New period: back to zero, same amount. Expiration date: budget deleted.",
+    "from": "9a3f6acdca1b",
+    "stem": "You created a monthly budget of 1,000 USD for Sub1, with an expiration date at the end of next year. In March, actual cost reached 1,000 USD and the 100% alert was sent. What happens to the budget on 1 April?",
+    "optionText": {
+      "a": "It is deleted, because its amount was used up.",
+      "b": "It stays at 100% until you raise the budget amount.",
+      "c": "It resets: the cost it counts starts again at zero, with the same 1,000 USD amount.",
+      "d": "March's spend carries over, so April starts at 100%."
+    },
+    "correct": [
+      "c"
+    ],
+    "docs": [
+      "https://learn.microsoft.com/azure/cost-management-billing/costs/tutorial-acm-create-budgets"
+    ]
   },
   "az104-q-st-02": {
     "explanation": "Two requirements decide it. Step 1: reading during an outage with no failover needs a readable secondary endpoint, so an RA- option. Step 2: the archive tier works only on LRS, GRS and RA-GRS accounts, not on zone-redundant ones. Only RA-GRS meets both.",
@@ -360,14 +404,15 @@
     "from": "4566981b9497"
   },
   "az104-q-sacc-03": {
-    "explanation": "The minimum TLS version setting rejects requests that use older TLS versions. Set it to TLS 1.2.",
+    "explanation": "The minimum TLS version setting rejects requests that use an older TLS version. Set it to TLS 1.2; Azure Policy checks this setting. Note: Azure Storage itself now supports only TLS 1.2 and TLS 1.3.",
     "options": {
-      "b": "Secure transfer required forces HTTPS, but HTTPS can still use TLS 1.0 or 1.1 unless the minimum version is raised.",
+      "b": "Secure transfer required forces HTTPS instead of HTTP. It doesn't set the lowest TLS version that the account accepts.",
       "c": "Infrastructure encryption is a second layer of encryption for stored data. It doesn't control TLS versions.",
       "d": "A private endpoint changes the network path, not which TLS versions are accepted."
     },
-    "memory": "Secure transfer = HTTPS only. Minimum TLS = which HTTPS versions.",
-    "from": "3f130cb447de"
+    "memory": "Secure transfer = HTTPS only. Minimum TLS = lowest TLS version (set 1.2).",
+    "from": "3f130cb447de",
+    "stem": "Your security baseline says every storage account must require TLS 1.2 or later, and Azure Policy will report any account that doesn't. Which account setting do you configure?"
   },
   "az104-q-enc-01": {
     "explanation": "Customer-managed keys need a key vault with soft delete and purge protection, so the key can't be lost by mistake. The storage account's managed identity also needs get, wrapKey and unwrapKey on the key (for example Key Vault Crypto Service Encryption User).",
@@ -609,24 +654,46 @@
     "from": "e4a3fa106777"
   },
   "az104-q-x-045": {
-    "explanation": "Object replication needs blob versioning on both accounts and change feed on the source account.",
+    "explanation": "A source account can replicate to no more than two destination accounts, with one policy for each destination. To get a third copy, remove one policy, or copy the data another way (for example with AzCopy).",
     "options": {
-      "a": "Versioning is needed on the destination too, not only the source.",
-      "c": "Soft delete isn't a requirement for object replication.",
-      "d": "Hierarchical namespace isn't supported with object replication."
+      "a": "Correct. One source account can have at most two destination accounts.",
+      "c": "One policy can hold up to 1,000 rules, one for each container pair.",
+      "d": "Source and destination can be in different regions, subscriptions and even tenants.",
+      "b": "Change feed is needed only on the source account. Destination accounts need blob versioning."
     },
-    "memory": "Versions on both, change feed on the source.",
-    "from": "724ca8d616e9"
+    "memory": "Object replication: one source, at most two destination accounts.",
+    "from": "724ca8d616e9",
+    "stem": "Storage account stsrc01 already has object replication policies to two destination accounts. You need a copy of its blobs in a third account, stdst03, but creating the third policy fails. What is the reason?",
+    "optionText": {
+      "a": "A source account can replicate to at most two destination accounts",
+      "b": "Change feed must also be turned on in every destination account",
+      "c": "One replication policy can hold only one rule",
+      "d": "The third account must be in the same region as the source"
+    },
+    "correct": [
+      "a"
+    ]
   },
   "az104-q-x-046": {
-    "explanation": "Once a container is a replication destination, writes to it fail with 409 (Conflict) for as long as the policy exists.",
+    "explanation": "You can archive a blob in the destination container, but object replication fails for any blob that is in the Archive tier, in the source or the destination. Rehydrating it doesn't restart replication; only a new update after rehydration does.",
     "options": {
-      "b": "Object replication doesn't delete the destination; it copies into it.",
-      "c": "Versioning is required but doesn't block writes by itself. The replication policy does.",
-      "d": "Key changes would cause 403 signature errors for key-based requests, not this."
+      "b": "Writes to the destination fail, but you can still call Set Blob Tier there, so the archive move works.",
+      "c": "Object replication doesn't rehydrate blobs. Archived blobs simply fail to replicate.",
+      "d": "Tier changes aren't copied between the accounts. Each account keeps its own tier.",
+      "a": "Correct. A blob in the Archive tier can't be replicated."
     },
-    "memory": "Destination of object replication = read-only for writes.",
-    "from": "74c7e78de36d"
+    "memory": "Archived blob = no object replication for that blob.",
+    "from": "74c7e78de36d",
+    "stem": "Object replication copies blobs from stweu to stneu. To save money, an admin moves some blobs in the destination container on stneu to the Archive tier. Later, those blobs are updated on stweu. What happens?",
+    "optionText": {
+      "a": "Replication of those blobs fails, because archived blobs can't be replicated",
+      "b": "The tier change was rejected, because the destination container is read-only",
+      "c": "Azure rehydrates the archived blobs and then copies the update",
+      "d": "The matching blobs on stweu are moved to Archive too"
+    },
+    "correct": [
+      "a"
+    ]
   },
   "az104-q-x-048": {
     "explanation": "For customer-managed keys, the key vault must have soft delete and purge protection turned on, so the key can't be permanently lost by mistake.",
@@ -658,24 +725,53 @@
     "from": "a24edb787745"
   },
   "az104-q-x-051": {
-    "explanation": "NFS Azure file shares need SSD file shares on a FileStorage account (the \"premium\" file shares). NFS on HDD shares is only in preview. NFS shares must also be reached through a private network path.",
+    "explanation": "NFS Azure file shares have no user-based authentication, so access is controlled by the network. Clients must connect through a private endpoint, or through a service endpoint with a virtual network rule. IP address rules are not supported for NFS shares.",
     "options": {
-      "a": "General-purpose v2 accounts hold HDD pay-as-you-go shares, which are SMB only.",
-      "c": "Premium block blob accounts hold blobs, not Azure file shares.",
-      "d": "SMB 3.1 is a different protocol. It doesn't give you NFS."
+      "a": "Correct. NFS shares rely on network rules: private endpoint or service endpoint.",
+      "c": "Secure transfer is about encryption. It doesn't add IP rule support for NFS.",
+      "d": "NFS shares don't use SAS or user sign-in. They rely on network rules only.",
+      "b": "IP address rules accept only public IPv4 addresses, and NFS shares don't support IP rules anyway."
     },
-    "memory": "NFS file shares = SSD (FileStorage) + private network.",
-    "from": "a19413d8c843"
+    "memory": "NFS share: private endpoint or service endpoint + VNet rule. No IP rules.",
+    "from": "a19413d8c843",
+    "stem": "Linux VMs use an NFS Azure file share. The security team wants to allow access only from the office public IP address 203.0.113.10 with an IP address rule. Why won't this work, and what should you use?",
+    "optionText": {
+      "a": "NFS shares don't support IP address rules; use a private endpoint, or a service endpoint with a virtual network rule",
+      "b": "IP address rules need each VM's private IP address instead",
+      "c": "Turn on Secure transfer required first, and then the IP rule works",
+      "d": "Use a shared access signature (SAS) when you mount the share"
+    },
+    "correct": [
+      "a"
+    ],
+    "docs": [
+      "https://learn.microsoft.com/azure/storage/files/files-nfs-protocol",
+      "https://learn.microsoft.com/azure/storage/files/storage-files-networking-overview"
+    ]
   },
   "az104-q-x-052": {
-    "explanation": "SMB uses outbound TCP port 445, and many home internet providers block it. A timeout is the typical sign. Use a VPN, ExpressRoute or Azure File Sync instead.",
+    "explanation": "A point-to-site VPN connects one device to the virtual network. SMB traffic to the private endpoint then goes inside the VPN tunnel, so the provider's port 445 block doesn't apply. Also set up DNS so the share name resolves to the private IP address.",
     "options": {
-      "b": "A share's size doesn't cause connection timeouts.",
-      "c": "Soft delete protects deleted shares. It doesn't affect connections.",
-      "d": "A size limit (quota) doesn't stop clients from connecting."
+      "b": "The rule allows the IP address, but the provider still blocks port 445, so the connection still times out.",
+      "c": "NFS doesn't support clients on the internet, so it can't help a home user without a VPN.",
+      "d": "SMB still uses port 445, so the block stays. Turning it off also weakens security.",
+      "a": "Correct. Traffic goes inside the VPN tunnel, so the port 445 block doesn't apply."
     },
-    "memory": "SMB timeout from home = port 445 blocked.",
-    "from": "fe2a4aeb69a3"
+    "memory": "Port 445 blocked for one user: point-to-site VPN + private endpoint.",
+    "from": "fe2a4aeb69a3",
+    "stem": "A remote employee's home internet provider blocks outbound TCP port 445, so they can't mount an SMB Azure file share. You must give this one user access. What should you set up?",
+    "optionText": {
+      "a": "A point-to-site VPN to the virtual network, and a private endpoint for the storage account",
+      "b": "An IP address rule on the storage account for the user's home IP address",
+      "c": "Change the share to NFS",
+      "d": "Turn off Secure transfer required"
+    },
+    "correct": [
+      "a"
+    ],
+    "docs": [
+      "https://learn.microsoft.com/azure/storage/files/storage-files-networking-overview"
+    ]
   },
   "az104-q-x-053": {
     "explanation": "The Blob access level lets anyone read a blob if they know its URL, but not list what is in the container. The account must also allow blob anonymous access.",
@@ -758,14 +854,18 @@
     "from": "99d1791a04b5"
   },
   "az104-q-share-01": {
-    "explanation": "On older general-purpose v2 (HDD pay-as-you-go) accounts, shares above 5 TiB need the large file shares setting, which raises the limit to 100 TiB and can't be turned off again. New provisioned v2 file shares go up to 256 TiB.",
+    "explanation": "New pay-as-you-go file shares can already grow to 100 TiB. Only old accounts that were created before the large file shares feature need it turned on. It raises the limit to 100 TiB and can't be turned off again. Provisioned v2 file shares go up to 256 TiB.",
     "options": {
       "b": "The tier (Transaction optimized, Hot, Cool) changes cost, not the maximum size.",
       "c": "NFS isn't available on general-purpose v2 accounts; NFS needs SSD file shares.",
       "d": "File shares can't be joined into one bigger share."
     },
-    "memory": "Older pay-as-you-go shares: over 5 TiB needs large file shares.",
-    "from": "b455e949c4d3"
+    "memory": "Old pay-as-you-go account, share over 5 TiB: turn on large file shares.",
+    "from": "b455e949c4d3",
+    "stem": "On an old Standard general-purpose v2 account, created before large file shares existed, you can't set a file share quota above 5 TiB. You need 10 TiB. What should you do?",
+    "docs": [
+      "https://learn.microsoft.com/azure/storage/files/storage-files-scale-targets"
+    ]
   },
   "az104-q-arm-01": {
     "explanation": "Parameters are the inputs of a template. The person who deploys it gives their values, such as the admin username. Variables are worked out inside the template, outputs come back after the deployment, and resources are the things being built.",
@@ -987,14 +1087,15 @@
     "from": "6cd171de9adc"
   },
   "az104-q-vmss-03": {
-    "explanation": "Flapping happens when the scale-out and scale-in thresholds are too close. With 60% and 55%, removing one instance pushes CPU back over 60%, so it scales out again. Make a wide gap (for example 70% and 30%) and use a longer cooldown.",
+    "explanation": "Before autoscale removes an instance, it estimates the new load: 54% × 6 ÷ 5 ≈ 65%. That is above the 60% scale-out line, so autoscale skips the scale-in to avoid flapping (in, then out again). The thresholds are too close. Make a wide gap, for example scale out above 70% and scale in below 30%.",
     "options": {
-      "b": "A shorter cooldown lets autoscale react even faster, so it would flap more often.",
+      "b": "A shorter cooldown doesn't change the estimate. Autoscale would still skip the scale-in.",
       "c": "Orchestration mode (Uniform or Flexible) doesn't change how thresholds are compared.",
-      "d": "The maximum only caps the count. Removing it doesn't stop the in-out loop."
+      "d": "The maximum only caps the count. The problem is that every scale-in is skipped, not the upper limit."
     },
-    "memory": "Flapping? Widen the gap and lengthen the cooldown.",
-    "from": "c84add1ddd77"
+    "memory": "Stuck scaled out? Thresholds too close: widen the gap.",
+    "from": "c84add1ddd77",
+    "stem": "After a peak, a scale set stays at 6 instances for hours, even though average CPU has dropped to about 54%. Autoscale rules: scale out when CPU > 60%, scale in when CPU < 55%. What is the fix?"
   },
   "az104-q-cont-acr-01": {
     "explanation": "Geo-replication keeps copies of the registry in several regions behind one login server. It is a Premium-only feature. Premium also adds private endpoints and customer-managed keys.",
@@ -1034,7 +1135,8 @@
       "d": "Rolling is not an ACI restart policy. The options are Always, OnFailure and Never."
     },
     "memory": "Run once, retry on error = OnFailure.",
-    "from": "a67733a13d9f"
+    "from": "a67733a13d9f",
+    "stem": "An ACI container runs a nightly batch task. It must run again if it fails, and must not restart after it completes successfully. Which restart policy do you set?"
   },
   "az104-q-aci-02": {
     "explanation": "An ACI DNS name label gives the FQDN <label>.<region>.azurecontainer.io. The label must be unique in that region.",
@@ -1057,14 +1159,15 @@
     "from": "1ca7bb2106e0"
   },
   "az104-q-aca-02": {
-    "explanation": "Ingress decides who can reach a container app. Internal ingress allows only traffic from inside the environment (and its VNet). External ingress makes it reachable from the internet.",
+    "explanation": "Ingress decides who can reach a container app. Internal ingress allows traffic only from other apps in the same environment. External ingress publishes the app on the environment's inbound IP, which here is public. If the environment itself was created as internal, external ingress only reaches your VNet; for internet access you need a new external environment.",
     "options": {
       "b": "Replicas change capacity. They don't change who can reach the app.",
       "c": "The ACR admin user is about pulling images. It has nothing to do with inbound traffic.",
       "d": "Revision mode controls versions and traffic splitting, not public or private access."
     },
     "memory": "Public app = external ingress.",
-    "from": "e9e71cb295f2"
+    "from": "e9e71cb295f2",
+    "stem": "A container app runs in an environment with a public inbound IP. Today only other apps in the same environment can reach it. It must be reachable from the internet. What do you change?"
   },
   "az104-q-cscale-01": {
     "explanation": "Min replicas 0 lets the app scale to zero when idle. An HTTP rule with concurrency 20 adds a replica for every 20 requests in progress. Max replicas 15 caps it (the default max is 10; you can raise it to 1,000).",
@@ -1235,14 +1338,29 @@
     "from": "e56ce75374cb"
   },
   "az104-q-aso-05": {
-    "explanation": "Custom backups work from the Basic tier (only for the production slot on Basic). Point the backup at a storage account, set a schedule and add the linked database. A backup can be up to 10 GB, and the database can be at most 4 GB of that. Linked database backups end on 31 March 2028.",
+    "explanation": "Custom backups work from the Basic tier (on Basic, only the production slot). Point the backup at a storage account and set a schedule. New custom backups can't include a linked database any more: the option was removed for MySQL and PostgreSQL in November 2025 and for Azure SQL in April 2026. Protect the database with its own backups: Azure SQL takes automated backups that you can restore to a point in time.",
     "options": {
       "a": "You don't need Standard. Custom backups already work on Basic.",
-      "b": "Automatic backups don't include linked databases, and you can't choose where they are stored.",
-      "d": "AzCopy only copies files. It doesn't make an App Service backup that you can restore."
+      "b": "Automatic backups never include databases, and you can't choose where they are stored.",
+      "d": "Correct. The custom backup covers the app, and Azure SQL backs up the database itself.",
+      "c": "New custom backups can no longer include a linked database (removed for Azure SQL in April 2026). Use the database's own backups."
     },
-    "memory": "Backup with a database = custom backup (Basic+, 10 GB max, database 4 GB).",
-    "from": "084453ac9be9"
+    "memory": "App = custom backup (Basic+). Database = its own backups.",
+    "from": "084453ac9be9",
+    "stem": "A Basic-tier app uses an Azure SQL database. You need scheduled backups of the app in your own storage account, and the database must be protected too. What should you do?",
+    "optionText": {
+      "a": "Scale up to Standard first, then configure a custom backup",
+      "b": "Rely on automatic backups",
+      "c": "Configure a custom backup and add the Azure SQL database to it as a linked database",
+      "d": "Configure a scheduled custom backup of the app to a storage account, and protect the database with Azure SQL's own automated backups"
+    },
+    "correct": [
+      "d"
+    ],
+    "docs": [
+      "https://learn.microsoft.com/azure/app-service/manage-backup",
+      "https://learn.microsoft.com/azure/azure-sql/database/automated-backups-overview"
+    ]
   },
   "az104-q-aso-06": {
     "explanation": "Custom backups go into a blob container in a storage account that you choose. Automatic backups are stored by the platform, and you can't pick where.",
@@ -1325,14 +1443,25 @@
     "from": "e10db9974b3d"
   },
   "az104-q-x-070": {
-    "explanation": "az deployment group what-if compares your file with what is deployed. It lists creates, changes and deletes, and changes nothing.",
+    "explanation": "what-if marks each change with a symbol: + Create, - Delete, ~ Modify. ~ means the resource exists, is in the template, and some properties will change. Here the address prefix changes from 10.0.0.0/16 to 10.10.0.0/16. Check ~ lines carefully before you deploy.",
     "options": {
-      "b": "az bicep build turns Bicep into JSON. It doesn't compare with Azure.",
-      "c": "az group export creates a template from existing resources. It isn't a preview.",
-      "d": "validate checks the template can deploy, but it doesn't show the changes per resource."
+      "b": "Create is shown with the + symbol, for a resource that doesn't exist yet.",
+      "c": "Delete is shown with the - symbol, and only happens in Complete mode.",
+      "d": "Ignore means the resource isn't in the template and won't be touched. Here vnet-app is in the template."
     },
-    "memory": "Preview changes = what-if.",
-    "from": "e83509233940"
+    "memory": "what-if: + create, - delete, ~ modify.",
+    "from": "e83509233940",
+    "stem": "You run az deployment group what-if. The output shows these lines. What does the ~ symbol mean?",
+    "code": "~ Microsoft.Network/virtualNetworks/vnet-app [2023-09-01]\n    ~ properties.addressSpace.addressPrefixes: [\n      - 0: \"10.0.0.0/16\"\n      + 0: \"10.10.0.0/16\"\n      ]",
+    "optionText": {
+      "a": "Modify: vnet-app exists and some of its properties will change",
+      "b": "Create: vnet-app doesn't exist yet and will be created",
+      "c": "Delete: vnet-app will be deleted",
+      "d": "Ignore: vnet-app exists but isn't in the template"
+    },
+    "correct": [
+      "a"
+    ]
   },
   "az104-q-x-072": {
     "explanation": "az bicep build compiles a Bicep file into ARM JSON. az bicep decompile goes the other way (JSON to Bicep).",
@@ -1455,14 +1584,27 @@
     "from": "62eb933a7fb2"
   },
   "az104-q-x-088": {
-    "explanation": "Give the container app a managed identity, then assign AcrPull to that identity on the registry. No password is stored. In a registry using 'RBAC Registry + ABAC Repository Permissions' mode, use Container Registry Repository Reader instead.",
+    "explanation": "For image pulls from ACR, Azure Container Instances supports only a user-assigned managed identity. Create the identity, give it AcrPull on the registry, then run az container create with --acr-identity and --assign-identity set to that identity. No password is stored. (In a registry using 'RBAC Registry + ABAC Repository Permissions' mode, use Container Registry Repository Reader instead of AcrPull.)",
     "options": {
-      "a": "The admin user has a password that you must store, which the requirement rules out.",
-      "c": "A SAS is a storage account token. Container Registry doesn't use it.",
+      "a": "ACI doesn't support image pulls from ACR with a system-assigned identity. It must be user-assigned.",
+      "c": "The admin user has a password that you must store, which the requirement rules out.",
       "d": "Anonymous pull makes the images public to everyone. It's not for private images."
     },
-    "memory": "No stored password = managed identity + AcrPull.",
-    "from": "aa153aa507c7"
+    "memory": "ACI pulls from ACR with a user-assigned identity (--acr-identity).",
+    "from": "aa153aa507c7",
+    "stem": "An ACI container group must pull a private image from ACR with a managed identity, without storing passwords. What should you use?",
+    "optionText": {
+      "a": "A system-assigned managed identity on the container group, with AcrPull on the registry",
+      "b": "A user-assigned managed identity with AcrPull, passed with --acr-identity and --assign-identity",
+      "c": "The registry admin user",
+      "d": "Anonymous pull"
+    },
+    "correct": [
+      "b"
+    ],
+    "docs": [
+      "https://learn.microsoft.com/azure/container-instances/using-azure-container-registry-mi"
+    ]
   },
   "az104-q-x-089": {
     "explanation": "Deploy the container group into a subnet of VNet1. It gets a private IP there, so VMs in the VNet can reach it, and it has no public IP.",
@@ -1505,14 +1647,28 @@
     "from": "306931df3056"
   },
   "az104-q-x-093": {
-    "explanation": "CPU and memory in ACI are fixed for each deployment. To give a container more memory, deploy the container group again with a bigger memory request.",
+    "explanation": "ACI gives a multi-container group the sum of its containers' resource requests: 1 + 0.5 = 1.5 CPU, and 1.5 + 1 = 2.5 GB of memory. All containers run on the same host. The platform uses a little of the group's resources, so plan a small buffer.",
     "options": {
-      "a": "ACI has no autoscale feature.",
-      "c": "ACI has no replicas. Container Apps has them.",
-      "d": "ACI is serverless, so there is no VM for you to resize."
+      "a": "Correct. The group gets the sum of the containers' requests.",
+      "c": "ACI doesn't take the smallest request. It adds the requests of all containers.",
+      "d": "All containers in a group run on the same host and share its resources.",
+      "b": "ACI doesn't take the largest request. It adds the requests of all containers."
     },
-    "memory": "More ACI memory = redeploy with more.",
-    "from": "5e695aced9f0"
+    "memory": "Container group resources = sum of the container requests.",
+    "from": "5e695aced9f0",
+    "stem": "An ACI container group has two containers. Container A requests 1 CPU and 1.5 GB of memory. Container B requests 0.5 CPU and 1 GB. What resources does the group get?",
+    "optionText": {
+      "a": "1.5 CPU and 2.5 GB of memory",
+      "b": "1 CPU and 1.5 GB (the largest request)",
+      "c": "0.5 CPU and 1 GB (the smallest request)",
+      "d": "Each container gets its own host with its own resources"
+    },
+    "correct": [
+      "a"
+    ],
+    "docs": [
+      "https://learn.microsoft.com/azure/container-instances/container-instances-container-groups"
+    ]
   },
   "az104-q-x-094": {
     "explanation": "On the Consumption plan, CPU and memory come in fixed pairs: memory is 2 × vCPU (for example 1 vCPU and 2 GiB). 1 vCPU with 8 GiB isn't a valid pair. Use a valid pair, or a Dedicated workload profile for bigger sizes.",
@@ -1625,24 +1781,32 @@
     "from": "742cdeb9c719"
   },
   "az104-q-x-106": {
-    "explanation": "A custom backup lets you choose the storage account and schedule, and include a linked database. A backup can be up to 10 GB, with at most 4 GB for the database. Automatic backups can't do this.",
+    "explanation": "A custom backup lets you choose the storage account and the schedule (up to 10 GB per backup). Automatic backups can't do this. Back up databases with their own backup features: new custom backups can't include a linked database any more.",
     "options": {
       "b": "Automatic backups don't let you choose the storage or schedule, and they don't include databases.",
       "c": "A deployment slot is a second running copy of the app, not a backup.",
       "d": "Site Recovery replicates VMs for disaster recovery. It doesn't back up web apps."
     },
     "memory": "Your storage + your schedule = custom backup.",
-    "from": "ced4dbcac10b"
+    "from": "ced4dbcac10b",
+    "stem": "You need backups of a web app on your own schedule, stored in your storage account. What do you configure?"
   },
   "az104-q-x-107": {
-    "explanation": "By default, VNet integration sends only private (RFC 1918) traffic into the VNet. Route all (outbound internet traffic) sends everything through the integration subnet. Then NSGs, route tables and the NAT gateway apply to internet calls too. The portal often turns it on by default.",
+    "explanation": "By default, VNet integration sends only private (RFC 1918) traffic into the VNet. Route all sends all outbound traffic through the integration subnet, so NSGs, route tables and the NAT gateway apply to internet calls too. Microsoft recommends the outboundVnetRouting.allTraffic property; the older vnetRouteAllEnabled setting still works.",
     "options": {
       "a": "Access restrictions control incoming traffic. They don't change outbound routing.",
       "c": "A private endpoint is for inbound traffic to the app.",
       "d": "HTTPS Only redirects incoming HTTP. It doesn't affect outbound routing."
     },
     "memory": "All outbound through the VNet = Route all.",
-    "from": "07ab80b8de64"
+    "from": "07ab80b8de64",
+    "optionText": {
+      "b": "Route all outbound traffic through the VNet integration (outboundVnetRouting.allTraffic; legacy name vnetRouteAllEnabled)"
+    },
+    "docs": [
+      "https://learn.microsoft.com/azure/app-service/configure-vnet-integration-routing",
+      "https://learn.microsoft.com/azure/app-service/overview-vnet-integration"
+    ]
   },
   "az104-q-x-108": {
     "explanation": "Access restrictions filter incoming traffic by IP range, service tag or subnet. Add an allow rule for the office range; everything else is then denied.",
@@ -1675,14 +1839,26 @@
     "from": "0ddc04a15772"
   },
   "az104-q-x-167": {
-    "explanation": "In Bicep, writing nic.id inside the VM creates an implicit dependency. Azure deploys the NIC first, then the VM. You rarely need dependsOn.",
+    "explanation": "Bicep makes an implicit dependency only when one resource uses another's symbolic name, for example zone1.id. zone2 uses nothing from zone1, so there is no dependency and the two can deploy in parallel. Add dependsOn: [ zone1 ] to force the order. This need is rare: if you can reference a property instead, do that.",
     "options": {
-      "b": "Bicep works out the dependency from the symbolic name nic, so dependsOn isn't needed.",
-      "c": "Implicit dependencies work in any file. Modules aren't required.",
-      "d": "Resource Manager deploys in dependency order, not file order. Unrelated resources can run in parallel."
+      "b": "Resource Manager deploys in dependency order, not file order. Without a dependency, both zones can deploy at the same time.",
+      "c": "parent is for child resources, such as a record in a zone. zone2 is not a child of zone1.",
+      "d": "existing means zone1 is already deployed and is only read. It would stop Bicep creating zone1.",
+      "a": "Correct. With no reference between them, only dependsOn sets the order."
     },
-    "memory": "Reference the symbol = implicit dependency.",
-    "from": "6a500d5c4e0a"
+    "memory": "No reference between them? Use dependsOn.",
+    "from": "6a500d5c4e0a",
+    "stem": "zone2 must be deployed only after zone1 is created. zone2 doesn't use any value from zone1. What do you add to zone2?",
+    "code": "resource zone1 'Microsoft.Network/dnsZones@2023-07-01-preview' = {\n  name: 'contoso.com'\n  location: 'global'\n}\n\nresource zone2 'Microsoft.Network/dnsZones@2023-07-01-preview' = {\n  name: 'fabrikam.com'\n  location: 'global'\n}",
+    "optionText": {
+      "a": "dependsOn: [ zone1 ]",
+      "b": "Nothing: Bicep deploys resources in the order they appear in the file",
+      "c": "parent: zone1",
+      "d": "The existing keyword on zone1"
+    },
+    "correct": [
+      "a"
+    ]
   },
   "az104-q-x-170": {
     "explanation": "The for loop makes one storage account for each item in the names array. The array has three names, so three accounts are created.",
@@ -1695,14 +1871,25 @@
     "from": "249988f98d4e"
   },
   "az104-q-x-173": {
-    "explanation": "Complete mode makes rg-app match main.bicep exactly. vm1 isn't in the file, so it's deleted, while vnet1 and st01 are created or updated. Run what-if first. Microsoft recommends deployment stacks instead of Complete mode.",
+    "explanation": "Complete mode normally deletes resources that aren't in the file. But if the resource group is locked, Complete mode doesn't delete the resources, so vm1 stays. A CanNotDelete lock still allows changes, so vnet1 and st01 can be updated.",
     "options": {
-      "b": "Nothing being deleted is what Incremental mode (the default) does.",
-      "c": "Complete mode doesn't fail when extra resources exist. It deletes them.",
-      "d": "A preview only is what-if, not deployment group create."
+      "b": "Correct. A locked resource group protects vm1 from Complete mode deletion.",
+      "c": "A deployment never removes a lock. Only someone with lock permissions can remove it.",
+      "d": "A preview only is what-if, not deployment group create.",
+      "a": "Locks apply to every deployment. Complete mode can't delete resources in a locked resource group."
     },
-    "memory": "Complete mode deletes what's not in the file.",
-    "from": "765ddc7430fc"
+    "memory": "Locked resource group: Complete mode can't delete.",
+    "from": "765ddc7430fc",
+    "stem": "rg-app contains vnet1, st01 and vm1. rg-app has a CanNotDelete lock. main.bicep defines only vnet1 and st01. What happens to vm1 when you run this command?",
+    "optionText": {
+      "a": "vm1 is deleted, because Complete mode ignores locks",
+      "b": "vm1 is kept: Complete mode doesn't delete resources in a locked resource group",
+      "c": "The lock is removed automatically, then vm1 is deleted",
+      "d": "Only a preview is shown"
+    },
+    "correct": [
+      "b"
+    ]
   },
   "az104-q-x-174": {
     "explanation": "Outputs are saved in the deployment history, and anyone with read access can see them. Returning adminPassword as an output leaks the secret. Keep secrets in @secure() parameters or Key Vault, and never output them.",
@@ -1725,14 +1912,24 @@
     "from": "99e0319c103b"
   },
   "az104-q-x-177": {
-    "explanation": "existing means vnet-hub is already deployed. Bicep only reads it (here to output its ID). It doesn't create, change or delete it.",
+    "explanation": "An existing resource is looked up in the deployment's own scope (here rg-app) unless you set scope. vnet-hub is in rg-net, so Bicep can't find it and returns NotFound. Add scope: resourceGroup('rg-net') to the existing resource.",
     "options": {
-      "b": "existing never creates a resource. If vnet-hub is missing, the deployment fails.",
-      "c": "existing doesn't delete anything.",
-      "d": "Locks are separate resources. existing doesn't add one."
+      "b": "dependsOn only sets the order of deployment. It doesn't tell Bicep where to look for vnet-hub.",
+      "c": "Without existing, Bicep would try to create a new vnet-hub in rg-app.",
+      "d": "The mode decides what is deleted. It doesn't change where Bicep looks for vnet-hub."
     },
-    "memory": "existing = read only.",
-    "from": "726321e5c75f"
+    "memory": "existing in another group = add scope: resourceGroup('name').",
+    "from": "726321e5c75f",
+    "stem": "You deploy this file to rg-app with az deployment group create. vnet-hub is in rg-net, in the same subscription. The deployment fails with a NotFound error. What do you add to the hub resource?",
+    "optionText": {
+      "a": "scope: resourceGroup('rg-net')",
+      "b": "dependsOn: [ vnet-hub ]",
+      "c": "Remove the existing keyword",
+      "d": "Nothing; run the command with --mode Complete"
+    },
+    "correct": [
+      "a"
+    ]
   },
   "az104-q-vnet-02": {
     "explanation": "Peered VNets must not overlap. Step 1: VNet1 uses 10.0.0.0/16, which is 10.0.0.0 to 10.0.255.255. Step 2: check each option. 10.1.0.0/16 starts at 10.1.0.0, so it is completely outside VNet1. The other three share addresses with VNet1.",
@@ -1835,14 +2032,23 @@
     "from": "7b48ac2626f0"
   },
   "az104-q-x-181": {
-    "explanation": "This command creates only one link: hub-to-spoke. A peering needs a link in each VNet. Until you also create spoke-to-hub, the status is Initiated and no traffic flows. When both exist, both show Connected.",
-    "memory": "One CLI command = one link. Run it on both sides.",
+    "explanation": "Step 1: the first command creates hub-to-spoke without --allow-gateway-transit. Step 2: --use-remote-gateways on the spoke link can be turned on only if the hub's link allows gateway transit. Step 3: so the second command fails. Turn on Allow gateway transit on hub-to-spoke first, then create spoke-to-hub with Use remote gateways.",
+    "memory": "Hub allows gateway transit first; then the spoke uses remote gateways.",
     "options": {
-      "b": "--allow-vnet-access turns on access between the VNets. It allows traffic; it doesn't block it.",
-      "c": "Peering doesn't need a VPN gateway. A gateway is only for gateway transit to on-premises.",
-      "d": "Peered VNets can be in different resource groups, subscriptions and even tenants."
+      "b": "The opposite is true: a VNet that has its own gateway can't use remote gateways. The gateway belongs in the hub.",
+      "c": "Each VNet creates its own link. The spoke-to-hub link is normal and needed.",
+      "d": "These two settings work together. Most spoke links use both.",
+      "a": "Correct. Use remote gateways works only when the other VNet's link already allows gateway transit."
     },
-    "from": "dd9f88233c7c"
+    "from": "dd9f88233c7c",
+    "stem": "vnet-hub has a VPN gateway. vnet-spoke has no gateway. You run the two commands below in this order. The second command fails. Why?",
+    "code": "az network vnet peering create -g rg-net -n hub-to-spoke \\\n  --vnet-name vnet-hub --remote-vnet vnet-spoke --allow-vnet-access\naz network vnet peering create -g rg-net -n spoke-to-hub \\\n  --vnet-name vnet-spoke --remote-vnet vnet-hub --allow-vnet-access --use-remote-gateways",
+    "optionText": {
+      "a": "The hub-to-spoke link does not allow gateway transit. Turn on Allow gateway transit on it, then run the second command again",
+      "b": "--use-remote-gateways needs a VPN gateway in vnet-spoke",
+      "c": "A peering link can't be created from the spoke side",
+      "d": "--allow-vnet-access can't be used together with --use-remote-gateways"
+    }
   },
   "az104-q-x-182": {
     "explanation": "Step 1: VNet1 is 10.0.0.0/16, which is 10.0.0.0 to 10.0.255.255. Step 2: 10.0.128.0/17 is 10.0.128.0 to 10.0.255.255. Step 3: that is inside VNet1, so the ranges overlap. Peering never works with overlap.",
@@ -2066,14 +2272,25 @@
     "from": "50c255f665a2"
   },
   "az104-q-x-179": {
-    "explanation": "Inbound traffic passes the subnet NSG first, then the NIC NSG. Step 1: the subnet NSG allows 443. Step 2: the NIC NSG has only default rules, and none of them allows internet traffic. Step 3: DenyAllInBound (65500) blocks it. Traffic needs an allow at both NSGs.",
-    "memory": "Two NSGs = two gates. Both must say allow.",
+    "explanation": "Step 1: with no custom rules, only the default rules count. Step 2: rules are checked by priority, lowest number first. Step 3: AllowVnetInBound (65000) allows any port from the VirtualNetwork tag, and VM2 is in the same VNet. So the traffic is allowed before DenyAllInBound (65500) is reached. To block it, add a custom deny rule with a lower number.",
+    "memory": "Default rules: inside the VNet = allowed; from the internet = denied.",
     "options": {
-      "b": "The subnet NSG alone is not enough when the NIC also has an NSG. Both are checked.",
-      "c": "A NIC NSG is never ignored. It is checked after the subnet NSG for inbound traffic.",
-      "d": "NSGs can allow 443 with an inbound rule. The problem is only the missing allow on the NIC NSG."
+      "b": "DenyAllInBound has priority 65500. AllowVnetInBound (65000) is checked first and already allows the traffic.",
+      "c": "The default rules already allow traffic inside the VNet. You need a custom rule only to block it.",
+      "d": "Subnet NSG rules do apply between VMs in the same subnet. Here the default allow rule lets the traffic through.",
+      "a": "Correct. VM2 is in the VirtualNetwork tag, so rule 65000 allows it before DenyAllInBound (65500) is checked."
     },
-    "from": "8ae4eeb61800"
+    "from": "8ae4eeb61800",
+    "stem": "VM1 and VM2 are in the same subnet. The subnet NSG has only the default rules, and the NICs have no NSG. Can VM2 connect to VM1 on TCP 1433?",
+    "optionText": {
+      "a": "Yes: the default rule AllowVnetInBound (65000) allows traffic from the VirtualNetwork tag",
+      "b": "No: DenyAllInBound blocks it because no custom rule allows 1433",
+      "c": "No: NSGs block all traffic between VMs until you add a custom rule",
+      "d": "Yes: NSG rules never apply to traffic inside one subnet"
+    },
+    "docs": [
+      "https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview"
+    ]
   },
   "az104-q-net-15": {
     "explanation": "Basic, Standard and Premium Bastion need a subnet named exactly AzureBastionSubnet, sized /26 or bigger (/25, /24 …). Any other name or a smaller size makes the deployment fail.",
@@ -2156,14 +2373,29 @@
     "from": "8b1a8d5519c3"
   },
   "az104-q-x-128": {
-    "explanation": "Service endpoints work only for subnets in Azure VNets. On-premises servers can't use them. A private endpoint gives the storage account a private IP that on-premises can reach over VPN or ExpressRoute. On-premises DNS must also resolve the name to that private IP.",
-    "memory": "On-premises + private = private endpoint + DNS.",
+    "explanation": "Step 1: a service endpoint adds system routes for the service's addresses, with next hop VirtualNetworkServiceEndpoint. Step 2: Microsoft says these routes can't be overridden, even with a route table. Step 3: so storage traffic from snet-app skips the firewall. To inspect it, remove the service endpoint from snet-app and let traffic go through the firewall (the firewall's own subnet can use the service endpoint).",
+    "memory": "Service endpoint route beats your route table.",
     "options": {
-      "a": "Service endpoints apply only to Azure subnets. On-premises traffic can't use them.",
-      "c": "An IP rule for a public address is public access, not private access.",
-      "d": "Storage can be private. A private endpoint gives it a private IP in your VNet."
+      "a": "Correct. The service endpoint adds routes with next hop VirtualNetworkServiceEndpoint, and a route table can't override them.",
+      "c": "A subnet can have a service endpoint and a route table at the same time. Traffic is not dropped.",
+      "d": "Routes with next hop VirtualNetworkServiceEndpoint can't be overridden, even with a route table.",
+      "b": "The service endpoint routes for storage are more specific than 0.0.0.0/0, and a route table can't override them anyway."
     },
-    "from": "0b16e570fa82"
+    "from": "0b16e570fa82",
+    "stem": "snet-app has a Microsoft.Storage service endpoint. Its route table sends 0.0.0.0/0 to a firewall VM. Security wants the firewall to inspect traffic from snet-app to Azure Storage. Where does that storage traffic go today?",
+    "optionText": {
+      "a": "Directly to Azure Storage: the service endpoint routes can't be overridden by a route table",
+      "b": "Through the firewall, because 0.0.0.0/0 catches all traffic that leaves the subnet",
+      "c": "Nowhere: a subnet can't have both a service endpoint and a route table",
+      "d": "Through the firewall, but only after you add a route for the Storage service tag to the firewall"
+    },
+    "correct": [
+      "a"
+    ],
+    "docs": [
+      "https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview",
+      "https://learn.microsoft.com/azure/virtual-network/virtual-network-service-endpoints-overview"
+    ]
   },
   "az104-q-net-20": {
     "explanation": "The public name points (CNAME) to the privatelink name. The private DNS zone privatelink.blob.core.windows.net, linked to the VNet, answers with the private IP. Without that linked zone (and its A record), the VM gets the public IP.",
@@ -2176,14 +2408,21 @@
     "from": "ecd19ce9762b"
   },
   "az104-q-net-21": {
-    "explanation": "Three parts: Step 1, a private endpoint gives the storage account a private IP that on-premises reaches over ExpressRoute. Step 2, on-premises DNS forwards the privatelink zone to Azure (for example through Azure DNS Private Resolver), so names resolve to the private IP. Step 3, set public network access to Disabled.",
+    "explanation": "Three parts: Step 1, a private endpoint gives the storage account a private IP that on-premises reaches over ExpressRoute. Step 2, on-premises DNS forwards the public zone (blob.core.windows.net, not privatelink) to an Azure DNS Private Resolver inbound endpoint, so names resolve to the private IP. Step 3, set public network access to Disabled.",
     "memory": "Private from on-premises = private endpoint + DNS forwarding + public access off.",
     "options": {
       "b": "Service endpoints don't work from on-premises. The account would also still use its public endpoint.",
       "c": "Basic public IPs are retired, and any public IP is the opposite of private access.",
       "d": "Azure Bastion is for RDP and SSH to VMs. It doesn't give servers access to storage."
     },
-    "from": "b19a5ce1780b"
+    "from": "b19a5ce1780b",
+    "optionText": {
+      "a": "A private endpoint plus DNS forwarding of the public zone (blob.core.windows.net) to Azure, and disable public network access"
+    },
+    "docs": [
+      "https://learn.microsoft.com/azure/private-link/private-endpoint-overview",
+      "https://learn.microsoft.com/azure/private-link/private-endpoint-dns-integration"
+    ]
   },
   "az104-q-net-22": {
     "explanation": "A private endpoint connects to one part of a service. For a storage account you choose the target sub-resource (group ID): blob, file, queue, table, web or dfs. Pick blob for Blob storage. Need file too? Create a second private endpoint.",
@@ -2196,14 +2435,18 @@
     "from": "d5282af3e72a"
   },
   "az104-q-x-129": {
-    "explanation": "Step 1: on-premises DNS doesn't know Azure's private DNS zones, so it returns the public IP. Step 2: add a conditional forwarder on-premises for the privatelink zone. Step 3: point it at an Azure DNS Private Resolver inbound endpoint, which can see the private zone and returns the private IP.",
-    "memory": "On-premises → privatelink names: forward to DNS Private Resolver.",
+    "explanation": "Step 1: on-premises DNS doesn't know Azure's private DNS zones, so it returns the public IP. Step 2: on-premises, add a conditional forwarder for the public zone name (blob.core.windows.net, not privatelink.blob.core.windows.net). Step 3: point it at the inbound endpoint of Azure DNS Private Resolver. The resolver can see the linked private zone and returns the private IP.",
+    "memory": "On-premises: forward the public zone (not privatelink) to DNS Private Resolver.",
     "options": {
       "b": "Service endpoints work only for Azure subnets and don't change DNS.",
       "c": "A public DNS zone answers on the internet. It wouldn't return the private endpoint's IP.",
-      "d": "A NAT gateway is for outbound internet traffic. It has nothing to do with DNS."
+      "d": "A NAT gateway is for outbound internet traffic. It has nothing to do with DNS.",
+      "a": "Correct. The resolver in Azure can read the linked private zone and returns the private IP."
     },
-    "from": "2bbd2fe50776"
+    "from": "2bbd2fe50776",
+    "optionText": {
+      "a": "A conditional forwarder on-premises for blob.core.windows.net (the public zone) to the inbound endpoint of Azure DNS Private Resolver"
+    }
   },
   "az104-q-x-130": {
     "explanation": "A private endpoint adds a network card (NIC) to your subnet, with a private IP. That IP is mapped to one part of one service, for example the blob service of one storage account. Azure creates the NIC for you, and it is read-only.",
@@ -2216,14 +2459,26 @@
     "from": "74b2ce911d01"
   },
   "az104-q-x-185": {
-    "explanation": "nslookup returns a public address (20.60.152.68), so the VM isn't using the private endpoint. The name must resolve to the private IP. Link the private DNS zone privatelink.blob.core.windows.net to the VNet, with the endpoint's A record (a DNS zone group adds it for you).",
-    "memory": "Public IP in nslookup = private DNS zone not linked.",
+    "explanation": "Step 1: the VM asks the custom DNS server 10.0.0.4, not Azure DNS. Step 2: that server forwards to the internet, which returns the public IP (20.60.152.68). Step 3: only Azure DNS (168.63.129.16) can read the private zone linked to the VNet. Fix: on the custom DNS servers, forward blob.core.windows.net (the public zone) to 168.63.129.16.",
+    "memory": "Custom DNS in Azure: forward the public zone to 168.63.129.16.",
     "options": {
-      "b": "A service endpoint doesn't change DNS, so the name would still return the public IP.",
-      "c": "Turning public access on is the opposite of the goal, and it doesn't fix DNS.",
-      "d": "A public IP on the VM doesn't change what the storage name resolves to."
+      "b": "The zone is already linked. Your DNS servers never ask Azure DNS, so the link is not used.",
+      "c": "A service endpoint doesn't change DNS, so the name would still return the public IP.",
+      "d": "Autoregistration creates records for VMs only. It doesn't change how your DNS servers resolve storage names.",
+      "a": "Correct. Azure DNS can read the linked private zone and returns the private IP."
     },
-    "from": "42cf61ad322e"
+    "from": "42cf61ad322e",
+    "stem": "vnet-app uses two custom DNS servers (domain controllers 10.0.0.4 and 10.0.0.5). They forward unknown names to the internet. The private DNS zone privatelink.blob.core.windows.net is linked to vnet-app and has the A record for stdata01. From a VM you run the command below. What should you fix?",
+    "code": "$ nslookup stdata01.blob.core.windows.net\nServer:  10.0.0.4\nName:    blob.dxb21prdstr01a.store.core.windows.net\nAddress: 20.60.152.68",
+    "optionText": {
+      "a": "On the DNS servers, add a conditional forwarder for blob.core.windows.net to Azure DNS (168.63.129.16)",
+      "b": "Link the private DNS zone to vnet-app again",
+      "c": "Create a service endpoint for Microsoft.Storage",
+      "d": "Turn on autoregistration on the zone link"
+    },
+    "docs": [
+      "https://learn.microsoft.com/azure/private-link/private-endpoint-dns-integration"
+    ]
   },
   "az104-q-net-23": {
     "explanation": "Step 1: create the DNS zone in Azure DNS. Step 2: copy all your records into it, so nothing breaks. Step 3: at the registrar, change the domain's NS records to the four Azure name servers. Step 4: check with nslookup. Delegate last, once the zone is complete.",
@@ -2321,14 +2576,22 @@
     "from": "61da5d0ca0ec"
   },
   "az104-q-x-134": {
-    "explanation": "Session persistence Client IP sends every request from the same client IP to the same backend VM, as long as that VM is healthy.",
-    "memory": "Sticky by IP = Client IP persistence.",
+    "explanation": "Load Balancer has three session persistence settings. None (default) uses a 5-tuple: source IP, source port, destination IP, destination port and protocol. Client IP uses a 2-tuple: source IP and destination IP. Client IP and protocol uses a 3-tuple: source IP, destination IP and protocol.",
+    "memory": "None = 5, Client IP = 2, Client IP and protocol = 3.",
     "options": {
-      "b": "None spreads each new connection by a 5-tuple hash. Users can land on a different VM.",
-      "c": "Floating IP changes how the frontend IP is presented to the VM. It doesn't keep users on one VM.",
-      "d": "TCP reset sends a reset when an idle connection times out. It doesn't keep users on one VM."
+      "b": "Client IP uses only source IP and destination IP (2-tuple). It does not look at the protocol.",
+      "c": "None is the default. It uses a 5-tuple hash, so a client's new connections can land on different VMs.",
+      "d": "Floating IP changes how the frontend IP is presented to the VM. It is not a persistence setting.",
+      "a": "Correct. It uses source IP, destination IP and protocol (3-tuple)."
     },
-    "from": "f00090f42188"
+    "from": "f00090f42188",
+    "stem": "Which load balancer session persistence setting picks the backend VM from the source IP, the destination IP and the protocol (a 3-tuple)?",
+    "optionText": {
+      "a": "Client IP and protocol",
+      "b": "Client IP",
+      "c": "None",
+      "d": "Floating IP"
+    }
   },
   "az104-q-net-30": {
     "explanation": "Step 1: health probes come from 168.63.129.16 (service tag AzureLoadBalancer). Step 2: the default rule AllowAzureLoadBalancerInBound (65001) would allow them. Step 3: your deny-all at 100 is checked first and blocks them. Step 4: all probes fail, so every backend is unhealthy. Allow AzureLoadBalancer with a number below 100.",
@@ -2381,14 +2644,23 @@
     "from": "c38d60c6bb32"
   },
   "az104-q-x-184": {
-    "explanation": "Step 1: the app listens on 8080. Step 2: the probe checks HTTP on port 80, /health. Step 3: nothing answers on 80, so every backend is marked unhealthy. Step 4: with all backends down, users get no response. Point the probe at 8080 /health.",
-    "memory": "Probe port = the app's port.",
+    "explanation": "Step 1: the probe uses the right port, 8080. Step 2: curl shows that /health returns 404 Not Found. Step 3: an HTTP or HTTPS probe passes only when the backend returns HTTP 200; 404 or 500 counts as a failure. Fix: point the probe at a path that returns 200, or add a /health page to the app.",
+    "memory": "HTTP probe: right port AND HTTP 200.",
     "options": {
-      "b": "HTTP probes are supported, as are TCP and HTTPS. The protocol isn't the problem.",
-      "c": "5 seconds is the usual probe interval. It doesn't make probes fail.",
-      "d": "Backend VMs don't need public IPs. The load balancer reaches them on private IPs."
+      "b": "A probe can use any port. 8080 is the right port here, because the app listens on it.",
+      "c": "5 seconds is the default interval. It doesn't make a healthy backend fail.",
+      "d": "Backend VMs don't need public IPs. The load balancer probes them on their private IPs.",
+      "a": "Correct. Any code other than 200 (such as 404 or 500) marks the backend as unhealthy."
     },
-    "from": "0719897e2df6"
+    "from": "0719897e2df6",
+    "stem": "The web app on the backend VMs listens on port 8080. The load balancer has the health probe below. On a backend VM you test the probe path with curl. All backends show as unhealthy. Why?",
+    "code": "Health probe hp-web\nProtocol: HTTP   Port: 8080   Path: /health   Interval: 5 seconds\n\n$ curl -i http://localhost:8080/health\nHTTP/1.1 404 Not Found",
+    "optionText": {
+      "a": "The /health path returns 404, and an HTTP probe passes only on HTTP 200",
+      "b": "HTTP probes can't use port 8080",
+      "c": "The probe interval of 5 seconds is too short",
+      "d": "The backend VMs need public IPs"
+    }
   },
   "az104-q-mon-1": {
     "explanation": "A 3-minute spike is lost inside a 1-hour average. Step 1: use Maximum, which keeps the highest value. Step 2: use a 1-minute time grain, so each point covers only one minute. Now the spike shows on the chart.",
@@ -2411,14 +2683,20 @@
     "from": "2266be507504"
   },
   "az104-q-mon-3": {
-    "explanation": "Transactions has a dimension called API name. In Metrics explorer, apply splitting by that dimension. The chart then shows one line per API, such as GetBlob and PutBlob.",
+    "explanation": "Transactions has a dimension called API name. In Metrics explorer, add a filter on that dimension and pick GetBlob. The chart then counts only GetBlob transactions. Splitting would show one line per API instead.",
     "options": {
-      "b": "A diagnostic setting sends logs or metrics somewhere else. It doesn't split a metric chart by API.",
-      "c": "Aggregation (Sum, Average…) changes how values combine. It still shows one total line, not one line per API.",
-      "d": "You don't need KQL. Metrics explorer can split and filter by dimensions directly."
+      "b": "A diagnostic setting sends logs or metrics somewhere else. It doesn't limit a metric chart to one API.",
+      "c": "Aggregation (Sum, Average…) changes how values combine. It still counts every API, not only GetBlob.",
+      "d": "Splitting draws one line for every API. You would still see all APIs, not only GetBlob.",
+      "a": "Correct. A filter keeps only the dimension values you pick, here GetBlob."
     },
-    "memory": "Per X? Split by the X dimension.",
-    "from": "101e53b48d0e"
+    "memory": "Only some values? Filter. One line per value? Split.",
+    "from": "101e53b48d0e",
+    "stem": "In Metrics explorer, a storage account's Transactions chart must show only GetBlob transactions, not the other APIs. What do you use?",
+    "optionText": {
+      "a": "Add a filter on the API name dimension, set to GetBlob",
+      "d": "Apply splitting by the API name dimension"
+    }
   },
   "az104-q-mon-4": {
     "explanation": "Key Vault access events are resource logs. Resource logs are not collected until you create a diagnostic setting. Send the AuditEvent (or allLogs) category to a Log Analytics workspace, then query it with KQL.",
@@ -2551,14 +2829,21 @@
     "from": "2e03887bf8ea"
   },
   "az104-q-mon-18": {
-    "explanation": "Azure VMs and Azure Files are backed up to a Recovery Services vault. The vault must be in the same region as what it protects, so create it in East US.",
+    "explanation": "Azure VMs are backed up to a Recovery Services vault. AKS clusters are backed up to a Backup vault, through the Backup extension in the cluster. So you need one vault of each type, both in East US.",
     "options": {
-      "b": "A Backup vault protects newer workloads like disks, blobs and AKS. VMs and Azure Files use a Recovery Services vault.",
-      "c": "Azure Backup works within a region. A vault in West US can't protect VMs in East US.",
-      "d": "A storage account is not a backup vault. Azure Backup stores backups in a vault."
+      "b": "AKS backup uses a Backup vault, not a Recovery Services vault. The Recovery Services vault covers only the VMs here.",
+      "c": "Azure VM backup (the usual VM backup) uses a Recovery Services vault. A Backup vault covers only AKS here.",
+      "d": "A storage account is not a backup vault. Azure Backup stores backups in a vault.",
+      "a": "Correct. Each workload uses its own vault type, so you need both."
     },
-    "memory": "VMs and Files = Recovery Services vault, same region.",
-    "from": "d6de1404ecc2"
+    "memory": "VMs and Files = Recovery Services vault. Disks, blobs, AKS = Backup vault.",
+    "from": "d6de1404ecc2",
+    "stem": "You need to back up Azure VMs and Azure Kubernetes Service (AKS) clusters in East US. Which vaults do you create?",
+    "optionText": {
+      "a": "A Recovery Services vault for the VMs and a Backup vault for AKS, both in East US",
+      "b": "One Recovery Services vault in East US for both",
+      "c": "One Backup vault in East US for both"
+    }
   },
   "az104-q-mon-19": {
     "explanation": "You can change a vault's storage redundancy only before you configure the first backup. After items are protected, the option is turned off. To use LRS, stop protection and delete the data, or use a new vault.",
@@ -2725,7 +3010,7 @@
     "options": {
       "a": "Average gives the mean value per minute, not a total. The question wants a total per hour.",
       "c": "Max shows the highest value, not a total. A 1-day grain is also too coarse for a per-hour count.",
-      "d": "Count counts how many metric samples there were, not how many transactions happened."
+      "d": "Storage Transactions supports only Sum. Count (the number of samples) is not even offered for this metric."
     },
     "memory": "Things that add up (transactions, requests)? Sum.",
     "from": "beff85b2ff0e"
@@ -2881,7 +3166,7 @@
     "from": "254f1669d407"
   },
   "az104-q-x-153": {
-    "explanation": "With an Enhanced policy, instant restore snapshots can be kept 1 to 30 days (default 7). If you take many backups a day, the maximum gets lower.",
+    "explanation": "With an Enhanced policy, instant restore snapshots can be kept 1 to 30 days (default 7). With more backups a day the maximum is lower: with a backup every 4 hours it is 17 days, and with every 6 hours it is 22 days.",
     "options": {
       "a": "1 to 5 days is the Standard policy range.",
       "c": "2 days is the Standard default, and it can be changed. It is not fixed.",
@@ -2898,7 +3183,8 @@
       "d": "Blob versioning protects blobs in a storage account. It doesn't protect a SQL database inside a VM."
     },
     "memory": "Database to a point in time = SQL workload backup with log backups.",
-    "from": "6ad4291f61af"
+    "from": "6ad4291f61af",
+    "stem": "A SQL Server database in an Azure VM must be restorable to a point in time, with no more than 15 minutes of data lost. What do you configure?"
   },
   "az104-q-x-155": {
     "explanation": "Replace existing works only if the original VM still exists. It was deleted, so use Create new VM, or Restore disks and build a VM from them.",
@@ -2979,5 +3265,169 @@
     },
     "memory": "Custom backup condition = log search alert on backup tables.",
     "from": "9c1f3c7b30ed"
+  },
+  "az104-q-cost-03": {
+    "stem": "Azure Advisor has a resize recommendation for VM1, which averages 8% CPU, but it doesn't appear in the Cost list. The subscription's Advisor VM/VMSS right-sizing CPU filter is set to 5%. What should you do so that recommendations like this one are shown?",
+    "optionText": {
+      "a": "Change the Advisor VM/VMSS right-sizing CPU filter to 10%."
+    },
+    "options": {
+      "a": "Correct. The CPU value is a filter. Advisor shows only recommendations for VMs under that average CPU. Allowed values are 5, 10, 15 and 20%.",
+      "b": "Boot diagnostics help you troubleshoot VM startup. They don't affect which Advisor recommendations you see.",
+      "c": "A budget sends cost alerts. It doesn't create or show Advisor recommendations.",
+      "d": "Moving the VM to another subscription doesn't make a hidden recommendation appear, and the new subscription may use the same filter."
+    },
+    "explanation": "The Advisor CPU setting is a filter per subscription. It hides or shows recommendations; it doesn't change how Advisor makes them. Allowed values are 5 (default), 10, 15 and 20%. A VM at 8% CPU is hidden by the 5% filter and shown by a 10% filter. Changes can take up to 24 hours to show.",
+    "memory": "Advisor CPU value = a filter on what you see, not a rule for what Advisor finds.",
+    "from": "002c17311dcb"
+  },
+  "az104-q-x-163": {
+    "stem": "Container soft delete is set to 14 days and blob soft delete to 7 days. A user deletes container 'invoices'. On day 10, you restore the container. What should you expect?",
+    "optionText": {
+      "a": "The container comes back, but some blobs may be missing, because the 7-day blob retention already ran out",
+      "b": "The container and all its blobs come back, because container soft delete keeps everything for 14 days",
+      "c": "The restore fails, because the blob retention period has ended",
+      "d": "The container comes back under a new name"
+    },
+    "options": {
+      "b": "The two retention periods are separate. The shorter blob retention can remove blobs before the container retention ends.",
+      "c": "The container can still be restored, because its own 14-day retention hasn't ended.",
+      "d": "A soft-deleted container can only be restored to its original name.",
+      "a": "Correct. The shorter 7-day blob retention can remove blobs before the container is restored."
+    },
+    "correct": [
+      "a"
+    ],
+    "explanation": "Container soft delete and blob soft delete have their own retention periods. If blob retention is shorter, blobs inside a deleted container might already be permanently deleted when you restore the container. Set the two periods to the same length.",
+    "memory": "Container vs blob soft delete: the shorter retention wins. Align them.",
+    "from": "0f9641c27d7b"
+  },
+  "az104-q-x-043": {
+    "stem": "Data must stay readable and writable if one availability zone fails, with no failover. It must also have a copy in a second region in case the whole region is lost. Read access to the second region is not needed. Which redundancy is the cheapest that meets this?",
+    "optionText": {
+      "a": "ZRS",
+      "b": "GZRS",
+      "c": "GRS",
+      "d": "RA-GZRS"
+    },
+    "options": {
+      "a": "ZRS survives a zone failure, but it keeps no copy in a second region.",
+      "c": "GRS uses LRS in the main region, so losing a datacenter can need a failover before you can write again.",
+      "d": "It meets the needs, but read access to the second region costs more and isn't required.",
+      "b": "Correct. Zone-redundant in the main region plus a copy in a second region."
+    },
+    "correct": [
+      "b"
+    ],
+    "explanation": "GZRS uses ZRS in the main region, so reads and writes continue if one zone fails, and it also copies data to a second region. RA-GZRS adds read access to the second region, which isn't needed here.",
+    "memory": "Zones + second region = GZRS. Add RA- only if you must read the copy.",
+    "from": "29e31e752cae"
+  },
+  "az104-q-x-031": {
+    "stem": "VMs in subnet snet-app in West Europe must reach storage account stdata in East US. The storage firewall allows selected networks only, and you don't want private endpoints. Which service endpoint do you enable on snet-app before you add the virtual network rule?",
+    "optionText": {
+      "a": "Microsoft.Storage.Global",
+      "b": "Microsoft.Storage",
+      "c": "Both Microsoft.Storage and Microsoft.Storage.Global",
+      "d": "None; add the subnet's address range as an IP address rule"
+    },
+    "options": {
+      "b": "Microsoft.Storage is the regional service endpoint. For a storage account in another region, use Microsoft.Storage.Global.",
+      "c": "A subnet can have only one of these two service endpoints.",
+      "d": "IP address rules accept only public IPv4 addresses, not private subnet ranges.",
+      "a": "Correct. This endpoint allows access to storage accounts in other regions."
+    },
+    "correct": [
+      "a"
+    ],
+    "explanation": "A virtual network rule can allow a subnet in a different region from the storage account. For access from other regions, enable the Microsoft.Storage.Global service endpoint on the subnet, then add the subnet as a virtual network rule.",
+    "memory": "Subnet in another region = Microsoft.Storage.Global service endpoint.",
+    "docs": [
+      "https://learn.microsoft.com/azure/storage/common/storage-network-security-virtual-networks",
+      "https://learn.microsoft.com/azure/storage/files/storage-files-networking-overview"
+    ],
+    "from": "4046b8b68906"
+  },
+  "az104-q-vm-10": {
+    "explanation": "Encryption at host encrypts data on the VM's host server, including the temporary disk and the disk caches. Nothing runs inside the guest. (Version 5 and newer VM sizes, such as Dsv5, also encrypt the temporary disk by themselves, but the caches still need encryption at host.)",
+    "options": {
+      "b": "Azure Disk Encryption works inside the guest (BitLocker or DM-Crypt), which the requirement rules out.",
+      "c": "SSE with platform keys covers only the managed disks in storage. It doesn't cover disk caches on the host.",
+      "d": "Encryption scopes are for blobs in a storage account, not for managed disks."
+    },
+    "memory": "Temp disk + caches, no guest software = encryption at host.",
+    "from": "9d8fb23b9c71"
+  },
+  "az104-q-x-168": {
+    "stem": "This Bicep file assigns a policy to management group mg-corp. Which command deploys it?",
+    "code": "targetScope = 'managementGroup'\n\nresource assignment 'Microsoft.Authorization/policyAssignments@2025-03-01' = {\n  name: 'allowed-locations'\n  properties: {\n    policyDefinitionId: tenantResourceId('Microsoft.Authorization/policyDefinitions', 'e56962a6-4747-49cd-b67b-bf8b01975c4c')\n    parameters: {\n      listOfAllowedLocations: { value: [ 'uaenorth' ] }\n    }\n  }\n}",
+    "optionText": {
+      "a": "az deployment mg create --management-group-id mg-corp --location uaenorth --template-file policy.bicep",
+      "b": "az deployment sub create --location uaenorth --template-file policy.bicep",
+      "c": "az deployment group create -g rg-app --template-file policy.bicep",
+      "d": "az deployment mg create --management-group-id mg-corp --template-file policy.bicep"
+    },
+    "options": {
+      "a": "Correct: management group scope, with the target group and a location.",
+      "b": "This deploys at subscription scope. The file's targetScope is managementGroup.",
+      "c": "This deploys to a resource group. The file's targetScope is managementGroup.",
+      "d": "A management group deployment also needs --location, where the deployment data is stored."
+    },
+    "correct": [
+      "a"
+    ],
+    "explanation": "The command must match the file's targetScope. targetScope = 'managementGroup' means az deployment mg create (New-AzManagementGroupDeployment in PowerShell). Name the management group with --management-group-id, and give --location: it stores the deployment data, not the resources.",
+    "memory": "targetScope managementGroup = az deployment mg create --management-group-id --location.",
+    "docs": [
+      "https://learn.microsoft.com/azure/azure-resource-manager/bicep/deploy-to-management-group"
+    ],
+    "from": "15a018634556"
+  },
+  "az104-q-x-180": {
+    "stem": "vnet-app (10.0.0.0/16) is peered with vnet-data (10.1.0.0/16). Subnet app has the route table below. A VM in subnet app sends traffic to 10.1.5.10 in vnet-data. Where does Azure send it?",
+    "code": "Route table rt-app (associated with subnet app)\nAddress prefix   Next hop type        Next hop IP\n0.0.0.0/0        VirtualAppliance     10.0.2.4\n10.1.0.0/16      VirtualAppliance     10.0.2.5\n\nSystem route: 10.1.0.0/16  VNetPeering",
+    "optionText": {
+      "a": "To the appliance at 10.0.2.5",
+      "b": "To the appliance at 10.0.2.4",
+      "c": "Straight over the peering to vnet-data",
+      "d": "Nowhere: the two matching routes conflict, so the traffic is dropped"
+    },
+    "options": {
+      "a": "Correct. /16 is the longest match, and for the same prefix a user-defined route beats the system peering route.",
+      "b": "0.0.0.0/0 also matches, but /0 is shorter than /16. The longest match wins.",
+      "c": "The peering system route has the same prefix as the user-defined route. The user-defined route wins, so the peering route becomes Invalid.",
+      "d": "Routes with the same prefix don't conflict. Azure picks one by route type: user-defined, then BGP, then system."
+    },
+    "correct": [
+      "a"
+    ],
+    "explanation": "Step 1: Azure picks the longest prefix match. 10.1.0.0/16 is longer than 0.0.0.0/0. Step 2: two routes have the prefix 10.1.0.0/16: a user-defined route and the system peering route. Step 3: for the same prefix, the order is user-defined route, then BGP, then system route. So the traffic goes to 10.0.2.5.",
+    "memory": "Longest prefix first; same prefix: UDR > BGP > system.",
+    "docs": [
+      "https://learn.microsoft.com/azure/virtual-network/virtual-networks-udr-overview"
+    ],
+    "from": "1cc4a199497e"
+  },
+  "az104-q-x-187": {
+    "stem": "You deploy a cross-region load balancer in front of regional load balancers in West Europe and East US. Which public IP do you create for its frontend?",
+    "optionText": {
+      "a": "A Standard public IP with the Global tier",
+      "b": "A Standard public IP with the Regional tier, zone-redundant",
+      "c": "Two Regional public IPs, one in each region",
+      "d": "A public IP prefix"
+    },
+    "options": {
+      "a": "Correct. The Global tier creates one global anycast IP that works with cross-region load balancers.",
+      "b": "A Regional tier IP belongs to one region. The cross-region load balancer needs a Global tier IP.",
+      "c": "A cross-region load balancer has one global frontend IP for all regions, not one IP per region.",
+      "d": "A prefix reserves a range of addresses for allow-lists. It doesn't set the tier the frontend needs."
+    },
+    "explanation": "A public IP has a tier: Regional (default) or Global. A Global tier IP is a global anycast address. It is used with the cross-region load balancer, which sends users to the closest healthy regional load balancer.",
+    "memory": "Cross-region load balancer = Global tier public IP.",
+    "docs": [
+      "https://learn.microsoft.com/azure/virtual-network/ip-services/public-ip-addresses",
+      "https://learn.microsoft.com/azure/load-balancer/cross-region-overview"
+    ],
+    "from": "372103a255ca"
   }
 }

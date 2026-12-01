@@ -1590,7 +1590,7 @@
         {
           "id": "a",
           "text": "Public IP addresses that are not attached to any IP configuration.",
-          "explanation": "Correct. A public IP with no ipConfiguration property is not attached to a NIC, load balancer or gateway."
+          "explanation": "Correct. A public IP with no ipConfiguration property is not attached to a NIC, load balancer or gateway (it could still be used by a NAT gateway)."
         },
         {
           "id": "b",
@@ -1611,8 +1611,8 @@
       "correct": [
         "a"
       ],
-      "explanation": "Resource Graph uses KQL. The Resources table lists all resources; the first filter keeps public IPs, and isnull(properties.ipConfiguration) keeps only IPs with no attachment. This is a common way to find unused public IPs.",
-      "memory": "No ipConfiguration = public IP not in use.",
+      "explanation": "Resource Graph uses KQL. The Resources table lists all resources; the first filter keeps public IPs, and isnull(properties.ipConfiguration) keeps IPs that are not attached to any IP configuration (NIC, load balancer or gateway). A public IP used by a NAT gateway has no ipConfiguration either, so to find truly unused IPs also add isnull(properties.natGateway).",
+      "memory": "No ipConfiguration = not on a NIC, load balancer or gateway. Check natGateway too.",
       "docs": [
         "https://learn.microsoft.com/azure/governance/resource-graph/overview",
         "https://learn.microsoft.com/azure/virtual-network/ip-services/public-ip-addresses"
@@ -2077,26 +2077,26 @@
       "difficulty": 2,
       "type": "configuration",
       "answerMode": "single",
-      "stem": "Goal: VMs in snet-app (West Europe) may reach Azure SQL in West Europe on TCP 1433, and nothing else on the internet. Solution: on the snet-app NSG you add outbound rule 100 Allow, destination service tag Sql.WestEurope, TCP 1433, and outbound rule 200 Deny, destination Internet, any port. Does this solution meet the goal?",
+      "stem": "Goal: VMs in snet-app (West Europe) must connect to an Azure SQL Database server in West Europe, and reach nothing else on the internet. The server uses the Default connection policy. Solution: on the snet-app NSG you add outbound rule 100 Allow, destination service tag Sql.WestEurope, TCP 1433, and outbound rule 200 Deny, destination Internet, any port. Does this solution meet the goal?",
       "options": [
         {
           "id": "a",
           "text": "Yes",
-          "explanation": "Correct. Rule 100 matches SQL traffic first; rule 200 then denies all other internet traffic before the default allow at 65001."
+          "explanation": "The rule order is fine, but port 1433 alone is not enough. From Azure, the Default policy uses Redirect, which also needs TCP 11000-11999 to Sql.WestEurope. Rule 200 blocks those ports."
         },
         {
           "id": "b",
           "text": "No",
-          "explanation": "The rules are in the right order. Regional service tags such as Sql.WestEurope are supported in NSG rules."
+          "explanation": "Correct. The login on 1433 works, but Redirect then moves the session to a port in 11000-11999. Rule 200 blocks it, so the connection fails."
         }
       ],
       "correct": [
-        "a"
+        "b"
       ],
-      "explanation": "Rules are checked by priority number. SQL traffic to West Europe hits rule 100 (Allow). All other internet traffic hits rule 200 (Deny) before the default AllowInternetOutBound (65001). Traffic inside the VNet still uses AllowVnetOutBound.",
-      "memory": "Allow the exception first, then deny the rest.",
+      "explanation": "Step 1: with the Default connection policy, connections from inside Azure use Redirect. Step 2: Redirect needs outbound TCP 1433 and TCP 11000-11999 to the Sql.WestEurope service tag. Step 3: rule 100 allows only 1433, and rule 200 denies the other ports, so the connection fails. Fix: allow TCP 1433 and 11000-11999 to Sql.WestEurope in rule 100 (or set the server to the Proxy policy).",
+      "memory": "SQL from Azure = Redirect = ports 1433 and 11000-11999.",
       "docs": [
-        "https://learn.microsoft.com/azure/virtual-network/network-security-groups-overview",
+        "https://learn.microsoft.com/azure/azure-sql/database/connectivity-connection-policy",
         "https://learn.microsoft.com/azure/virtual-network/service-tags-overview"
       ],
       "pool": "mock",

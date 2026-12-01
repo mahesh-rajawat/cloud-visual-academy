@@ -249,7 +249,14 @@ Every lesson now meets the measured A–K structure:
   Windows default of blocking ping, and the KQL example's operation name for deallocation. The DNS lesson's statement
   that autoregistration creates no PTR records should be confirmed in the reviewer pass.
 
-## 12. What this audit does not show
+## 12. Stage 9 (1 December 2026): independent review
+
+Six independent reviewer agents checked all lessons, 787 questions and 22 case studies; 91 findings (2 wrong answers,
+8 factual errors, 13 outdated, 24 misleading, 3 ambiguous, 3 syntax, 31 duplicates, 7 to check). Five fixer agents
+re-checked the evidence and applied them; duplicates were rewritten to test new points. Full report, main
+corrections and the remaining open items: [REVIEW-STAGE9.md](REVIEW-STAGE9.md).
+
+## 13. What this audit does not show
 
 - The expert review and all new questions are AI-written against fetched documentation. No human expert has checked
   them, and mock-exam scores are a rough guide, not a prediction of the official result.

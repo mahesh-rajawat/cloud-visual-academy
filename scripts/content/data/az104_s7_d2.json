@@ -2217,8 +2217,8 @@
       "correct": [
         "a"
       ],
-      "explanation": "Premium accounts (file shares, block blobs, page blobs) support only LRS and ZRS. ZRS copies data across three availability zones, so the share stays available if one zone fails.",
-      "memory": "Premium = LRS or ZRS only.",
+      "explanation": "Premium file shares and premium block blob accounts support LRS and ZRS only; premium page blob accounts support LRS only. ZRS copies data across three availability zones, so the share stays available if one zone fails.",
+      "memory": "Premium files and block blobs = LRS or ZRS. Premium page blobs = LRS only.",
       "docs": [
         "https://learn.microsoft.com/azure/storage/common/storage-redundancy"
       ],

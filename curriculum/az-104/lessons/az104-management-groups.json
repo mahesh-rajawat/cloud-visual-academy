@@ -33,7 +33,7 @@
     "What passes down: Policy and RBAC assignments on a management group apply to everything below it: child management groups, subscriptions, resource groups and resources. You can also create budgets on a management group.",
     "Where new subscriptions go: into the root, unless you set a default management group in Hierarchy settings.",
     "Who can create management groups: by default, any user in the tenant. Turn on 'Require write permissions for creating new management groups' to stop that.",
-    "Moving a subscription needs: Owner on the subscription; management group write (Owner, Contributor or Management Group Contributor) on the new parent; the same on the current parent, unless the current parent is the root.",
+    "Moving a subscription needs: Owner on the subscription; management group write (Owner, Contributor or Management Group Contributor) on the new parent; the same on the current parent, unless the current parent is the root. If your Owner role on the subscription comes from its current management group, you can only move it to a group where you are also Owner. Direct Owner on the subscription avoids this. No management group permission is needed when the current or target parent is the root.",
     "What can't change: the root can't be moved or deleted. A management group can only be deleted when it's empty. Its ID can't change, but its display name can.",
     "Global Administrators: they have no Azure access to the root by default. They can elevate (User Access Administrator at /), give the right roles, then turn elevation off."
   ],

@@ -388,7 +388,7 @@ WALK["az104-app-service-ops"] = walk(
        add=["stage"], edges=[("stage", "prod", "swap")], learn=[3],
        warn="Settings marked 'Deployment slot setting' (sticky) stay with the slot; others move with the code. Make database connection strings sticky."),
      S("technique", "Backups", "Backups",
-       "Basic tier and higher take automatic backups. Custom backups (with a storage account and schedule) let you choose what and how often, including linked databases. Restore to the same app, another app or a slot.",
+       "Basic tier and higher take automatic backups. Custom backups (with a storage account and schedule) let you choose where and how often. They hold app files and settings only; back up databases with their own tools. Restore to the same app, another app or a slot.",
        add=["bk"], edges=[("prod", "bk")], learn=[0]),
      S("technique", "Inbound", "Control who can reach the app",
        "Access restrictions allow or deny by IP range, service tag or VNet subnet, in priority order. A private endpoint gives the app a private IP and can remove public access.",

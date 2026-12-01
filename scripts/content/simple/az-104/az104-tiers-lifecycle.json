@@ -12,7 +12,7 @@
     "Lifecycle conditions: daysAfterModificationGreaterThan; daysAfterCreationGreaterThan; daysAfterLastAccessTimeGreaterThan, which needs last access time tracking turned on.",
     "When two actions match: the cheapest action wins. Delete beats archive, archive beats cold, cold beats cool.",
     "Timing: the policy runs about once a day. New or changed rules can take up to 24 hours to start, and longer to finish.",
-    "Cost and access: the policy itself is free, but each tier change or delete is billed as an operation. Setting the policy only needs Storage Account Contributor."
+    "Cost and access: the policy itself is free. Each tier change is billed as a Set Blob Tier operation; deletes are free. With last access time tracking, each access-time update is billed at most once a day per blob. Setting the policy only needs Storage Account Contributor."
   ],
   "example": {
     "title": "Keeping logs for a year, cheaply",
@@ -104,7 +104,8 @@
   "previous": {
     "engineer": [
       "79da660311b3",
-      "b7a5484ca589"
+      "b7a5484ca589",
+      "66047eaf6bcc"
     ],
     "architectureDecisions": [
       "b3a6ff0ad3ac"

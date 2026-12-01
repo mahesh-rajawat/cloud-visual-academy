@@ -175,9 +175,9 @@
       "fix": "Add the user to the group, or change the scope."
     },
     {
-      "symptom": "The reset works in the cloud, but the old password still works on-premises.",
-      "cause": "Password writeback is off or failing.",
-      "fix": "Turn on writeback in Entra Connect or Cloud Sync, and in Password reset > On-premises integration."
+      "symptom": "A synced user is told their password can't be reset.",
+      "cause": "Password writeback is off, or the writeback service is down.",
+      "fix": "Turn on writeback in Entra Connect or Cloud Sync and in Password reset > On-premises integration. Check that the Connect server or Cloud Sync agent is running."
     },
     {
       "symptom": "An admin can't use security questions.",

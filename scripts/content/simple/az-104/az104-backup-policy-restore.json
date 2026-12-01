@@ -2,7 +2,7 @@
   "learningObjective": "Create and set up backup policies (Standard and Enhanced), run backups on demand, and pick and run the right kind of restore.",
   "engineer": [
     "Standard policy: one backup a day or once a week. Instant restore snapshots kept 1 to 5 days (default 2). With weekly backups, snapshots are always kept 5 days.",
-    "Enhanced policy: a backup every 4, 6, 8, 12 or 24 hours (daily and weekly also work). Instant restore snapshots kept 1 to 30 days (default 7). More backups a day means a lower maximum. Snapshots can be zone-redundant.",
+    "Enhanced policy: a backup every 4, 6, 8, 12 or 24 hours (daily and weekly also work). Instant restore snapshots kept 1 to 30 days (default 7). With more backups a day the maximum is lower: 17 days with a backup every 4 hours, 22 days with every 6 hours. Snapshots can be zone-redundant.",
     "When Enhanced is needed: Premium SSD v2 and Ultra disks, and more than one backup a day. For Trusted Launch VMs the portal offers only Enhanced. Standard works for them only with newer Azure command-line interface (CLI) versions (2.73.0+), PowerShell (Az 14.0.0+) or REST API (2025-01-01+).",
     "No way back: once a VM is backed up with an Enhanced policy, you can't move it to a Standard policy.",
     "Retention: daily, weekly, monthly and yearly points. Daily points can be kept 7 to 9999 days.",
@@ -87,7 +87,8 @@
   "previous": {
     "engineer": [
       "eef9dd8984de",
-      "53b1b4862f02"
+      "53b1b4862f02",
+      "9b89fbef1237"
     ],
     "example": [
       "c07de259a281",

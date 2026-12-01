@@ -260,7 +260,7 @@
         {
           "id": "c",
           "text": "Change the aggregation to Count",
-          "explanation": "Count shows how many samples were taken, not how many transactions happened. It also gives one line only."
+          "explanation": "Storage Transactions supports only Sum. Count (the number of samples) is not even offered for this metric. Any aggregation still gives one line only."
         },
         {
           "id": "d",
@@ -1046,7 +1046,7 @@
       "difficulty": 2,
       "type": "scenario",
       "answerMode": "single",
-      "stem": "Backup admins manage rsv-prod. The security team says: no one may disable soft delete or reduce backup retention unless the security team approves it first. What should you configure?",
+      "stem": "Backup admins manage rsv-prod. The security team says: no one may reduce backup retention or disable immutability unless the security team approves it first. What should you configure?",
       "options": [
         {
           "id": "a",
@@ -1061,7 +1061,7 @@
         {
           "id": "c",
           "text": "A Delete lock on the vault",
-          "explanation": "A lock blocks deleting the vault. It does not control soft delete or retention changes."
+          "explanation": "A lock blocks deleting the vault. It does not control retention or immutability changes."
         },
         {
           "id": "d",
@@ -1072,7 +1072,7 @@
       "correct": [
         "a"
       ],
-      "explanation": "Multi-user authorization (MUA) links the vault to a Resource Guard. Critical operations, such as disabling soft delete or reducing retention, then need access on the Resource Guard. The security team grants that only when they approve.",
+      "explanation": "Multi-user authorization (MUA) links the vault to a Resource Guard. Critical operations, such as reducing retention or disabling immutability, then need access on the Resource Guard. The security team grants that only when they approve. (Soft delete can't be disabled at all in Azure public regions.)",
       "memory": "Need a second person to approve? MUA + Resource Guard.",
       "docs": [
         "https://learn.microsoft.com/azure/backup/multi-user-authorization-concept"
@@ -1436,34 +1436,34 @@
       "difficulty": 3,
       "type": "troubleshooting",
       "answerMode": "single",
-      "stem": "You chart the Transactions metric of st01 with the Count aggregation and 1-hour granularity. The chart shows about 60 each hour, but logs show thousands of transactions each hour. Why?",
+      "stem": "You chart Percentage CPU of vm01 in Metrics explorer. The time range is Last 24 hours and the time granularity is 1 day. The chart shows only one value, so you can't see how CPU changed during the day. Why?",
       "options": [
         {
           "id": "a",
-          "text": "The chart needs splitting by API name",
-          "explanation": "Splitting divides the lines but keeps the wrong aggregation."
+          "text": "Percentage CPU needs the Azure Monitor Agent on the VM",
+          "explanation": "Percentage CPU is a host platform metric. Azure collects it with no agent."
         },
         {
           "id": "b",
-          "text": "The storage account needs a diagnostic setting for metrics",
-          "explanation": "Platform metrics are collected without any diagnostic setting."
+          "text": "The chart needs splitting by a dimension",
+          "explanation": "Splitting draws one line per dimension value. Each line would still have only one point."
         },
         {
           "id": "c",
-          "text": "Count shows how many metric samples were taken, not how many transactions happened. Use Sum",
-          "explanation": "Correct. Count counts measurements. Sum adds up the values."
+          "text": "The time granularity is as large as the time range, so all data is combined into one point. Use a smaller granularity, such as 15 minutes",
+          "explanation": "Correct. Each point covers one time grain. One grain of 1 day in a 24-hour range gives one point."
         },
         {
           "id": "d",
-          "text": "Platform metrics are sampled only once a minute and lose data",
-          "explanation": "The values are complete. The problem is that Count counts records, not the values."
+          "text": "Platform metrics are kept for only 24 hours",
+          "explanation": "Most platform metrics are kept for 93 days. The data is there, it is just combined into one point."
         }
       ],
       "correct": [
         "c"
       ],
-      "explanation": "Metric values are collected about once per minute. Count = the number of measurements in the interval, so about 60 per hour. Sum = the total of the values. For a total number of transactions, use Sum.",
-      "memory": "Count counts samples. Sum counts the work.",
+      "explanation": "Metrics explorer combines the values in each time grain into one point. The time granularity should be smaller than the time range. With 1-day granularity over 24 hours you get a single value. Pick 15 minutes or 1 hour to see the changes.",
+      "memory": "Grain as big as the range = one dot. Make the grain smaller.",
       "docs": [
         "https://learn.microsoft.com/azure/azure-monitor/metrics/metrics-aggregation-explained"
       ],
@@ -2178,7 +2178,7 @@
       "correct": [
         "d"
       ],
-      "explanation": "Connection troubleshoot checks a single connection from a source (such as a VM) to a destination name, IP or URL. It shows reachability, hops and latency. It is agentless now.",
+      "explanation": "Connection troubleshoot checks a single connection from a source (such as a VM) to a destination name, IP or URL. It shows reachability, hops and latency. It is agentless now. This changed recently: older material says it needs the Network Watcher extension. Packet capture and Connection Monitor (Azure VM sources) still need it.",
       "memory": "One-time path test: connection troubleshoot.",
       "docs": [
         "https://learn.microsoft.com/azure/network-watcher/connection-troubleshoot-overview"
@@ -2576,36 +2576,35 @@
       "difficulty": 1,
       "type": "scenario",
       "answerMode": "single",
-      "stem": "A 30-day CPU chart of vm05 uses Average with 1-day granularity and shows about 20%. Users say there are short peaks. You want to see the peaks. What should you change?",
+      "stem": "You must review the Percentage CPU of vm05 for each of the last 80 days in Metrics explorer. One chart lets you query only 30 days. What should you do?",
       "options": [
         {
           "id": "a",
-          "text": "Make the time range 90 days",
-          "explanation": "A longer range with large buckets hides peaks even more."
+          "text": "Create a diagnostic setting that sends metrics to a Log Analytics workspace",
+          "explanation": "A diagnostic setting sends new data from now on. It is not needed here, because the last 80 days are already stored."
         },
         {
           "id": "b",
-          "text": "Use Count",
-          "explanation": "Count shows the number of samples, not CPU values."
+          "text": "Nothing can be done. Metrics older than 30 days are deleted",
+          "explanation": "Most platform metrics are kept for 93 days. Only one chart is limited to 30 days."
         },
         {
           "id": "c",
-          "text": "Use the Max aggregation and a smaller time granularity",
-          "explanation": "Correct. Max keeps the peaks, and a smaller grain shows when they happen."
+          "text": "Use the pan arrows on the chart to move back in time",
+          "explanation": "Correct. Panning moves the time range back or forward, so you can see all 93 days of stored data."
         },
         {
           "id": "d",
-          "text": "Use the Min aggregation",
-          "explanation": "Min shows the lowest values, which hides peaks."
+          "text": "Turn on VM insights for vm05",
+          "explanation": "VM insights adds guest data from now on. It does not change the 30-day limit of one chart."
         }
       ],
       "correct": [
         "c"
       ],
-      "explanation": "Averages over long periods smooth out short peaks. Use Max to keep the highest value in each bucket. Use a smaller granularity, such as 5 minutes, to see the timing.",
-      "memory": "Hunting peaks? Max and small grains.",
+      "explanation": "Most platform metrics are kept for 93 days. One Metrics explorer chart can query up to 30 days. Select the left and right arrows at the edge of the chart to pan, and look at the older days.",
+      "memory": "Stored 93 days, one chart shows 30. Pan to see more.",
       "docs": [
-        "https://learn.microsoft.com/azure/azure-monitor/metrics/metrics-aggregation-explained",
         "https://learn.microsoft.com/azure/azure-monitor/metrics/analyze-metrics"
       ],
       "pool": "mock",

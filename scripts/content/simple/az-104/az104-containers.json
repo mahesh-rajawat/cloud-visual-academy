@@ -11,7 +11,7 @@
     "ACI restart policy: Always, the default, restarts the container every time it stops; OnFailure restarts only if it fails; Never doesn't restart. For jobs that should finish and stop, use OnFailure or Never. Even with Never, the platform may restart a container that exits with an error code.",
     "ACI and a private registry: it needs registry credentials or a managed identity with AcrPull.",
     "Container Apps, the environment: apps run in a Container Apps environment, which shares a VNet and logging.",
-    "Container Apps ingress: external (internet) or internal (VNet only), with a target port, and HTTPS automatically.",
+    "Container Apps ingress: external (published on the environment's inbound IP: the internet for a public environment, or your VNet for an internal one) or internal (only other apps in the same environment). You set a target port, and HTTPS is automatic. Whether the environment is public or internal is chosen when you create it and can't be changed.",
     "Container Apps revisions: a revision is a saved, unchangeable version of the app. Changing the image, containers or scale rules creates a new one. Single revision mode replaces the old revision. Multiple revision mode lets you split traffic between revisions (blue/green, canary).",
     "Container Apps extras: secrets; managed identities; Dapr; jobs.",
     "Which one to pick: ACI for a simple single container or a batch job; Container Apps for web APIs, microservices and event-driven apps that need scaling and revisions; AKS when you need full control of Kubernetes."
@@ -113,7 +113,8 @@
     "engineer": [
       "cb590cef3df9",
       "fe55408bbcb4",
-      "01c3d65c1a49"
+      "01c3d65c1a49",
+      "77b555c526ea"
     ],
     "misconceptions": [
       "3a57db777e1d"

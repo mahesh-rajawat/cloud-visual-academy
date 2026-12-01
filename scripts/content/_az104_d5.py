@@ -336,7 +336,7 @@ LAB["az104-backup-reports"] = H(
     "Send vault data to Log Analytics and route backup alerts", 20, "free", "Free or cents for a little Log Analytics data.",
     [BASE, NEW_RG, "rsv-lab (from the vaults lab) and a Log Analytics workspace law-lab in the same region (create one if needed)."],
     [("Open rsv-lab > Monitoring > Diagnostic settings > + Add diagnostic setting. Name diag-backup, tick the Azure Backup report categories (CoreAzureBackup, AddonAzureBackupJobs, AddonAzureBackupPolicy, AddonAzureBackupStorage, AddonAzureBackupProtectedInstance), destination law-lab, destination table: Resource specific. Save.", "diag-backup listed."),
-     ("Search 'Resiliency' (formerly Business Continuity Center) > Monitoring + Reporting > Reports (Backup reports). Select law-lab as the workspace.", "Report tabs: Summary, Backup items, Usage, Jobs, Policies, Optimize. Data appears within 24 hours of activity."),
+     ("Search 'Resiliency' (formerly Business Continuity Center) > Monitoring + Reporting > Reports (Backup reports). Select law-lab as the workspace.", "Report tabs: Summary, Backup items, Usage, Jobs, Policies, Optimize, Policy adherence. Data appears within 24 hours of activity."),
      ("Open rsv-lab > Monitoring > Alerts.", "Built-in backup alerts (empty if nothing failed)."),
      ("Monitor > Alerts > Alert processing rules > + Create. Scope: rsv-lab. Filter: Monitor service = Azure Backup. Rule type: Apply action group, choose ag-lab (or create one with your email). Name apr-backup. Create.", "apr-backup listed. Future backup alerts will email you.")],
     ["The vault sends data to law-lab and backup alerts are routed to email."],

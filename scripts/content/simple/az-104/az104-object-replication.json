@@ -4,7 +4,7 @@
     "What it needs first: blob versioning on both accounts; change feed on the source account; no hierarchical namespace (Data Lake accounts don't work).",
     "What it copies: block blobs only, in the Hot, Cool or Cold tier. If a blob is moved to Archive, in the source or the destination, replication of that blob fails.",
     "The replication policy: it holds rules. Each rule says: from this source container, to this destination container, optionally only blobs starting with a prefix, and whether to copy existing blobs too or only new ones. With the API or the Azure command-line interface (CLI), create the policy on the destination first, then on the source. By default only new blobs are copied; you can choose to copy existing ones too.",
-    "Timing: copying happens in the background. There is no guaranteed time: no service-level agreement (SLA). Each blob on the source shows its replication status: Complete or Failed.",
+    "Timing: copying happens in the background. By default there is no guaranteed time. If you need one, turn on object replication priority replication: when both accounts are on the same continent, it copies 99% of objects within 15 minutes, backed by a service-level agreement (SLA). Each blob on the source shows its replication status: Complete or Failed.",
     "Destination is read-only: once the policy exists, writes to the destination container fail with 409 (Conflict). You can still change a destination blob's tier, for example to Archive, but that blob then stops replicating.",
     "Other tenants: copying to an account in another Entra tenant is blocked by default for accounts created from 15 December 2023 (AllowCrossTenantReplication = false). Use full resource IDs in policies.",
     "When to use it: faster reads for users in another region; processing data in another region, close to the compute; sending data to several accounts; saving money by copying to an account on a cheaper tier."
@@ -106,7 +106,8 @@
   "previous": {
     "engineer": [
       "5dcb00706e57",
-      "1622098719ac"
+      "1622098719ac",
+      "b05a5177e4be"
     ],
     "misconceptions": [
       "29b077c3ffd2",

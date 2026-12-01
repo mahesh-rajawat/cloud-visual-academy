@@ -23,16 +23,16 @@
   "foundation": [
     "VM disks in Azure are managed disks: Azure handles the underlying storage. Each VM has an OS disk, can have data disks, and often a temporary disk that is wiped on redeployment.",
     "Disk types trade speed for price: Standard HDD, Standard SSD, Premium SSD, Premium SSD v2 and Ultra Disk.",
-    "All managed disks are encrypted at rest automatically. Encryption at host goes further: the server running your VM encrypts the temporary disk and disk caches too, so nothing sits unencrypted on that server.",
+    "All managed disks are encrypted at rest automatically. The temporary disk and disk caches live on the host server. Encryption at host encrypts them too, so nothing sits unencrypted on that server. (Version 5 and newer VM sizes also encrypt the temporary disk by themselves, but caches still need encryption at host.)",
     "Azure Disk Encryption (ADE), the older option that encrypts inside the operating system, retires on 15 September 2028. Use encryption at host for new VMs."
   ],
   "engineer": [
     "Disk operations: attach or detach data disks while the VM runs; make a disk bigger, never smaller (data disks can often grow without downtime, then you extend the partition in the OS); change the disk type, for example Standard SSD to Premium SSD, with the VM deallocated; take incremental snapshots, for backup or copying; set host caching per disk (None, ReadOnly or ReadWrite).",
     "Disk limits: the VM size decides the maximum number of data disks and the total speed (IOPS and throughput).",
-    "Disk speed: Premium SSD gets faster as it gets bigger (P-tiers). With Premium SSD v2 and Ultra, you set size, IOPS and throughput separately and can change them without downtime. Neither can be an OS disk (Ultra disks are always empty data disks), and Premium SSD v2 has no host caching. Premium SSD v2 can be zonal or non-zonal.",
+    "Disk speed: Premium SSD gets faster as it gets bigger (P-tiers). With Premium SSD v2 and Ultra, you set size, IOPS and throughput separately and can change them without downtime. Neither can be an OS disk (both are data disks only), and Premium SSD v2 has no host caching. Premium SSD v2 can be zonal or non-zonal.",
     "Standard HDD as an OS disk is retiring on 8 September 2028. Use Standard SSD or Premium SSD for OS disks.",
     "Encryption options: server-side encryption (SSE) with platform-managed keys, the default and always on; SSE with your own keys, called customer-managed keys (CMK), through a disk encryption set that points to a Key Vault key; encryption at host, where data is encrypted on the VM's host and stays encrypted all the way to storage; Azure Disk Encryption (ADE), the old option, which encrypts inside the VM.",
-    "What encryption at host adds: the temporary disk and ephemeral OS disk are encrypted with platform keys. The caches of the OS and data disks use the same key type as each disk (add a disk encryption set for your own keys).",
+    "What encryption at host adds: the temporary disk and ephemeral OS disk are encrypted with platform keys. The caches of the OS and data disks use the same key type as each disk (add a disk encryption set for your own keys). (VM sizes of version 5 and newer, such as Dsv5, also encrypt the temporary disk by themselves, but the caches still need encryption at host.)",
     "Step 1, register once per subscription: az feature register --namespace Microsoft.Compute --name EncryptionAtHost, then wait until it shows Registered.",
     "Step 2, pick a supported size: older sizes don't support it. The size (SKU) must have the capability EncryptionAtHostSupported.",
     "Step 3, turn it on: new VM, on the portal's Disks tab, tick Encryption at host; existing VM, deallocate it, go to VM > Disks > Additional settings, turn on Encryption at host, save and start; scale sets, only VMs created after you turn it on are encrypted.",

@@ -3,7 +3,7 @@
   "engineer": [
     "Writes in the main region: a write only counts as done when all three copies are saved at the same time. LRS keeps the three copies in one datacenter. ZRS spreads them across three or more availability zones.",
     "How durable each option is (per year): LRS at least 11 nines; ZRS at least 12 nines; GRS, RA-GRS, GZRS (geo-zone-redundant storage) and RA-GZRS at least 16 nines.",
-    "Copying to the second region: this happens in the background (asynchronously) to the paired region. It's usually less than 15 minutes behind, but there's no guarantee: no service-level agreement (SLA). That gap is your recovery point objective (RPO): the data you could lose.",
+    "Copying to the second region: this happens in the background (asynchronously) to the paired region. It's usually less than 15 minutes behind, but by default there is no guarantee. That gap is your recovery point objective (RPO): the data you could lose. If you need a guarantee for block blobs, turn on Geo priority replication (paid): its service-level agreement (SLA) keeps the lag at 15 minutes or less for 99% of the month.",
     "Last Sync Time: the property geoReplicationStats.lastSyncTime tells you up to when the second region is complete. Anything written after it could be lost in a disaster.",
     "The second region is always LRS: after an unplanned failover that you start, the account is LRS in the new main region. You must turn geo-redundancy on again, which copies everything again and costs data transfer.",
     "RA- means you can read the second copy: RA-GRS and RA-GZRS give a read-only address, <account>-secondary.blob.core.windows.net. Your app must be built to use it, for example by retrying reads there.",
@@ -80,7 +80,7 @@
   "configuration.limits": [
     "Premium block blob and file share accounts: LRS or ZRS only",
     "Archive tier: LRS, GRS and RA-GRS only",
-    "No guarantee on geo-copy delay; usually under 15 minutes"
+    "Geo-copy delay: usually under 15 minutes; guaranteed only with Geo priority replication (block blobs, paid)"
   ],
   "configuration.permissions": [
     "Microsoft.Storage/storageAccounts/write (Storage Account Contributor or Contributor) to change redundancy (the account SKU)",
@@ -105,7 +105,11 @@
   "previous": {
     "engineer": [
       "3c2908986955",
-      "81f72bbda50e"
+      "81f72bbda50e",
+      "3c93a18ec126"
+    ],
+    "configuration.limits": [
+      "56c4142c0300"
     ]
   }
 }

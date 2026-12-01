@@ -36,7 +36,7 @@
     "Lifecycle conditions: daysAfterModificationGreaterThan; daysAfterCreationGreaterThan; daysAfterLastAccessTimeGreaterThan, which needs last access time tracking turned on.",
     "When two actions match: the cheapest action wins. Delete beats archive, archive beats cold, cold beats cool.",
     "Timing: the policy runs about once a day. New or changed rules can take up to 24 hours to start, and longer to finish.",
-    "Cost and access: the policy itself is free, but each tier change or delete is billed as an operation. Setting the policy only needs Storage Account Contributor."
+    "Cost and access: the policy itself is free. Each tier change is billed as a Set Blob Tier operation; deletes are free. With last access time tracking, each access-time update is billed at most once a day per blob. Setting the policy only needs Storage Account Contributor."
   ],
   "animation": {
     "id": "storage-data-sim",
@@ -125,7 +125,7 @@
       "No archive on ZRS, GZRS or RA-GZRS"
     ],
     "portal": [
-      "Storage account > Configuration: default blob access tier (Hot/Cool).",
+      "Storage account > Configuration: default blob access tier (Hot, Cool or Cold).",
       "Container > select blob > Change tier (Hot, Cool, Cold, Archive); for archived blobs choose rehydrate priority.",
       "Data management > Lifecycle management > Add a rule: scope (all blobs or filters), blob types, conditions (Last modified / Created / Last accessed), actions.",
       "Lifecycle management > Code view: edit the JSON directly. Enable access tracking for last-accessed conditions."

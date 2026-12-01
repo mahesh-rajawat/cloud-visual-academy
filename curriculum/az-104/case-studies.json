@@ -106,13 +106,14 @@
       "Tenant saffron.com with 600 users. 600 Microsoft 365 E3 licences are bought.",
       "Group GRP-M365-E3 uses group-based licensing. 590 licences are already assigned through it.",
       "Qamar Design uses its own Microsoft Entra tenant (qamar.ae). 25 Qamar designers are invited as B2B guests and are in group GRP-Qamar-CAD.",
+      "Group GRP-CAD-Designers has 25 Saffron engineers. They are member users in saffron.com and use the CAD VMs.",
       "Subscription sub-eng contains rg-cad (Windows CAD VMs) and rg-shared (storage and a key vault).",
       "Two projects use Azure: Falcon and Dhow.",
       "rg-cad has the tag Project=Falcon. The resources inside rg-cad have no tags."
     ],
     "requirements": [
       "20 new engineers who join next week must get Microsoft 365 E3 through GRP-M365-E3.",
-      "Qamar designers must sign in to the CAD VMs in rg-cad with their qamar.ae accounts, as standard users (no admin rights).",
+      "Saffron CAD engineers (group GRP-CAD-Designers) must sign in to the CAD VMs in rg-cad with their Microsoft Entra accounts, as standard users (no admin rights).",
       "Guests must keep their group memberships if their sign-in details change.",
       "Cost analysis must show the cost of every resource in rg-cad under Project=Falcon."
     ],

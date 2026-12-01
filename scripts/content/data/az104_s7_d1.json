@@ -107,13 +107,14 @@
         "Tenant saffron.com with 600 users. 600 Microsoft 365 E3 licences are bought.",
         "Group GRP-M365-E3 uses group-based licensing. 590 licences are already assigned through it.",
         "Qamar Design uses its own Microsoft Entra tenant (qamar.ae). 25 Qamar designers are invited as B2B guests and are in group GRP-Qamar-CAD.",
+        "Group GRP-CAD-Designers has 25 Saffron engineers. They are member users in saffron.com and use the CAD VMs.",
         "Subscription sub-eng contains rg-cad (Windows CAD VMs) and rg-shared (storage and a key vault).",
         "Two projects use Azure: Falcon and Dhow.",
         "rg-cad has the tag Project=Falcon. The resources inside rg-cad have no tags."
       ],
       "requirements": [
         "20 new engineers who join next week must get Microsoft 365 E3 through GRP-M365-E3.",
-        "Qamar designers must sign in to the CAD VMs in rg-cad with their qamar.ae accounts, as standard users (no admin rights).",
+        "Saffron CAD engineers (group GRP-CAD-Designers) must sign in to the CAD VMs in rg-cad with their Microsoft Entra accounts, as standard users (no admin rights).",
         "Guests must keep their group memberships if their sign-in details change.",
         "Cost analysis must show the cost of every resource in rg-cad under Project=Falcon."
       ],
@@ -136,7 +137,7 @@
         {
           "id": "a",
           "text": "Turn on password writeback in Microsoft Entra Connect Sync.",
-          "explanation": "Correct. Synced users need writeback, or the new password is saved only in the cloud and the store PCs (joined to on-premises AD) still use the old one."
+          "explanation": "Correct. Synced users' passwords live in on-premises AD. Without password writeback, SSPR can't reset them at all. With writeback, the new password is written to AD, so it works on the store PCs."
         },
         {
           "id": "b",
@@ -163,12 +164,13 @@
         "a",
         "b"
       ],
-      "explanation": "Step 1: SSPR is limited to SSPR-Pilot, so set it to All to cover every user. Step 2: synced users' passwords live in on-premises AD. Without password writeback, a cloud reset doesn't reach the store PCs. Entra ID P1 already includes writeback, so no new licence is needed.",
+      "explanation": "Step 1: SSPR is limited to SSPR-Pilot, so set it to All to cover every user. Step 2: synced users' passwords live in on-premises AD. Without password writeback, SSPR tells them their password can't be reset. With writeback, the new password goes to AD and works on the store PCs. Entra ID P1 already includes writeback, so no new licence is needed.",
       "memory": "Synced users + SSPR = turn on writeback.",
       "docs": [
         "https://learn.microsoft.com/entra/identity/authentication/tutorial-enable-sspr-writeback",
         "https://learn.microsoft.com/entra/identity/authentication/tutorial-enable-sspr",
-        "https://learn.microsoft.com/entra/identity/authentication/concept-sspr-licensing"
+        "https://learn.microsoft.com/entra/identity/authentication/concept-sspr-licensing",
+        "https://learn.microsoft.com/entra/identity/authentication/concept-sspr-writeback"
       ],
       "caseStudy": "az104-cs-d1-dunecrest"
     },
@@ -388,7 +390,7 @@
         {
           "id": "b",
           "text": "User Access Administrator",
-          "explanation": "User Access Administrator can assign any role, Owner included, to anyone. It breaks least privilege."
+          "explanation": "Without a condition it can assign any role, Owner included, to anyone. Even with a condition it has more rights than RBAC Administrator, so it isn't least privilege."
         },
         {
           "id": "c",
@@ -404,7 +406,7 @@
       "correct": [
         "a"
       ],
-      "explanation": "Delegating access is safer with conditions. Role Based Access Control Administrator can create role assignments, and an ABAC condition can limit them to chosen roles and chosen principals. Owner and User Access Administrator can't be limited this way.",
+      "explanation": "Role Based Access Control Administrator is built for delegating access. It has fewer permissions than User Access Administrator or Owner, and an ABAC condition limits it to the Reader and Website Contributor roles and to GRP-AppDevs. User Access Administrator could also take a condition, but it starts with more rights, so it isn't least privilege.",
       "memory": "Delegate access with limits = RBAC Administrator + condition.",
       "docs": [
         "https://learn.microsoft.com/azure/role-based-access-control/delegate-role-assignments-overview",
@@ -464,37 +466,37 @@
       "difficulty": 2,
       "type": "configuration",
       "answerMode": "single",
-      "stem": "Refer to the Oasis Travel Group case study. You must meet the requirement for new subscriptions. What should you configure?",
+      "stem": "Refer to the Oasis Travel Group case study. Huda from the cloud team will change the setting that makes new subscriptions land in MG-NonProd. She has no Azure roles today. Which role assignment gives her what she needs, with the least privilege?",
       "options": [
         {
           "id": "a",
-          "text": "In the hierarchy settings of the Tenant Root Group, set the default management group to MG-NonProd.",
-          "explanation": "Correct. The default management group decides where new subscriptions land."
+          "text": "Hierarchy Settings Administrator on the Tenant Root Group",
+          "explanation": "Correct. The default management group is a hierarchy setting of the root management group. This role can only read and change hierarchy settings."
         },
         {
           "id": "b",
-          "text": "Assign an Azure Policy at the Tenant Root Group that moves new subscriptions to MG-NonProd.",
-          "explanation": "Azure Policy evaluates resources. It can't move subscriptions between management groups."
+          "text": "Owner on the Tenant Root Group",
+          "explanation": "Owner at the root would work, but it gives full control of every subscription and resource in the tenant. Far more than needed."
         },
         {
           "id": "c",
-          "text": "Move sub-booking-dev under the Tenant Root Group.",
-          "explanation": "This changes one existing subscription. It doesn't decide where new ones land."
+          "text": "Management Group Contributor on MG-NonProd",
+          "explanation": "The default management group is set on the root management group, not on MG-NonProd. A role on MG-NonProd can't change it."
         },
         {
           "id": "d",
-          "text": "Ask each team to move its new subscriptions by hand.",
-          "explanation": "This works, but it isn't automatic and adds admin effort."
+          "text": "Hierarchy Settings Administrator on MG-NonProd",
+          "explanation": "Right role, wrong scope. Hierarchy settings exist only on the root management group, so the role must be assigned there."
         }
       ],
       "correct": [
         "a"
       ],
-      "explanation": "By default, new subscriptions land under the root management group. Change the default management group in hierarchy settings to MG-NonProd, and every new subscription gets MG-NonProd's policies and roles from day one.",
-      "memory": "Where new subscriptions land = default management group setting.",
+      "explanation": "The default management group for new subscriptions is a hierarchy setting. Changing it needs the settings/write and settings/read permissions on the root management group. The built-in Hierarchy Settings Administrator role has exactly these, and nothing else in the hierarchy. Owner at the root also works but breaks least privilege.",
+      "memory": "Change hierarchy settings = Hierarchy Settings Administrator at the root.",
       "docs": [
         "https://learn.microsoft.com/azure/governance/management-groups/how-to/protect-resource-hierarchy",
-        "https://learn.microsoft.com/azure/governance/management-groups/overview"
+        "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/management-and-governance"
       ],
       "caseStudy": "az104-cs-d1-oasis"
     },
@@ -663,7 +665,7 @@
       "difficulty": 2,
       "type": "scenario",
       "answerMode": "single",
-      "stem": "Refer to the Saffron Engineering case study. Which role assignment should you create for GRP-Qamar-CAD?",
+      "stem": "Refer to the Saffron Engineering case study. Which role assignment should you create for GRP-CAD-Designers?",
       "options": [
         {
           "id": "a",
@@ -689,11 +691,12 @@
       "correct": [
         "a"
       ],
-      "explanation": "Signing in to a VM with Entra ID needs a login role: User Login for normal users, Administrator Login for admins. Scope it to rg-cad, the group that holds the CAD VMs. Management roles like VM Contributor don't give sign-in.",
+      "explanation": "Signing in to a VM with Entra ID needs a login role: User Login for normal users, Administrator Login for admins. Scope it to rg-cad, the group that holds the CAD VMs. Management roles like VM Contributor don't give sign-in. Entra sign-in to Windows VMs works only for member users of the VM's own tenant. B2B guests, such as the Qamar designers, can't use it.",
       "memory": "Sign in to a VM with Entra = a Login role, not Contributor.",
       "docs": [
         "https://learn.microsoft.com/azure/role-based-access-control/built-in-roles/compute",
-        "https://learn.microsoft.com/azure/role-based-access-control/scope-overview"
+        "https://learn.microsoft.com/azure/role-based-access-control/scope-overview",
+        "https://learn.microsoft.com/entra/identity/devices/howto-vm-sign-in-azure-ad-windows"
       ],
       "caseStudy": "az104-cs-d1-saffron"
     },
@@ -769,11 +772,12 @@
       "correct": [
         "a"
       ],
-      "explanation": "Tags don't flow down. Cost Management uses the tags that sit on each resource. A Modify policy that copies the tag from the resource group, plus a remediation task for existing resources, tags them all with little effort.",
+      "explanation": "Tags don't flow down. Cost analysis uses the tags on each resource's usage. A Modify policy that copies the tag from the resource group, plus a remediation task for existing resources, tags them all. (On EA or MCA billing accounts, Cost Management tag inheritance can also do this, but for cost reports only.)",
       "memory": "Tags don't flow down; use a Modify policy to copy them.",
       "docs": [
         "https://learn.microsoft.com/azure/azure-resource-manager/management/tag-policies",
-        "https://learn.microsoft.com/azure/cost-management-billing/costs/understand-cost-mgt-data"
+        "https://learn.microsoft.com/azure/cost-management-billing/costs/understand-cost-mgt-data",
+        "https://learn.microsoft.com/azure/cost-management-billing/costs/enable-tag-inheritance"
       ],
       "caseStudy": "az104-cs-d1-saffron"
     },
@@ -2790,7 +2794,7 @@
         {
           "id": "d",
           "text": "VM1 costs show under Project=Falcon only if the resource group has the same tag.",
-          "explanation": "Cost Management reads tags on each resource. The group's tags don't matter here."
+          "explanation": "Cost analysis uses the tags on VM1's own usage. The group's tags only count if Cost Management tag inheritance is turned on (EA or MCA accounts), and the question doesn't say so."
         }
       ],
       "correct": [

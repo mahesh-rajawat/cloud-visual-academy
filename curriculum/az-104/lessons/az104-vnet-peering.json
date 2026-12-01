@@ -96,7 +96,7 @@
       "Network Contributor (or Microsoft.Network/virtualNetworks/virtualNetworkPeerings/write) on both VNets"
     ],
     "limits": [
-      "650 peerings per VNet (Azure Virtual Network Manager can connect up to 1,000 spokes to one hub)",
+      "650 peerings per VNet (for bigger designs, Azure Virtual Network Manager can manage the peerings for you)",
       "Address spaces must not overlap",
       "Use remote gateways needs a gateway in the other VNet and none in this one"
     ],
@@ -105,7 +105,7 @@
       "Enter both link names, choose the remote VNet, set allow access, forwarded traffic, gateway transit or use remote gateways.",
       "Check Peering status is Connected on both VNets."
     ],
-    "cli": "az network vnet peering create -g rg-net -n spoke1-to-hub --vnet-name vnet-spoke1 --remote-vnet vnet-hub --allow-vnet-access --allow-forwarded-traffic --use-remote-gateways\naz network vnet peering create -g rg-net -n hub-to-spoke1 --vnet-name vnet-hub --remote-vnet vnet-spoke1 --allow-vnet-access --allow-gateway-transit\naz network vnet peering list -g rg-net --vnet-name vnet-hub -o table",
+    "cli": "az network vnet peering create -g rg-net -n hub-to-spoke1 --vnet-name vnet-hub --remote-vnet vnet-spoke1 --allow-vnet-access --allow-gateway-transit\naz network vnet peering create -g rg-net -n spoke1-to-hub --vnet-name vnet-spoke1 --remote-vnet vnet-hub --allow-vnet-access --allow-forwarded-traffic --use-remote-gateways\naz network vnet peering list -g rg-net --vnet-name vnet-hub -o table",
     "powershell": "$hub = Get-AzVirtualNetwork -Name vnet-hub -ResourceGroupName rg-net\n$sp = Get-AzVirtualNetwork -Name vnet-spoke1 -ResourceGroupName rg-net\nAdd-AzVirtualNetworkPeering -Name hub-to-spoke1 -VirtualNetwork $hub -RemoteVirtualNetworkId $sp.Id -AllowGatewayTransit\nAdd-AzVirtualNetworkPeering -Name spoke1-to-hub -VirtualNetwork $sp -RemoteVirtualNetworkId $hub.Id -UseRemoteGateways -AllowForwardedTraffic"
   },
   "lab": {

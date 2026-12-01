@@ -26,7 +26,7 @@
     "Service endpoints, limits: they don't work from on-premises. Each subnet needs its own service endpoint, also subnets in peered VNets. DNS doesn't change: the name still resolves to the public IP. Service endpoint policies can limit traffic to specific storage accounts. Service endpoints are free.",
     "Private endpoints: a network card (NIC) with a private IP in your subnet, connected to one part of a service (for example blob, file, or sqlServer). The private endpoint must be in the same region and subscription as its VNet. The service itself can be in another region. Private endpoints work from peered VNets and from on-premises over a virtual private network (VPN) or ExpressRoute. After adding one, you can turn public network access off. Billed per hour and per GB.",
     "Private endpoint DNS, the usual problem: the public name (stcontoso.blob.core.windows.net) points (CNAME) to stcontoso.privatelink.blob.core.windows.net. A private DNS zone, privatelink.blob.core.windows.net, linked to the VNet, answers with the private IP.",
-    "On-premises DNS: on-premises DNS must forward these names to Azure, for example through Azure DNS Private Resolver.",
+    "On-premises DNS: add a conditional forwarder on-premises for the public zone name (for example blob.core.windows.net, not privatelink.blob.core.windows.net). Point it to the inbound endpoint of Azure DNS Private Resolver, which answers from the linked private zone.",
     "Approval: a private endpoint connection is approved automatically if you have rights on the resource. Otherwise the resource owner approves it by hand.",
     "Network security groups (NSGs) and route tables (UDRs) on private endpoints: network policies are off by default on the subnet. Turn them on for NSGs, for route tables, or for both.",
     "Sending private endpoint traffic through a firewall: the endpoint adds its own /32 route. A UDR for 0.0.0.0/0 doesn't override it. Use a UDR prefix as specific as the VNet's address space (or more), and turn on network policies for route tables."
@@ -177,8 +177,8 @@
     },
     {
       "symptom": "Office computers can't use the private endpoint.",
-      "cause": "On-premises DNS doesn't know the privatelink zone.",
-      "fix": "Forward those names to Azure DNS Private Resolver."
+      "cause": "On-premises DNS can't see the Azure private DNS zone, so it returns the public IP.",
+      "fix": "Add a conditional forwarder for the public zone (for example blob.core.windows.net, not privatelink) that points to the inbound endpoint of Azure DNS Private Resolver."
     }
   ],
   "comparisons": [

@@ -10,43 +10,43 @@ These numbers come from `scripts/audit_az104.py`. They measure structure and lan
 |---|---|---|---|---|---|---|
 | az104-alerts | 11.3 | 4% | – | – | 10 | 0 |
 | az104-app-service-domains | 11.5 | 6% | – | – | 16 | 0 |
-| az104-app-service-ops | 12.0 | 6% | – | – | 24 | 0 |
+| az104-app-service-ops | 11.9 | 6% | – | – | 24 | 0 |
 | az104-app-service-plans | 10.9 | 4% | – | – | 24 | 0 |
 | az104-arm-bicep | 12.3 | 9% | – | – | 46 | 0 |
 | az104-azcopy-explorer | 10.8 | 4% | – | – | 9 | 0 |
 | az104-azure-dns | 11.6 | 5% | – | – | 14 | 0 |
-| az104-backup-policy-restore | 12.7 | 5% | – | – | 19 | 0 |
-| az104-backup-reports | 10.0 | 1% | – | – | 9 | 0 |
+| az104-backup-policy-restore | 12.9 | 5% | – | – | 19 | 0 |
+| az104-backup-reports | 10.1 | 1% | – | – | 9 | 0 |
 | az104-backup-vaults | 11.1 | 5% | – | – | 18 | 0 |
 | az104-bastion | 10.9 | 4% | – | – | 12 | 0 |
 | az104-container-scaling | 9.4 | 4% | – | – | 8 | 0 |
 | az104-containers-shares | 13.3 | 5% | – | – | 17 | 0 |
-| az104-containers | 11.9 | 7% | – | – | 26 | 0 |
-| az104-cost-management | 11.1 | 3% | – | – | 10 | 0 |
+| az104-containers | 12.1 | 7% | – | – | 26 | 0 |
+| az104-cost-management | 11.0 | 3% | – | – | 10 | 0 |
 | az104-data-protection | 10.2 | 0% | – | – | 23 | 0 |
 | az104-entra-licensing-guests | 13.1 | 6% | – | – | 19 | 0 |
 | az104-entra-users-groups | 13.1 | 10% | – | – | 19 | 0 |
-| az104-files-identity | 11.8 | 4% | – | – | 9 | 0 |
-| az104-insights-network-watcher | 11.4 | 4% | – | – | 22 | 0 |
+| az104-files-identity | 12.4 | 6% | – | – | 9 | 0 |
+| az104-insights-network-watcher | 11.5 | 4% | – | – | 22 | 0 |
 | az104-kql | 12.2 | 5% | – | – | 10 | 0 |
-| az104-load-balancer | 12.0 | 5% | – | – | 22 | 0 |
-| az104-management-groups | 11.0 | 3% | – | – | 9 | 0 |
+| az104-load-balancer | 12.1 | 5% | – | – | 22 | 0 |
+| az104-management-groups | 11.2 | 4% | – | – | 9 | 0 |
 | az104-monitor-metrics-logs | 11.0 | 6% | – | – | 20 | 0 |
 | az104-network-troubleshooting | 9.7 | 2% | – | – | 11 | 0 |
 | az104-nsg-asg | 10.9 | 3% | – | – | 23 | 0 |
-| az104-object-replication | 11.6 | 4% | – | – | 8 | 0 |
+| az104-object-replication | 11.8 | 5% | – | – | 8 | 0 |
 | az104-policy-tags | 11.7 | 5% | – | – | 23 | 0 |
-| az104-public-ip | 10.8 | 0% | – | – | 12 | 0 |
+| az104-public-ip | 10.6 | 0% | – | – | 12 | 0 |
 | az104-rbac | 12.2 | 6% | – | – | 33 | 0 |
 | az104-resource-groups-subscriptions | 11.7 | 5% | – | – | 18 | 0 |
 | az104-resource-locks | 11.1 | 2% | – | – | 10 | 0 |
-| az104-service-private-endpoints | 10.9 | 2% | – | – | 22 | 0 |
+| az104-service-private-endpoints | 11.2 | 2% | – | – | 22 | 0 |
 | az104-site-recovery | 10.2 | 5% | – | – | 21 | 0 |
 | az104-sspr | 11.7 | 4% | – | – | 10 | 0 |
-| az104-storage-accounts | 11.8 | 3% | – | – | 18 | 0 |
+| az104-storage-accounts | 12.0 | 3% | – | – | 18 | 0 |
 | az104-storage-keys-sas | 13.7 | 9% | – | – | 26 | 0 |
 | az104-storage-network | 13.0 | 6% | – | – | 9 | 0 |
-| az104-storage-redundancy | 12.4 | 4% | – | – | 10 | 0 |
+| az104-storage-redundancy | 12.6 | 6% | – | – | 10 | 0 |
 | az104-tiers-lifecycle | 10.7 | 0% | – | – | 18 | 0 |
 | az104-udr | 12.0 | 3% | – | – | 12 | 0 |
 | az104-vm-availability | 10.3 | 0% | – | – | 9 | 0 |
@@ -75,15 +75,15 @@ Expert criteria (accuracy, sequence, visuals, exam relevance) show '–' until a
 | az104-bastion | 9 | 6 | 8 | 7 | 8 | 6 | 6 | 6 | 8 | 5 | 7 | 8 | 7 | 9 | IMPROVE |
 | az104-container-scaling | 9 | 8 | 8 | 7 | 8 | 8 | 6 | 6 | 8 | 6 | 8 | 8 | 7 | 8 | IMPROVE |
 | az104-containers-shares | 8 | 8 | 8 | 8 | 10 | 8 | 6 | 8 | 8 | 7 | 6 | 8 | 7 | 8 | IMPROVE |
-| az104-containers | 8 | 8 | 8 | 10 | 8 | 8 | 6 | 10 | 8 | 7 | 5 | 8 | 7 | 8 | IMPROVE |
+| az104-containers | 7 | 8 | 8 | 10 | 8 | 8 | 6 | 10 | 8 | 7 | 5 | 8 | 7 | 8 | IMPROVE |
 | az104-cost-management | 9 | 10 | 8 | 8 | 10 | 8 | 6 | 8 | 8 | 7 | 7 | 8 | 7 | 8 | IMPROVE |
 | az104-data-protection | 10 | 8 | 8 | 8 | 10 | 8 | 6 | 8 | 8 | 7 | 8 | 8 | 7 | 9 | IMPROVE |
 | az104-entra-licensing-guests | 7 | 8 | 8 | 8 | 8 | 8 | 6 | 8 | 8 | 7 | 8 | 8 | 7 | 8 | IMPROVE |
 | az104-entra-users-groups | 6 | 8 | 8 | 9 | 8 | 8 | 6 | 8 | 8 | 7 | 6 | 8 | 7 | 8 | IMPROVE |
-| az104-files-identity | 9 | 8 | 8 | 6 | 8 | 8 | 6 | 8 | 8 | 7 | 7 | 8 | 7 | 8 | IMPROVE |
+| az104-files-identity | 7 | 8 | 8 | 6 | 8 | 8 | 6 | 8 | 8 | 7 | 7 | 8 | 7 | 8 | IMPROVE |
 | az104-insights-network-watcher | 9 | 8 | 8 | 7 | 8 | 4 | 6 | 6 | 8 | 7 | 6 | 8 | 7 | 9 | IMPROVE |
 | az104-kql | 8 | 6 | 8 | 5 | 8 | 4 | 6 | 6 | 8 | 5 | 8 | 9 | 8 | 8 | IMPROVE |
-| az104-load-balancer | 9 | 8 | 8 | 8 | 8 | 8 | 6 | 8 | 8 | 6 | 8 | 8 | 7 | 9 | IMPROVE |
+| az104-load-balancer | 8 | 8 | 8 | 8 | 8 | 8 | 6 | 8 | 8 | 6 | 8 | 8 | 7 | 9 | IMPROVE |
 | az104-management-groups | 9 | 10 | 8 | 6 | 10 | 8 | 6 | 8 | 8 | 7 | 9 | 8 | 8 | 9 | IMPROVE |
 | az104-monitor-metrics-logs | 8 | 6 | 8 | 5 | 8 | 4 | 6 | 6 | 8 | 6 | 7 | 8 | 7 | 8 | IMPROVE |
 | az104-network-troubleshooting | 10 | 8 | 8 | 6 | 8 | 4 | 6 | 6 | 8 | 6 | 5 | 8 | 7 | 9 | IMPROVE |
@@ -100,7 +100,7 @@ Expert criteria (accuracy, sequence, visuals, exam relevance) show '–' until a
 | az104-storage-accounts | 9 | 8 | 8 | 8 | 10 | 8 | 6 | 8 | 8 | 7 | 8 | 8 | 8 | 9 | IMPROVE |
 | az104-storage-keys-sas | 6 | 8 | 8 | 8 | 8 | 8 | 6 | 8 | 8 | 7 | 8 | 8 | 7 | 9 | IMPROVE |
 | az104-storage-network | 7 | 8 | 8 | 8 | 10 | 8 | 6 | 8 | 8 | 5 | 7 | 8 | 8 | 9 | IMPROVE |
-| az104-storage-redundancy | 8 | 8 | 10 | 7 | 10 | 8 | 8 | 8 | 8 | 7 | 9 | 8 | 8 | 9 | IMPROVE |
+| az104-storage-redundancy | 7 | 8 | 10 | 7 | 10 | 8 | 8 | 8 | 8 | 7 | 9 | 8 | 8 | 9 | IMPROVE |
 | az104-tiers-lifecycle | 10 | 8 | 8 | 9 | 10 | 8 | 8 | 8 | 8 | 6 | 7 | 8 | 8 | 9 | IMPROVE |
 | az104-udr | 9 | 6 | 8 | 7 | 8 | 6 | 6 | 8 | 8 | 5 | 6 | 8 | 7 | 8 | IMPROVE |
 | az104-vm-availability | 10 | 8 | 8 | 8 | 10 | 8 | 6 | 6 | 8 | 6 | 8 | 8 | 7 | 9 | IMPROVE |

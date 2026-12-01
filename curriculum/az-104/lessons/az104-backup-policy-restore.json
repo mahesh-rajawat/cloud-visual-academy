@@ -21,7 +21,7 @@
   ],
   "engineer": [
     "Standard policy: one backup a day or once a week. Instant restore snapshots kept 1 to 5 days (default 2). With weekly backups, snapshots are always kept 5 days.",
-    "Enhanced policy: a backup every 4, 6, 8, 12 or 24 hours (daily and weekly also work). Instant restore snapshots kept 1 to 30 days (default 7). More backups a day means a lower maximum. Snapshots can be zone-redundant.",
+    "Enhanced policy: a backup every 4, 6, 8, 12 or 24 hours (daily and weekly also work). Instant restore snapshots kept 1 to 30 days (default 7). With more backups a day the maximum is lower: 17 days with a backup every 4 hours, 22 days with every 6 hours. Snapshots can be zone-redundant.",
     "When Enhanced is needed: Premium SSD v2 and Ultra disks, and more than one backup a day. For Trusted Launch VMs the portal offers only Enhanced. Standard works for them only with newer Azure command-line interface (CLI) versions (2.73.0+), PowerShell (Az 14.0.0+) or REST API (2025-01-01+).",
     "No way back: once a VM is backed up with an Enhanced policy, you can't move it to a Standard policy.",
     "Retention: daily, weekly, monthly and yearly points. Daily points can be kept 7 to 9999 days.",
@@ -113,7 +113,7 @@
       "Backup items > VM > Backup now; Restore VM; File Recovery."
     ],
     "cli": "az backup protection enable-for-vm -g rg-bkp -v rsv-prod-eus --vm vm-app --policy-name EnhancedPolicy\naz backup protection backup-now -g rg-bkp -v rsv-prod-eus -c vm-app -i vm-app --backup-management-type AzureIaasVM --retain-until 30-12-2026\naz backup recoverypoint list -g rg-bkp -v rsv-prod-eus -c vm-app -i vm-app --backup-management-type AzureIaasVM -o table\naz backup restore restore-disks -g rg-bkp -v rsv-prod-eus -c vm-app -i vm-app -r <rp-name> --storage-account stagingsa --target-resource-group rg-restore",
-    "powershell": "$v = Get-AzRecoveryServicesVault -ResourceGroupName rg-bkp -Name rsv-prod-eus\n$pol = Get-AzRecoveryServicesBackupProtectionPolicy -Name EnhancedPolicy -VaultId $v.ID\nEnable-AzRecoveryServicesBackupProtection -Policy $pol -Name vm-app -ResourceGroupName rg-app -VaultId $v.ID\n$item = Get-AzRecoveryServicesBackupItem -BackupManagementType AzureVM -WorkloadType AzureVM -VaultId $v.ID -Name vm-app\nBackup-AzRecoveryServicesBackupItem -Item $item -VaultId $v.ID\n$rp = Get-AzRecoveryServicesBackupRecoveryPoint -Item $item -VaultId $v.ID | Select-Object -First 1\nRestore-AzRecoveryServicesBackupItem -RecoveryPoint $rp -StorageAccountName stagingsa -StorageAccountResourceGroupName rg-restore -VaultId $v.ID"
+    "powershell": "$v = Get-AzRecoveryServicesVault -ResourceGroupName rg-bkp -Name rsv-prod-eus\n$pol = Get-AzRecoveryServicesBackupProtectionPolicy -Name EnhancedPolicy -VaultId $v.ID\nEnable-AzRecoveryServicesBackupProtection -Policy $pol -Name vm-app -ResourceGroupName rg-app -VaultId $v.ID\n$item = Get-AzRecoveryServicesBackupItem -BackupManagementType AzureVM -WorkloadType AzureVM -VaultId $v.ID -Name vm-app\nBackup-AzRecoveryServicesBackupItem -Item $item -VaultId $v.ID\n$rp = Get-AzRecoveryServicesBackupRecoveryPoint -Item $item -VaultId $v.ID | Select-Object -First 1\nRestore-AzRecoveryServicesBackupItem -RecoveryPoint $rp -StorageAccountName stagingsa -StorageAccountResourceGroupName rg-restore -TargetResourceGroupName rg-restore -VaultId $v.ID"
   },
   "lab": {
     "type": "A",

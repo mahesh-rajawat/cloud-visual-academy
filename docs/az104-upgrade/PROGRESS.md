@@ -3,7 +3,7 @@
 Persistent checklist so the work can resume in any session. Update it at the end of every batch. Stages follow the
 upgrade brief; "done" means done and tested, not drafted.
 
-Last updated: 1 December 2026 (stage 4)
+Last updated: 1 December 2026 (stage 9)
 
 ## How to resume
 
@@ -27,7 +27,7 @@ Last updated: 1 December 2026 (stage 4)
 | 6. Improve existing questions | Done | 300 questions rewritten across all domains; audit finds 0 structural issues. Conceptual duplicates left for the reviewer pass |
 | 7. New questions, 20+ case studies, 5 mock exams | Done (AI) | 787 questions (537 practice + 250 reserved in 5 mock exams), 22 case studies, every objective ≥6; see AUDIT.md §10 |
 | 8. Practical labs and readiness assessment | Not started | Readiness criteria from the brief; Practice Assessment as final checkpoint |
-| 9. Independent review pass (separate reviewer agent) | Not started | |
+| 9. Independent review pass (separate reviewer agent) | Done (AI) | 6 reviewers, 91 findings, all applied or explained; 6 open items for a human (REVIEW-STAGE9.md) |
 | 10. Tests, rendered-site check, final report | Not started | |
 
 ## Lesson status
@@ -89,8 +89,10 @@ Q = questions complete (≥6 per objective, all wrong answers explained).
 
 1. Stage 5: animations and break-and-fix exercises beyond the 10 sandbox labs.
 2. Stage 8: lab improvements and readiness criteria (mock exams now exist to measure them).
-3. Stage 9: independent reviewer-agent pass over lessons, the 787 questions and the "needs human review" items.
-4. Stage 10: tests, rendered-site check, final report.
-5. Adding questions: edit `scripts/content/data/az104_s7_d<N>.json` (validated by `az104_stage7.py`), then build twice.
+3. Stage 10: tests, rendered-site check, final report.
+4. Adding questions: edit `scripts/content/data/az104_s7_d<N>.json` (validated by `az104_stage7.py`), then build twice.
    Rewriting older questions: `scripts/content/simple/az-104/questions.json`, then build,
-   `python scripts/simplify_tool.py stamp-questions az-104`, build twice.
+   `python scripts/simplify_tool.py stamp-questions az-104`, build twice. The overlay can also change "optionText",
+   "correct", "code" and "docs".
+6. Careful: `git checkout HEAD -- curriculum/az-104/lessons` also reverts direct edits to JSON-only lessons; commit
+   those first.

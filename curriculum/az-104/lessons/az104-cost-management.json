@@ -37,7 +37,7 @@
     "Cost analysis: group or filter by resource group, service, location or tag. Save views. Schedule exports to a storage account. Tag reports only work if the resources themselves are tagged, or you turn on tag inheritance in Cost Management.",
     "Other alert types: credit alerts (Azure Prepayment); department spending quota alerts (Enterprise Agreement, EA); cost anomaly alerts, for sudden unusual spend.",
     "Advisor cost tips: resize or shut down VMs and scale sets that are hardly used; buy reservations or savings plans; delete idle resources.",
-    "Tuning the VM tip: per subscription, you choose the average CPU level that counts as \"hardly used\" and how far back to look (7, 14, 21, 30, 60 or 90 days). New settings can take up to 24 to 48 hours to show in the tips. You can postpone or dismiss tips, and set Advisor alerts to hear about new ones.",
+    "Tuning the VM tip: per subscription, you can set a CPU filter (5, 10, 15 or 20%) so Advisor only shows tips for VMs under that average CPU. It filters the tips; it doesn't change how Advisor finds them. You can also change how far back Advisor looks (7, 14, 21, 30, 60 or 90 days). Changes can take 24 to 48 hours to show. You can postpone or dismiss tips, and set Advisor alerts to hear about new ones.",
     "Roles: Cost Management Reader to view costs. Cost Management Contributor (or Contributor) to create budgets and exports. Advisor needs at least Reader on the resources."
   ],
   "animation": {
@@ -128,7 +128,7 @@
     "portal": [
       "Cost Management + Billing > Cost Management > Cost analysis: choose the scope, group by Resource group or Tag, and save the view.",
       "Cost Management > Budgets > Add: scope, filters, amount, reset period, then alert conditions (Actual/Forecasted %), recipients and action groups.",
-      "Advisor > Cost: review recommendations. Advisor > Configuration > Rules: set the VM CPU threshold and lookback period.",
+      "Advisor > Cost: review recommendations. Advisor > Configuration > VM/Virtual Machine Scale Sets right sizing: set the CPU filter (5, 10, 15 or 20%) and the lookback period.",
       "Cost Management > Exports: schedule daily or monthly CSV exports to a storage account."
     ],
     "cli": "az consumption budget create --budget-name dev-monthly --amount 500 --category cost \\\n  --time-grain monthly --start-date 2026-12-01 --end-date 2027-12-01\naz consumption budget list -o table\naz advisor recommendation list --category Cost -o table\naz advisor configuration update --low-cpu-threshold 10",
@@ -143,12 +143,12 @@
     "steps": [
       "Run the month with the defaults. Note when each alert fires relative to the spend that caused it.",
       "Tick the automation option and run again. The month now ends under budget.",
-      "Change the Advisor CPU threshold and see which VMs get recommendations."
+      "Change the Advisor CPU filter and see which VMs are shown."
     ],
     "expected": [
       "Forecast 100% fires before Actual 80% for steady spend",
       "Without automation the month ends over budget",
-      "Higher thresholds produce more recommendations"
+      "A higher CPU filter shows more VMs; it doesn't change how Advisor finds them"
     ],
     "validation": [
       {
@@ -161,7 +161,7 @@
       },
       {
         "id": "advisor-configured",
-        "text": "Changed the Advisor CPU threshold"
+        "text": "Changed the Advisor CPU filter"
       }
     ],
     "failureScenarios": [
