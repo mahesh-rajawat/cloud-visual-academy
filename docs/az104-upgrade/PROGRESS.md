@@ -3,7 +3,7 @@
 Persistent checklist so the work can resume in any session. Update it at the end of every batch. Stages follow the
 upgrade brief; "done" means done and tested, not drafted.
 
-Last updated: 1 December 2026 (stage 8)
+Last updated: 1 December 2026 (stage 5)
 
 ## How to resume
 
@@ -23,7 +23,7 @@ Last updated: 1 December 2026 (stage 8)
 | 2. Audit all lessons and questions | Done | All 47 lessons and 394 questions measured and expert-reviewed (AI) against Microsoft docs |
 | 3. Correct verified technical inaccuracies | Done (AI) | Batches 1–6, all domains; 86 evidence claims, 7 need human review (AUDIT.md §4–9) |
 | 4. Language, examples, teaching structure | Done (AI) | All 47 lessons pass A–K: 3+ traps, 2 examples, 2 comparisons, abbreviations expanded (AUDIT.md §11) |
-| 5. Animations and break-and-fix exercises | Not started | Sandbox labs (10) already give break-and-fix for 6 lessons |
+| 5. Animations and break-and-fix exercises | Done (AI) | Predict and Fix it modes in all scenario simulators; 126 engine-computed challenge rounds in 11 hand-built simulators; 3 new scenarios (AUDIT.md §14) |
 | 6. Improve existing questions | Done | 300 questions rewritten across all domains; audit finds 0 structural issues. Conceptual duplicates left for the reviewer pass |
 | 7. New questions, 20+ case studies, 5 mock exams | Done (AI) | 787 questions (537 practice + 250 reserved in 5 mock exams), 22 case studies, every objective ≥6; see AUDIT.md §10 |
 | 8. Practical labs and readiness assessment | Done (AI) | Readiness with 6 criteria; 47 real-Azure labs + 10 sandbox labs have full details, independent and troubleshooting challenges; none run in real Azure yet (AUDIT.md §13) |
@@ -87,11 +87,10 @@ Q = questions complete (≥6 per objective, all wrong answers explained).
 
 ## Next batch
 
-1. Stage 5: animations and break-and-fix exercises beyond the 10 sandbox labs.
-2. Stage 10: tests, rendered-site check, final report.
-3. Adding questions: edit `scripts/content/data/az104_s7_d<N>.json` (validated by `az104_stage7.py`), then build twice.
+1. Stage 10: tests, rendered-site check, final report.
+2. Adding questions: edit `scripts/content/data/az104_s7_d<N>.json` (validated by `az104_stage7.py`), then build twice.
    Rewriting older questions: `scripts/content/simple/az-104/questions.json`, then build,
    `python scripts/simplify_tool.py stamp-questions az-104`, build twice. The overlay can also change "optionText",
    "correct", "code" and "docs".
-4. Careful: `git checkout HEAD -- curriculum/az-104/lessons` also reverts direct edits to JSON-only lessons; commit
+3. Careful: `git checkout HEAD -- curriculum/az-104/lessons` also reverts direct edits to JSON-only lessons; commit
    those first.

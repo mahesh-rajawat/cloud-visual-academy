@@ -158,7 +158,7 @@ export function checkAccess(input: {
       allowed: false,
       reason: blocked.length
         ? `${blocked.map((b) => b.assignment.role).join(', ')} applies here, but its NotActions exclude ${input.operation}, and no other role grants it.`
-        : `Roles in effect (${matching.map((m) => m.assignment.role).join(', ')}) do not include ${input.operation}.`,
+        : `Roles in effect (${[...new Set(matching.map((m) => m.assignment.role))].join(", ")}) do not include ${input.operation}.`,
       matchingAssignments: matching,
       deniedBy: null,
       path,

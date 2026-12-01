@@ -5,19 +5,36 @@ import type { SimulationProps } from './types'
 
 type Lazy = LazyExoticComponent<ComponentType<SimulationProps>>
 
+import type { SimChallenge } from '../simulations/challenges/types'
+
+/** Challenge rounds for hand-built simulations: simulations/challenges/<animation id>.ts exports `challenges`. */
+const challengeModules = import.meta.glob<{ challenges: SimChallenge[] }>(['../simulations/challenges/*.ts', '!../simulations/challenges/*.test.ts', '!../simulations/challenges/types.ts'])
+
+/** A hand-built simulation, followed by its exam-style challenge rounds when it has some. */
+function custom(id: string, load: () => Promise<{ default: ComponentType<SimulationProps> }>): Lazy {
+  return lazy(async () => {
+    const loader = challengeModules[`../simulations/challenges/${id}.ts`]
+    const [mod, ch, { SimChallengePanel }] = await Promise.all([load(), loader ? loader() : Promise.resolve({ challenges: [] as SimChallenge[] }), import('./SimChallengePanel')])
+    const Sim = mod.default
+    if (ch.challenges.length === 0) return { default: Sim }
+    const Component = (p: SimulationProps) => <><Sim {...p} /><SimChallengePanel challenges={ch.challenges} /></>
+    return { default: Component }
+  })
+}
+
 /** Hand-built simulations with bespoke visuals. */
 const CUSTOM: Record<string, Lazy> = {
-  'nsg-packet-sim': lazy(() => import('./NsgSimulation')),
-  'rbac-scope-sim': lazy(() => import('./RbacSimulation')),
-  'storage-replication': lazy(() => import('./ReplicationSimulation')),
-  'subnet-calculator': lazy(() => import('./SubnetPlanner')),
-  'governance-sim': lazy(() => import('./GovernanceSimulation')),
-  'hierarchy-sim': lazy(() => import('./HierarchySimulation')),
-  'budget-sim': lazy(() => import('./BudgetSimulation')),
-  'identity-sim': lazy(() => import('./IdentitySimulation')),
-  'storage-access-sim': lazy(() => import('./StorageAccessSimulation')),
-  'storage-account-sim': lazy(() => import('./StorageAccountSimulation')),
-  'storage-data-sim': lazy(() => import('./StorageDataSimulation')),
+  'nsg-packet-sim': custom('nsg-packet-sim', () => import('./NsgSimulation')),
+  'rbac-scope-sim': custom('rbac-scope-sim', () => import('./RbacSimulation')),
+  'storage-replication': custom('storage-replication', () => import('./ReplicationSimulation')),
+  'subnet-calculator': custom('subnet-calculator', () => import('./SubnetPlanner')),
+  'governance-sim': custom('governance-sim', () => import('./GovernanceSimulation')),
+  'hierarchy-sim': custom('hierarchy-sim', () => import('./HierarchySimulation')),
+  'budget-sim': custom('budget-sim', () => import('./BudgetSimulation')),
+  'identity-sim': custom('identity-sim', () => import('./IdentitySimulation')),
+  'storage-access-sim': custom('storage-access-sim', () => import('./StorageAccessSimulation')),
+  'storage-account-sim': custom('storage-account-sim', () => import('./StorageAccountSimulation')),
+  'storage-data-sim': custom('storage-data-sim', () => import('./StorageDataSimulation')),
 }
 
 /** Scenario-based simulations: every module in simulations/groups exports `groups: ScenarioGroup[]`. */

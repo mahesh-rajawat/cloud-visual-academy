@@ -284,7 +284,39 @@ reused from the lessons, the group-licensing P1 rule (article moved), and that a
 New finding for the backup lab: new Ubuntu VMs are Trusted Launch, so the portal may offer only the Enhanced policy;
 added as a failure with its fix.
 
-## 14. What this audit does not show
+## 14. Stage 5 (1 December 2026): animations and break-and-fix
+
+Existing simulators were improved rather than replaced. Against the brief's feature list:
+
+| Feature | Scenario simulators (10, 35 flow scenarios) | Hand-built simulators (11) |
+|---|---|---|
+| Play, pause, replay, step | Already present | Already present in most |
+| Explanation of each event, editable settings | Already present | Already present |
+| Success and failure, where it fails, why | Already present (failing stage highlighted with reason) | Already present |
+| Reset | Already present | Present in most |
+| **Prediction before running** | **New: Predict mode** (result hidden until you guess "works" or the failing step; scored) | **New: challenge rounds** (predict the result) |
+| **Exam-style challenge** | **New: random exam rounds with a score** | **New: 126 challenge rounds**, answers computed by each simulator's own engine |
+| **Break-and-fix** | **New: Fix it mode** (starts from a broken setup; shows which settings you changed) | **New: "fix" rounds** (which single change makes it work) |
+
+New scenarios for topics the brief lists that were missing: outbound internet connectivity (route to firewall, NAT
+gateway, instance public IP, load balancer outbound rules, default outbound access and private subnets for new
+VNets after 31 March 2026), diagnostic settings (destinations, 5-per-resource limit, region rules, tables), and Site
+Recovery fail back (re-protect, shut down the old VM, commit, re-protect again).
+
+Tests: every flow scenario is checked for consistent prediction answers, broken setups that really fail and at least
+one working setup; every challenge round's answer and explanation come from the engine and are pinned by tests.
+Total frontend tests: 1,068.
+
+Engine corrections: a misaligned range (10.0.1.5/24) is now rejected as invalid CIDR notation (it said Azure stores it
+as 10.0.1.0/24); duplicate role names removed from RBAC explanations; Site Recovery vault wording ("another region,
+for example the target region").
+
+Open points for a human: governance has no data-plane model for locks (taught in lessons and the sandbox instead);
+whether the storage `dfs` endpoint is listed for all general-purpose v2 accounts; whether the `Internet` service tag
+matches the load balancer probe address 168.63.129.16; the Advisor shut-down vs right-size split in the budget
+simulator is a stated simplification.
+
+## 15. What this audit does not show
 
 - The expert review and all new questions are AI-written against fetched documentation. No human expert has checked
   them, and mock-exam scores are a rough guide, not a prediction of the official result.

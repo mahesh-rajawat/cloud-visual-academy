@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimationControls, useStepperKeys } from '../components/AnimationControls'
 import { usePrefersReducedMotion, useStepper } from '../hooks/useStepper'
-import type { Control, Evaluation, Scenario, ScenarioGroup, Stage, State } from '../simulations/scenario'
+import { mulberry32 } from '../services/exam'
+import { actualResult, brokenStates, changedKeys, randomState, type Control, type Evaluation, type Scenario, type ScenarioGroup, type Stage, type State } from '../simulations/scenario'
 import { Badge, DiskNode, FidelityNote, FirewallNode, GlobeNode, Link, Packet, ServerNode, UserNode, VmNode, palette } from './primitives'
 import type { SimulationProps } from './types'
 
@@ -101,6 +102,12 @@ export function ScenarioLab({ group, onLabCheck }: SimulationProps & { group: Sc
   const scenario = group.scenarios.find((s) => s.id === active)!
   const [states, setStates] = useState<Record<string, State>>(() => Object.fromEntries(group.scenarios.map((s) => [s.id, { ...s.initial }])))
   const [run, setRun] = useState<{ ev: Evaluation; key: number } | null>(null)
+  /** explore: live evaluation shown; predict: guess first (exam rounds); fix: start broken, repair it. */
+  const [mode, setMode] = useState<'explore' | 'predict' | 'fix'>('explore')
+  const [prediction, setPrediction] = useState<string | null>(null)
+  const [score, setScore] = useState({ right: 0, total: 0 })
+  const [fixIndex, setFixIndex] = useState(0)
+  const [fixStart, setFixStart] = useState<State | null>(null)
   const state = states[active]!
   const preview = useMemo(() => scenario.evaluate(state), [scenario, state])
 
@@ -111,15 +118,30 @@ export function ScenarioLab({ group, onLabCheck }: SimulationProps & { group: Sc
   }, [run, scenario])
   const stepper = useStepper(stepLabels.length, { baseMs: 1100 })
   useStepperKeys(ref, stepper)
-  useEffect(() => { setRun(null); stepper.restart() }, [active]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setRun(null); setPrediction(null); setMode('explore'); setFixStart(null); stepper.restart() }, [active]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const broken = useMemo(() => brokenStates(scenario, mulberry32(scenario.id.length * 7919 + 17)), [scenario])
+  const setState = (v: State) => setStates((s) => ({ ...s, [active]: v }))
   const execute = () => {
     const ev = scenario.evaluate(state)
     setRun({ ev, key: Date.now() })
     stepper.play()
     ev.checks.forEach((c) => onLabCheck?.(c))
+    if (mode === 'predict' && prediction) setScore((x) => ({ right: x.right + (prediction === actualResult(ev) ? 1 : 0), total: x.total + 1 }))
   }
-  const set = (k: string, v: string | number | boolean) => setStates((s) => ({ ...s, [active]: { ...s[active]!, [k]: v } }))
+  const set = (k: string, v: string | number | boolean) => { setStates((s) => ({ ...s, [active]: { ...s[active]!, [k]: v } })); if (mode !== 'explore') { setRun(null); setPrediction(null) } }
+  const newRound = () => { setState(randomState(scenario, mulberry32(Date.now() % 2147483647))); setRun(null); setPrediction(null); stepper.restart() }
+  const loadBroken = (i: number) => {
+    const b = broken[i % Math.max(1, broken.length)]
+    if (!b) return
+    setFixIndex(i); setFixStart(b); setState({ ...b }); setRun(null); stepper.restart()
+  }
+  const switchMode = (m: 'explore' | 'predict' | 'fix') => {
+    setMode(m); setRun(null); setPrediction(null); stepper.restart()
+    if (m === 'fix') loadBroken(0)
+    if (m === 'predict') setScore({ right: 0, total: 0 })
+  }
+  const label = (id: string) => (id === 'ok' ? 'It works' : `It fails at: ${scenario.stages.find((x) => x.id === id)?.label ?? 'the outcome'}`)
 
   const n = scenario.stages.length
   const xs = scenario.stages.map((_, i) => 70 + (i * 660) / Math.max(1, n - 1))
@@ -140,6 +162,15 @@ export function ScenarioLab({ group, onLabCheck }: SimulationProps & { group: Sc
         </div>
       )}
       <p className="px-3 pt-2 text-sm text-slate-600 dark:text-slate-300">{scenario.description}</p>
+      {scenario.kind !== 'choice' && (
+        <div role="radiogroup" aria-label="Simulation mode" className="flex flex-wrap items-center gap-1 px-3 pt-2 text-xs">
+          {([['explore', 'Explore', 'See the result live as you change settings'], ['predict', 'Predict (exam rounds)', 'Guess the result before you run it'], ['fix', 'Fix it', 'Start from a broken setup and repair it']] as const)
+            .filter(([m]) => m !== 'fix' || broken.length > 0)
+            .map(([m, l, hint]) => <button key={m} type="button" role="radio" aria-checked={mode === m} title={hint} className={mode === m ? 'btn-primary' : 'btn-ghost'} onClick={() => switchMode(m)}>{l}</button>)}
+          {mode === 'predict' && <span className="ml-auto text-slate-500">Score: {score.right}/{score.total}</span>}
+          {mode === 'fix' && <span className="ml-auto text-slate-500">Broken setup {fixIndex % broken.length + 1} of {broken.length}</span>}
+        </div>
+      )}
       {scenario.kind === 'choice' ? <ChoicePractice key={scenario.id} scenario={scenario} onLabCheck={onLabCheck} /> : <>
       <svg viewBox="0 0 800 170" className="w-full text-slate-700 dark:text-slate-200" role="img" aria-label={scenario.stages.map((s) => s.label).join(' → ')}>
         <Link x1={xs[0]!} y1={90} x2={xs[n - 1]!} y2={90} state={done ? (run!.ev.outcome.ok ? 'ok' : 'fail') : undefined} />
@@ -150,6 +181,16 @@ export function ScenarioLab({ group, onLabCheck }: SimulationProps & { group: Sc
       {done && run && (
         <div role="status" className={`border-t px-3 py-2 text-sm ${run.ev.outcome.ok ? 'border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30' : 'border-red-300 bg-red-50 dark:bg-red-950/30'}`}>
           <Badge tone={run.ev.outcome.ok ? 'allow' : 'deny'}>{run.ev.outcome.title}</Badge> {run.ev.outcome.detail}
+          {mode === 'predict' && prediction && (
+            <p className="mt-1 font-medium">{prediction === actualResult(run.ev) ? '✓ Your prediction was right.' : `✗ You predicted "${label(prediction)}". Actual: ${label(actualResult(run.ev))}.`}
+              {' '}<button type="button" className="btn-ghost ml-1" onClick={newRound}>Next exam round →</button></p>
+          )}
+          {mode === 'fix' && fixStart && (
+            <p className="mt-1 font-medium">{run.ev.outcome.ok
+              ? `✓ Fixed. You changed: ${changedKeys(fixStart, state).map((k) => scenario.controls.find((c) => c.key === k)?.label ?? k).join('; ') || 'nothing'}.`
+              : `Still broken at "${label(actualResult(run.ev)).replace('It fails at: ', '')}". Read the reason above, change a setting and check again.`}
+              {run.ev.outcome.ok && <button type="button" className="btn-ghost ml-1" onClick={() => loadBroken(fixIndex + 1)}>Next broken setup →</button>}</p>
+          )}
         </div>
       )}
       <div className="grid gap-3 border-t border-slate-200 p-3 text-sm @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] dark:border-slate-800">
@@ -168,19 +209,32 @@ export function ScenarioLab({ group, onLabCheck }: SimulationProps & { group: Sc
               {c.type === 'number' && <input type="number" className="input w-28" min={c.min} max={c.max} step={c.step} value={Number(state[c.key])} onChange={(e) => set(c.key, Number(e.target.value))} />}
             </label>
           ))}
+          {mode === 'predict' && (
+            <fieldset className="space-y-1 rounded-lg border border-sky-200 p-2 dark:border-sky-900">
+              <legend className="label px-1">Your prediction</legend>
+              {['ok', ...scenario.stages.map((x) => x.id)].map((id) => (
+                <label key={id} className="flex items-center gap-2 text-xs"><input type="radio" name={`pred-${scenario.id}`} checked={prediction === id} onChange={() => setPrediction(id)} disabled={!!run} />{label(id)}</label>
+              ))}
+            </fieldset>
+          )}
+          {mode === 'fix' && <p className="rounded-lg bg-amber-50 p-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">This setup is broken. Find the problem and change the fewest settings to make it work, then check your fix.</p>}
           <div className="flex flex-wrap gap-2 pt-1">
-            <button type="button" className="btn-primary" onClick={execute}>Run scenario</button>
-            <button type="button" className="btn-ghost" onClick={() => { setStates((s) => ({ ...s, [active]: { ...scenario.initial } })); setRun(null); stepper.restart() }}>Reset</button>
+            <button type="button" className="btn-primary" onClick={execute} disabled={mode === 'predict' && !prediction}>{mode === 'predict' ? (prediction ? 'Run and check my prediction' : 'Choose a prediction first') : mode === 'fix' ? 'Check my fix' : 'Run scenario'}</button>
+            {mode === 'predict' && <button type="button" className="btn-ghost" onClick={newRound}>Random setup</button>}
+            <button type="button" className="btn-ghost" onClick={() => { setState(mode === 'fix' && fixStart ? { ...fixStart } : { ...scenario.initial }); setRun(null); setPrediction(null); stepper.restart() }}>Reset</button>
           </div>
-          {scenario.presets && scenario.presets.length > 0 && (
+          {mode === 'explore' && scenario.presets && scenario.presets.length > 0 && (
             <div className="space-y-1 pt-1">
               <p className="label">Presets / failure injection</p>
               {scenario.presets.map((p) => <button key={p.label} type="button" className="btn-ghost w-full justify-start text-left" onClick={() => { setStates((s) => ({ ...s, [active]: { ...s[active]!, ...p.values } })); setRun(null) }}>{p.label}</button>)}
             </div>
           )}
         </fieldset>
+        {mode !== 'explore' && !done ? (
+          <div className="min-w-0 space-y-2 text-xs text-slate-500"><p className="label">Evaluation</p><p>{mode === 'predict' ? 'Hidden until you run it, so you can predict first.' : 'Hidden until you check your fix.'}</p></div>
+        ) : (
         <div className="min-w-0 space-y-2" aria-live="polite">
-          <p className="label">Live evaluation</p>
+          <p className="label">{mode === 'explore' ? 'Live evaluation' : 'Evaluation'}</p>
           <ol className="space-y-1.5 text-xs leading-relaxed">
             {preview.stages.map((r) => {
               const st = scenario.stages.find((s) => s.id === r.id)!
@@ -191,6 +245,7 @@ export function ScenarioLab({ group, onLabCheck }: SimulationProps & { group: Sc
           {preview.series && <SeriesChart series={preview.series} />}
           {preview.notes?.map((n) => <p key={n} className="text-xs text-slate-600 dark:text-slate-400">• {n}</p>)}
         </div>
+        )}
       </div>
       </>}
       <div className="border-t border-slate-200 px-3 py-2 dark:border-slate-800">

@@ -72,3 +72,41 @@ export function allOk(r: StageResult[]): boolean {
 export const str = (s: State, k: string) => String(s[k])
 export const num = (s: State, k: string) => Number(s[k])
 export const bool = (s: State, k: string) => Boolean(s[k])
+
+// ---------------------------------------------------------------- prediction and challenge helpers
+/** What a learner predicts: 'ok' (it works) or the id of the first stage that fails. */
+export function actualResult(ev: Evaluation): string {
+  return ev.stages.find((r) => r.ok === false)?.id ?? (ev.outcome.ok ? 'ok' : 'outcome')
+}
+
+/** A random but valid configuration, for exam-style rounds. Deterministic for a given random source. */
+export function randomState(sc: Scenario, rnd: () => number): State {
+  const s: State = { ...sc.initial }
+  for (const c of sc.controls) {
+    if (c.type === 'select') s[c.key] = c.options[Math.floor(rnd() * c.options.length)]!.value
+    else if (c.type === 'checkbox') s[c.key] = rnd() < 0.5
+    else {
+      const min = c.min ?? 0, max = c.max ?? Math.max(min + 10, Number(sc.initial[c.key]) * 2), step = c.step ?? 1
+      s[c.key] = Math.min(max, min + Math.round((rnd() * (max - min)) / step) * step)
+    }
+  }
+  return s
+}
+
+/** Broken starting points for "fix it" mode: failing presets first, then failing random configurations. */
+export function brokenStates(sc: Scenario, rnd: () => number, want = 3): State[] {
+  const out: State[] = []
+  const seen = new Set<string>()
+  const add = (s: State) => {
+    const k = JSON.stringify(s)
+    if (!seen.has(k) && !sc.evaluate(s).outcome.ok) { seen.add(k); out.push(s) }
+  }
+  for (const p of sc.presets ?? []) add({ ...sc.initial, ...p.values })
+  for (let i = 0; i < 200 && out.length < want; i++) add(randomState(sc, rnd))
+  return out.slice(0, Math.max(want, (sc.presets ?? []).length))
+}
+
+/** Controls whose value differs between two states (how much the learner changed). */
+export function changedKeys(a: State, b: State): string[] {
+  return Object.keys(b).filter((k) => a[k] !== b[k])
+}

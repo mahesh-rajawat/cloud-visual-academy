@@ -1,5 +1,5 @@
 /**
- * AZ-104 networking scenarios: VNet peering, public IPs, user-defined routes, connectivity troubleshooting,
+ * AZ-104 networking scenarios: VNet peering, public IPs, user-defined routes, outbound connectivity, connectivity troubleshooting,
  * Azure Bastion, service endpoints, private endpoints, Azure DNS and Azure Load Balancer.
  * Each evaluate() encodes documented behaviour; see the doc links in the related lessons.
  */
@@ -95,16 +95,52 @@ export function lbHealthy(backends: Backend[], nsgAllowsProbe: boolean) {
   return backends.filter((b) => b.inPool && b.appUp && b.probePortOpen && nsgAllowsProbe).map((b) => b.name)
 }
 
+// ------------------------------------------------------------------ outbound internet connectivity
+/**
+ * Which path a VM uses to reach public endpoints.
+ * https://learn.microsoft.com/azure/nat-gateway/nat-overview (precedence: UDR to a virtual appliance or gateway
+ * >> NAT gateway >> instance-level public IP >> load balancer outbound rules >> default system route to the internet)
+ * https://learn.microsoft.com/azure/virtual-network/ip-services/default-outbound-access (private subnets: new VNets
+ * created with API versions released after 31 March 2026 get defaultOutboundAccess = false; existing VNets are not
+ * changed; a subnet change takes effect on a VM only after it is stopped (deallocated); same-region Azure Storage is
+ * still reachable from a private subnet without an explicit method).
+ */
+export type SubnetOutboundState = 'private' | 'non-private' | 'changed-running' | 'changed-deallocated'
+export type OutboundMethod = 'firewall' | 'nat' | 'pip' | 'lb' | 'default' | 'storage-platform' | 'none'
+export interface OutboundConfig { subnet: SubnetOutboundState; udrFirewall: boolean; natGateway: boolean; instancePip: boolean; lbOutboundRules: boolean; dest: 'internet' | 'storage-same-region' }
+
+/** The VM still has a default outbound IP: non-private subnet, or the subnet became private but the VM was not deallocated. */
+export const hasDefaultOutboundIp = (s: SubnetOutboundState) => s === 'non-private' || s === 'changed-running'
+
+export function outboundPath(c: OutboundConfig): { method: OutboundMethod; overridden: OutboundMethod[] } {
+  const explicit: OutboundMethod[] = [c.udrFirewall && 'firewall', c.natGateway && 'nat', c.instancePip && 'pip', c.lbOutboundRules && 'lb'].filter(Boolean) as OutboundMethod[]
+  if (explicit.length) return { method: explicit[0]!, overridden: explicit.slice(1) }
+  if (hasDefaultOutboundIp(c.subnet)) return { method: 'default', overridden: [] }
+  if (c.dest === 'storage-same-region') return { method: 'storage-platform', overridden: [] }
+  return { method: 'none', overridden: [] }
+}
+
+export const OUTBOUND_LABEL: Record<OutboundMethod, string> = {
+  firewall: 'User-defined route 0.0.0.0/0 to Azure Firewall',
+  nat: 'NAT gateway on the subnet',
+  pip: 'Public IP on the VM network interface',
+  lb: 'Load balancer outbound rules',
+  default: 'Default outbound access',
+  'storage-platform': 'Azure platform path to same-region storage',
+  none: 'No outbound method',
+}
+
 // ================================================================== routing group
 const peerStages: Stage[] = [{ id: 'a', label: 'vnet-spoke1', kind: 'network' }, { id: 'peer', label: 'Peering link', kind: 'network' }, { id: 'hub', label: 'vnet-hub', kind: 'network' }, { id: 'b', label: 'Destination', kind: 'compute' }]
 const ipStages: Stage[] = [{ id: 'sku', label: 'SKU', kind: 'service' }, { id: 'alloc', label: 'Allocation', kind: 'network' }, { id: 'zone', label: 'Zones', kind: 'globe' }, { id: 'assoc', label: 'Association', kind: 'compute' }, { id: 'inbound', label: 'Inbound access', kind: 'security' }]
 const routeStages: Stage[] = [{ id: 'src', label: 'VM in snet-app', kind: 'compute' }, { id: 'rt', label: 'Effective routes', kind: 'network' }, { id: 'hop', label: 'Next hop', kind: 'security' }, { id: 'dst', label: 'Destination', kind: 'globe' }]
+const outStages: Stage[] = [{ id: 'vm', label: 'VM in snet-app', kind: 'compute' }, { id: 'subnet', label: 'Subnet outbound setting', kind: 'network' }, { id: 'method', label: 'Outbound method', kind: 'network' }, { id: 'egress', label: 'Source public IP', kind: 'security' }, { id: 'dst', label: 'Destination', kind: 'globe' }]
 const tsStages: Stage[] = [{ id: 'vm', label: 'Source VM', kind: 'compute' }, { id: 'nsgOut', label: 'NSG outbound', kind: 'security' }, { id: 'route', label: 'Route', kind: 'network' }, { id: 'nsgIn', label: 'Destination NSG', kind: 'security' }, { id: 'os', label: 'Guest OS / app', kind: 'compute' }]
 
 const routingGroup: ScenarioGroup = {
   id: 'network-routing-sim',
   fidelity: 'accurate-model',
-  fidelityNote: 'Peering transitivity and gateway transit, public IP SKU rules, longest-prefix route selection with User > BGP > system tie-breaking, and Network Watcher diagnostics follow Microsoft Learn. Address spaces are illustrative.',
+  fidelityNote: 'Peering transitivity and gateway transit, public IP SKU rules, longest-prefix route selection with User > BGP > system tie-breaking, outbound method precedence and private subnets, and Network Watcher diagnostics follow Microsoft Learn. Address spaces are illustrative.',
   scenarios: [
     {
       id: 'peering',
@@ -228,6 +264,76 @@ const routingGroup: ScenarioGroup = {
           stages, outcome: { ok, title: f === 'None' ? 'NO FAULT' : found ? 'ROOT CAUSE FOUND' : 'TOOL CAN\'T SEE THIS FAULT', detail: f === 'None' ? 'Connectivity works.' : found ? `${tool} reveals: ${stages.find((x) => x.ok === false)!.detail}` : `${tool} does not detect "${f}". Try ${detects[f]!.join(' or ')}.` },
           checks: [found ? 'conn-root-cause' : 'conn-wrong-tool'],
           notes: ['IP flow verify: NSG allow/deny for a 5-tuple and the matching rule. Next hop: next hop type and route table. Connection troubleshoot: end-to-end test including the guest. Effective security rules: merged NSG rules on a NIC.'],
+        }
+      },
+    },
+    {
+      id: 'outbound',
+      title: 'Outbound internet connectivity',
+      description: 'A VM needs to reach the internet. See which outbound method Azure uses, and why a VM in a new private subnet has no internet at all.',
+      stages: outStages,
+      controls: [
+        { type: 'select', key: 'subnet', label: 'Subnet', options: opt('Private subnet (new VNet: default for API versions after 31 March 2026)', 'Non-private subnet (existing VNet or older API version)', 'Changed to private, VM still running', 'Changed to private, VM stopped (deallocated) and started again') },
+        { type: 'select', key: 'dest', label: 'VM connects to', options: opt('Internet (api.github.com)', 'Storage account in the same region') },
+        { type: 'checkbox', key: 'udr', label: 'Route table: 0.0.0.0/0 → Azure Firewall (virtual appliance)' },
+        { type: 'checkbox', key: 'nat', label: 'NAT gateway associated with the subnet' },
+        { type: 'checkbox', key: 'pip', label: 'Standard public IP on the VM network interface' },
+        { type: 'checkbox', key: 'lb', label: 'VM in the backend pool of a Standard public load balancer with outbound rules' },
+      ],
+      initial: { subnet: 'Private subnet (new VNet: default for API versions after 31 March 2026)', dest: 'Internet (api.github.com)', udr: false, nat: false, pip: false, lb: false },
+      presets: [
+        { label: 'Add a NAT gateway', values: { nat: true } },
+        { label: 'Public IP and NAT gateway together', values: { nat: true, pip: true } },
+        { label: 'Load balancer outbound rules only', values: { lb: true } },
+        { label: 'Firewall route and NAT gateway', values: { udr: true, nat: true } },
+        { label: 'Older non-private subnet', values: { subnet: 'Non-private subnet (existing VNet or older API version)' } },
+        { label: 'Made private, VM not deallocated', values: { subnet: 'Changed to private, VM still running' } },
+        { label: 'Same-region storage from a private subnet', values: { dest: 'Storage account in the same region' } },
+      ],
+      evaluate: (s) => {
+        const sub = str(s, 'subnet')
+        const subnet: SubnetOutboundState = sub.startsWith('Private') ? 'private' : sub.startsWith('Non-private') ? 'non-private' : sub.includes('still running') ? 'changed-running' : 'changed-deallocated'
+        const dest = str(s, 'dest').startsWith('Storage') ? 'storage-same-region' : 'internet'
+        const cfg: OutboundConfig = { subnet, udrFirewall: bool(s, 'udr'), natGateway: bool(s, 'nat'), instancePip: bool(s, 'pip'), lbOutboundRules: bool(s, 'lb'), dest }
+        const { method, overridden } = outboundPath(cfg)
+        const target = dest === 'internet' ? 'api.github.com' : 'stcontoso.blob.core.windows.net (same region)'
+        const subnetText: Record<SubnetOutboundState, string> = {
+          private: 'Private subnet (defaultOutboundAccess = false). Azure gives the VM no default outbound IP.',
+          'non-private': 'Non-private subnet. Azure gives the VM a default outbound IP: Microsoft owns it and it can change without notice.',
+          'changed-running': 'The subnet is now private, but this VM keeps its default outbound IP until it is stopped (deallocated).',
+          'changed-deallocated': 'Private subnet. The stop (deallocate) removed the default outbound IP from the VM.',
+        }
+        const egress: Record<OutboundMethod, string> = {
+          firewall: 'Traffic leaves through the firewall\'s public IP after inspection.',
+          nat: 'Source IP is the NAT gateway\'s static public IP (or prefix). The internet cannot start connections back in.',
+          pip: 'Source IP is the VM\'s own Standard public IP.',
+          lb: 'Source IP is the load balancer frontend IP, with ports set by the outbound rule.',
+          default: 'Source IP is the default outbound IP. It can change, so you cannot add it to a partner firewall allow list.',
+          'storage-platform': 'No public IP is needed: same-region Azure Storage stays reachable from a private subnet.',
+          none: 'No public IP to use.',
+        }
+        const methodText = method === 'none'
+          ? 'No explicit outbound method and no default outbound IP: the connection fails. Add a NAT gateway (recommended), a public IP, load balancer outbound rules, or a firewall route.'
+          : `${OUTBOUND_LABEL[method]} is used.${overridden.length ? ` It takes precedence over: ${overridden.map((m) => OUTBOUND_LABEL[m]).join(', ')}.` : ''}`
+        const ok = method !== 'none'
+        const stages = chain(outStages, [
+          [true, `VM 10.1.1.4 opens a connection to ${target}.`],
+          [true, subnetText[subnet]],
+          [ok, methodText],
+          [true, egress[method]],
+          [ok, `Connected to ${target}.`],
+        ])
+        const stable = method === 'nat' || method === 'pip' || method === 'lb' || method === 'firewall'
+        return {
+          stages,
+          outcome: { ok, title: ok ? 'OUTBOUND WORKS' : 'NO OUTBOUND ACCESS', detail: ok ? `${OUTBOUND_LABEL[method]}. ${egress[method]}` : methodText },
+          checks: [`outbound-${method}`],
+          metrics: [{ label: 'Method used', value: OUTBOUND_LABEL[method] }, { label: 'Predictable source IP', value: stable ? 'Yes' : method === 'default' ? 'No (can change)' : 'Not applicable' }],
+          notes: [
+            'Order Azure uses: route to a firewall or gateway, then NAT gateway, then a public IP on the VM, then load balancer outbound rules, then default outbound access.',
+            'Since 31 March 2026, new VNets created with newer API versions have private subnets by default. Existing VNets do not change.',
+            'Windows activation and Windows Update need an explicit outbound method in a private subnet.',
+          ],
         }
       },
     },

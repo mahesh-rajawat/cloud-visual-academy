@@ -78,7 +78,7 @@ export interface AzureSubnetInfo {
 export function azureSubnet(cidr: string): AzureSubnetInfo {
   const c = parseCidr(cidr)
   const errors: string[] = []
-  if (!isAligned(cidr)) errors.push(`${cidr} is not on a /${c.prefix} boundary; Azure stores it as ${intToIp(c.network)}/${c.prefix}.`)
+  if (!isAligned(cidr)) errors.push(`${cidr} is not on a /${c.prefix} boundary. Azure rejects it as invalid CIDR notation: use ${intToIp(c.network)}/${c.prefix}.`)
   if (c.prefix > 29) errors.push('Azure subnets must be /29 or larger (a /29 leaves 3 usable addresses).')
   if (c.prefix < 2) errors.push('Azure subnets cannot be larger than /2.')
   const total = size(c)

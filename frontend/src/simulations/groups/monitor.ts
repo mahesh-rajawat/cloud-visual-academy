@@ -80,6 +80,22 @@ export function alertFiresAt(series: number[], threshold: number, windowMin: num
   return -1
 }
 
+// ------------------------------------------------------------------ diagnostic settings
+export type DiagGoal = 'Query Key Vault audit logs with KQL' | 'Keep Key Vault audit logs for years (archive)' | 'Stream Key Vault audit logs to a third-party SIEM' | 'Query the activity log with KQL'
+export type DiagDest = 'Log Analytics workspace' | 'Storage account' | 'Event Hubs' | 'Partner solution'
+export const DIAG_DEST_FOR: Record<DiagGoal, DiagDest> = {
+  'Query Key Vault audit logs with KQL': 'Log Analytics workspace',
+  'Keep Key Vault audit logs for years (archive)': 'Storage account',
+  'Stream Key Vault audit logs to a third-party SIEM': 'Event Hubs',
+  'Query the activity log with KQL': 'Log Analytics workspace',
+}
+export const MAX_DIAG_SETTINGS = 5
+/** The Log Analytics table the data lands in. Activity log → AzureActivity; resource logs depend on the collection mode. */
+export function diagTable(goal: DiagGoal, mode: 'Resource-specific' | 'Azure diagnostics'): string {
+  if (goal === 'Query the activity log with KQL') return 'AzureActivity'
+  return mode === 'Resource-specific' ? 'AZKVAuditLogs' : 'AzureDiagnostics'
+}
+
 // ------------------------------------------------------------------ backup
 export type Datasource = 'Azure VM' | 'SQL Server in Azure VM' | 'Azure Files' | 'On-premises files (MARS agent)' | 'Azure Blobs' | 'Azure Managed Disks' | 'Azure Database for PostgreSQL flexible server' | 'AKS'
 export const VAULT_FOR: Record<Datasource, 'Recovery Services vault' | 'Backup vault'> = {
@@ -106,6 +122,7 @@ export function restorePoints(p: VmPolicy): number {
 const metricStages: Stage[] = [{ id: 'vm', label: 'vm-web1 platform metric', kind: 'compute' }, { id: 'agg', label: 'Aggregation + granularity', kind: 'service' }, { id: 'chart', label: 'Metrics explorer chart', kind: 'user' }]
 const kqlStages: Stage[] = [{ id: 'ws', label: 'Log Analytics workspace', kind: 'storage' }, { id: 'parse', label: 'Parse query', kind: 'service' }, { id: 'run', label: 'Run', kind: 'compute' }, { id: 'res', label: 'Results', kind: 'user' }]
 const alertStages: Stage[] = [{ id: 'sig', label: 'Signal: Percentage CPU', kind: 'compute' }, { id: 'rule', label: 'Alert rule', kind: 'security' }, { id: 'apr', label: 'Alert processing rule', kind: 'service' }, { id: 'ag', label: 'Action group', kind: 'user' }]
+const diagStages: Stage[] = [{ id: 'src', label: 'Source: kv-prod (East US) or subscription', kind: 'security' }, { id: 'ds', label: 'Diagnostic setting', kind: 'service' }, { id: 'cat', label: 'Categories', kind: 'service' }, { id: 'dst', label: 'Destination', kind: 'storage' }, { id: 'out', label: 'Data you can use', kind: 'user' }]
 const cmStages: Stage[] = [{ id: 'src', label: 'Source VM + agent', kind: 'compute' }, { id: 'test', label: 'Test configuration', kind: 'service' }, { id: 'dst', label: 'Destination', kind: 'globe' }, { id: 'eval', label: 'Thresholds', kind: 'security' }]
 
 const monitorGroup: ScenarioGroup = {
@@ -154,6 +171,79 @@ const monitorGroup: ScenarioGroup = {
         { value: 'guest', label: 'Collect Windows event logs and memory counters from VMs', answer: 'Azure Monitor Agent + data collection rule', why: 'Guest OS data needs the agent.' },
       ],
     }),
+    {
+      id: 'diag-settings',
+      title: 'Diagnostic settings: where logs go',
+      description: 'Resource logs go nowhere until you add a diagnostic setting. Send Key Vault kv-prod (East US) logs, or the activity log, to the right place.',
+      stages: diagStages,
+      controls: [
+        { type: 'select', key: 'goal', label: 'What you need', options: opt('Query Key Vault audit logs with KQL', 'Keep Key Vault audit logs for years (archive)', 'Stream Key Vault audit logs to a third-party SIEM', 'Query the activity log with KQL') },
+        { type: 'number', key: 'existing', label: 'Diagnostic settings already on this source', min: 0, max: 5 },
+        { type: 'checkbox', key: 'add', label: 'Add a new diagnostic setting for this need' },
+        { type: 'select', key: 'cat', label: 'What the setting collects', options: [{ value: 'logs', label: 'Log categories (audit / allLogs; Administrative for the activity log)' }, { value: 'metrics', label: 'Only metrics (AllMetrics)' }] },
+        { type: 'select', key: 'dest', label: 'Destination', options: opt('Log Analytics workspace', 'Storage account', 'Event Hubs', 'Partner solution') },
+        { type: 'select', key: 'region', label: 'Destination region', options: opt('East US (same as kv-prod)', 'West Europe (different)') },
+        { type: 'select', key: 'mode', label: 'Collection mode (Log Analytics only)', options: opt('Resource-specific', 'Azure diagnostics') },
+        { type: 'select', key: 'table', label: 'Table you query', options: opt('AZKVAuditLogs', 'AzureDiagnostics', 'AzureActivity') },
+      ],
+      initial: { goal: 'Query Key Vault audit logs with KQL', existing: 0, add: false, cat: 'logs', dest: 'Log Analytics workspace', region: 'East US (same as kv-prod)', mode: 'Resource-specific', table: 'AZKVAuditLogs' },
+      presets: [
+        { label: 'Add a setting to Log Analytics', values: { add: true } },
+        { label: 'Metrics only (wrong category)', values: { add: true, cat: 'metrics' } },
+        { label: 'Already 5 settings', values: { add: true, existing: 5 } },
+        { label: 'Archive to a storage account in another region', values: { goal: 'Keep Key Vault audit logs for years (archive)', add: true, dest: 'Storage account', region: 'West Europe (different)' } },
+        { label: 'Activity log to a workspace', values: { goal: 'Query the activity log with KQL', add: true, table: 'AzureActivity' } },
+        { label: 'Azure diagnostics mode, wrong table', values: { add: true, mode: 'Azure diagnostics', table: 'AZKVAuditLogs' } },
+      ],
+      evaluate: (s) => {
+        const goal = str(s, 'goal') as DiagGoal
+        const activity = goal === 'Query the activity log with KQL'
+        const dest = str(s, 'dest') as DiagDest
+        const want = DIAG_DEST_FOR[goal]
+        const existing = num(s, 'existing')
+        const add = bool(s, 'add')
+        const room = existing < MAX_DIAG_SETTINGS
+        const sameRegion = str(s, 'region').startsWith('East')
+        // Storage and Event Hubs must be in the same region as a regional resource. The activity log is not regional.
+        const regionOk = activity || dest === 'Log Analytics workspace' || dest === 'Partner solution' || sameRegion
+        const mode = str(s, 'mode') as 'Resource-specific'
+        const table = diagTable(goal, mode)
+        const query = want === 'Log Analytics workspace'
+        const tableOk = !query || str(s, 'table') === table
+        const stages = chain(diagStages, [
+          [true, activity
+            ? 'The activity log is collected automatically and kept for 90 days. It is not in any workspace until a subscription-level diagnostic setting sends it there.'
+            : 'Platform metrics are collected automatically. Resource logs (like Key Vault AuditEvent) are not collected until you add a diagnostic setting.'],
+          [add && room, !add
+            ? `No diagnostic setting for this need${existing ? ` (the ${existing} existing setting(s) send data somewhere else)` : ''}. Nothing reaches the destination.`
+            : room
+              ? `New diagnostic setting created (${existing + 1} of ${MAX_DIAG_SETTINGS}).`
+              : `This source already has ${MAX_DIAG_SETTINGS} diagnostic settings, the maximum. Edit or remove one before you add another.`],
+          [str(s, 'cat') === 'logs', str(s, 'cat') === 'logs'
+            ? (activity ? 'Activity log categories selected (for example Administrative).' : 'Log categories selected (audit category group, or AuditEvent).')
+            : 'Only AllMetrics is selected, so no log records are sent. Select the log categories you need.'],
+          [dest === want && regionOk, dest !== want
+            ? dest === 'Partner solution'
+              ? `A partner solution sends data only to that partner's platform. For "${goal}", use ${want}.`
+              : `${dest} does not fit "${goal}". Use ${want}.`
+            : !regionOk
+              ? `${dest} must be in the same region as kv-prod (East US). A ${dest === 'Storage account' ? 'storage account' : 'event hub'} in West Europe can't be picked.`
+              : `Sending to ${dest}${dest === 'Log Analytics workspace' ? ' (the workspace can be in any region)' : ''}. Data starts to arrive within about 90 minutes.`],
+          [tableOk, !query
+            ? (dest === 'Storage account' ? 'Logs are written as JSON files in blob containers. Keep them as long as you need.' : 'Logs stream to the event hub; the SIEM reads them from there.')
+            : tableOk
+              ? `Data lands in the ${table} table. Your KQL query finds it.${activity ? '' : mode === 'Resource-specific' ? ' Resource-specific mode gives one table per log type (recommended).' : ' Azure diagnostics mode puts all resources in one shared table.'}`
+              : `Data lands in ${table}, but you query ${str(s, 'table')}. ${activity ? 'The activity log always goes to AzureActivity.' : mode === 'Resource-specific' ? 'Resource-specific mode uses its own table (AZKVAuditLogs).' : 'Azure diagnostics mode uses the shared AzureDiagnostics table.'}`],
+        ])
+        const ok = allOk(stages)
+        return {
+          stages,
+          outcome: { ok, title: ok ? 'LOGS ARRIVE' : 'NO USABLE LOGS', detail: stages.find((x) => x.ok === false)?.detail ?? stages[4]!.detail },
+          checks: [ok ? (activity ? 'diag-activity-log' : 'diag-resource-logs') : !add ? 'diag-no-setting' : !room ? 'diag-limit' : 'diag-misconfigured'],
+          notes: ['One diagnostic setting can have at most one destination of each type. To send to two workspaces, create two settings.'],
+        }
+      },
+    },
     {
       id: 'kql',
       title: 'Query logs with KQL',
@@ -267,6 +357,7 @@ const monitorGroup: ScenarioGroup = {
 const policyStages: Stage[] = [{ id: 'vm', label: 'Azure VM', kind: 'compute' }, { id: 'pol', label: 'Backup policy', kind: 'security' }, { id: 'snap', label: 'Instant restore snapshots', kind: 'storage' }, { id: 'vault', label: 'Vault-tier recovery points', kind: 'storage' }, { id: 'req', label: 'Requirement', kind: 'user' }]
 const restoreStages: Stage[] = [{ id: 'vault', label: 'Recovery Services vault', kind: 'storage' }, { id: 'rp', label: 'Recovery point', kind: 'service' }, { id: 'opt', label: 'Restore option', kind: 'compute' }, { id: 'done', label: 'Outcome', kind: 'user' }]
 const asrStages: Stage[] = [{ id: 'vault', label: 'Vault in target region', kind: 'storage' }, { id: 'rep', label: 'Replication', kind: 'network' }, { id: 'test', label: 'Test failover', kind: 'service' }, { id: 'fo', label: 'Failover + commit', kind: 'compute' }, { id: 'rp', label: 'Re-protect / failback', kind: 'globe' }]
+const fbStages: Stage[] = [{ id: 'fo', label: 'Failover to West US + commit', kind: 'compute' }, { id: 'rp1', label: 'Re-protect West US → East US', kind: 'network' }, { id: 'fb', label: 'Fail back to East US', kind: 'globe' }, { id: 'commit', label: 'Commit failback', kind: 'service' }, { id: 'rp2', label: 'Re-protect East US → West US', kind: 'network' }]
 const repStages: Stage[] = [{ id: 'vault', label: 'Vaults', kind: 'storage' }, { id: 'diag', label: 'Diagnostic settings', kind: 'service' }, { id: 'law', label: 'Log Analytics', kind: 'storage' }, { id: 'out', label: 'Reports + alerts', kind: 'user' }]
 
 const backupGroup: ScenarioGroup = {
@@ -358,7 +449,7 @@ const backupGroup: ScenarioGroup = {
       evaluate: (s) => {
         const vOk = str(s, 'vaultRegion').startsWith('West')
         const stages = chain(asrStages, [
-          [vOk, vOk ? 'Vault in the target region (West US), separate from the source.' : 'The vault for Azure-to-Azure replication must not be in the source region: create it in the target region.'],
+          [vOk, vOk ? 'Vault in the target region (West US), separate from the source.' : 'The vault for Azure-to-Azure replication must not be in the source region: create it in another region, for example the target region.'],
           [bool(s, 'replicated'), bool(s, 'replicated') ? 'Mobility service extension installed; cache storage account in East US; replication policy keeps recovery points (up to 15 days) and app-consistent snapshots.' : 'Enable replication and wait for initial replication.'],
           [bool(s, 'test'), bool(s, 'test') ? 'Test failover succeeded in an isolated VNet without affecting production; cleaned up.' : 'Run a test failover first to validate the plan without impact.'],
           [bool(s, 'commit'), bool(s, 'commit') ? `Failed over using ${str(s, 'point')}; committed.` : 'Failover not committed: you can still change the recovery point, but re-protect is unavailable.'],
@@ -366,6 +457,51 @@ const backupGroup: ScenarioGroup = {
         ])
         const ok = allOk(stages)
         return { stages, outcome: { ok, title: ok ? 'DR DRILL COMPLETE' : 'DR NOT READY', detail: stages.find((x) => x.ok === false)?.detail ?? 'Workload running in West US and protected back to East US.' }, checks: [ok ? 'asr-failover' : bool(s, 'test') && vOk ? 'asr-test-failover' : 'asr-incomplete'] }
+      },
+    },
+    {
+      id: 'asr-failback',
+      title: 'Site Recovery: fail back',
+      description: 'East US is healthy again. vm-app now runs in West US after a failover. Bring it home to East US and protect it again.',
+      stages: fbStages,
+      controls: [
+        { type: 'checkbox', key: 'commit1', label: 'First failover (East US → West US) committed' },
+        { type: 'checkbox', key: 'reprotect1', label: 'Re-protect started (replicate West US → East US)' },
+        { type: 'select', key: 'state', label: 'Replication health before failback', options: opt('Protected (sync complete)', 'Re-protect still running') },
+        { type: 'checkbox', key: 'shutdown', label: 'Shut down the old East US VM before failback (or tick "Shut down machine before beginning failover")' },
+        { type: 'checkbox', key: 'failback', label: 'Run failover West US → East US (failback)' },
+        { type: 'select', key: 'point', label: 'Recovery point', options: opt('Latest processed (lowest RTO)', 'Latest (lowest RPO)', 'Latest app-consistent') },
+        { type: 'checkbox', key: 'commit2', label: 'Commit the failback' },
+        { type: 'checkbox', key: 'reprotect2', label: 'Re-protect again (replicate East US → West US)' },
+      ],
+      initial: { commit1: true, reprotect1: false, state: 'Protected (sync complete)', shutdown: true, failback: true, point: 'Latest processed (lowest RTO)', commit2: false, reprotect2: false },
+      presets: [
+        { label: 'Full failback', values: { reprotect1: true, commit2: true, reprotect2: true } },
+        { label: 'First failover not committed', values: { commit1: false, reprotect1: true, commit2: true, reprotect2: true } },
+        { label: 'Fail back while re-protect still runs', values: { reprotect1: true, state: 'Re-protect still running', commit2: true, reprotect2: true } },
+        { label: 'Skip the final re-protect', values: { reprotect1: true, commit2: true } },
+      ],
+      evaluate: (s) => {
+        const c1 = bool(s, 'commit1'), r1 = bool(s, 'reprotect1'), synced = str(s, 'state').startsWith('Protected')
+        const fb = bool(s, 'failback'), off = bool(s, 'shutdown'), c2 = bool(s, 'commit2'), r2 = bool(s, 'reprotect2')
+        const stages = chain(fbStages, [
+          [c1, c1 ? 'vm-app runs in West US. Failover committed, so re-protect is now possible.' : 'The first failover is not committed. Re-protect is not available until you commit.'],
+          [r1 && synced, !r1
+            ? 'Nothing replicates back to East US yet. You can\'t fail back before you re-protect.'
+            : synced ? 'Re-protect done: West US → East US replication is healthy and the item is Protected.' : 'Re-protect is still syncing. Wait until the item shows Protected before you fail back.'],
+          [fb && off, !fb
+            ? 'Failback not started: vm-app still runs in West US.'
+            : off ? `Failover West US → East US using ${str(s, 'point')}. vm-app starts in East US.` : 'The old East US VM is still running. Changes are synced to its disks, so failback fails. Shut it down first.'],
+          [c2, c2 ? 'Failback committed.' : 'Failback not committed. You can still change the recovery point, but you can\'t re-protect yet.'],
+          [r2, r2 ? 'Re-protected East US → West US: the original direction is back. Site Recovery cleans up the West US VM (managed disks).' : 'vm-app runs in East US with no disaster recovery. Re-protect again to replicate to West US.'],
+        ])
+        const ok = allOk(stages)
+        return {
+          stages,
+          outcome: { ok, title: ok ? 'BACK HOME AND PROTECTED' : 'FAILBACK INCOMPLETE', detail: stages.find((x) => x.ok === false)?.detail ?? stages[4]!.detail },
+          checks: [ok ? 'asr-failback' : !r1 || !synced ? 'asr-failback-not-reprotected' : 'asr-failback-incomplete'],
+          notes: ['Failback is just a failover in the other direction. Each failover needs: Protected state → failover → commit → re-protect.'],
+        }
       },
     },
     {
