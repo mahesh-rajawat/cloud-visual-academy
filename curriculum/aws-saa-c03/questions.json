@@ -1,6 +1,6 @@
 [
   {
-    "id": "saa-q-SAAC03-1.1-4",
+    "id": "saa-q-001-SAAC03-1.1",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-1.1",
     "difficulty": 2,
@@ -38,7 +38,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-1.2-4",
+    "id": "saa-q-002-SAAC03-1.2",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-1.2",
     "difficulty": 2,
@@ -76,7 +76,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-1.3-4",
+    "id": "saa-q-003-SAAC03-1.3",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-1.3",
     "difficulty": 2,
@@ -114,7 +114,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-2.1-4",
+    "id": "saa-q-004-SAAC03-2.1",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-2.1",
     "difficulty": 2,
@@ -152,7 +152,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-2.2-4",
+    "id": "saa-q-005-SAAC03-2.2",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-2.2",
     "difficulty": 2,
@@ -190,7 +190,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-3.1-4",
+    "id": "saa-q-006-SAAC03-3.1",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-3.1",
     "difficulty": 2,
@@ -228,7 +228,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-3.2-4",
+    "id": "saa-q-007-SAAC03-3.2",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-3.2",
     "difficulty": 2,
@@ -266,7 +266,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-3.3-4",
+    "id": "saa-q-008-SAAC03-3.3",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-3.3",
     "difficulty": 2,
@@ -304,7 +304,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-3.4-4",
+    "id": "saa-q-009-SAAC03-3.4",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-3.4",
     "difficulty": 2,
@@ -342,7 +342,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-3.5-4",
+    "id": "saa-q-010-SAAC03-3.5",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-3.5",
     "difficulty": 2,
@@ -380,7 +380,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-4.1-4",
+    "id": "saa-q-011-SAAC03-4.1",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-4.1",
     "difficulty": 2,
@@ -418,7 +418,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-4.2-4",
+    "id": "saa-q-012-SAAC03-4.2",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-4.2",
     "difficulty": 2,
@@ -456,7 +456,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-4.3-4",
+    "id": "saa-q-013-SAAC03-4.3",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-4.3",
     "difficulty": 2,
@@ -494,7 +494,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-4.4-4",
+    "id": "saa-q-014-SAAC03-4.4",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-4.4",
     "difficulty": 2,
@@ -532,7 +532,235 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-1.1-4",
+    "id": "saa-q-015-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Which AWS CLI command confirms the active account and principal?",
+    "options": [
+      {
+        "id": "a",
+        "text": "aws sts get-caller-identity",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "aws iam get-account-summary",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "aws s3 ls",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "aws configure list-profiles",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "STS returns the account, ARN and session identity.",
+    "docs": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html"
+    ]
+  },
+  {
+    "id": "saa-q-016-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "An application on EC2 must read objects from S3. What credential design is preferred?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Attach an IAM role to the instance",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Store a permanent IAM user access key in /tmp",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Give every developer the root password",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Use a security group to grant identity access",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "An instance role provides temporary credentials through instance metadata.",
+    "docs": [
+      "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html"
+    ]
+  },
+  {
+    "id": "saa-q-017-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Which statement about IAM policy evaluation is correct?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An explicit Deny always overrides an Allow",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "An Allow always overrides an explicit Deny",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "SCPs grant permissions by themselves",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "IAM roles do not need a trust policy",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Explicit deny is evaluated before final authorization; an SCP limits the maximum available permissions.",
+    "docs": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html"
+    ]
+  },
+  {
+    "id": "saa-q-018-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "A company wants employees to sign in once and receive temporary AWS account access. What should they use?",
+    "options": [
+      {
+        "id": "a",
+        "text": "IAM Identity Center permission sets",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "One shared root account",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "One access key per employee",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "A network ACL",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Identity Center centralizes workforce identity and assigns temporary permission sets.",
+    "docs": [
+      "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
+    ]
+  },
+  {
+    "id": "saa-q-019-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "A CLI script fails with ExpiredToken. What is the first recovery step?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Refresh or re-authenticate the temporary credential source",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Disable IAM authorization",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Add the command to a security group",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Use the root access key",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Temporary credentials and SSO sessions expire; re-authenticate or assume the role again.",
+    "docs": [
+      "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html"
+    ]
+  },
+  {
+    "id": "saa-q-020-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Which CLI expression selects InstanceId and State fields from EC2 output?",
+    "options": [
+      {
+        "id": "a",
+        "text": "--query 'Reservations[].Instances[].{ID:InstanceId,State:State.Name}'",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "--output deny",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "--role-arn as an EC2 output",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "--scp evaluate",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "JMESPath query expressions reshape and filter returned JSON fields.",
+    "docs": [
+      "https://docs.aws.amazon.com/cli/latest/userguide/use-cli-parameters.html"
+    ]
+  },
+  {
+    "id": "saa-q-021-SAAC03-1.1",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-1.1",
     "difficulty": 2,
@@ -570,7 +798,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-1.2-4",
+    "id": "saa-q-022-SAAC03-1.2",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-1.2",
     "difficulty": 2,
@@ -608,7 +836,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-1.3-4",
+    "id": "saa-q-023-SAAC03-1.3",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-1.3",
     "difficulty": 2,
@@ -646,7 +874,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-2.1-4",
+    "id": "saa-q-024-SAAC03-2.1",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-2.1",
     "difficulty": 2,
@@ -684,7 +912,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-2.2-4",
+    "id": "saa-q-025-SAAC03-2.2",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-2.2",
     "difficulty": 2,
@@ -722,7 +950,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-3.1-4",
+    "id": "saa-q-026-SAAC03-3.1",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-3.1",
     "difficulty": 2,
@@ -760,7 +988,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-3.2-4",
+    "id": "saa-q-027-SAAC03-3.2",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-3.2",
     "difficulty": 2,
@@ -798,7 +1026,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-3.3-4",
+    "id": "saa-q-028-SAAC03-3.3",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-3.3",
     "difficulty": 2,
@@ -836,7 +1064,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-3.4-4",
+    "id": "saa-q-029-SAAC03-3.4",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-3.4",
     "difficulty": 2,
@@ -874,7 +1102,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-3.5-4",
+    "id": "saa-q-030-SAAC03-3.5",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-3.5",
     "difficulty": 2,
@@ -912,7 +1140,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-4.1-4",
+    "id": "saa-q-031-SAAC03-4.1",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-4.1",
     "difficulty": 2,
@@ -950,7 +1178,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-4.2-4",
+    "id": "saa-q-032-SAAC03-4.2",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-4.2",
     "difficulty": 2,
@@ -988,7 +1216,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-4.3-4",
+    "id": "saa-q-033-SAAC03-4.3",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-4.3",
     "difficulty": 2,
@@ -1026,7 +1254,7 @@
     ]
   },
   {
-    "id": "saa-q-SAAC03-4.4-4",
+    "id": "saa-q-034-SAAC03-4.4",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-4.4",
     "difficulty": 2,

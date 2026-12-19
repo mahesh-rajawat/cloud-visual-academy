@@ -1,6 +1,7 @@
 """AWS Certified Solutions Architect - Associate (SAA-C03) curriculum modules."""
 from _awshelp import D, A
-from builder import animation, lesson, q
+from _walkkit import N, S, walk
+from builder import animation, lesson, q, CUR
 
 E = "aws-saa-c03"
 T = "frontend/src/simulations/groups/aws-saa.test.ts"
@@ -25,34 +26,56 @@ def lab(objective):
             "failures": ["Choosing a service for popularity instead of requirements"],
             "cleanup": ["Simulation only: use Reset."]}
 
-def L(id, title, objective_id, minutes, objective, foundation, engineer, example, diagram, portal, cli, troubleshooting, comparisons, misconceptions, decisions, docs):
+def L(id, title, objective_id, minutes, objective, foundation, engineer, example, diagram, portal, cli, troubleshooting, comparisons, misconceptions, decisions, docs, walkthrough=None):
     lesson(id=id, exam=E, title=title, objectives=[objective_id], minutes=minutes, objective=objective,
            prereqs=[("AWS cloud fundamentals", "CLFC02-1.1.1", "clf-benefits")], foundation=foundation,
            engineer=engineer, anim=("aws-saa-sim", "Compare the architecture options and verify the result."),
            diagram=diagram, example=example,
            config=cfg(portal, cli), lab=lab(objective), troubleshooting=troubleshooting,
-           comparisons=comparisons, misconceptions=misconceptions, decisions=decisions, docs=docs)
+           comparisons=comparisons, misconceptions=misconceptions, decisions=decisions, docs=docs,
+           walkthrough=walkthrough)
+
+_question_number = 0
 
 def qa(number, stem, opts, correct, expl, docs, diff=2):
-    qid=f"saa-q-{number}-{len(opts)}"
+    global _question_number
+    _question_number += 1
+    qid=f"saa-q-{_question_number:03d}-{number}"
     q(qid, E, number, diff, "scenario", "single", stem,
       [("abcdefgh"[i], o[0], o[1]) for i, o in enumerate(opts)], [correct], expl, [docs])
 
 SAA_DOC = D1 + "solutions-architect-associate-03-domain"
 
+IAM_CLI_WALK = walk(
+    "Start with one AWS account, protect root, create individual workforce access, then use IAM roles and the AWS CLI with temporary credentials.",
+    ["Root user and MFA", "IAM users, groups, policies and least privilege", "Roles, STS and federation", "AWS CLI setup, profiles and SSO", "Commands, filters, output and troubleshooting"],
+    [N("root","Root user",90,70,"identity","email + password"),N("mfa","Root MFA",90,210,"security","second factor"),
+     N("group","IAM group",300,70,"identity","job-based"),N("policy","IAM policy",500,70,"security","Allow / Deny"),
+     N("ic","IAM Identity Center",300,210,"identity","one sign-in"),N("role","IAM role",500,210,"security","temporary STS credentials"),
+     N("cli","AWS CLI",700,210,"service","signed API calls"),N("api","AWS API",700,70,"globe","authenticated by IAM")],
+    [S("problem","Shared root","One shared password for the whole team","An AWS account has one root identity. Everyone knows the same password and uses it for daily work. One mistake or leaked password could compromise billing and every AWS resource.",add=["root"],focus=["root"]),
+     S("technique","Protect root","Lock down the root user","Enable MFA, never create root access keys, store recovery information securely and use root only for the few root-only tasks. Close the account, change certain account settings and restore access only through root when no administrator can sign in.",add=["mfa"],edges=[("root","mfa","protect")],focus=["root","mfa"],learn=[0],key="The root user is the identity that created the account. Daily work should use IAM or IAM Identity Center."),
+     S("technique","IAM identities","Give people individual identities","Create an IAM user only when a direct IAM identity is required. Prefer IAM Identity Center for a workforce, put users in groups and attach customer or AWS managed policies to the group. Roles are the right identity for AWS services and cross-account access.",add=["group","policy"],edges=[("group","policy","permissions")],focus=["group","policy"],learn=[1],tip="Users sign in or receive credentials. Groups organize users. Roles are assumed and have no permanent password or access key."),
+     S("technique","Authorization","Evaluate every request","An explicit Deny always wins. A request is denied unless an applicable identity or resource policy allows it. SCPs set maximum account permissions. Permissions boundaries and session policies can limit the permissions of an IAM user or role session.",focus=["policy"],learn=[1],warn="An SCP does not grant permissions. An Allow plus an SCP limit can still be denied."),
+     S("technique","Federation","Use temporary role access","IAM Identity Center gives workforce users one sign-in to accounts and applications. External identity providers such as Microsoft Entra ID can federate through SAML or OIDC. AWS STS returns temporary credentials when a user or workload assumes a role.",add=["ic","role"],edges=[("ic","role","permission set / trust")],focus=["ic","role"],learn=[2]),
+     S("technique","AWS CLI","Configure the CLI from an SSO profile","Use aws configure sso to create a profile, aws sso login --profile <name> to authenticate and aws sts get-caller-identity to verify account and principal. Use --profile or AWS_PROFILE to select identities.",add=["cli","api"],edges=[("role","cli","temporary credentials"),("cli","api","signed requests")],focus=["cli","api"],learn=[3,4],key="The AWS CLI calls the same IAM-authenticated APIs as the console and SDK."),
+     S("case","CLI in practice","Query, filter and troubleshoot AWS","Run aws <service> <operation> --region <Region> --output table. Use --query for JMESPath field selection and --filters for supported server-side filtering. Add --dry-run or --wait where supported. ExpiredToken means refresh credentials; AccessDeniedException means identify the SCP, policy, boundary or resource-policy limitation.",focus=["cli","api"],learn=[3,4],tip="Never embed access keys in source code or shell history. Workloads on EC2, ECS or Lambda should use IAM roles."),
+     S("recap","Recap","From root access to least-privilege automation","Use the root account only for root tasks, give each person and workload an appropriate identity, grant least privilege and prefer temporary credentials. Use the CLI for repeatable API operations and verify who the CLI is acting as.",recap=["Root: MFA, no access keys, root-only tasks","IAM: users, groups, roles and policies","Authorization: explicit Deny, Allow and implicit Deny","Identity Center and STS: federation and temporary credentials","CLI: profiles, SSO, query, output, wait and troubleshooting"])
+])
+
 LESSONS = [
-("saa-secure-access", "Design secure access to AWS resources", "SAAC03-1.1", 35,
- "Design flexible, least-privilege access across users, roles, accounts and external identities.",
- ["Authentication proves identity; authorization decides what that identity can do.", "IAM users, groups, roles and policies should be combined with the AWS root user protected and federation preferred for workforce identities.", "Control Tower and service control policies can add account-level guardrails."],
- ["Use IAM users only when needed; prefer IAM Identity Center, federation and roles for workforce and workload access.", "Resource-based policies let resource owners grant principals in another account; identity-based policies attach to IAM identities.", "Explicit Denies win. SCPs set maximum permissions and do not grant permissions. Permissions boundaries and session policies limit role or user sessions.", "Use MFA for privileged access, STS temporary credentials and cross-account roles. Treat access keys as long-term credentials and rotate or replace them with roles."],
- ("Secure access across accounts", ["A company centralizes employee sign-in in IAM Identity Center, uses permission sets for AWS accounts, applies SCP guardrails and grants applications roles instead of access keys."]),
- ([("idp","Corporate identity",0,0,"identity")+("",)],[ ]) if False else ([("users","Users and apps",0,60,"identity"),("ic","IAM Identity Center",220,60,"identity"),("role","IAM role / permission set",440,60,"security"),("acct","Member accounts",660,60,"globe"),("root","Protected root",660,200,"user")],[("users","ic","federate"),("ic","role","temporary access"),("role","acct")]),
- "IAM Identity Center > Permission sets", "aws sts get-caller-identity",
- [("AccessDenied despite an Allow", "A Deny, SCP or permissions boundary limits the identity", "Trace identity policies, resource policies, boundaries and SCPs")],
- [("Microsoft Entra ID", "AWS uses IAM Identity Center/SAML or OIDC federation; Azure RBAC is separate from Microsoft Entra identity")],
- [("Using root for daily administration", "Root has unrestricted power and should be used only for root-only tasks")],
- ["Prefer federated workforce access, roles for workloads and least privilege across accounts"],
- [("AWS IAM User Guide", D+"IAM/latest/UserGuide/introduction.html"),("IAM Identity Center", D+"singlesignon/latest/userguide/what-is.html")]),
+("saa-iam-cli", "Topic 1: IAM and AWS CLI", "SAAC03-1.1", 50,
+ "Design least-privilege access for people and workloads, protect the root user, use temporary credentials and operate AWS through the CLI.",
+ ["Authentication proves who is making a request; authorization decides whether IAM allows the request.", "IAM identities include users, groups, roles and identity policies. Resources can also have resource-based policies.", "The AWS CLI is a command-line interface to the same AWS APIs used by the console and SDK; it should use profiles and temporary credentials.", "The root user has unrestricted account-level power and must not be used for daily administration."],
+ ["Root security: enable MFA, do not create root access keys, store recovery credentials safely and use root only for account-level or root-only tasks.", "Identity security: create individual identities; use IAM Identity Center and federation for a workforce, IAM groups for user collections and IAM roles for temporary workforce or workload access.", "Policy structure: Effect, Action, Resource and optional Condition in identity or resource policies. AWS managed policies are maintained by AWS; customer managed policies are defined and reused by the account.", "Policy evaluation: explicit Deny wins; an explicit Allow is required unless a resource-based policy grants a supported resource action; otherwise the request is implicitly denied.", "Policy guardrails: SCPs set maximum permissions for member accounts, permissions boundaries set the maximum permissions of an identity and session policies limit role-session permissions.", "Workload identities: EC2 uses an instance role through an instance profile, ECS uses task roles and Lambda uses an execution role. SDK applications should use the standard credential provider chain, not embedded keys.", "IAM Identity Center: central workforce sign-in with permission sets, account assignments and federation through SAML 2.0 or OIDC. STS issues temporary credentials when roles are assumed.", "AWS CLI setup: aws configure sso creates an SSO profile, aws sso login --profile <name> refreshes the session and aws sts get-caller-identity confirms the active account and principal.", "CLI syntax: aws <service> <operation> [--options]. Use --region, --profile, --output json|text|table|yaml, --query JMESPath, --filters, --page-size, --no-paginate and --no-cli-pager.", "Automation: use least-privilege roles or profiles, explicit Regions, JSON output and waiters. Do not place access keys or secrets in source code or shell history."],
+ ("Least privilege for a new AWS team", ["A startup uses IAM Identity Center with a corporate directory, assigns ReadOnlyAccess and a narrow deployment permission set, attaches EC2 and Lambda workload roles, stores application secrets in Secrets Manager and runs AWS CLI commands through temporary SSO sessions."]),
+ ([("root","Protected root",0,60,"identity"),("ic","IAM Identity Center",220,60,"identity"),("group","IAM group / policy",440,60,"security"),("role","IAM role / STS",660,60,"security"),("cli","AWS CLI",440,200,"service"),("api","AWS APIs",660,200,"globe")],[("root","ic","protect separately"),("ic","role","permission set"),("group","role","least privilege"),("role","cli","temporary credentials"),("cli","api","signed request")]),
+ "IAM Dashboard > Security recommendations; IAM Identity Center > Permission sets; IAM > Roles", "aws configure sso\naws sso login --profile dev\naws sts get-caller-identity --profile dev\naws iam simulate-principal-policy --policy-source-arn <user-or-role-arn> --action-names <action> --resource-arns <resource>",
+ [("AccessDenied despite an Allow", "Explicit Deny, SCP, permissions boundary or resource policy may block the action", "Inspect all applicable identity and resource policies, SCPs and boundaries; use aws sts get-caller-identity and CloudTrail to verify context"),("ExpiredToken or NoCredentialsError", "The SSO session or temporary credentials expired or no credential source was found", "Run aws sso login, verify AWS_PROFILE or --profile and choose an IAM role or workload credential provider"),("The CLI uses the wrong account", "An environment variable or profile overrides the intended identity", "Run aws sts get-caller-identity and check AWS_PROFILE, AWS_DEFAULT_PROFILE and AWS_ACCESS_KEY_ID")],
+ [("Microsoft Entra ID", "IAM Identity Center provides AWS workforce federation; Azure RBAC separately authorizes Azure resources"),("Azure CLI", "Both CLIs issue signed API calls, use profiles or identity providers and support JSON/output filtering")],
+ [("IAM roles have passwords", "Roles provide temporary credentials and are assumed through a trust policy"),("SCPs grant permissions", "SCPs set the maximum permissions available; an identity policy must still allow the action"),("Access keys are the preferred identity for applications", "Applications should use IAM roles and the standard credential provider chain instead of embedded keys"),("The console and CLI use different authorization systems", "Both send IAM-authenticated requests and use the same permission evaluation")],
+ ["Use IAM Identity Center for workforce access, roles for workloads and cross-account access, least-privilege policies and temporary CLI credentials.", "Verify the active principal with aws sts get-caller-identity before automation and trace denied requests with IAM policy evaluation and CloudTrail."],
+ [("AWS IAM User Guide", D+"IAM/latest/UserGuide/introduction.html"),("IAM best practices", D+"IAM/latest/UserGuide/best-practices.html"),("IAM Identity Center", D+"singlesignon/latest/userguide/what-is.html"),("AWS CLI", D+"cli/latest/userguide/cli-chap-welcome.html"),("STS temporary credentials", D+"IAM/latest/UserGuide/id_credentials_temp.html")]),
 
 ("saa-secure-workloads", "Design secure workloads and applications", "SAAC03-1.2", 40,
  "Secure VPC workloads, applications, network paths and external threats.",
@@ -113,7 +136,10 @@ for objective, id, title, objective_text in TASKS:
       [objective_text], docs)
 
 for lesson_data in LESSONS:
-    L(*lesson_data)
+    if lesson_data[0] == "saa-iam-cli":
+        L(*lesson_data, walkthrough=IAM_CLI_WALK)
+    else:
+        L(*lesson_data)
 
 # 24 exam-style practice questions: two applied or recall questions for every official task.
 QUESTION_DATA = {
@@ -135,6 +161,26 @@ QUESTION_DATA = {
 
 for objective, (stem, opts, correct, expl, doc) in QUESTION_DATA.items():
     qa(objective, stem, opts, correct, expl, doc)
+
+# Topic 1: IAM and AWS CLI - dedicated knowledge and scenario questions.
+IAM_CLI_QUESTIONS = {
+"SAAC03-1.1": [
+    ("Which AWS CLI command confirms the active account and principal?", [("aws sts get-caller-identity", "Correct."),("aws iam get-account-summary","No."),("aws s3 ls","No."),("aws configure list-profiles","No.")], "a", "STS returns the account, ARN and session identity.", D+"IAM/latest/UserGuide/id_credentials_temp.html"),
+    ("An application on EC2 must read objects from S3. What credential design is preferred?", [("Attach an IAM role to the instance", "Correct."),("Store a permanent IAM user access key in /tmp","No."),("Give every developer the root password","No."),("Use a security group to grant identity access","No.")], "a", "An instance role provides temporary credentials through instance metadata.", D+"AWSEC2/latest/UserGuide/iam-roles-for-amazon-ec2.html"),
+    ("Which statement about IAM policy evaluation is correct?", [("An explicit Deny always overrides an Allow", "Correct."),("An Allow always overrides an explicit Deny","No."),("SCPs grant permissions by themselves","No."),("IAM roles do not need a trust policy","No.")], "a", "Explicit deny is evaluated before final authorization; an SCP limits the maximum available permissions.", D+"IAM/latest/UserGuide/reference_policies_evaluation-logic.html"),
+    ("A company wants employees to sign in once and receive temporary AWS account access. What should they use?", [("IAM Identity Center permission sets", "Correct."),("One shared root account","No."),("One access key per employee","No."),("A network ACL","No.")], "a", "Identity Center centralizes workforce identity and assigns temporary permission sets.", D+"singlesignon/latest/userguide/what-is.html"),
+    ("A CLI script fails with ExpiredToken. What is the first recovery step?", [("Refresh or re-authenticate the temporary credential source", "Correct."),("Disable IAM authorization","No."),("Add the command to a security group","No."),("Use the root access key","No.")], "a", "Temporary credentials and SSO sessions expire; re-authenticate or assume the role again.", D+"cli/latest/userguide/cli-configure-sso.html"),
+    ("Which CLI expression selects InstanceId and State fields from EC2 output?", [("--query 'Reservations[].Instances[].{ID:InstanceId,State:State.Name}'", "Correct."),("--output deny","No."),("--role-arn as an EC2 output","No."),("--scp evaluate","No.")], "a", "JMESPath query expressions reshape and filter returned JSON fields.", D+"cli/latest/userguide/use-cli-parameters.html"),
+]
+}
+for objective, items in IAM_CLI_QUESTIONS.items():
+    for stem, opts, correct, expl, doc in items:
+        qa(objective, stem, opts, correct, expl, doc)
+
+# Reset generated SAA data so this topic replaces earlier topic-one content instead of accumulating stale entries.
+SAA_CUR = CUR / E
+(SAA_CUR / "questions.json").write_text("[]\n", encoding="utf-8")
+(SAA_CUR / "lessons" / "saa-secure-access.json").unlink(missing_ok=True)
 
 # Second applied/scenario assessment for every task statement.
 SECOND = {
