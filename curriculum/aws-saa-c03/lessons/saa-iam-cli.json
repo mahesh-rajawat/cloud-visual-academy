@@ -16,21 +16,27 @@
   ],
   "foundation": [
     "Authentication proves who is making a request; authorization decides whether IAM allows the request.",
-    "IAM identities include users, groups, roles and identity policies. Resources can also have resource-based policies.",
-    "The AWS CLI is a command-line interface to the same AWS APIs used by the console and SDK; it should use profiles and temporary credentials.",
-    "The root user has unrestricted account-level power and must not be used for daily administration."
+    "Secure access spans multiple accounts and AWS Organizations: central identities, account guardrails, role trust relationships and shared resources must work together.",
+    "IAM users, groups, roles and policies implement flexible authorization; AWS IAM Identity Center federates workforce identities; AWS STS supplies temporary credentials.",
+    "The AWS CLI and SDK call the same IAM-authenticated APIs, while AWS global infrastructure and Regions determine where resources exist, not whether IAM is global.",
+    "The AWS shared responsibility model leaves IAM configuration, MFA, customer data and credential use to the customer; AWS maintains the IAM service infrastructure."
   ],
   "engineer": [
-    "Root security: enable MFA, do not create root access keys, store recovery credentials safely and use root only for account-level or root-only tasks.",
-    "Identity security: create individual identities; use IAM Identity Center and federation for a workforce, IAM groups for user collections and IAM roles for temporary workforce or workload access.",
-    "Policy structure: Effect, Action, Resource and optional Condition in identity or resource policies. AWS managed policies are maintained by AWS; customer managed policies are defined and reused by the account.",
-    "Policy evaluation: explicit Deny wins; an explicit Allow is required unless a resource-based policy grants a supported resource action; otherwise the request is implicitly denied.",
-    "Policy guardrails: SCPs set maximum permissions for member accounts, permissions boundaries set the maximum permissions of an identity and session policies limit role-session permissions.",
-    "Workload identities: EC2 uses an instance role through an instance profile, ECS uses task roles and Lambda uses an execution role. SDK applications should use the standard credential provider chain, not embedded keys.",
-    "IAM Identity Center: central workforce sign-in with permission sets, account assignments and federation through SAML 2.0 or OIDC. STS issues temporary credentials when roles are assumed.",
-    "AWS CLI setup: aws configure sso creates an SSO profile, aws sso login --profile <name> refreshes the session and aws sts get-caller-identity confirms the active account and principal.",
-    "CLI syntax: aws <service> <operation> [--options]. Use --region, --profile, --output json|text|table|yaml, --query JMESPath, --filters, --page-size, --no-paginate and --no-cli-pager.",
-    "Automation: use least-privilege roles or profiles, explicit Regions, JSON output and waiters. Do not place access keys or secrets in source code or shell history."
+    "Root security: enable MFA, do not create root access keys, store recovery credentials safely and use root only for account-level and root-only tasks such as changing account settings, closing the account or restoring administrator access.",
+    "Identity security: give each person an individual identity. Use IAM Identity Center for workforce sign-in and federation, IAM groups for common permissions and IAM roles instead of long-term keys for AWS services and cross-account access.",
+    "IAM policy anatomy: Effect, Action, Resource and Condition. AWS managed policies are maintained by AWS; customer managed policies are account-owned, reusable and versioned; inline policies are embedded directly in one identity or role.",
+    "Policy evaluation: identity-based, resource-based and session policies may combine with Organizations SCPs and permissions boundaries. Explicit Deny always wins; an explicit Allow is required for an identity request; no Allow and no matching resource grant means implicit Deny.",
+    "For cross-account resource access, both the resource policy or identity policy side and the identity policy or role trust side must permit the action. A trust policy names who may assume a role; a permissions policy names what the assumed role may do.",
+    "Multi-account governance: AWS Organizations manages accounts and organizational units; SCPs define the maximum permissions that member accounts and their IAM identities can receive. AWS Control Tower provisions baseline accounts and guardrails; AWS Resource Access Manager shares selected resources across accounts.",
+    "Federation: IAM Identity Center integrates workforce directories, SAML 2.0 and OIDC. IAM role federation with SAML or web identity maps an external identity to temporary STS credentials. Directory Service can integrate Microsoft Active Directory; choose role federation for AWS access rather than duplicated IAM users.",
+    "Workload identities: EC2 uses an instance profile containing an IAM role, ECS uses task roles and Lambda uses an execution role. Applications should use the standard credential chain or role credentials, never embedded long-term access keys.",
+    "Credential controls: require MFA through virtual TOTP, FIDO2 security keys or hardware MFA; rotate access keys; review the credential report and IAM Access Analyzer; remove unused users, keys and roles.",
+    "MFA and role switching: users can add MFA conditions to policies and can assume roles that require MFA. Cross-account third-party role assumptions may use an external ID to prevent confused-deputy access; AWS STS supplies temporary credentials with a bounded session duration.",
+    "AWS CLI setup: aws configure sso creates an SSO profile; aws sso login --profile <name> refreshes temporary credentials; aws sts get-caller-identity verifies the active account and principal.",
+    "CLI credential precedence: command-line options and environment variables can override profiles, followed by shared credentials/configuration and container, EC2 or ECS credentials. Run aws configure list and aws sts get-caller-identity to diagnose identity.",
+    "CLI syntax and automation: aws <service> <operation> --region --profile --output json|text|table|yaml. Use --query JMESPath, --filters, --page-size, --no-paginate and --no-cli-pager. Use --dry-run or --wait for supported operations.",
+    "Troubleshooting: NoCredentialsError or ExpiredToken means refresh or replace credentials. AccessDeniedException means trace explicit Deny, identity policies, resource policies, SCPs and permissions boundaries. CloudTrail provides the request context and principal used.",
+    "Least privilege: start with read-only or narrow AWS managed policies, generate a customer managed policy from observed actions with policy validation, add explicit resource scopes and Conditions, test with the IAM policy simulator and remove unused permissions. AWS Access Analyzer identifies unintended external access."
   ],
   "animation": {
     "id": "aws-saa-sim",
@@ -220,16 +226,48 @@
       "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html"
     },
     {
+      "title": "IAM policy reference",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies.html"
+    },
+    {
+      "title": "Policy evaluation logic",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html"
+    },
+    {
       "title": "IAM Identity Center",
       "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
+    },
+    {
+      "title": "STS temporary credentials",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html"
+    },
+    {
+      "title": "Cross-account access with IAM roles",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_cross-account-with-roles.html"
+    },
+    {
+      "title": "AWS Organizations and SCPs",
+      "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+    },
+    {
+      "title": "AWS Control Tower",
+      "url": "https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html"
+    },
+    {
+      "title": "AWS Resource Access Manager",
+      "url": "https://docs.aws.amazon.com/ram/latest/userguide/what-is.html"
+    },
+    {
+      "title": "IAM Access Analyzer",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html"
     },
     {
       "title": "AWS CLI",
       "url": "https://docs.aws.amazon.com/cli/latest/userguide/cli-chap-welcome.html"
     },
     {
-      "title": "STS temporary credentials",
-      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp.html"
+      "title": "CLI SSO configuration",
+      "url": "https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html"
     }
   ],
   "verification": {

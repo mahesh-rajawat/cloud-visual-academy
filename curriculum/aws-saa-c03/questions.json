@@ -766,6 +766,538 @@
     "difficulty": 2,
     "type": "scenario",
     "answerMode": "single",
+    "stem": "A new AWS account must block member accounts from disabling CloudTrail. Which service policy is appropriate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "AWS Organizations service control policy",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "An IAM group in the management account",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "A security group",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "A Route 53 resolver rule",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "SCPs set maximum permissions and guardrail controls across member accounts.",
+    "docs": [
+      "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+    ]
+  },
+  {
+    "id": "saa-q-022-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "A company wants standardized landing zones and guardrails. What should it use?",
+    "options": [
+      {
+        "id": "a",
+        "text": "AWS Control Tower",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "AWS WAF",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "AWS KMS",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Amazon Cognito",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Control Tower provisions and governs a multi-account AWS environment.",
+    "docs": [
+      "https://docs.aws.amazon.com/controltower/latest/userguide/what-is-control-tower.html"
+    ]
+  },
+  {
+    "id": "saa-q-023-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Account A needs to share a subnet with Account B without duplicating or copying the resource. What helps?",
+    "options": [
+      {
+        "id": "a",
+        "text": "AWS Resource Access Manager",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "IAM access keys",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "AWS Backup only",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "A public S3 bucket",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "RAM shares supported AWS resources across accounts or Organizations.",
+    "docs": [
+      "https://docs.aws.amazon.com/ram/latest/userguide/what-is.html"
+    ]
+  },
+  {
+    "id": "saa-q-024-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Which AWS feature finds resources that are shared externally and identifies unintended access?",
+    "options": [
+      {
+        "id": "a",
+        "text": "IAM Access Analyzer",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "AWS Config only",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "AWS Cost Explorer",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Amazon Route 53",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Access Analyzer analyzes resource-based policies for access outside a zone of trust.",
+    "docs": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html"
+    ]
+  },
+  {
+    "id": "saa-q-025-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "A third-party application assumes a customer role. How can the customer reduce confused-deputy risk?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Require an external ID from the third party",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Share the root password",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Remove all Conditions",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Disable MFA",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "External IDs help the role owner validate that a third party is authorized to assume the role.",
+    "docs": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/confused-deputy.html"
+    ]
+  },
+  {
+    "id": "saa-q-026-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "A user assumes a role that contains both a permissions policy and a trust policy. Which policy does which job?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Trust policy allows assumption; permissions policy allows actions",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Trust policy stores data; permissions policy creates passwords",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Both policies are public network rules",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Permissions policy selects Regions only",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Role assumption requires trust; the assumed session needs permissions for AWS actions.",
+    "docs": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_terms-and-concepts.html"
+    ]
+  },
+  {
+    "id": "saa-q-027-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Which MFA option uses a hardware cryptographic authenticator?",
+    "options": [
+      {
+        "id": "a",
+        "text": "FIDO2 security key",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Access key",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Session policy",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Password policy only",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "FIDO2 security keys provide phishing-resistant MFA for supported AWS sign-in flows.",
+    "docs": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_fido.html"
+    ]
+  },
+  {
+    "id": "saa-q-028-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "A policy grants s3:*, while a permissions boundary grants only s3:GetObject and s3:ListBucket. What can the identity do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only the intersection allowed by both policies",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "All S3 actions",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Nothing from S3",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Only actions not in IAM",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A permissions boundary limits the effective permissions; it does not grant actions.",
+    "docs": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html"
+    ]
+  },
+  {
+    "id": "saa-q-029-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Which IAM policy type is attached to a role and limits a single role session?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Session policy",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "SCP",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Inline password policy",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "VPC endpoint policy",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Session policies reduce the permissions of role or federated-user sessions.",
+    "docs": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_session.html"
+    ]
+  },
+  {
+    "id": "saa-q-030-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "A team needs a customer-managed policy that is reusable across many roles and can be tracked by policy version. What should it create?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Customer managed policy",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Inline policy copied to each role",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "An SCP in every OU",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "A root password policy",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Customer managed policies are reusable, account-owned and support versions and change history.",
+    "docs": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_managed-vs-inline.html"
+    ]
+  },
+  {
+    "id": "saa-q-031-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Which CLI command reviews which IAM actions a principal is allowed for specified resources?",
+    "options": [
+      {
+        "id": "a",
+        "text": "aws iam simulate-principal-policy",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "aws sts get-caller-identity",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "aws iam get-credential-report",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "aws organizations describe-account",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The IAM policy simulator evaluates principal permissions against identities and resource policies.",
+    "docs": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_testing-policies.html"
+    ]
+  },
+  {
+    "id": "saa-q-032-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Which report identifies users, MFA status and the age and use of access keys?",
+    "options": [
+      {
+        "id": "a",
+        "text": "IAM credential report",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Cost and Usage Report",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "CloudTrail event history",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "VPC flow logs",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The IAM credential report helps audit credentials and MFA status.",
+    "docs": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_getting-report.html"
+    ]
+  },
+  {
+    "id": "saa-q-033-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Which AWS identity source can integrate an existing corporate directory for workforce sign-in?",
+    "options": [
+      {
+        "id": "a",
+        "text": "IAM Identity Center",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Amazon Cognito user pool only",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "AWS KMS",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "AWS WAF",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Identity Center supports its own directory or federation with an external identity source.",
+    "docs": [
+      "https://docs.aws.amazon.com/singlesignon/latest/userguide/what-is.html"
+    ]
+  },
+  {
+    "id": "saa-q-034-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "A federated directory identity needs AWS access. Which architecture is appropriate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Federate the directory and map users to IAM roles with temporary STS credentials",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Share root credentials",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Create one IAM access key per directory user",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Attach a security group to each identity",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Federation avoids duplicated passwords and uses STS temporary role credentials.",
+    "docs": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_saml.html"
+    ]
+  },
+  {
+    "id": "saa-q-035-SAAC03-1.1",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
     "stem": "A new AWS account is compromised through a shared root password. What should the security team do first?",
     "options": [
       {
@@ -798,7 +1330,7 @@
     ]
   },
   {
-    "id": "saa-q-022-SAAC03-1.2",
+    "id": "saa-q-036-SAAC03-1.2",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-1.2",
     "difficulty": 2,
@@ -836,7 +1368,7 @@
     ]
   },
   {
-    "id": "saa-q-023-SAAC03-1.3",
+    "id": "saa-q-037-SAAC03-1.3",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-1.3",
     "difficulty": 2,
@@ -874,7 +1406,7 @@
     ]
   },
   {
-    "id": "saa-q-024-SAAC03-2.1",
+    "id": "saa-q-038-SAAC03-2.1",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-2.1",
     "difficulty": 2,
@@ -912,7 +1444,7 @@
     ]
   },
   {
-    "id": "saa-q-025-SAAC03-2.2",
+    "id": "saa-q-039-SAAC03-2.2",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-2.2",
     "difficulty": 2,
@@ -950,7 +1482,7 @@
     ]
   },
   {
-    "id": "saa-q-026-SAAC03-3.1",
+    "id": "saa-q-040-SAAC03-3.1",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-3.1",
     "difficulty": 2,
@@ -988,7 +1520,7 @@
     ]
   },
   {
-    "id": "saa-q-027-SAAC03-3.2",
+    "id": "saa-q-041-SAAC03-3.2",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-3.2",
     "difficulty": 2,
@@ -1026,7 +1558,7 @@
     ]
   },
   {
-    "id": "saa-q-028-SAAC03-3.3",
+    "id": "saa-q-042-SAAC03-3.3",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-3.3",
     "difficulty": 2,
@@ -1064,7 +1596,7 @@
     ]
   },
   {
-    "id": "saa-q-029-SAAC03-3.4",
+    "id": "saa-q-043-SAAC03-3.4",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-3.4",
     "difficulty": 2,
@@ -1102,7 +1634,7 @@
     ]
   },
   {
-    "id": "saa-q-030-SAAC03-3.5",
+    "id": "saa-q-044-SAAC03-3.5",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-3.5",
     "difficulty": 2,
@@ -1140,7 +1672,7 @@
     ]
   },
   {
-    "id": "saa-q-031-SAAC03-4.1",
+    "id": "saa-q-045-SAAC03-4.1",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-4.1",
     "difficulty": 2,
@@ -1178,7 +1710,7 @@
     ]
   },
   {
-    "id": "saa-q-032-SAAC03-4.2",
+    "id": "saa-q-046-SAAC03-4.2",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-4.2",
     "difficulty": 2,
@@ -1216,7 +1748,7 @@
     ]
   },
   {
-    "id": "saa-q-033-SAAC03-4.3",
+    "id": "saa-q-047-SAAC03-4.3",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-4.3",
     "difficulty": 2,
@@ -1254,7 +1786,7 @@
     ]
   },
   {
-    "id": "saa-q-034-SAAC03-4.4",
+    "id": "saa-q-048-SAAC03-4.4",
     "exam": "aws-saa-c03",
     "objectiveId": "SAAC03-4.4",
     "difficulty": 2,
