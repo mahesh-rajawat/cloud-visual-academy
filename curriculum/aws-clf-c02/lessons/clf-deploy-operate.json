@@ -20,12 +20,20 @@
     }
   ],
   "foundation": [
-    "You can work with AWS through the web console, the command line (AWS CLI), software development kits (SDKs) in your code, or templates that describe infrastructure (AWS CloudFormation).",
-    "Use the console for one-off tasks and learning; use scripts and templates for anything you repeat.",
+    "You can work with AWS through the web console, the AWS Command Line Interface (CLI), software development kits (SDKs), AWS APIs or infrastructure-as-code tools.",
+    "Use the console for one-off tasks and learning; use the CLI or SDK for scripts and automation; use CloudFormation/CDK for repeatable infrastructure.",
+    "Every CLI command makes an IAM-authenticated AWS API request. The CLI then uses credentials, a Region and an output format to identify and display the result.",
     "Deployment models: all-in cloud, hybrid (cloud plus on-premises, for example with AWS Outposts or Direct Connect) and on-premises."
   ],
   "engineer": [
-    "Every access method calls the same AWS APIs, authenticated with IAM. The CLI and SDKs use access keys or, better, temporary credentials from IAM Identity Center or roles. AWS CloudShell provides a browser-based shell with the CLI preinstalled.",
+    "AWS CLI syntax: aws <service> <operation> [--global-options] [--operation-options]. Use aws <service> help or aws <service> <operation> help for the local reference; examples include aws s3 ls and aws ec2 describe-instances --region eu-west-1.",
+    "Credential chain: command-line options and environment variables, shared AWS configuration/credentials files, IAM Identity Center cached login, container/EC2/ECS/Lambda task-role credentials, and other supported credential sources. Prefer IAM Identity Center or temporary role credentials; do not embed IAM user access keys.",
+    "Setup: aws configure creates/updates a profile with an access key, secret key, default Region and output format. For workforce login use aws configure sso, then aws sso login; switch profiles with --profile or AWS_PROFILE. aws sts get-caller-identity confirms the effective account, IAM principal and session ARN.",
+    "Assuming roles: aws sts assume-role --role-arn <arn> --role-session-name <name> returns temporary credentials; set them in the shell or use source_profile/role_arn in ~/.aws/config so the CLI handles the switch. Cross-account roles are a common way to administer resources without copying IAM users.",
+    "Serverless and workload credentials: EC2 retrieves role credentials through instance metadata, ECS/Lambda use their assigned task/execution roles, and SDK applications should use the standard credential chain instead of reading ~/.aws/credentials directly. Metadata access controls and IMDSv2 reduce credential exposure.",
+    "CLI handling: --region selects an endpoint; --output controls json, text, table or yaml; --query uses JMESPath filtering; --filter applies server-side API filters when supported; --max-items and --page-size control paging; --no-paginate disables automatic result paging. Use --dry-run for supported EC2 operations, --waiter-waiting operations such as aws ec2 wait instance-running, and --generate-cli-skeleton input to build a JSON request.",
+    "Automation: AWS SDKs are libraries for application code, while AWS CLI is the shell/interface; both call IAM-authenticated APIs and use the same credential chain. AWS CloudShell has the CLI preinstalled in a browser session. Scripts should use least-privilege profiles, explicit Region, MFA/SSO or roles, timeouts/retries, and noninteractive JSON output.",
+    "Troubleshooting: NoCredentialsError or ExpiredToken means credentials are missing/expired; 401-style access failures often mean an identity, role trust or resource policy problem; AccessDeniedException means authorization (IAM, SCP, permissions boundary or resource policy) is the likely fault. --debug reveals endpoints and signed requests; never publish credentials or --debug output containing secrets.",
     "Infrastructure as code: AWS CloudFormation (JSON/YAML templates, stacks, change sets, drift detection), AWS CDK (define infrastructure in programming languages, synthesised to CloudFormation), AWS Service Catalog (approved templates for users).",
     "Repeatable operations: automation with AWS Systems Manager (runbooks, patching), CI/CD with CodePipeline, and Elastic Beanstalk for app deployments.",
     "Hybrid: AWS Outposts (AWS racks on premises), Storage Gateway, Direct Connect/VPN, and Local Zones."
@@ -120,10 +128,11 @@
     ],
     "portal": [
       "Console > CloudShell icon.",
+      "IAM Identity Center > Access portal and permission sets.",
       "CloudFormation > Create stack."
     ],
-    "cli": "aws configure sso\naws cloudformation deploy --template-file vpc.yaml --stack-name vpc-dev\naws cloudformation detect-stack-drift --stack-name vpc-dev",
-    "powershell": "Set-AWSCredential -ProfileName dev\nNew-CFNStack -StackName vpc-dev -TemplateBody (Get-Content vpc.yaml -Raw)"
+    "cli": "aws configure sso\naws sso login --profile dev\naws sts get-caller-identity --profile dev\naws ec2 describe-instances --profile dev --region eu-west-1 --query 'Reservations[].Instances[].{ID:InstanceId,Type:InstanceType,State:State.Name}' --output table\naws ec2 describe-instances --dry-run\naws cloudformation deploy --template-file vpc.yaml --stack-name vpc-dev\naws cloudformation detect-stack-drift --stack-name vpc-dev",
+    "powershell": "Set-AWSCredential -ProfileName dev\nGet-STSCallerIdentity\nNew-CFNStack -StackName vpc-dev -TemplateBody (Get-Content vpc.yaml -Raw)"
   },
   "lab": {
     "type": "A",
@@ -166,6 +175,21 @@
       "symptom": "Scripts fail with expired credentials.",
       "cause": "Temporary credentials expired.",
       "fix": "Re-authenticate (aws sso login) or use roles."
+    },
+    {
+      "symptom": "aws sts get-caller-identity reports an unexpected account.",
+      "cause": "The wrong profile, environment variable or role is active.",
+      "fix": "Check AWS_PROFILE, AWS_DEFAULT_REGION, --profile and aws sts get-caller-identity."
+    },
+    {
+      "symptom": "An operation returns AccessDeniedException.",
+      "cause": "Authentication succeeded but IAM, an SCP or a resource policy denied the action.",
+      "fix": "Check identity and resource policies, permissions boundaries, SCPs and explicit Denies."
+    },
+    {
+      "symptom": "The CLI hangs or returns only a first page.",
+      "cause": "The command is interactive, paginated or missing wait handling.",
+      "fix": "Use --no-cli-pager, --no-paginate or --page-size with --query, and add an appropriate --waiter command."
     }
   ],
   "comparisons": [
@@ -357,7 +381,7 @@
         "title": "CLI and SDKs: programmatic access",
         "body": [
           "The AWS CLI runs commands from a terminal or script, for example aws s3 ls. The SDKs (Python, JavaScript, Java and more) call AWS from your application code.",
-          "Both use access keys or temporary credentials and are good for automation."
+          "Syntax: aws <service> <operation> --region <Region> --profile <name> --output table. Use aws service operation help for the command reference."
         ],
         "show": [
           "you",
@@ -388,6 +412,94 @@
             "to": "api",
             "label": "commands",
             "fresh": true
+          }
+        ],
+        "learned": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "kind": "technique",
+        "label": "CLI credentials",
+        "title": "Choose the credential source and prove who you are",
+        "body": [
+          "For an engineer, aws configure sso creates a profile and aws sso login refreshes the session. aws sts get-caller-identity shows the effective account and principal. For an application on EC2, ECS or Lambda, use an IAM role rather than a long-term access key."
+        ],
+        "show": [
+          "you",
+          "api",
+          "con",
+          "cli"
+        ],
+        "focus": [
+          "cli"
+        ],
+        "edges": [
+          {
+            "from": "you",
+            "to": "con"
+          },
+          {
+            "from": "con",
+            "to": "api",
+            "label": "clicks"
+          },
+          {
+            "from": "you",
+            "to": "cli"
+          },
+          {
+            "from": "cli",
+            "to": "api",
+            "label": "commands"
+          }
+        ],
+        "learned": [
+          0,
+          1,
+          2
+        ],
+        "callout": {
+          "type": "warn",
+          "text": "Never put access keys or secrets in source code or public repositories. Long-term keys belong to a user; workload and workforce access should prefer temporary role credentials."
+        }
+      },
+      {
+        "kind": "technique",
+        "label": "CLI automation",
+        "title": "Filter, page and output predictable results",
+        "body": [
+          "Use --query JMESPath expressions to select fields, --filters for server-side API filtering, --output json or table for a stable interface, and --page-size or --no-paginate when controlling large responses. Use --dry-run where supported and --wait for long-running operations."
+        ],
+        "show": [
+          "you",
+          "api",
+          "con",
+          "cli"
+        ],
+        "focus": [
+          "cli"
+        ],
+        "edges": [
+          {
+            "from": "you",
+            "to": "con"
+          },
+          {
+            "from": "con",
+            "to": "api",
+            "label": "clicks"
+          },
+          {
+            "from": "you",
+            "to": "cli"
+          },
+          {
+            "from": "cli",
+            "to": "api",
+            "label": "commands"
           }
         ],
         "learned": [
