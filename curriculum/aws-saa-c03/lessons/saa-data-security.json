@@ -1,0 +1,170 @@
+{
+  "id": "saa-data-security",
+  "exam": "aws-saa-c03",
+  "title": "Determine appropriate data security controls",
+  "objectiveIds": [
+    "SAAC03-1.3"
+  ],
+  "estimatedMinutes": 35,
+  "learningObjective": "Protect data at rest and in transit using classification, governance, encryption and recovery controls.",
+  "prerequisites": [
+    {
+      "text": "AWS cloud fundamentals",
+      "objectiveId": "CLFC02-1.1.1",
+      "lessonId": "clf-benefits"
+    }
+  ],
+  "foundation": [
+    "Choose encryption based on data classification and compliance obligations.",
+    "KMS manages keys and grants; ACM provides TLS certificates; CloudHSM is needed for customer-controlled HSM key storage.",
+    "Retention, backups, replication and lifecycle policies keep data recoverable and compliant."
+  ],
+  "engineer": [
+    "Encrypt data in transit with TLS and ACM certificates. Encrypt data at rest with AWS KMS keys or service-native encryption.",
+    "Use key policies and IAM policies for least-privilege key use, key grants for services and automatic rotation for KMS keys where supported.",
+    "Classify data, define retention and legal hold, apply S3 Block Public Access and bucket policies, and configure cross-Region or cross-account backups.",
+    "Meet compliance with AWS Artifact, AWS Config rules, CloudTrail audit evidence and service-specific controls."
+  ],
+  "animation": {
+    "id": "aws-saa-sim",
+    "caption": "Compare the architecture options and verify the result."
+  },
+  "diagram": {
+    "nodes": [
+      {
+        "id": "records",
+        "label": "Classified records",
+        "x": 0,
+        "y": 60,
+        "kind": "database"
+      },
+      {
+        "id": "kms",
+        "label": "AWS KMS",
+        "x": 220,
+        "y": 60,
+        "kind": "security"
+      },
+      {
+        "id": "tls",
+        "label": "TLS / ACM",
+        "x": 440,
+        "y": 60,
+        "kind": "network"
+      },
+      {
+        "id": "backup",
+        "label": "Backup / replication",
+        "x": 660,
+        "y": 60,
+        "kind": "storage"
+      }
+    ],
+    "edges": [
+      {
+        "from": "records",
+        "to": "kms",
+        "label": "encrypt"
+      },
+      {
+        "from": "records",
+        "to": "tls",
+        "label": "protect"
+      },
+      {
+        "from": "records",
+        "to": "backup",
+        "label": "recover"
+      }
+    ]
+  },
+  "example": {
+    "title": "Protect regulated records",
+    "body": [
+      "Records use KMS encryption, TLS in transit, deny-public bucket policies, point-in-time recovery and cross-Region copies with a defined retention lifecycle."
+    ]
+  },
+  "configuration": {
+    "prerequisites": [
+      "AWS fundamentals; a valid AWS account for hands-on practice"
+    ],
+    "permissions": [
+      "Least-privilege IAM permissions for the resources shown"
+    ],
+    "limits": [
+      "Architecture simulations require no AWS account; real labs may create billable resources"
+    ],
+    "portal": "S3 > Encryption and Block Public Access; KMS > Keys",
+    "cli": "aws kms describe-key --key-id <key-id>",
+    "powershell": "Use AWS Tools for PowerShell or the AWS CLI when a command-line example is preferred."
+  },
+  "lab": {
+    "type": "A",
+    "simulationId": "aws-saa-sim",
+    "objective": "Protect data at rest and in transit using classification, governance, encryption and recovery controls.",
+    "duration": 15,
+    "steps": [
+      "Open the architecture scenario.",
+      "Select the requirement and candidate service.",
+      "Apply and verify the expected checks.",
+      "Explain why alternatives do not meet the requirement."
+    ],
+    "expected": [
+      "The architecture satisfies the stated requirement."
+    ],
+    "validation": [
+      {
+        "id": "aws-saa-correct",
+        "text": "Produced a correct architecture"
+      },
+      {
+        "id": "aws-saa-improve",
+        "text": "Chose a less suitable alternative"
+      }
+    ],
+    "failureScenarios": [
+      "Choosing a service for popularity instead of requirements"
+    ],
+    "cleanup": [
+      "Simulation only: use Reset."
+    ],
+    "cost": "None. The simulation runs entirely in the browser."
+  },
+  "troubleshooting": [
+    {
+      "symptom": "Encrypted backup restored in another account",
+      "cause": "A key policy or grant blocks access",
+      "fix": "Update key policy and IAM grants for the backup principal"
+    }
+  ],
+  "comparisons": [
+    {
+      "service": "Azure Key Vault",
+      "difference": "Azure Key Vault is comparable to AWS KMS and CloudHSM"
+    }
+  ],
+  "misconceptions": [
+    {
+      "myth": "KMS automatically encrypts and decrypts every application payload",
+      "reality": "Only integrated services and explicit SDK calls protect application data"
+    }
+  ],
+  "architectureDecisions": [
+    "Classify, encrypt, control key access, retain and back up according to risk and compliance"
+  ],
+  "docs": [
+    {
+      "title": "AWS KMS",
+      "url": "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html"
+    },
+    {
+      "title": "AWS Backup",
+      "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html"
+    }
+  ],
+  "verification": {
+    "status": "self-reviewed",
+    "reviewedOn": "2026-11-18",
+    "notes": "Drafted by AI and checked against the linked official documentation. Not yet reviewed by a human subject-matter expert."
+  }
+}

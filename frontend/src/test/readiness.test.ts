@@ -4,7 +4,7 @@ import type { AttemptSummary, MasteryInfo } from '../services/api'
 import { allObjectives, caseStudiesFor, caseStudyQuestions, labs, mockExam, questionsFor } from '../services/curriculum'
 import { isConfigQuestion, readiness } from '../services/readiness'
 
-const EMPTY: ProgressData = { lessons: [], mastery: { 'az-900': {}, 'az-104': {}, 'az-305': {}, 'ai-901': {}, 'aws-clf-c02': {} }, sessions: [], due: [], upcoming: [] }
+const EMPTY: ProgressData = { lessons: [], mastery: { 'az-900': {}, 'az-104': {}, 'az-305': {}, 'ai-901': {}, 'aws-clf-c02': {}, 'aws-saa-c03': {} }, sessions: [], due: [], upcoming: [] }
 const row = (questionId: string, correct: boolean, mode: string): AttemptSummary => ({ questionId, objectiveId: 'x', attempts: 1, firstCorrect: correct, firstMode: mode, latestCorrect: correct, latestMode: mode, lastAttemptAt: '' })
 
 function fullData(masteryValue: number): ProgressData {

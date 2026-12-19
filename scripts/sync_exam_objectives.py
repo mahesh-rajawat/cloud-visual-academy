@@ -319,12 +319,14 @@ def main(argv: list[str]) -> None:
         i = argv.index("--offline")
         offline = Path(argv[i + 1])
         argv = argv[:i] + argv[i + 2:]
-    targets = argv or [*MS_EXAMS, "aws-clf-c02"]
+    targets = argv or [*MS_EXAMS, "aws-clf-c02", "aws-saa-c03"]
     for t in targets:
         if t in MS_EXAMS:
             sync_ms(t, offline)
         elif t == "aws-clf-c02":
             sync_aws(offline)
+        elif t == "aws-saa-c03":
+            print("SAA-C03: registry maintained by scripts/content/aws_saa.py; run python scripts/content/build_all.py")
         else:
             raise SystemExit(f"unknown exam {t}")
 

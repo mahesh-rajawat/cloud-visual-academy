@@ -32,7 +32,7 @@ The app shows only AZ-104 by default; the content for the other exams stays in t
   workflow (Actions tab → the workflow → Run workflow), or push any change.
 - **Locally:** copy `frontend/.env.example` to `frontend/.env.local` and set `VITE_EXAMS` the same way, then restart `npm run dev`.
 
-Valid values: `az-104`, `az-305`, `az-900`, `ai-901`, `aws-clf-c02` (comma-separated), or `all`. Tests always run with all exams.
+Valid values: `az-104`, `az-305`, `az-900`, `ai-901`, `aws-clf-c02`, `aws-saa-c03` (comma-separated), or `all`. Tests always run with all exams.
 
 ## Azure sandbox labs (`/sandbox`)
 

@@ -5,32 +5,34 @@ import az900 from '@curriculum/az-900/objectives.json'
 import az104 from '@curriculum/az-104/objectives.json'
 import ai901 from '@curriculum/ai-901/objectives.json'
 import clf from '@curriculum/aws-clf-c02/objectives.json'
+import saa from '@curriculum/aws-saa-c03/objectives.json'
 import az305 from '@curriculum/az-305/objectives.json'
 import animationsJson from '@curriculum/animations.json'
 import coverageJson from '@curriculum/coverage-report.json'
 
-export const ALL_EXAMS: ExamSlug[] = ['az-104', 'az-305', 'az-900', 'ai-901', 'aws-clf-c02']
+export const ALL_EXAMS: ExamSlug[] = ['az-104', 'az-305', 'az-900', 'ai-901', 'aws-clf-c02', 'aws-saa-c03']
 
 /**
  * Exams the app shows. Set VITE_EXAMS at build time to a comma-separated list (for example
- * "az-104,az-305") or "all". Default: AZ-104 only. Hidden exams keep their content in the repo.
+ * "az-104,az-305") or "all". Default: SAA-C03 only. Hidden exams keep their content in the repo.
  */
 export function parseExams(value: string | undefined): ExamSlug[] {
   const v = (value ?? '').trim().toLowerCase()
   if (v === 'all') return [...ALL_EXAMS]
   const wanted = v.split(',').map((x) => x.trim()).filter(Boolean)
   const picked = ALL_EXAMS.filter((e) => wanted.includes(e))
-  return picked.length ? picked : ['az-104']
+  return picked.length ? picked : ['aws-saa-c03']
 }
 export const EXAMS: ExamSlug[] = parseExams(import.meta.env.VITE_EXAMS)
 export const examEnabled = (exam: ExamSlug) => EXAMS.includes(exam)
-export const RECOMMENDED_SEQUENCE: ExamSlug[] = (['az-900', 'az-104', 'az-305', 'ai-901', 'aws-clf-c02'] as ExamSlug[]).filter(examEnabled)
+export const RECOMMENDED_SEQUENCE: ExamSlug[] = (['aws-saa-c03', 'az-900', 'az-104', 'az-305', 'ai-901', 'aws-clf-c02'] as ExamSlug[]).filter(examEnabled)
 
 export const registries: Record<ExamSlug, Registry> = {
   'az-900': az900 as Registry,
   'az-104': az104 as Registry,
   'ai-901': ai901 as Registry,
   'aws-clf-c02': clf as Registry,
+  'aws-saa-c03': saa as Registry,
   'az-305': az305 as Registry,
 }
 
@@ -39,6 +41,7 @@ export const EXAM_LABEL: Record<ExamSlug, string> = {
   'az-104': 'Azure Administrator',
   'ai-901': 'Azure AI Fundamentals',
   'aws-clf-c02': 'AWS Cloud Practitioner',
+  'aws-saa-c03': 'AWS Solutions Architect - Associate',
   'az-305': 'Azure Solutions Architect Expert',
 }
 

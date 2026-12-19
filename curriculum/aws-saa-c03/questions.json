@@ -1,0 +1,1066 @@
+[
+  {
+    "id": "saa-q-SAAC03-1.1-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Which design gives workforce users temporary AWS access across accounts?",
+    "options": [
+      {
+        "id": "a",
+        "text": "IAM Identity Center permission sets",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Shared IAM user access keys",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Root account password",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Security group rules",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Identity Center centralizes workforce federation and permission sets.",
+    "docs": [
+      "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03-domain1.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-1.2-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.2",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "A web application in private subnets needs outbound package updates. What provides internet egress?",
+    "options": [
+      {
+        "id": "a",
+        "text": "NAT gateway",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Public security group",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Route 53 alias",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "AWS WAF only",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Private subnets use a NAT gateway or similar managed egress without exposing inbound access.",
+    "docs": [
+      "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-1.3-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.3",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Which service most directly manages encryption keys and key policies for AWS data?",
+    "options": [
+      {
+        "id": "a",
+        "text": "AWS KMS",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "AWS WAF",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Amazon Route 53",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "AWS Shield",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "KMS provides key creation, policies and integrated encryption.",
+    "docs": [
+      "https://docs.aws.amazon.com/kms/latest/developerguide/overview.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-2.1-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-2.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Bursty requests should not overwhelm a processing service. What pattern provides loose coupling?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Queue with SQS and independent workers",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Directly chained synchronous calls",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "A single EC2 instance",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "A security group alone",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A queue absorbs bursts and lets producers and consumers scale independently.",
+    "docs": [
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-2.2-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-2.2",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "What removes a single AZ failure for an EC2 web tier?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Multiple AZs behind a load balancer",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "A larger instance in one AZ",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "A lifecycle policy",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "A NAT instance only",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "ELB distributes traffic across healthy targets in multiple AZs.",
+    "docs": [
+      "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-3.1-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-3.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Many Linux instances need a shared, elastic file system. What should they use?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Amazon EFS",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Amazon EBS",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Instance store",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Amazon S3 for block mounts",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "EFS provides managed elastic NFS file storage across instances and AZs.",
+    "docs": [
+      "https://docs.aws.amazon.com/efs/latest/ug/whatisefs.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-3.2-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-3.2",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Which compute service runs event-driven functions without managing servers?",
+    "options": [
+      {
+        "id": "a",
+        "text": "AWS Lambda",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Amazon EC2",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Amazon EBS",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Amazon RDS",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Lambda runs event-triggered code with serverless scaling.",
+    "docs": [
+      "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-3.3-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-3.3",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "A read-heavy SQL workload needs offloaded reads. What helps?",
+    "options": [
+      {
+        "id": "a",
+        "text": "RDS read replicas",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "NACLs",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "S3 lifecycle rules",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "CloudFront origin shield only",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Read replicas serve read traffic and reduce load on the primary.",
+    "docs": [
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.RDS_Fea_ReadReplicas.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-3.4-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-3.4",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "A global application needs static anycast entry points and routing over the AWS network. What fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "AWS Global Accelerator",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "AWS KMS",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Amazon EBS",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "AWS Backup",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Global Accelerator provides static IP entry points and routes traffic onto the AWS network.",
+    "docs": [
+      "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-3.5-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-3.5",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Near-real-time clickstream data must feed analytics. Which service collection is appropriate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Kinesis ingest with Kinesis Data Firehose delivery",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "AWS WAF only",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Amazon RDS read replica only",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "EBS snapshots",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Kinesis captures streaming data and Firehose can deliver it to destinations such as S3.",
+    "docs": [
+      "https://docs.aws.amazon.com/streams/latest/devguide/what-is.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-4.1-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-4.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Long-term compliance archives can tolerate hour-long retrieval. Which storage tier is cheapest?",
+    "options": [
+      {
+        "id": "a",
+        "text": "S3 Glacier Deep Archive",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "S3 Standard",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Amazon EBS gp3",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Amazon EFS",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Deep Archive is designed for the lowest-cost long-term retention.",
+    "docs": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-glacier.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-4.2-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-4.2",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "A fault-tolerant batch workload can stop at a two-minute notification. Which purchase option is cheapest?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Spot Instances",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "On-Demand only",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Dedicated Hosts",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "A reservation with no spare capacity",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Spot instances use spare capacity at a discount and are suitable for interruptible workloads.",
+    "docs": [
+      "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-4.3-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-4.3",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "A key-value workload needs serverless scaling and single-digit millisecond reads. What fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Amazon DynamoDB",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Amazon RDS Multi-AZ",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Amazon Neptune",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Amazon EFS",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "DynamoDB is purpose-built for serverless key-value/document workloads.",
+    "docs": [
+      "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Introduction.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-4.4-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-4.4",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Which route choice reduces cross-AZ and internet transfer cost for private AWS service access?",
+    "options": [
+      {
+        "id": "a",
+        "text": "VPC endpoints or PrivateLink",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Public internet routes",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Additional NAT gateways in every AZ",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Route 53 public resolver only",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Private endpoints keep traffic on the AWS network and can avoid internet/NAT data paths.",
+    "docs": [
+      "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-aws-services.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-1.1-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "A new AWS account is compromised through a shared root password. What should the security team do first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Secure root with MFA and eliminate shared credentials",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Create more root access keys",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Disable IAM",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Attach an instance profile to root",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Protect root, assign individual identities and use federation or roles.",
+    "docs": [
+      "https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-1.2-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.2",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "An application tier only needs outbound access to AWS KMS and S3. What can reduce public internet exposure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "VPC endpoints and private routes",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Add public IP addresses",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Open port 22 from the internet",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Use DNS only",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Gateway or interface endpoints keep service traffic private.",
+    "docs": [
+      "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-aws-services.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-1.3-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-1.3",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "A key must be used only by an application role and only for encryption/decryption. What should be configured?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Least-privilege key and IAM policy grants",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Public KMS key policy",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "A security group allow-all rule",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "CloudFront origin access",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Separate key and IAM authorization with narrow actions and principals.",
+    "docs": [
+      "https://docs.aws.amazon.com/kms/latest/developerguide/key-policies.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-2.1-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-2.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Traffic arrives in bursts and an EC2 worker may be unavailable. Which design decouples processing?",
+    "options": [
+      {
+        "id": "a",
+        "text": "SQS buffer between producers and workers",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Direct synchronous HTTP calls",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "A single worker in one AZ",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "A write-only cache",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A queue decouples producers and consumers and absorbs bursts.",
+    "docs": [
+      "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/welcome.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-2.2-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-2.2",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Which architecture survives a complete Regional outage for a mission-critical workload?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Second Region with replicated data and failover",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "More AZs in the failed Region",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "A larger instance",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "A lifecycle policy",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Multi-Region architecture is required for Regional disaster recovery.",
+    "docs": [
+      "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel-resilient-here.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-3.1-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-3.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "An archive of 20 TB is infrequently read and must remain in multiple AZs. Which service fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Amazon S3",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Amazon EBS for every object",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Instance store",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Amazon FSx Lustre only",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "S3 is durable, scalable object storage with class options for archive use.",
+    "docs": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-3.2-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-3.2",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "A workload needs custom Linux packages and full OS control. Which compute choice is appropriate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Amazon EC2",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "AWS Lambda",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "AWS Fargate without OS access",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Amazon S3",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "EC2 provides virtual server OS control.",
+    "docs": [
+      "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/concepts.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-3.3-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-3.3",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "An application needs in-memory session storage with low latency and transient failure tolerance. What fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Amazon ElastiCache",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Amazon S3",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Amazon EBS snapshots",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Route 53 health checks",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "ElastiCache provides managed in-memory caching.",
+    "docs": [
+      "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-3.4-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-3.4",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "A hybrid network has 100 VPCs and on-premises routes. Which hub simplifies routing?",
+    "options": [
+      {
+        "id": "a",
+        "text": "AWS Transit Gateway",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "A separate VPC peering pair for every link",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "AWS Shield",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "An internet gateway for every route",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Transit Gateway provides a centralized hub-and-spoke topology.",
+    "docs": [
+      "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-3.5-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-3.5",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Batch data in CSV format must become partitioned Parquet in a data lake. Which service is appropriate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "AWS Glue",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Amazon Route 53",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "AWS WAF",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Amazon EBS",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Glue catalogs and transforms data for analytics.",
+    "docs": [
+      "https://docs.aws.amazon.com/glue/latest/dg/what-is-glue.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-4.1-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-4.1",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "The team uploads many small objects and rarely reads them. How can storage cost be reduced automatically?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Lifecycle transitions to cheaper infrequent/archive classes",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Keep every object in S3 Standard forever",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Copy to EBS gp3",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Enable public access",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Lifecycle policies transition or expire objects based on age.",
+    "docs": [
+      "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-4.2-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-4.2",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Steady production EC2 usage is predictable for three years. Which option usually maximizes savings?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Compute Savings Plans or appropriate Reserved Instances",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Only Spot Instances",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Only On-Demand",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Dedicated Hosts by default",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Committed-use pricing discounts steady, predictable compute.",
+    "docs": [
+      "https://docs.aws.amazon.com/savingsplans/latest/userguide/what-is-savings-plans.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-4.3-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-4.3",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "A database has predictable 24/7 moderate traffic and automatic backups. Which design avoids overbuying capacity?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Right-size provisioned capacity and use read replicas where needed",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Choose the largest instance",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Use no backups",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "Replicate every account globally",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Capacity planning and read replicas meet demand without overprovisioning.",
+    "docs": [
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_BestPractices.html"
+    ]
+  },
+  {
+    "id": "saa-q-SAAC03-4.4-4",
+    "exam": "aws-saa-c03",
+    "objectiveId": "SAAC03-4.4",
+    "difficulty": 2,
+    "type": "scenario",
+    "answerMode": "single",
+    "stem": "Users in one AWS Region access S3 over the internet but the workload can use private addressing. What can reduce transfer cost and exposure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Gateway or interface VPC endpoints",
+        "explanation": "Correct."
+      },
+      {
+        "id": "b",
+        "text": "Public NAT for every request",
+        "explanation": "No."
+      },
+      {
+        "id": "c",
+        "text": "Global accelerator for every private request",
+        "explanation": "No."
+      },
+      {
+        "id": "d",
+        "text": "A public bucket for every object",
+        "explanation": "No."
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "VPC endpoints provide private service access and avoid public egress paths.",
+    "docs": [
+      "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-access-aws-services.html"
+    ]
+  }
+]

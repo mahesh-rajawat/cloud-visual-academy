@@ -1,0 +1,166 @@
+{
+  "id": "saa-data-ingestion",
+  "exam": "aws-saa-c03",
+  "title": "Determine high-performing data ingestion and transformation solutions",
+  "objectiveIds": [
+    "SAAC03-3.5"
+  ],
+  "estimatedMinutes": 35,
+  "learningObjective": "Determine high-performing data ingestion and transformation solutions.",
+  "prerequisites": [
+    {
+      "text": "AWS cloud fundamentals",
+      "objectiveId": "CLFC02-1.1.1",
+      "lessonId": "clf-benefits"
+    }
+  ],
+  "foundation": [
+    "Start from the workload requirement, not the service name.",
+    "Design secure batch, streaming and analytical pipelines using the correct ingestion and transformation services.",
+    "Validate the choice against performance, resilience, security and cost before implementation."
+  ],
+  "engineer": [
+    "Design secure batch, streaming and analytical pipelines using the correct ingestion and transformation services.",
+    "Compare alternative services and explain trade-offs for consistency, latency, availability and cost.",
+    "Use AWS managed services, automation and monitoring where they improve operational or scaling outcomes.",
+    "Design for future growth, failure and workload changes rather than a single static load estimate."
+  ],
+  "animation": {
+    "id": "aws-saa-sim",
+    "caption": "Compare the architecture options and verify the result."
+  },
+  "diagram": {
+    "nodes": [
+      {
+        "id": "req",
+        "label": "Requirement",
+        "x": 0,
+        "y": 60,
+        "kind": "service"
+      },
+      {
+        "id": "opt",
+        "label": "AWS option",
+        "x": 220,
+        "y": 60,
+        "kind": "compute"
+      },
+      {
+        "id": "verify",
+        "label": "Measure / verify",
+        "x": 440,
+        "y": 60,
+        "kind": "security"
+      },
+      {
+        "id": "cost",
+        "label": "Cost / trade-off",
+        "x": 660,
+        "y": 60,
+        "kind": "cost"
+      }
+    ],
+    "edges": [
+      {
+        "from": "req",
+        "to": "opt",
+        "label": "choose"
+      },
+      {
+        "from": "opt",
+        "to": "verify",
+        "label": "test"
+      },
+      {
+        "from": "verify",
+        "to": "cost",
+        "label": "review"
+      }
+    ]
+  },
+  "example": {
+    "title": "Architecture decision",
+    "body": [
+      "Design secure batch, streaming and analytical pipelines using the correct ingestion and transformation services. A production requirement is translated into a service choice, configuration and validation check."
+    ]
+  },
+  "configuration": {
+    "prerequisites": [
+      "AWS fundamentals; a valid AWS account for hands-on practice"
+    ],
+    "permissions": [
+      "Least-privilege IAM permissions for the resources shown"
+    ],
+    "limits": [
+      "Architecture simulations require no AWS account; real labs may create billable resources"
+    ],
+    "portal": "AWS Management Console > relevant service",
+    "cli": "aws <service> help",
+    "powershell": "Use AWS Tools for PowerShell or the AWS CLI when a command-line example is preferred."
+  },
+  "lab": {
+    "type": "A",
+    "simulationId": "aws-saa-sim",
+    "objective": "Determine high-performing data ingestion and transformation solutions.",
+    "duration": 15,
+    "steps": [
+      "Open the architecture scenario.",
+      "Select the requirement and candidate service.",
+      "Apply and verify the expected checks.",
+      "Explain why alternatives do not meet the requirement."
+    ],
+    "expected": [
+      "The architecture satisfies the stated requirement."
+    ],
+    "validation": [
+      {
+        "id": "aws-saa-correct",
+        "text": "Produced a correct architecture"
+      },
+      {
+        "id": "aws-saa-improve",
+        "text": "Chose a less suitable alternative"
+      }
+    ],
+    "failureScenarios": [
+      "Choosing a service for popularity instead of requirements"
+    ],
+    "cleanup": [
+      "Simulation only: use Reset."
+    ],
+    "cost": "None. The simulation runs entirely in the browser."
+  },
+  "troubleshooting": [
+    {
+      "symptom": "Candidate service does not meet the requirement",
+      "cause": "It was selected without considering limits or failure modes",
+      "fix": "Check official limits, architecture trade-offs and workload metrics"
+    }
+  ],
+  "comparisons": [
+    {
+      "service": "AWS + on-premises",
+      "difference": "Choose the AWS managed or edge service for the workload location and data path"
+    }
+  ],
+  "misconceptions": [
+    {
+      "myth": "One service can meet every requirement",
+      "reality": "Requirements determine the combination and trade-offs"
+    }
+  ],
+  "architectureDecisions": [
+    "Design secure batch, streaming and analytical pipelines using the correct ingestion and transformation services."
+  ],
+  "docs": [
+    {
+      "title": "SAA-C03 official exam guide",
+      "url": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html"
+    }
+  ],
+  "verification": {
+    "status": "self-reviewed",
+    "reviewedOn": "2026-11-18",
+    "notes": "Drafted by AI and checked against the linked official documentation. Not yet reviewed by a human subject-matter expert."
+  }
+}

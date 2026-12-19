@@ -95,15 +95,15 @@ describe('exam engine', () => {
 })
 
 describe('exam visibility (VITE_EXAMS)', () => {
-  it('defaults to AZ-104 only', () => {
-    expect(parseExams(undefined)).toEqual(['az-104'])
-    expect(parseExams('')).toEqual(['az-104'])
-    expect(parseExams('nonsense')).toEqual(['az-104'])
+  it('defaults to SAA-C03 only', () => {
+    expect(parseExams(undefined)).toEqual(['aws-saa-c03'])
+    expect(parseExams('')).toEqual(['aws-saa-c03'])
+    expect(parseExams('nonsense')).toEqual(['aws-saa-c03'])
   })
   it('accepts a comma-separated list or all', () => {
     expect(parseExams('az-104, az-305')).toEqual(['az-104', 'az-305'])
     expect(parseExams('AZ-305')).toEqual(['az-305'])
-    expect(parseExams('all')).toHaveLength(5)
+    expect(parseExams('all')).toHaveLength(6)
   })
 })
 

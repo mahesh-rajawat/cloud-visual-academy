@@ -1,0 +1,68 @@
+{
+  "examCode": "SAA-C03",
+  "examName": "AWS Certified Solutions Architect - Associate",
+  "vendor": "AWS",
+  "sourceUrl": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html",
+  "skillsMeasuredAsOf": "2026-12-19",
+  "retrievedAt": "2026-12-19T00:00:00Z",
+  "guideVersion": "SAA-C03",
+  "revisionHistory": [],
+  "objectiveCount": 12,
+  "inScopeServices": {
+    "Analytics": ["Amazon Athena", "AWS Data Exchange", "AWS Data Pipeline", "Amazon EMR", "AWS Glue", "Amazon Kinesis", "AWS Lake Formation", "Amazon MSK", "Amazon OpenSearch Service", "Amazon Quick", "Amazon Redshift"],
+    "Application Integration": ["Amazon AppFlow", "Amazon EventBridge", "Amazon MQ", "Amazon SNS", "Amazon SQS", "AWS Step Functions"],
+    "Compute": ["AWS Batch", "Amazon EC2", "Amazon EC2 Auto Scaling", "AWS Elastic Beanstalk", "AWS Outposts", "AWS Wavelength"],
+    "Containers": ["Amazon ECR", "Amazon ECS", "Amazon ECS Anywhere", "Amazon EKS", "Amazon EKS Anywhere"],
+    "Database": ["Amazon Aurora", "Amazon DocumentDB", "Amazon DynamoDB", "Amazon ElastiCache", "Amazon Keyspaces", "Amazon Neptune", "Amazon RDS", "Amazon Redshift"],
+    "Management and Governance": ["AWS Auto Scaling", "AWS CLI", "AWS CloudFormation", "AWS CloudTrail", "Amazon CloudWatch", "AWS Config", "AWS Control Tower", "AWS Organizations", "AWS Systems Manager", "AWS Well-Architected Tool"],
+    "Migration and Transfer": ["AWS Application Migration Service", "AWS DataSync", "AWS DMS", "AWS Snow Family", "AWS Storage Gateway", "AWS Transfer Family"],
+    "Networking and Content Delivery": ["AWS Direct Connect", "Amazon CloudFront", "AWS Global Accelerator", "AWS PrivateLink", "Amazon Route 53", "AWS Transit Gateway", "Amazon VPC", "Elastic Load Balancing"],
+    "Security, Identity, and Compliance": ["AWS Certificate Manager", "Amazon Cognito", "AWS Directory Service", "AWS IAM Identity Center", "AWS KMS", "AWS Secrets Manager", "AWS Shield", "AWS WAF", "IAM"],
+    "Serverless": ["AWS Fargate", "AWS Lambda"],
+    "Storage": ["AWS Backup", "Amazon EBS", "Amazon EFS", "Amazon FSx", "Amazon S3", "Amazon S3 Glacier"]
+  },
+  "domains": [
+    {
+      "id": "SAAC03-1",
+      "name": "Design Secure Architectures",
+      "weight": "30%",
+      "skills": [
+        {"id": "SAAC03-1.1", "name": "Design secure access to AWS resources", "objectives": [{"id": "SAAC03-1.1", "text": "Design secure access to AWS resources.", "fingerprint": "saa-11", "handsOn": true, "status": "active", "kind": "skill"}]},
+        {"id": "SAAC03-1.2", "name": "Design secure workloads and applications", "objectives": [{"id": "SAAC03-1.2", "text": "Design secure workloads and applications.", "fingerprint": "saa-12", "handsOn": true, "status": "active", "kind": "skill"}]},
+        {"id": "SAAC03-1.3", "name": "Determine appropriate data security controls", "objectives": [{"id": "SAAC03-1.3", "text": "Determine appropriate data security controls.", "fingerprint": "saa-13", "handsOn": true, "status": "active", "kind": "skill"}]}
+      ]
+    },
+    {
+      "id": "SAAC03-2",
+      "name": "Design Resilient Architectures",
+      "weight": "26%",
+      "skills": [
+        {"id": "SAAC03-2.1", "name": "Design scalable and loosely coupled architectures", "objectives": [{"id": "SAAC03-2.1", "text": "Design scalable and loosely coupled architectures.", "fingerprint": "saa-21", "handsOn": true, "status": "active", "kind": "skill"}]},
+        {"id": "SAAC03-2.2", "name": "Design highly available and/or fault-tolerant architectures", "objectives": [{"id": "SAAC03-2.2", "text": "Design highly available and/or fault-tolerant architectures.", "fingerprint": "saa-22", "handsOn": true, "status": "active", "kind": "skill"}]}
+      ]
+    },
+    {
+      "id": "SAAC03-3",
+      "name": "Design High-Performing Architectures",
+      "weight": "24%",
+      "skills": [
+        {"id": "SAAC03-3.1", "name": "Determine high-performing and/or scalable storage solutions", "objectives": [{"id": "SAAC03-3.1", "text": "Determine high-performing and/or scalable storage solutions.", "fingerprint": "saa-31", "handsOn": true, "status": "active", "kind": "skill"}]},
+        {"id": "SAAC03-3.2", "name": "Design high-performing and elastic compute solutions", "objectives": [{"id": "SAAC03-3.2", "text": "Design high-performing and elastic compute solutions.", "fingerprint": "saa-32", "handsOn": true, "status": "active", "kind": "skill"}]},
+        {"id": "SAAC03-3.3", "name": "Determine high-performing database solutions", "objectives": [{"id": "SAAC03-3.3", "text": "Determine high-performing database solutions.", "fingerprint": "saa-33", "handsOn": true, "status": "active", "kind": "skill"}]},
+        {"id": "SAAC03-3.4", "name": "Determine high-performing and/or scalable network architectures", "objectives": [{"id": "SAAC03-3.4", "text": "Determine high-performing and/or scalable network architectures.", "fingerprint": "saa-34", "handsOn": true, "status": "active", "kind": "skill"}]},
+        {"id": "SAAC03-3.5", "name": "Determine high-performing data ingestion and transformation solutions", "objectives": [{"id": "SAAC03-3.5", "text": "Determine high-performing data ingestion and transformation solutions.", "fingerprint": "saa-35", "handsOn": true, "status": "active", "kind": "skill"}]}
+      ]
+    },
+    {
+      "id": "SAAC03-4",
+      "name": "Design Cost-Optimized Architectures",
+      "weight": "20%",
+      "skills": [
+        {"id": "SAAC03-4.1", "name": "Design cost-optimized storage solutions", "objectives": [{"id": "SAAC03-4.1", "text": "Design cost-optimized storage solutions.", "fingerprint": "saa-41", "handsOn": true, "status": "active", "kind": "skill"}]},
+        {"id": "SAAC03-4.2", "name": "Design cost-optimized compute solutions", "objectives": [{"id": "SAAC03-4.2", "text": "Design cost-optimized compute solutions.", "fingerprint": "saa-42", "handsOn": true, "status": "active", "kind": "skill"}]},
+        {"id": "SAAC03-4.3", "name": "Design cost-optimized database solutions", "objectives": [{"id": "SAAC03-4.3", "text": "Design cost-optimized database solutions.", "fingerprint": "saa-43", "handsOn": true, "status": "active", "kind": "skill"}]},
+        {"id": "SAAC03-4.4", "name": "Design cost-optimized network architectures", "objectives": [{"id": "SAAC03-4.4", "text": "Design cost-optimized network architectures.", "fingerprint": "saa-44", "handsOn": true, "status": "active", "kind": "skill"}]}
+      ]
+    }
+  ]
+}

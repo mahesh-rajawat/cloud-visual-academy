@@ -1,0 +1,178 @@
+{
+  "id": "saa-secure-workloads",
+  "exam": "aws-saa-c03",
+  "title": "Design secure workloads and applications",
+  "objectiveIds": [
+    "SAAC03-1.2"
+  ],
+  "estimatedMinutes": 40,
+  "learningObjective": "Secure VPC workloads, applications, network paths and external threats.",
+  "prerequisites": [
+    {
+      "text": "AWS cloud fundamentals",
+      "objectiveId": "CLFC02-1.1.1",
+      "lessonId": "clf-benefits"
+    }
+  ],
+  "foundation": [
+    "Security is enforced at every network layer: subnets, route tables, gateways, security groups and network ACLs.",
+    "Application secrets, endpoints and external traffic require separate controls.",
+    "Shield, WAF, Cognito, GuardDuty and Secrets Manager address different threat classes."
+  ],
+  "engineer": [
+    "Public subnets route to an internet gateway and can accept only explicitly allowed ingress. Private subnets use NAT gateways or endpoints for controlled egress.",
+    "Security groups are stateful and allow-only; network ACLs are stateless and evaluate numbered rules. Route tables decide reachability but do not replace security controls.",
+    "Use PrivateLink or VPC endpoints for private service access, VPN or Direct Connect for hybrid networks, TLS and ACM for encryption in transit.",
+    "Protect web traffic with AWS WAF and Shield, application users with Cognito or federation, threats with GuardDuty, and secrets with Secrets Manager."
+  ],
+  "animation": {
+    "id": "aws-saa-sim",
+    "caption": "Compare the architecture options and verify the result."
+  },
+  "diagram": {
+    "nodes": [
+      {
+        "id": "internet",
+        "label": "Internet",
+        "x": 0,
+        "y": 60,
+        "kind": "globe"
+      },
+      {
+        "id": "waf",
+        "label": "WAF + Shield",
+        "x": 180,
+        "y": 60,
+        "kind": "security"
+      },
+      {
+        "id": "alb",
+        "label": "ALB",
+        "x": 360,
+        "y": 60,
+        "kind": "network"
+      },
+      {
+        "id": "app",
+        "label": "Private app subnet",
+        "x": 540,
+        "y": 60,
+        "kind": "compute"
+      },
+      {
+        "id": "db",
+        "label": "Private data subnet",
+        "x": 720,
+        "y": 60,
+        "kind": "database"
+      }
+    ],
+    "edges": [
+      {
+        "from": "internet",
+        "to": "waf"
+      },
+      {
+        "from": "waf",
+        "to": "alb"
+      },
+      {
+        "from": "alb",
+        "to": "app"
+      },
+      {
+        "from": "app",
+        "to": "db"
+      }
+    ]
+  },
+  "example": {
+    "title": "Secure a public application",
+    "body": [
+      "A web tier is behind an ALB in public subnets, data lives in private subnets, private endpoints avoid the internet, WAF filters requests and Secrets Manager rotates credentials."
+    ]
+  },
+  "configuration": {
+    "prerequisites": [
+      "AWS fundamentals; a valid AWS account for hands-on practice"
+    ],
+    "permissions": [
+      "Least-privilege IAM permissions for the resources shown"
+    ],
+    "limits": [
+      "Architecture simulations require no AWS account; real labs may create billable resources"
+    ],
+    "portal": "VPC > Subnets, route tables, security groups, network ACLs",
+    "cli": "aws ec2 describe-security-groups",
+    "powershell": "Use AWS Tools for PowerShell or the AWS CLI when a command-line example is preferred."
+  },
+  "lab": {
+    "type": "A",
+    "simulationId": "aws-saa-sim",
+    "objective": "Secure VPC workloads, applications, network paths and external threats.",
+    "duration": 15,
+    "steps": [
+      "Open the architecture scenario.",
+      "Select the requirement and candidate service.",
+      "Apply and verify the expected checks.",
+      "Explain why alternatives do not meet the requirement."
+    ],
+    "expected": [
+      "The architecture satisfies the stated requirement."
+    ],
+    "validation": [
+      {
+        "id": "aws-saa-correct",
+        "text": "Produced a correct architecture"
+      },
+      {
+        "id": "aws-saa-improve",
+        "text": "Chose a less suitable alternative"
+      }
+    ],
+    "failureScenarios": [
+      "Choosing a service for popularity instead of requirements"
+    ],
+    "cleanup": [
+      "Simulation only: use Reset."
+    ],
+    "cost": "None. The simulation runs entirely in the browser."
+  },
+  "troubleshooting": [
+    {
+      "symptom": "Public endpoint exposed unexpectedly",
+      "cause": "Security group or route table permits public ingress",
+      "fix": "Remove 0.0.0.0/0 ingress and restrict by source"
+    }
+  ],
+  "comparisons": [
+    {
+      "service": "Azure NSG",
+      "difference": "Azure NSGs combine stateful filtering and priorities; AWS separates security groups and network ACLs"
+    }
+  ],
+  "misconceptions": [
+    {
+      "myth": "A security group is a deny firewall",
+      "reality": "Security groups contain allow rules only and are stateful"
+    }
+  ],
+  "architectureDecisions": [
+    "Layer controls: network segmentation, stateful and stateless filtering, service policies and threat detection"
+  ],
+  "docs": [
+    {
+      "title": "Amazon VPC",
+      "url": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"
+    },
+    {
+      "title": "AWS WAF",
+      "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html"
+    }
+  ],
+  "verification": {
+    "status": "self-reviewed",
+    "reviewedOn": "2026-11-18",
+    "notes": "Drafted by AI and checked against the linked official documentation. Not yet reviewed by a human subject-matter expert."
+  }
+}

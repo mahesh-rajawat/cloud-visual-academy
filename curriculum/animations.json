@@ -1240,5 +1240,29 @@
     "fidelity": "simplified-illustration",
     "testFile": "frontend/src/simulations/groups/az305.test.ts",
     "description": "Choose performance features, security layers and the right load balancer or router."
+  },
+  {
+    "id": "aws-saa-sim",
+    "title": "SAA-C03 architecture decisions",
+    "exam": "aws-saa-c03",
+    "objectiveIds": [
+      "SAAC03-1.1",
+      "SAAC03-1.2",
+      "SAAC03-1.3",
+      "SAAC03-2.1",
+      "SAAC03-2.2",
+      "SAAC03-3.1",
+      "SAAC03-3.2",
+      "SAAC03-3.3",
+      "SAAC03-3.4",
+      "SAAC03-3.5",
+      "SAAC03-4.1",
+      "SAAC03-4.2",
+      "SAAC03-4.3",
+      "SAAC03-4.4"
+    ],
+    "fidelity": "accurate-model",
+    "testFile": "frontend/src/simulations/groups/aws-saa.test.ts",
+    "description": "Choose secure, resilient, high-performing and cost-optimized AWS architecture patterns."
   }
 ]
